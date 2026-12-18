@@ -1,0 +1,22 @@
+# Story queue
+
+Stories for nyc.apievangelist.com, worked **two a day** (morning + afternoon), oldest first. Each ships to the blog, Kin's LinkedIn (`social/linkedin/li-post.mjs --card`) and Kin Lane Bluesky (`social/bluesky/bsky-post.mjs --account kinlane --card`). Re-check every number against live data on the day it publishes — the queue holds the angle, not the final figures.
+
+Status: ✅ published · 📝 drafted · ⚪ queued
+
+| # | Slot | Status | Story | Angle + evidence |
+|---|---|---|---|---|
+| 1 | Dec 18 | ✅ | [The Month 311 Stopped Sending Encampments to the Police](blog/the-month-311-stopped-sending-encampments-to-the-police.md) | NYPD 3,300–4,200/mo → 0 in Oct; DHS ~4,000/mo. Routing table is policy. |
+| 2 | Dec 21 AM | 📝 | [Closed in Minutes: Where NYC Demand Rose and the Data Didn't Follow](blog/closed-in-minutes.md) | 311 demand up 11–30% at HPD/DOB/DHS/DOHMH/DOT; ~25 new datasets citywide. HPD publishes the response (violations, daily); DHS closes encampment requests in minutes on hand-off, outcomes unpublished. |
+| 3 | Dec 21 PM | ⚪ | 311 renamed its own categories and didn't tell anyone | HEAT/HOT WATER → Heat/Hot Water (Sep–Dec), Water System → Water Maintenance, Sewer → Sewer Maintenance (Jul–Aug). Naive YoY shows fake +∞ / −90%. Case for a versioned Open311 service list. |
+| 4 | Dec 22 AM | ⚪ | Tenants are reporting repairs, not heat | Heat −19% merged, but leaks +52%, unsanitary +28%, paint +28%, plumbing +23%. Tie to HPD enforcement push ($31M penalty, AEP 250 buildings, Crown Heights transfer) and the "complaint crisis" critics. Follow complaints → violations by month. |
+| 5 | Dec 22 PM | ⚪ | 566 datasets, 554 untouched for a year | DOE Open Data: 638 assets, 566 datasets, 554 not updated in 12+ months. Also OTI 77/116, DOF 73/125, BPs and IBO 100% stale. What a living catalog would look like. |
+| 6 | Dec 23 AM | ⚪ | The streets are talking (DOT) | Street condition +53%, street lights +35%, traffic signals +20%; DOT is the one agency publishing new data (bus stops, TSP, queue jumps). Does pothole work-order output keep pace with complaints? Measure `x9wy-ing4` vs 311. |
+| 7 | Dec 23 PM | ⚪ | Parks started publishing who needs an interpreter | Two new DPR datasets (language-access requests, telephonic interpretation). What languages, where — and Local Law 30 / our Overlays localization work. |
+| 8 | Dec 24 AM | ⚪ | Residential noise fell 27% | 159k vs 219k. Real change, reporting fatigue, or routing? Check monthly series and borough split before claiming anything. |
+| 9 | Dec 24 PM | ⚪ | Whatever happened to the PIT Crew's first product? | Click to Cancel portal at DCWP promised for fall 2026; no launch found. DCWP 311 +24%. Compare with our modeled complaint write API. Verify status first. |
+
+## Rules
+- Measure outside the filter before reading meaning into an edge (see the permit-feed 31-day horizon lesson).
+- Merge 311 complaint types case-insensitively and look at the monthly series for hand-offs.
+- Stay neutral on policy; the story is what's visible (or not) in public data.
