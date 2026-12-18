@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Deploy the NYC API stacks. Reads AWS credentials from ~/Github/.env (never printed).
+#   infra/deploy.sh diff | deploy | sync-now [dataset,dataset]
+set -euo pipefail
+cd "$(dirname "$0")"
+ENV_FILE="${ENV_FILE:-$HOME/Github/.env}"
+get() { grep -E "^$1=" "$ENV_FILE" | head -1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//'; }
+export AWS_ACCESS_KEY_ID="$(get AWS_KEY)" AWS_SECRET_ACCESS_KEY="$(get AWS_SECRET)"
+export AWS_DEFAULT_REGION=us-east-1 AWS_REGION=us-east-1
+
+python3 ../scripts/build-mirror-list.py
+case "${1:-diff}" in
+  diff)   npx cdk diff NycApiMirrorStack ;;
+  deploy) npx cdk deploy NycApiMirrorStack --require-approval never ;;
+  sync-now)
+    # Run the weekly task once, now (optionally only some datasets).
+    out() { aws cloudformation describe-stacks --stack-name NycApiMirrorStack \
+            --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
+    OVR='{}'
+    [ -n "${2:-}" ] && OVR="{\"containerOverrides\":[{\"name\":\"sync\",\"environment\":[{\"name\":\"ONLY\",\"value\":\"$2\"}]}]}"
+    aws ecs run-task --cluster "$(out ClusterName)" --task-definition "$(out TaskFamily)" --launch-type FARGATE \
+      --network-configuration "awsvpcConfiguration={subnets=[$(out Subnets)],assignPublicIp=ENABLED}" \
+      --overrides "$OVR" --tags key=project,value=nyc-api --query 'tasks[0].taskArn' --output text ;;
+  *) echo "usage: $0 diff|deploy|sync-now [ids]"; exit 1 ;;
+esac
