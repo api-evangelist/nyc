@@ -21,7 +21,8 @@ The format is loosely [Keep a Changelog](https://keepachangelog.com/). This proj
 - **nycopportunity** NYC Opportunity (*open*). Benefits Screening API live but account-gated; poverty measure ends 2018. Net-new `ScreeningReferral`.
 - **endgbv** Domestic & Gender-Based Violence (*reconcile*). Live HOPE directory vs 2019 Open Data copy; survivor-safe design. Net-new `ProviderListingSubmission`.
 - **communityboards** 59 Community Boards (*federate*). At least five web platforms; no board-owned data; no ULURP vote dataset. Net-new `BoardMembershipApplication`.
-- Regenerated manifest, scorecard, inventories, schemas, commons, analysis, standards, experience (781 paths), overlays, gateway (79 agencies), SEO. QA (`build-qa.py`) not re-run.
+- Regenerated manifest, scorecard, inventories, schemas, commons, analysis, standards, experience (781 paths), overlays, gateway (79 agencies), SEO.
+- QA re-run across all 79: **78 high confidence, 1 flag** (ACS dataset `9hyh-zkx9` withdrawn from Open Data, now 403). Public Advocate site, down in July, is back. Fixed QA primary URLs for ACS and DCP (nyc.gov now needs `/index.page`; DCP was resolving to its asset CDN).
 
 
 ## 2026-07-16

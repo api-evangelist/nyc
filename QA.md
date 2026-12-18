@@ -1,14 +1,14 @@
 # QA / Verification
 
-Automated re-verification of the falsifiable claims across all **70 domains** — is the site live, do the crosswalked Open Data assets actually exist, are the observed-API endpoints reachable. Interactive: [qa.html](https://nyc.apievangelist.com/qa.html).
+Automated re-verification of the falsifiable claims across all **79 domains** — is the site live, do the crosswalked Open Data assets actually exist, are the observed-API endpoints reachable. Interactive: [qa.html](https://nyc.apievangelist.com/qa.html).
 
-**Confidence:** 69 high · 0 medium · 1 low. **Sites:** 67 ok · 2 gated (live but bot/auth-walled) · 1 unreachable.
+**Confidence:** 78 high · 0 medium · 1 low. **Sites:** 78 ok · 1 gated (live but bot/auth-walled) · 0 unreachable.
 
 ## Flagged for review
 
 | Domain | Confidence | Issue |
 |--|--|--|
-| NYC City Planning (DCP) | low | primary site unreachable (404) — https://s-media.nyc.gov |
+| NYC Children's Services (ACS) | low | sampled Open Data asset(s) did not resolve on Socrata: 9hyh-zkx9 |
 
 ## Deep-verified sample (manual)
 

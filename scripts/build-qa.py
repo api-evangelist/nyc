@@ -35,7 +35,8 @@ def klass(code):
 OVERRIDE = {"oti": "https://www.nyc.gov", "mocj": "https://criminaljustice.cityofnewyork.us/",
             "dohmh": "https://www.nyc.gov/site/doh", "dvs": "https://www.nyc.gov/site/veterans",
             "nycem": "https://www.nyc.gov/site/em", "dcwp": "https://www.nyc.gov/site/dca",
-            "pubadvocate": "https://www.pubadvocate.nyc.gov/"}
+            "pubadvocate": "https://www.pubadvocate.nyc.gov/",
+            "acs": "https://www.nyc.gov/site/acs/index.page", "dcp": "https://www.nyc.gov/site/planning/index.page"}
 SKIP_HOSTS = ("api.nyc.gov", "geosearch", "data.cityofnewyork")
 def primary_url(did, fr):
     if did in OVERRIDE: return OVERRIDE[did]
