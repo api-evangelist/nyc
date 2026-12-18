@@ -1,0 +1,22 @@
+# The Month 311 Stopped Sending Encampments to the Police
+
+![skyline line drawing of New York City](blog/images/the-month-311-stopped-sending-encampments-to-the-police.svg)
+
+*By Kin Lane ([API Evangelist](https://apievangelist.com)) · December 18, 2026*
+
+I came back to the New York City work this week after five months away, and the first thing I did was pull the 311 data for the last five months and set it next to the same five months a year earlier. I wanted to see what New Yorkers have been asking their city for. One of the clearest things in the data isn't about what people asked for. It's about who the city sent to answer them.
+
+Through September, 311 complaints about homeless encampments were routed to the NYPD, between 3,300 and 4,200 of them a month. In October, the police received none. That same month the Department of Homeless Services took nearly 4,000, and over 4,300 in November, up from the 800 to 1,700 a month it had been handling. Encampment complaints added up to 23,228 across the period, almost exactly the 22,942 of the year before. New Yorkers didn't report encampments any more or less often. The city changed who answers the call.
+
+That handoff lines up with the September directive from Mayor Mamdani pulling the NYPD out of 311 encampment complaints. Police still respond to 911 calls about crimes and immediate safety threats, but Homeless Services outreach teams now handle the 311 report. It builds on the February policy that put DHS in charge and set a seven-day outreach window before an encampment is cleared. You can argue about the policy, and plenty of people are. What I find interesting is that you can watch it happen, month by month, in a public dataset, without reading a single press release.
+
+This is the thing I keep coming back to with 311. It isn't a complaint box. It's the city's routing table: a list of service types, each one mapped to an agency that is supposed to show up. When the city decides that a person sleeping in a doorway is a social-services question and not a policing question, that decision lands in the routing table first. The routing table is policy, and right now it's buried inside a vendor CRM, reachable only by squinting at the agency column of a 40-million-row dataset.
+
+The same five months showed me the other side of that problem. 311 quietly renamed a bunch of its categories mid-year. HPD's "HEAT/HOT WATER" became "Heat/Hot Water," DEP's "Water System" became "Water Maintenance," and a dozen others shifted case or wording. There was no announcement, no versioning, and no mapping from old to new. Compare the two years naively and you'll see heat complaints collapse and water-maintenance complaints explode, neither of which happened. If you are a reporter, a council staffer, or an agent trying to answer a resident's question, you'd be wrong without knowing it.
+
+New York used to publish this routing table. The city ran Open311, the GeoReport v2 standard, where every service type had a stable code, a definition, and an owning agency, and anyone could read it. That endpoint is gone. In this project I modeled a `ServiceType` and `ServiceRequest` for 311 that bring it back. Not because standards are tidy, but because a public, versioned list of "what you can ask the city for, and who will come" is exactly how a resident would see a change like this one. When encampments moved from NYPD to DHS, that should have been a visible, dated change to a service definition anyone could subscribe to, not something I reconstructed from monthly counts.
+
+This matters even more as the city moves toward agents. If an AI assistant is going to help someone in the Bronx report a problem, it needs to know which agency answers and what happens next, and it needs to know when that changes. Without a published routing table, the assistant is guessing, and so are the rest of us. With one, a policy shift like this becomes something residents, advocates, and critics can all see, measure, and hold the city accountable for. That holds whether you think sending caseworkers instead of cops is the right call or not.
+
+---
+*Part of the [NYC — Digital Modernization](https://nyc.apievangelist.com) project. Numbers from NYC 311 Service Requests (`erm2-nwe9`), July 18–December 17, 2026 vs. 2025, complaint types merged case-insensitively. See the [December refresh](https://nyc.apievangelist.com/docs.html?f=REFRESH-2026-12.md) and the [NYC311 assessment](https://nyc.apievangelist.com/domain.html?d=nyc311).*
