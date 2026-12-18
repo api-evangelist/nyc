@@ -14,8 +14,8 @@ This skill spans **2 agencies** and **2 operations** across the corpus. It resol
 
 ## Agencies
 
-- [NYC Health (DOHMH)](https://nyc.apievangelist.com/domain.html?d=dohmh)
-- [NYC Medical Examiner (OCME)](https://nyc.apievangelist.com/domain.html?d=ocme)
+- [NYC Health (DOHMH)](https://nyc.apievangelist.com/dohmh/)
+- [NYC Medical Examiner (OCME)](https://nyc.apievangelist.com/ocme/)
 
 ---
 *Design-first Agent Skill · [all skills](https://nyc.apievangelist.com/experience/skills/index.json) · [experience.html](https://nyc.apievangelist.com/experience.html)*

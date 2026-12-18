@@ -216,7 +216,7 @@ def domain_pr(db):
     resources = [
         {"uri": f"nyc://{did}", "name": f"{db['short']} — profile",
          "description": f"{db['short']}: {db['operationCount']} operations, {db['toolCount']} tools, verb “{db['verb']}”.",
-         "mimeType": "application/json", "backing": f"domain.html?d={did}"},
+         "mimeType": "application/json", "backing": f"{did}/"},
         {"uri": f"nyc://{did}/openapi", "name": f"{db['short']} OpenAPI",
          "description": "The agency's OpenAPI 3.1 contract (every operation).",
          "mimeType": "application/yaml", "url": db["openapi"]},
@@ -383,10 +383,10 @@ apis_json = {
     ]},
  ] + [
    {"aid": f"nyc:{db['id']}", "name": db["title"], "description": db["summary"],
-    "humanURL": f"{SITE}/domain.html?d={db['id']}", "tags": [db["short"], verb.get(db['id'], "")],
+    "humanURL": f"{SITE}/{db['id']}/", "tags": [db["short"], verb.get(db['id'], "")],
     "properties": ([{"type": "OpenAPI", "url": db["openapi"]}] if db["openapi"] else []) +
                   ([{"type": "MCPServer", "url": db["mcp"]}] if db["mcp"] else []) +
-                  [{"type": "Documentation", "url": f"{SITE}/domain.html?d={db['id']}"}]}
+                  [{"type": "Documentation", "url": f"{SITE}/{db['id']}/"}]}
    for db in domain_blocks],
  "maintainers": [{"FN": "Kin Lane", "email": "info@apievangelist.com"}],
 }
@@ -404,7 +404,7 @@ for s in skills_out:
             "## What it orchestrates\n",
             f"This skill spans **{s['domainCount']} agencies** and **{s['operationCount']} operations** across the corpus. It resolves the right agency for the task, then calls that agency's MCP tools (each backed by a REST operation) to complete it — anchoring any location on the [nyc-commons]({SITE}/commons.html) geography spine.\n",
             "## Agencies\n"]
-    body += [f"- [{x['short']}]({SITE}/domain.html?d={x['id']})" for x in s["domains"]] or ["- (none detected)"]
+    body += [f"- [{x['short']}]({SITE}/{x['id']}/)" for x in s["domains"]] or ["- (none detected)"]
     body += ["\n---", f"*Design-first Agent Skill · [all skills]({SITE}/experience/skills/index.json) · [experience.html]({SITE}/experience.html)*\n"]
     open(f"experience/skills/{s['id']}.md", "w").write("\n".join(body))
     skills_index["skills"].append({"id": s["id"], "name": s["name"], "group": s["group"],

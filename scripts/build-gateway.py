@@ -172,7 +172,7 @@ for d in DOMAINS:
         total_records += len(recs); total_collections += 1
     if not colls:
         continue
-    agency_index = {"agency": short[did], "id": did, "profile": f"{SITE}/domain.html?d={did}",
+    agency_index = {"agency": short[did], "id": did, "profile": f"{SITE}/{did}/",
                     "openapi": f"{RAW}/{glob.glob(f'{did}/openapi/*.y*ml')[0]}" if glob.glob(f"{did}/openapi/*.y*ml") else None,
                     "mcp": f"{RAW}/{glob.glob(f'{did}/mcp/*.json')[0]}" if glob.glob(f"{did}/mcp/*.json") else None,
                     "collections": colls}

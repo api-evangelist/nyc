@@ -14,9 +14,9 @@ This skill spans **3 agencies** and **3 operations** across the corpus. It resol
 
 ## Agencies
 
-- [NYC Standards & Appeals (BSA)](https://nyc.apievangelist.com/domain.html?d=bsa)
-- [NYC Admin Trials & Hearings (OATH)](https://nyc.apievangelist.com/domain.html?d=oath)
-- [NYC Tax Commission](https://nyc.apievangelist.com/domain.html?d=taxcommission)
+- [NYC Standards & Appeals (BSA)](https://nyc.apievangelist.com/bsa/)
+- [NYC Admin Trials & Hearings (OATH)](https://nyc.apievangelist.com/oath/)
+- [NYC Tax Commission](https://nyc.apievangelist.com/taxcommission/)
 
 ---
 *Design-first Agent Skill · [all skills](https://nyc.apievangelist.com/experience/skills/index.json) · [experience.html](https://nyc.apievangelist.com/experience.html)*

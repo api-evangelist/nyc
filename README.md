@@ -28,7 +28,7 @@ All **70 agencies** have been assessed this way, and the design-first artifacts 
 This repo doubles as an explorable, data-driven website (**[nyc.apievangelist.com](https://nyc.apievangelist.com)**, GitHub Pages):
 
 - `index.html` — project overview: thesis, cross-domain stats, the five verb families, the method, and cards for all 70 domains.
-- `domain.html?d=<domain>` — per-domain explorer: interactive fruit index, searchable Open Data index, JSON Schema browser, OpenAPI operations, MCP tools, and rendered docs.
+- `<domain>/` — a static page per domain (built by `scripts/build-domain-pages.py`): interactive fruit index, searchable Open Data index, JSON Schema browser, OpenAPI operations, MCP tools, and rendered docs.
 - `strategy.html` · `references.html` — **the strategic case** for why this work matters, aimed at NYC's [Public Interest Technology (PIT) Crew](https://www.nyc.gov/content/pitcrew/pages/), plus a growing library of references (`data/references.json`).
 - `synthesis.html` — the **cross-domain synthesis**: the five verb families, the thirteen cross-cutting findings, and the aggregate maturity scorecard (the "two flat columns" — no write API, no agent surface).
 - `opportunity.html` · `linkage.html` · `transactions.html` — the assessment layer: priority ranking (demand×gap×feasibility), the cross-domain join-key graph, and the citizen-transaction taxonomy.

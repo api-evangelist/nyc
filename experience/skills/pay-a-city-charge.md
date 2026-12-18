@@ -14,7 +14,7 @@ This skill spans **1 agencies** and **1 operations** across the corpus. It resol
 
 ## Agencies
 
-- [NYC Finance (DOF)](https://nyc.apievangelist.com/domain.html?d=dof)
+- [NYC Finance (DOF)](https://nyc.apievangelist.com/dof/)
 
 ---
 *Design-first Agent Skill · [all skills](https://nyc.apievangelist.com/experience/skills/index.json) · [experience.html](https://nyc.apievangelist.com/experience.html)*

@@ -32,28 +32,28 @@ Each maps to agencies already assessed here, a modeled net-new **write** workflo
 
 ### Childcare (affordability agenda)
 - **Everyday problem:** a parent doesn't know childcare help exists, which program fits, or how to apply across three agencies.
-- **In our data:** [DYCD](https://nyc.apievangelist.com/domain.html?d=dycd) (COMPASS / after-school), [ACS](https://nyc.apievangelist.com/domain.html?d=acs) (child-care vouchers, child welfare), [HRA](https://nyc.apievangelist.com/domain.html?d=hra) (child-care assistance via ACCESS HRA).
+- **In our data:** [DYCD](https://nyc.apievangelist.com/dycd/) (COMPASS / after-school), [ACS](https://nyc.apievangelist.com/acs/) (child-care vouchers, child welfare), [HRA](https://nyc.apievangelist.com/hra/) (child-care assistance via ACCESS HRA).
 - **Idea — "One childcare front door":** an *Apply* skill that takes a family's situation once (income, children, ZIP → `nyc-commons` geography), checks eligibility across DYCD/ACS/HRA, and starts the single best application — collapsing three learning-cost mazes into one conversation.
 
 ### Housing (the flagship "reduce burden to build faster")
 - **Everyday problem (resident):** the affordable-housing lottery is a bewildering per-project application. **(builder):** permitting delay is itself an administrative burden that slows housing supply.
-- **In our data:** [HPD](https://nyc.apievangelist.com/domain.html?d=hpd) (net-new `HousingLotteryApplication`), [NYCHA](https://nyc.apievangelist.com/domain.html?d=nycha), [DOB](https://nyc.apievangelist.com/domain.html?d=dob) (net-new `PermitApplication` fronting the BIS/DOB NOW legacy app layer), [DCP](https://nyc.apievangelist.com/domain.html?d=dcp) (land use).
+- **In our data:** [HPD](https://nyc.apievangelist.com/hpd/) (net-new `HousingLotteryApplication`), [NYCHA](https://nyc.apievangelist.com/nycha/), [DOB](https://nyc.apievangelist.com/dob/) (net-new `PermitApplication` fronting the BIS/DOB NOW legacy app layer), [DCP](https://nyc.apievangelist.com/dcp/) (land use).
 - **Idea — lottery copilot:** an *Apply* skill that carries one Housing Connect profile across every lottery a household is eligible for (compliance cost → near-zero).
 - **Idea — permit status agent:** front DOB's browser-only BIS/DOB NOW with a read API + `check_application_or_case_status` skill so a builder (or their agent) gets status without the portal — the "reduce administrative burden to build housing" the Mayor named.
 
 ### Consumer & worker protection (the first PIT Crew, "Click to Cancel")
 - **Everyday problem:** filing a complaint against a company that traps you in a subscription — exactly [crew #1's DCWP portal](https://donmoynihan.substack.com/p/mamdani-invests-in-tech-capacity).
-- **In our data:** [DCWP](https://nyc.apievangelist.com/domain.html?d=dcwp) is already assessed; the complaint is a modeled net-new write; the **report-a-problem** skill + reference API + MCP already exist.
+- **In our data:** [DCWP](https://nyc.apievangelist.com/dcwp/) is already assessed; the complaint is a modeled net-new write; the **report-a-problem** skill + reference API + MCP already exist.
 - **Idea — fork the DCWP complaint contract** as crew #1's starting point (see the [strategy](https://nyc.apievangelist.com/strategy.html)); the *Report* skill turns "which agency, which form?" into one sentence.
 
 ### 311 & potholes (the "nuts and bolts" the Mayor is spending capital on)
 - **Everyday problem:** reporting a pothole/noise/condition means knowing it's 311, picking the right service type, and re-describing the location.
-- **In our data:** [NYC311](https://nyc.apievangelist.com/domain.html?d=nyc311) (revive **Open311** — the standard NYC pioneered and retired; net-new `ServiceRequest`), [DOT](https://nyc.apievangelist.com/domain.html?d=dot) (street work).
+- **In our data:** [NYC311](https://nyc.apievangelist.com/nyc311/) (revive **Open311** — the standard NYC pioneered and retired; net-new `ServiceRequest`), [DOT](https://nyc.apievangelist.com/dot/) (street work).
 - **Idea — Open311 revival + report skill:** one *Report* skill that classifies the problem, attaches a `nyc-commons` location, and files the service request — the pothole call, minus the maze.
 
 ### Benefits & affordability (SNAP, cash, Medicaid)
 - **Everyday problem:** highest-burden of all — eligibility is opaque, forms are long, and stigma is real.
-- **In our data:** [HRA](https://nyc.apievangelist.com/domain.html?d=hra) (net-new `BenefitsApplication`, today locked in ACCESS HRA).
+- **In our data:** [HRA](https://nyc.apievangelist.com/hra/) (net-new `BenefitsApplication`, today locked in ACCESS HRA).
 - **Idea — benefits screener → application:** an *Apply* skill that screens eligibility conversationally (learning + psychological cost) and starts the application with fields pre-filled from the shared profile (compliance cost).
 
 ## Ten ideas, in one list
@@ -99,15 +99,15 @@ The NY State Comptroller publishes **[Caucus 2025: Important Information for New
 
 | OSC problem | NYC agencies & data in this project | Delivery |
 |---|---|---|
-| Chronic absenteeism, children in poverty | [DOE](https://nyc.apievangelist.com/domain.html?d=schools.nyc.gov) attendance data (swept Excel), [ACS](https://nyc.apievangelist.com/domain.html?d=acs), [DYCD](https://nyc.apievangelist.com/domain.html?d=dycd) | *check-status* + *find-services* skills; an early-warning + connect-to-support agent |
-| Housing insecurity, homelessness, discrimination | [HPD](https://nyc.apievangelist.com/domain.html?d=hpd), [NYCHA](https://nyc.apievangelist.com/domain.html?d=nycha), [DHS](https://nyc.apievangelist.com/domain.html?d=dhs) shelter LL34 (swept), [CCHR](https://nyc.apievangelist.com/domain.html?d=cchr) | *Apply* (lottery/benefits) + *Report* (discrimination) skills |
-| Food insecurity, income support | [HRA](https://nyc.apievangelist.com/domain.html?d=hra) (SNAP/cash) | *Apply* skill: screen → apply, fields pre-filled |
-| Overdose, domestic violence, mental health | [DOHMH](https://nyc.apievangelist.com/domain.html?d=dohmh), [HHC](https://nyc.apievangelist.com/domain.html?d=hhc) | *find-services-near-me* + `nyc://place` resources |
-| Traffic fatalities (Vision Zero) | [DOT](https://nyc.apievangelist.com/domain.html?d=dot), [NYPD](https://nyc.apievangelist.com/domain.html?d=nypd) collision data (swept Excel) | *Report* + a dangerous-corridor lookup |
-| Hate crime | [NYPD](https://nyc.apievangelist.com/domain.html?d=nypd), [CCHR](https://nyc.apievangelist.com/domain.html?d=cchr) | *Report* skill with routing |
-| Elder care, older adults | [DFTA](https://nyc.apievangelist.com/domain.html?d=dfta) senior-center LL140 (swept), HRA | *find-services* / *Apply* for older adults |
-| MWBE, doing business, nonprofits | [SBS](https://nyc.apievangelist.com/domain.html?d=sbs), [EDC](https://nyc.apievangelist.com/domain.html?d=edc), [Comptroller](https://nyc.apievangelist.com/domain.html?d=comptroller.nyc.gov) | *Register* + an OCDS-standard procurement copilot |
-| Broadband access | [OTI](https://nyc.apievangelist.com/domain.html?d=oti) | a broadband/affordability *look-up* by `nyc-commons` geography |
+| Chronic absenteeism, children in poverty | [DOE](https://nyc.apievangelist.com/schools.nyc.gov/) attendance data (swept Excel), [ACS](https://nyc.apievangelist.com/acs/), [DYCD](https://nyc.apievangelist.com/dycd/) | *check-status* + *find-services* skills; an early-warning + connect-to-support agent |
+| Housing insecurity, homelessness, discrimination | [HPD](https://nyc.apievangelist.com/hpd/), [NYCHA](https://nyc.apievangelist.com/nycha/), [DHS](https://nyc.apievangelist.com/dhs/) shelter LL34 (swept), [CCHR](https://nyc.apievangelist.com/cchr/) | *Apply* (lottery/benefits) + *Report* (discrimination) skills |
+| Food insecurity, income support | [HRA](https://nyc.apievangelist.com/hra/) (SNAP/cash) | *Apply* skill: screen → apply, fields pre-filled |
+| Overdose, domestic violence, mental health | [DOHMH](https://nyc.apievangelist.com/dohmh/), [HHC](https://nyc.apievangelist.com/hhc/) | *find-services-near-me* + `nyc://place` resources |
+| Traffic fatalities (Vision Zero) | [DOT](https://nyc.apievangelist.com/dot/), [NYPD](https://nyc.apievangelist.com/nypd/) collision data (swept Excel) | *Report* + a dangerous-corridor lookup |
+| Hate crime | [NYPD](https://nyc.apievangelist.com/nypd/), [CCHR](https://nyc.apievangelist.com/cchr/) | *Report* skill with routing |
+| Elder care, older adults | [DFTA](https://nyc.apievangelist.com/dfta/) senior-center LL140 (swept), HRA | *find-services* / *Apply* for older adults |
+| MWBE, doing business, nonprofits | [SBS](https://nyc.apievangelist.com/sbs/), [EDC](https://nyc.apievangelist.com/edc/), [Comptroller](https://nyc.apievangelist.com/comptroller.nyc.gov/) | *Register* + an OCDS-standard procurement copilot |
+| Broadband access | [OTI](https://nyc.apievangelist.com/oti/) | a broadband/affordability *look-up* by `nyc-commons` geography |
 
 ### More ideas, from the reports
 

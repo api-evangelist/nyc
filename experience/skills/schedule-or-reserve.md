@@ -14,14 +14,14 @@ This skill spans **8 agencies** and **9 operations** across the corpus. It resol
 
 ## Agencies
 
-- [Brooklyn Public Library (BPL)](https://nyc.apievangelist.com/domain.html?d=bklynlibrary)
-- [NYC Correction (DOC)](https://nyc.apievangelist.com/domain.html?d=doc)
-- [NYC Sanitation (DSNY)](https://nyc.apievangelist.com/domain.html?d=dsny)
-- [NYC Health + Hospitals](https://nyc.apievangelist.com/domain.html?d=hhc)
-- [NYC Social Services (HRA)](https://nyc.apievangelist.com/domain.html?d=hra)
-- [NYC Opportunity (Economic Opportunity)](https://nyc.apievangelist.com/domain.html?d=nycopportunity)
-- [New York Public Library (NYPL)](https://nyc.apievangelist.com/domain.html?d=nypl)
-- [Queens Public Library (QPL)](https://nyc.apievangelist.com/domain.html?d=queenslibrary)
+- [Brooklyn Public Library (BPL)](https://nyc.apievangelist.com/bklynlibrary/)
+- [NYC Correction (DOC)](https://nyc.apievangelist.com/doc/)
+- [NYC Sanitation (DSNY)](https://nyc.apievangelist.com/dsny/)
+- [NYC Health + Hospitals](https://nyc.apievangelist.com/hhc/)
+- [NYC Social Services (HRA)](https://nyc.apievangelist.com/hra/)
+- [NYC Opportunity (Economic Opportunity)](https://nyc.apievangelist.com/nycopportunity/)
+- [New York Public Library (NYPL)](https://nyc.apievangelist.com/nypl/)
+- [Queens Public Library (QPL)](https://nyc.apievangelist.com/queenslibrary/)
 
 ---
 *Design-first Agent Skill · [all skills](https://nyc.apievangelist.com/experience/skills/index.json) · [experience.html](https://nyc.apievangelist.com/experience.html)*

@@ -14,12 +14,12 @@ This skill spans **6 agencies** and **6 operations** across the corpus. It resol
 
 ## Agencies
 
-- [NYC Business Integrity Commission (BIC)](https://nyc.apievangelist.com/domain.html?d=bic)
-- [NYC Council](https://nyc.apievangelist.com/domain.html?d=council.nyc.gov)
-- [NYC Citywide Admin Services (DCAS)](https://nyc.apievangelist.com/domain.html?d=dcas)
-- [NYC Economic Development (EDC)](https://nyc.apievangelist.com/domain.html?d=edc)
-- [NYC Technology & Innovation (OTI)](https://nyc.apievangelist.com/domain.html?d=oti)
-- [NYC Board of Elections](https://nyc.apievangelist.com/domain.html?d=vote.nyc)
+- [NYC Business Integrity Commission (BIC)](https://nyc.apievangelist.com/bic/)
+- [NYC Council](https://nyc.apievangelist.com/council.nyc.gov/)
+- [NYC Citywide Admin Services (DCAS)](https://nyc.apievangelist.com/dcas/)
+- [NYC Economic Development (EDC)](https://nyc.apievangelist.com/edc/)
+- [NYC Technology & Innovation (OTI)](https://nyc.apievangelist.com/oti/)
+- [NYC Board of Elections](https://nyc.apievangelist.com/vote.nyc/)
 
 ---
 *Design-first Agent Skill · [all skills](https://nyc.apievangelist.com/experience/skills/index.json) · [experience.html](https://nyc.apievangelist.com/experience.html)*
