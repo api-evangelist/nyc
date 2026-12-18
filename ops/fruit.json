@@ -1,0 +1,254 @@
+{
+  "domain": "ops",
+  "agency": "New York City Mayor's Office of Operations (OPS)",
+  "assessment_date": "2026-12-18",
+  "method": "Outside-in crawl (browser UA — nyc.gov returns Akamai 403 to non-browser agents; robots.txt disallows only /html/misc/). Fingerprinted three surfaces: the informational site nyc.gov/site/operations (Akamai + nginx + NYC.gov shared platform + AWS ALB + Java JSESSIONID + Dynatrace + Webtrends), the Dynamic MMR dmmr.nyc.gov (Gatsby 4.25.9 static site on Amazon S3 behind CloudFront, Strapi CMS data baked into page-data JSON, Google Tag Manager, Mapbox + ArcGIS), and the NYC Customer Service Survey on a002-irm.nyc.gov (Microsoft-IIS/10.0 + ASP.NET 4.0 EventRegistration form). Read the MMR, Reports, Programs, Other Resources and Capital Projects Dashboard pages. Verified the Open Data agency label 'Mayor's Office of Operations (OPS)' via the Socrata Discovery API (43 assets, with columns) and ran SODA aggregate queries on rbed-zzin and xrwg-eczf for counts.",
+  "related_domains": [
+    "dmmr.nyc.gov",
+    "a002-irm.nyc.gov",
+    "data.cityofnewyork.us",
+    "app.powerbigov.us",
+    "capitalprojects.nycplanningdigital.com",
+    "nyc.gov/site/311reporting",
+    "nyc.gov/site/911reporting"
+  ],
+  "headline_findings": [
+    "OPS is the City measuring itself, and the measurement is genuinely open: 'Mayor's Management Report - Agency Performance Indicators' (rbed-zzin) holds 836,746 rows, 6,426 distinct indicator ids and 56 agency codes spanning FY2016-FY2027 (SODA counts, 2026-12-18). 43 OPS-labeled Open Data assets in all.",
+    "That one dataset is the cross-agency spine of this whole project: 46 of its 56 agency codes resolve to an agency already assessed here (NYPD 137,196 rows, DSNY 93,289, DOE 63,757, FDNY 60,606 …). The other 10 are initiatives (Vision Zero, Block by Block, Housing Blueprint …) plus Probation. An OPS API is the measurement layer every other agency API could link to.",
+    "But the report itself ships as PDFs — the MMR page links 230 distinct PDFs under /assets/operations/downloads/pdf/mmr/ — and the interactive Dynamic MMR (dmmr.nyc.gov) is a Gatsby static site with its Strapi data baked into page-data JSON: browsable, not an API.",
+    "Half the corpus is frozen: 20 of 43 assets are 'Historical data', including one-off per-edition 'Agency Services and Goals' tables (FY2017-FY2021) that were never continued — so goals are only recoverable from rbed-zzin's text columns.",
+    "Net-new write: CustomerServiceFeedback. OPS leads the City's customer-service programs (CORE inspections, Business Owner Bill of Rights, Customer Service Awards), but resident feedback goes into the 'NYC Customer Service Survey' — an ASP.NET event-registration form on a002-irm.nyc.gov offered in 14 languages — with no Open Data twin and no API, so it can't sit beside the agency's indicators or CORE score."
+  ],
+  "apis_observed": [
+    {
+      "endpoint": "data.cityofnewyork.us (SODA)",
+      "type": "open data API",
+      "owner": "NYC (Socrata/Tyler)",
+      "public": true,
+      "note": "43 OPS assets; rbed-zzin (MMR indicators) is the flagship, plus MMR resources/budget, Capital Projects Dashboard, CORE, 911 End-to-End, Public Restrooms, Temporary Housing Assistance Usage."
+    },
+    {
+      "endpoint": "dmmr.nyc.gov",
+      "type": "static site (Gatsby + Strapi page-data JSON)",
+      "owner": "OPS (Amazon S3 + CloudFront)",
+      "public": "public UI, no documented API",
+      "note": "Dynamic MMR. /page-data/*.json files are fetchable but are build artifacts, not a contract. Sitemap lists 2,421 /city-services/ and 124 /initiatives/ URLs."
+    },
+    {
+      "endpoint": "a002-irm.nyc.gov EventRegistration RegForm.aspx",
+      "type": "web form",
+      "owner": "NYC (shared event-registration app)",
+      "public": "html form, no API",
+      "note": "Hosts the NYC Customer Service Survey; Microsoft-IIS/10.0, ASP.NET 4.0.30319; 14 language options."
+    },
+    {
+      "endpoint": "app.powerbigov.us",
+      "type": "embedded BI report",
+      "owner": "Microsoft Power BI (Government)",
+      "public": "public view",
+      "note": "Linked from the Capital Projects Dashboard page; the same data is on Open Data (fb86-vt7u etc.)."
+    },
+    {
+      "endpoint": "www.nyc.gov/site/operations",
+      "type": "informational site",
+      "owner": "NYC.gov shared platform",
+      "public": "html",
+      "note": "Content + PDF downloads; no content API."
+    }
+  ],
+  "fruit": [
+    {
+      "name": "MMR Agency Performance Indicators",
+      "type": "data table",
+      "entity": "PerformanceIndicator",
+      "url": "https://data.cityofnewyork.us/d/rbed-zzin",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "rbed-zzin (28c)"
+      ],
+      "notes": "836,746 rows; 6,426 indicator ids; 56 agency codes; FY2016-2027. Feeds MMR, PMMR and DMMR. The cross-agency join: 46 codes map to project folders.",
+      "count": "836,746 rows"
+    },
+    {
+      "name": "Mayor's Management Report (PDF, per-agency chapters)",
+      "type": "report (PDF)",
+      "entity": "PerformanceIndicator",
+      "url": "https://www.nyc.gov/site/operations/reports/mmr.page",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [
+        "rbed-zzin"
+      ],
+      "notes": "Fiscal 2026 MMR by chapter (~50 agencies/initiatives), indicator-definition PDFs and additional tables (paid absence, fleets, procurement, internal controls, rulemaking) — PDFs only for the narrative and additional tables."
+    },
+    {
+      "name": "Dynamic MMR",
+      "type": "interactive site",
+      "entity": "PerformanceIndicator",
+      "url": "https://dmmr.nyc.gov/",
+      "machine_readable": "partial (static page-data JSON)",
+      "verified": true,
+      "opendata_match": [
+        "rbed-zzin"
+      ],
+      "notes": "Gatsby/Strapi site: agencies, city services, initiatives, compare-indicators, compare-map-indicators. Browsable, not an API."
+    },
+    {
+      "name": "MMR Services and Goals",
+      "type": "data table",
+      "entity": "AgencyServiceGoal",
+      "url": "https://data.cityofnewyork.us/d/qe6k-pu9t",
+      "machine_readable": "Open Data (historical only)",
+      "verified": true,
+      "opendata_match": [
+        "xk6g-r83g",
+        "v6g5-uh5z",
+        "qe6k-pu9t",
+        "88m5-5vz3",
+        "jzdn-258f",
+        "pdk7-puui",
+        "2rh9-5vsi",
+        "5ri2-49bt"
+      ],
+      "notes": "Per-edition snapshots FY2017-FY2021 only; no current dataset.",
+      "opendata_gap": true
+    },
+    {
+      "name": "MMR Agency Resources & Spending and Budget",
+      "type": "data table",
+      "entity": "AgencyResource",
+      "url": "https://data.cityofnewyork.us/d/4qmi-txnk",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "4qmi-txnk",
+        "nvzu-6t9y",
+        "2jrp-puwz",
+        "w4ne-9ea9"
+      ],
+      "notes": "Annual; MMR and Preliminary MMR editions."
+    },
+    {
+      "name": "Capital Projects Dashboard",
+      "type": "data table + Power BI",
+      "entity": "CapitalProject",
+      "url": "https://www.nyc.gov/site/operations/reports/capital-projects-dashboard.page",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "fb86-vt7u (27c)",
+        "gyhf-rsr3",
+        "qj5n-h5qp",
+        "95tx-snak",
+        "n7gv-k5yt"
+      ],
+      "notes": "Budget, spend and schedule per FMS ID; managing/sponsor agency join to other folders."
+    },
+    {
+      "name": "CORE walk-in center inspections",
+      "type": "data table",
+      "entity": "FacilityInspection",
+      "url": "https://data.cityofnewyork.us/d/xrwg-eczf",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "xrwg-eczf (19c)"
+      ],
+      "notes": "3,082 rows, 351 facilities, latest year 2025; BBL/BIN-keyed."
+    },
+    {
+      "name": "NYC Customer Service Survey (feedback)",
+      "type": "form (write)",
+      "entity": "CustomerServiceFeedback",
+      "url": "https://a002-irm.nyc.gov/EventRegistration/RegForm.aspx?eventGuid=e3cf6efe-4b56-475f-b27a-3150d61ecf0a",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "notes": "ASP.NET event-registration form in 14 languages; no open twin, no API. The net-new WRITE.",
+      "opendata_gap": true
+    },
+    {
+      "name": "Scorecard street & sidewalk cleanliness",
+      "type": "data table",
+      "entity": "PerformanceIndicator",
+      "url": "https://data.cityofnewyork.us/d/rqhp-hivt",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "rqhp-hivt"
+      ],
+      "notes": "Monthly district ratings; links to dsny. Open Data last updated 2023-10-26 though the program continues.",
+      "source": "opendata-sweep"
+    },
+    {
+      "name": "911 End-to-End response times",
+      "type": "data table",
+      "entity": "PerformanceIndicator",
+      "url": "https://data.cityofnewyork.us/d/t7p9-n9dy",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "t7p9-n9dy",
+        "gpny-cuvw"
+      ],
+      "notes": "Most-viewed OPS asset (34,843 views); weekly segments for NYPD/FDNY/EMS — links to nypd, fdny.",
+      "source": "opendata-sweep"
+    },
+    {
+      "name": "Public Restrooms",
+      "type": "data table + map",
+      "entity": "PerformanceIndicator",
+      "url": "https://data.cityofnewyork.us/d/i7jb-7jku",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "i7jb-7jku",
+        "vzrx-zg6z"
+      ],
+      "notes": "Local Law 58 of 2025 bathroom strategy baseline. Not a performance object strictly; included as an OPS-published place dataset (no dedicated schema).",
+      "source": "opendata-sweep"
+    },
+    {
+      "name": "Temporary Housing Assistance Usage (LL79/136)",
+      "type": "data table",
+      "entity": "PerformanceIndicator",
+      "url": "https://data.cityofnewyork.us/d/jiwc-ncpi",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "jiwc-ncpi",
+        "bdft-9t6c"
+      ],
+      "notes": "Monthly multi-agency shelter census reporting; links to dhs, hra, hpd.",
+      "source": "opendata-sweep"
+    }
+  ],
+  "meta": {
+    "short": "NYC Mayor's Office of Operations (OPS)",
+    "verb": "measure",
+    "platform": "Three surfaces: the informational site on the NYC.gov shared platform (Akamai + nginx + AWS ALB + Dynatrace + Webtrends) serving the MMR as PDFs; the Dynamic MMR dmmr.nyc.gov (Gatsby static site on S3/CloudFront over a Strapi CMS, Mapbox + ArcGIS); and the NYC Customer Service Survey on an ASP.NET/IIS event-registration app (a002-irm.nyc.gov). Data on Socrata (43 assets); capital dashboard also in Power BI Government.",
+    "netnew": "CustomerServiceFeedback — a resident or business owner leaves structured feedback about an agency interaction or walk-in center, keyed to the MMR agency code and CORE facility. Today an ASP.NET event-registration form with no open twin.",
+    "accent": "#1f6fd1",
+    "tagline": "The City measuring itself — an 836,746-row performance-indicator corpus that links to 46 other agencies in this project, shipped as PDFs, a static site and Socrata tables rather than an API.",
+    "headline": "OPS publishes the Mayor's Management Report as one huge open indicator dataset covering 56 agency codes — the natural measurement layer for every other agency API — yet delivers it as PDFs and a Gatsby static site, leaves half its corpus frozen as historical snapshots, and collects resident feedback through a repurposed event-registration form."
+  },
+  "scorecard": {
+    "platform": 2,
+    "siteApi": 1,
+    "openData": 3,
+    "coreData": 2,
+    "writeApi": 0,
+    "agent": 0,
+    "ownership": 2
+  },
+  "scorecard_notes": {
+    "platform": "A modern static DMMR (Gatsby/S3/CloudFront/Strapi) beyond the shared nyc.gov site, but the canonical report is PDFs and the survey runs on a legacy ASP.NET form.",
+    "siteApi": "No documented API; DMMR's Gatsby page-data JSON is machine-readable by accident (build artifacts), so 1 not 0.",
+    "openData": "43 OPS assets; flagship rbed-zzin is huge, cross-agency and recently updated (2026-11-16). Strong despite 20 historical-only assets.",
+    "coreData": "PerformanceIndicator is fully open; goals only as historical snapshots, MMR narrative and additional tables PDF-only, feedback absent.",
+    "writeApi": "None — the Customer Service Survey is an HTML form.",
+    "agent": "No MCP or structured intake.",
+    "ownership": "OPS owns the MMR data and DMMR; but the survey rides a shared city event-registration app and the capital dashboard is a Power BI embed."
+  }
+}

@@ -1,0 +1,392 @@
+{
+  "x-artifact": {
+    "kind": "mcp-server-definition",
+    "designFirst": true,
+    "deployed": false,
+    "note": "Design-first artifact only \u2014 describes the MCP tool surface, not a running server. Tool schemas $ref the same object schemas as the OpenAPI; each tool maps to an OpenAPI operationId. Curates MOCEJ's building-energy, emissions, projection, flood-vulnerability and resources data, and adds submit_ej_plan_comment \u2014 the net-new citizen write. LL97 filing is DOB's and intentionally not modeled here.",
+    "openapi": "../openapi/mocej.yaml",
+    "schemas": "../schemas/"
+  },
+  "server": {
+    "name": "io.nyc.mocej",
+    "title": "NYC Mayor's Office of Climate and Environmental Justice (MOCEJ)",
+    "version": "0.1.0",
+    "description": "Agent-native access to MOCEJ: LL84 building benchmarks by BBL, citywide and municipal GHG inventories, climate projections, the Flood Vulnerability Index, and the reports library \u2014 plus the net-new ability to comment on the City's draft Environmental Justice Plan.",
+    "instructions": "Use find_building_benchmarks / get_building_benchmark for LL84 data (note custodian: 2022 is MOCEJ's, 2023+ is DOB's). For Local Law 97 compliance or filing, direct the user to DOB (nyc.beam-portal.org) and the dob domain \u2014 not this server. find_emissions_inventory, find_climate_projections, find_flood_vulnerability / get_flood_vulnerability cover climate data; many MOCEJ datasets are over a year stale, so report the data date. find_climate_resources / get_climate_resource search reports. submit_ej_plan_comment is a citizen write \u2014 confirm text and anonymity before submitting."
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    },
+    "resources": {
+      "listChanged": false,
+      "subscribe": false
+    }
+  },
+  "tools": [
+    {
+      "name": "find_building_benchmarks",
+      "title": "Find Building Benchmarks",
+      "description": "Search LL84 energy & water benchmarking by borough, BBL, year, property type. Read-only; LL84 2023+ is DOB-published and LL97 filing is DOB's BEAM portal.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "bbl": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "propertyType": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/building-benchmark.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listBuildingBenchmarks",
+      "x-auth": "none",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "get_building_benchmark",
+      "title": "Get Building Benchmark",
+      "description": "Get all reported benchmarking years for one tax lot (BBL).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bbl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bbl"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/building-benchmark.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getBuildingBenchmark",
+      "x-auth": "none",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "find_emissions_inventory",
+      "title": "Find Emissions Inventory",
+      "description": "Query citywide or municipal GHG inventory rows by year and sector.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "Citywide",
+              "Municipal"
+            ]
+          },
+          "year": {
+            "type": "integer"
+          },
+          "sector": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/emissions-inventory-entry.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listEmissionsInventory",
+      "x-auth": "none",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_climate_projections",
+      "title": "Find Climate Projections",
+      "description": "List projected heat, precipitation, extreme-event and sea-level indicators by period.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string"
+          },
+          "indicator": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/climate-projection.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listClimateProjections",
+      "x-auth": "none",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_flood_vulnerability",
+      "title": "Find Flood Vulnerability",
+      "description": "List Flood Vulnerability Index scores by census tract.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/flood-vulnerability.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listFloodVulnerability",
+      "x-auth": "none",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_flood_vulnerability",
+      "title": "Get Flood Vulnerability",
+      "description": "Get the Flood Vulnerability Index for one census tract (GEOID).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "geoid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "geoid"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/flood-vulnerability.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getFloodVulnerability",
+      "x-auth": "none",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_climate_resources",
+      "title": "Find Climate Resources",
+      "description": "Search MOCEJ reports, publications and initiatives by topic, kind, or keyword.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/climate-resource.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listClimateResources",
+      "x-auth": "none",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_climate_resource",
+      "title": "Get Climate Resource",
+      "description": "Get one MOCEJ report, publication, initiative or page.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/climate-resource.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getClimateResource",
+      "x-auth": "none",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "submit_ej_plan_comment",
+      "title": "Submit EJ Plan Comment",
+      "description": "Submit a public comment on EJNYC All In, the City's draft Environmental Justice Plan (review 2027-01-04 to 2027-03-19). NET-NEW \u2014 today Google Forms and hearings. Mutates state: confirm the comment text, any commitment referenced, and whether the user wants to be anonymous before submitting.",
+      "inputSchema": {
+        "$ref": "../schemas/ej-plan-comment.json"
+      },
+      "outputSchema": {
+        "$ref": "../schemas/ej-plan-comment.json"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "submitEJPlanComment",
+      "x-auth": "optional",
+      "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+    }
+  ],
+  "x-agent-skills": {
+    "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+    "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+  },
+  "prompts": [
+    {
+      "name": "explore_mocej",
+      "domain": "mocej",
+      "description": "Search and read NYC Climate & Environmental Justice (MOCEJ) records \u2014 Buildings, Emissions, Climate Risk, Resources.",
+      "uses": [
+        "find_building_benchmarks",
+        "get_building_benchmark",
+        "find_emissions_inventory",
+        "find_climate_projections"
+      ]
+    },
+    {
+      "name": "apply_for_mocej",
+      "domain": "mocej",
+      "description": "EJPlanComment \u2014 a New Yorker submits a comment on EJNYC All In, the City's draft Environmental Justice Plan, during its 2027-01-04 to 2027-03-19 public review. Today: in-person hearings and Google Forms. (LL97 emissions-",
+      "uses": [
+        "submit_ej_plan_comment"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "uri": "nyc://mocej",
+      "name": "NYC Climate & Environmental Justice (MOCEJ) \u2014 profile",
+      "description": "NYC Climate & Environmental Justice (MOCEJ): 10 operations, 9 tools, verb \u201ccurate\u201d.",
+      "mimeType": "application/json",
+      "backing": "domain.html?d=mocej"
+    },
+    {
+      "uri": "nyc://mocej/openapi",
+      "name": "NYC Climate & Environmental Justice (MOCEJ) OpenAPI",
+      "description": "The agency's OpenAPI 3.1 contract (every operation).",
+      "mimeType": "application/yaml",
+      "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/mocej/openapi/mocej.yaml"
+    },
+    {
+      "uri": "nyc://mocej/buildings/{id}",
+      "name": "Buildings record (templated)",
+      "description": "A single NYC Climate & Environmental Justice (MOCEJ) Buildings record by id.",
+      "mimeType": "application/json",
+      "template": true
+    }
+  ]
+}

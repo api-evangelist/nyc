@@ -1,0 +1,459 @@
+openapi: 3.1.0
+info:
+  title: NYC OMB Budget API (proposed)
+  version: 0.1.0
+  summary: One owned, resource-oriented API for the NYC Mayor's Office of Management and Budget — structuring the
+    City's budget releases, expense/revenue/capital lines and four-year financial plan as queryable resources, and
+    adding the net-new community board budget request write.
+  description: 'Proposed API-first surface for the NYC Mayor''s Office of Management and Budget (OMB), from the
+    NYC Modernization low-hanging-fruit assessment of nyc.gov/content/omb (2026-12-18).
+
+
+    OMB already publishes a great deal: 79 NYC Open Data datasets (Expense Budget mwzb-yiwb, Capital Budget 46m8-77gv,
+    Revenue Budget & Financial Plan ugzk-a6x4, Expense Financial Plan - Qtr1 sqmu-2ixd, Register of Community Board
+    Budget Requests vn4m-mk4t, monthly Financial Plan Statements, Climate Budgeting) and a publications site served
+    through the undocumented NYC.gov Content API (apps.nyc.gov/content-api/v1/content/omb/...). But the budget is
+    publication-shaped: each release is a page of PDF volumes plus XLSX files, and the Open Data tables are wide,
+    manually loaded, release-stamped snapshots (0 of 79 automated). This contract structures that into resources
+    keyed on fiscal year, budget condition, agency and unit of appropriation, and adds submitCommunityBoardBudgetRequest
+    — the one write the budget process implies but no API offers. Spending actuals and contracts belong to the Comptroller
+    (Checkbook NYC); independent re-analysis to IBO.
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`, `../crosswalk.md`,
+    `../tech-stack.md`, `../apis-observed.md`.'
+  contact:
+    name: API Evangelist — NYC Modernization
+    url: https://github.com/api-evangelist/nyc
+servers:
+- url: https://api.omb.nyc.gov/v1
+  description: Proposed production host (illustrative)
+tags:
+- name: Publications
+  description: Budget releases and their documents.
+- name: Expense Budget
+  description: Operating budget lines.
+- name: Financial Plan
+  description: Four-year expense plan by release.
+- name: Revenue
+  description: Revenue budget, forecast and actuals.
+- name: Capital
+  description: Capital budget, commitment plan, ten-year strategy.
+- name: Community Board Requests
+  description: Register of community board budget requests (read) + net-new submission (write).
+paths:
+  /publications:
+    get:
+      operationId: listBudgetPublications
+      summary: List OMB budget publications
+      description: 'Every budget release (Preliminary, Executive, Adopted, November Plan, Capital Commitment Plan,
+        FPS, tax methodology) with its PDF volumes, XLSX/CSV files and the Open Data tables loaded for it. Today:
+        Content API pages per fiscal year (publications, fiscal-year-2026 … fiscal-year-2015, fiscal-year-archives).'
+      tags:
+      - Publications
+      parameters:
+      - &id001
+        $ref: '#/components/parameters/fiscalYear'
+      - name: type
+        in: query
+        schema:
+          type: string
+      - &id002
+        $ref: '#/components/parameters/page'
+      - &id003
+        $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/budget-publication.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /publications/{slug}:
+    get:
+      operationId: getBudgetPublication
+      summary: Get a budget publication
+      tags:
+      - Publications
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The resource.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/budget-publication.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /expense-budget:
+    get:
+      operationId: listExpenseBudgetLines
+      summary: Query the expense budget
+      description: Expense budget by agency / unit of appropriation / object code across Adopted, Financial Plan
+        and Current Modified conditions (mwzb-yiwb).
+      tags:
+      - Expense Budget
+      parameters:
+      - *id001
+      - &id004
+        $ref: '#/components/parameters/agency'
+      - name: unitOfAppropriation
+        in: query
+        schema:
+          type: string
+      - name: ps
+        in: query
+        schema:
+          type: string
+          enum:
+          - PS
+          - OTPS
+      - *id002
+      - *id003
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/expense-budget-line.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /financial-plan:
+    get:
+      operationId: listFinancialPlanLines
+      summary: Query the four-year expense financial plan
+      description: Agency four-year plan lines for a given release (sqmu-2ixd, x5tk-fa54, e4p3-6ecr, e64w-ctmw).
+        Answers 'what does the November Plan project for agency X through FY 2030?'.
+      tags:
+      - Financial Plan
+      parameters:
+      - &id005
+        $ref: '#/components/parameters/condition'
+      - *id001
+      - *id004
+      - *id002
+      - *id003
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/financial-plan-line.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /revenue:
+    get:
+      operationId: listRevenueBudgetLines
+      summary: Query the revenue budget, forecast and actuals
+      description: Revenue by source for a release, plus actual collections (ugzk-a6x4, vf4p-p8ui, qbvv-9nzz, j3uq-sh95).
+      tags:
+      - Revenue
+      parameters:
+      - *id005
+      - *id001
+      - name: source
+        in: query
+        schema:
+          type: string
+      - *id002
+      - *id003
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/revenue-budget-line.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /capital:
+    get:
+      operationId: listCapitalBudgetLines
+      summary: Query the capital budget and commitment plan
+      description: Capital appropriations and planned commitments by agency/project (46m8-77gv, 2cmn-uidm, 4utb-pisg,
+        b37a-3faw).
+      tags:
+      - Capital
+      parameters:
+      - *id001
+      - *id004
+      - name: planType
+        in: query
+        schema:
+          type: string
+          enum:
+          - Capital Budget
+          - Capital Commitment Plan
+          - Ten-Year Capital Strategy
+      - *id002
+      - *id003
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/capital-budget-line.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /community-board-budget-requests:
+    get:
+      operationId: listCommunityBoardBudgetRequests
+      summary: List community board budget requests
+      description: The Register of Community Board Budget Requests (vn4m-mk4t) with agency responses — by borough,
+        board, agency, BBL.
+      tags:
+      - Community Board Requests
+      parameters:
+      - $ref: '#/components/parameters/borough'
+      - name: communityBoard
+        in: query
+        schema:
+          type: string
+      - name: responsibleAgency
+        in: query
+        schema:
+          type: string
+      - name: bbl
+        in: query
+        schema:
+          type: string
+      - *id002
+      - *id003
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/community-board-budget-request.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      operationId: submitCommunityBoardBudgetRequest
+      summary: Submit a community board budget request (net-new)
+      description: NET-NEW write. A community board submits a capital or expense budget request for the upcoming
+        budget cycle, routed to the responsible agency, which responds through the same resource. Today OMB publishes
+        only the resulting register (vn4m-mk4t); there is no OMB API for submission, tracking or response. B2G —
+        requires an authenticated community board user.
+      tags:
+      - Community Board Requests
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/community-board-budget-request.json
+      responses:
+        '201':
+          description: Request accepted; tracking code assigned.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/community-board-budget-request.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Authentication required.
+  /community-board-budget-requests/{trackingCode}:
+    get:
+      operationId: getCommunityBoardBudgetRequest
+      summary: Get a community board budget request and its agency response
+      tags:
+      - Community Board Requests
+      parameters:
+      - name: trackingCode
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The resource.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/community-board-budget-request.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/community-board-budget-requests:
+    get:
+      operationId: listMyCommunityBoardBudgetRequests
+      summary: List requests submitted by my community board
+      tags:
+      - Community Board Requests
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id002
+      - *id003
+      responses:
+        '200':
+          description: My board's requests.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: ../schemas/community-board-budget-request.json
+        '401':
+          description: Authentication required.
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    BudgetPublication:
+      $ref: ../schemas/budget-publication.json
+    ExpenseBudgetLine:
+      $ref: ../schemas/expense-budget-line.json
+    FinancialPlanLine:
+      $ref: ../schemas/financial-plan-line.json
+    RevenueBudgetLine:
+      $ref: ../schemas/revenue-budget-line.json
+    CapitalBudgetLine:
+      $ref: ../schemas/capital-budget-line.json
+    CommunityBoardBudgetRequest:
+      $ref: ../schemas/community-board-budget-request.json
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            perPage:
+              type: integer
+            total:
+              type: integer
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+      - error
+  parameters:
+    borough:
+      name: borough
+      in: query
+      schema:
+        type: string
+        enum:
+        - Manhattan
+        - Bronx
+        - Brooklyn
+        - Queens
+        - Staten Island
+    fiscalYear:
+      name: fiscalYear
+      in: query
+      description: NYC fiscal year (July–June), e.g. 2027.
+      schema:
+        type: integer
+    agency:
+      name: agency
+      in: query
+      description: Budget agency number or name.
+      schema:
+        type: string
+    condition:
+      name: condition
+      in: query
+      schema:
+        type: string
+        enum:
+        - Preliminary
+        - Executive
+        - Adopted
+        - November Plan
+        - Current Modified
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    perPage:
+      name: perPage
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/dop/schemas/_common.json",
+  "title": "DOP — Shared Definitions",
+  "description": "Reusable definitions shared across NYC Department of Probation (DOP) object schemas. Reconciles fields common to DOP's 18 Open Data datasets (data.cityofnewyork.us), nyc.gov/site/probation and nyc.gov/site/neon. DOP's open data is AGGREGATE ONLY (counts and rates by month/year and borough); no schema here models an individual probation client. Geography and address definitions are $ref'd from nyc-commons.",
+  "x-nyc-commons": {
+    "role": "consumer",
+    "source": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/nyc-commons.json",
+    "version": "0.1.0",
+    "note": "Borough, geography spine, address, coordinates and contact point $ref'd from nyc-commons."
+  },
+  "$defs": {
+    "Borough": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Borough"
+    },
+    "Geography": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/GeographySpine",
+      "$comment": "tfbb-gszk and jign-uhe6 carry BBL, BIN, Borough, Community Board, Council District, Census Tract, NTA, Postcode, Latitude, Longitude."
+    },
+    "Coordinates": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Coordinates"
+    },
+    "Address": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/address.json#/$defs/Address"
+    },
+    "ContactPoint": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/party.json#/$defs/ContactPoint"
+    },
+    "ReportingRegion": {
+      "type": "string",
+      "description": "Region dimension on DOP monthly datasets (display name 'Region', SODA field `borough`). Observed value 'Citywide' in addition to boroughs.",
+      "enum": [
+        "Citywide",
+        "Bronx",
+        "Brooklyn",
+        "Manhattan",
+        "Queens",
+        "Staten Island"
+      ]
+    },
+    "Population": {
+      "type": "string",
+      "enum": [
+        "Adult",
+        "Juvenile"
+      ],
+      "description": "DOP's two operations: Adult (Criminal/Supreme Court) and Juvenile (Family Court)."
+    },
+    "Month": {
+      "type": "string",
+      "enum": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December"
+      ],
+      "description": "Month name as published (SODA `month`)."
+    },
+    "YearBasis": {
+      "type": "string",
+      "enum": [
+        "Calendar",
+        "Fiscal"
+      ],
+      "description": "'Calendar or Fiscal Year' on the annual datasets."
+    },
+    "OpenDataSource": {
+      "type": "object",
+      "properties": {
+        "datasetId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]{4}-[a-z0-9]{4}$"
+        },
+        "field": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataUpdatedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "datasetId"
+      ],
+      "description": "Provenance pointer back to the Socrata asset a value came from."
+    },
+    "OpeningHours": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "string",
+            "examples": [
+              "Mon - Thurs"
+            ]
+          },
+          "opens": {
+            "type": "string",
+            "examples": [
+              "8:00 am"
+            ]
+          },
+          "closes": {
+            "type": "string",
+            "examples": [
+              "6:30 pm"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "days"
+        ]
+      },
+      "description": "Hours as published in prose on the locations and Nutrition Kitchen pages."
+    }
+  }
+}

@@ -4,6 +4,26 @@ All notable work on the NYC — API & Agent Modernization project. Newest first.
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-18 — December refresh + nine new domains (70 → 79)
+
+### Added — Refresh and coverage
+- `REFRESH-2026-12.md`: Open Data supply vs 311 demand, Jul 18–Dec 17 2026 vs 2025. Encampment complaints re-routed NYPD → DHS in Oct 2026; 311 complaint-type renames documented.
+- `COVERAGE.md`: coverage checked against the Nov 2026 financial plan (`sqmu-2ixd`) and every Open Data publisher.
+- `STORIES.md`: the story queue, two a day. Blog post: *The Month 311 Stopped Sending Encampments to the Police*.
+
+### Added — Nine domains
+- **ocs** Office of Community Safety (*converge*). New in 2026; no Open Data of its own; four absorbed offices on four web stacks. Net-new `SupportRequest`.
+- **dop** Department of Probation (*refresh*). 14 of 18 datasets monthly; directory frozen 2017. Net-new `NeonVolunteerOffer`.
+- **omb** Office of Management & Budget (*structure*). 79 hand-loaded datasets; budget releases as PDFs. Net-new `CommunityBoardBudgetRequest`.
+- **mocs** Mayor's Office of Contract Services (*unbundle*). PASSPort Public ships solicitations/vendors/contracts as daily JS arrays, not data; PASSPort runs on Ivalua. Net-new `ProposalSubmission`.
+- **mocej** Climate & Environmental Justice (*curate*). 41 of 46 assets stale; LL84/LL97 filing now at DOB. Net-new `EJPlanComment`.
+- **ops** Mayor's Office of Operations (*measure*). MMR indicator dataset (836,746 rows, 56 agency codes) maps to 46 project domains. Net-new `CustomerServiceFeedback`.
+- **nycopportunity** NYC Opportunity (*open*). Benefits Screening API live but account-gated; poverty measure ends 2018. Net-new `ScreeningReferral`.
+- **endgbv** Domestic & Gender-Based Violence (*reconcile*). Live HOPE directory vs 2019 Open Data copy; survivor-safe design. Net-new `ProviderListingSubmission`.
+- **communityboards** 59 Community Boards (*federate*). At least five web platforms; no board-owned data; no ULURP vote dataset. Net-new `BoardMembershipApplication`.
+- Regenerated manifest, scorecard, inventories, schemas, commons, analysis, standards, experience (781 paths), overlays, gateway (79 agencies), SEO. QA (`build-qa.py`) not re-run.
+
+
 ## 2026-07-16
 
 ### Added — Three domains + cross-agency housing chain

@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/mocs/schemas/proposal-submission.json",
+  "title": "ProposalSubmission",
+  "description": "The net-new WRITE surface for MOCS. A vendor submits a bid or proposal in response to a PASSPort solicitation (RFx). Today this is possible only inside the PASSPort application (passport.cityofnewyork.us, Ivalua-based, login-walled) after the vendor has completed Vendor Enrollment ('Filed' status) — MOCS documents 'Respond to Contract Opportunities' as a PASSPort UI task. There is NO PASSPort API. This schema models the response so an owned MOCS API could front it. B2G — requires an authenticated vendor user; there is no general citizen write in this domain.",
+  "type": "object",
+  "x-source": {
+    "passport": "https://passport.cityofnewyork.us/",
+    "guide": "https://www.nyc.gov/site/mocs/passport/getting-started-with-passport.page",
+    "opendata": null,
+    "opendata_gap": true,
+    "citizen_write": false
+  },
+  "properties": {
+    "submissionId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "readOnly": true
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Draft",
+        "Submitted",
+        "Withdrawn",
+        "Under Evaluation",
+        "Awarded",
+        "Not Selected",
+        null
+      ],
+      "readOnly": true,
+      "description": "Set by the City after submit. Modeled, not observed."
+    },
+    "epin": {
+      "$ref": "_common.json#/$defs/EPIN",
+      "description": "The solicitation being answered."
+    },
+    "vendor": {
+      "type": "object",
+      "properties": {
+        "supplierId": {
+          "$ref": "_common.json#/$defs/SupplierId"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "supplierId"
+      ],
+      "additionalProperties": false,
+      "description": "Must be a PASSPort vendor in 'Filed' status."
+    },
+    "contact": {
+      "$ref": "_common.json#/$defs/PartyContact"
+    },
+    "responseType": {
+      "type": "string",
+      "enum": [
+        "Bid",
+        "Proposal",
+        "RFI Response",
+        "Expression of Interest"
+      ]
+    },
+    "lineItems": {
+      "type": "array",
+      "description": "Bid prices per item (for competitive sealed bids).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "itemNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unitPrice": {
+            "$ref": "_common.json#/$defs/MoneyUSD"
+          },
+          "quantity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "totalPrice": {
+      "$ref": "_common.json#/$defs/MoneyUSD"
+    },
+    "mwbeParticipation": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Proposed M/WBE utilization percentage."
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "Technical Proposal",
+              "Price Proposal",
+              "Questionnaire",
+              "Disclosure",
+              "Other",
+              null
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "submittedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "readOnly": true
+    }
+  },
+  "required": [
+    "epin",
+    "vendor",
+    "responseType"
+  ],
+  "additionalProperties": false
+}

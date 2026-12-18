@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/communityboards/schemas/_common.json",
+  "title": "NYC Community Boards \u2014 Shared Definitions",
+  "description": "Reusable definitions shared across the NYC Community Boards object schemas. Reconciles fields from the Mayor's Community Affairs Unit directory 'NYC Community Boards' (ruf7-3wgc), OMB's 'Register of Community Board Budget Requests' (vn4m-mk4t), DCP community district boundaries (5crt-au7u) and Community District Profiles (communityprofiles.planning.nyc.gov), and the 59 boards' own websites (NYC.gov Livesite, a WP Engine WordPress multisite on cb<borough>.cityofnewyork.us, and independent sites). The community district (BoroCD) is the domain's universal key and is $ref'd from nyc-commons geography.",
+  "x-nyc-commons": {
+    "role": "consumer",
+    "source": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/nyc-commons.json",
+    "version": "0.1.0",
+    "note": "CommunityDistrict, Borough, Coordinates, GeographySpine, BBL, BIN are $ref'd from nyc-commons. BoroCD (e.g. 101 = Manhattan CD 1) is the join key to DCP, OMB, 311 and every agency dataset that tags a 'Community Board'."
+  },
+  "$defs": {
+    "Borough": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Borough",
+      "$comment": "Canonical nyc-commons Borough."
+    },
+    "Coordinates": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Coordinates",
+      "$comment": "Canonical nyc-commons Coordinates."
+    },
+    "Geography": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/GeographySpine",
+      "$comment": "Canonical nyc-commons spine; ruf7-3wgc and vn4m-mk4t both carry BBL/BIN/Council District/Census Tract/NTA."
+    },
+    "CommunityDistrict": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/CommunityDistrict",
+      "$comment": "Canonical nyc-commons CommunityDistrict {borocd, borough, name}. The universal key of this domain: one community board per community district (59)."
+    },
+    "BBL": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BBL"
+    },
+    "BIN": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BIN"
+    },
+    "BoroCD": {
+      "type": "integer",
+      "minimum": 101,
+      "maximum": 595,
+      "description": "Borough code x 100 + district number (101 = Manhattan CD 1, 595 = Staten Island joint-interest area). 59 boards map to 59 BoroCDs; DCP's 5crt-au7u boundary file holds 71 features because it includes joint-interest areas (parks, airports)."
+    },
+    "WebPlatform": {
+      "type": "string",
+      "description": "Which web platform the board's site runs on, as fingerprinted 2026-12-18.",
+      "enum": [
+        "NYC.gov Livesite",
+        "WordPress multisite (cityofnewyork.us, WP Engine)",
+        "WordPress (independent)",
+        "SiteGround-hosted (cityofnewyork.us)",
+        "Legacy nyc.gov/html redirect",
+        "None listed",
+        "Other"
+      ]
+    },
+    "Person": {
+      "type": "object",
+      "description": "A named board officer (chair, district manager) as published in the CAU directory.",
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Full name."
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "Chair",
+            "District Manager",
+            "Member",
+            "Other",
+            null
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ContactPoint": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Office address (CB Office Address + Line 2)."
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "CB Office Phone."
+        },
+        "fax": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "CB Office Fax."
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "CB Office Email.",
+          "format": "email"
+        },
+        "website": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "CB Website.",
+          "format": "uri"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PartyContact": {
+      "type": "object",
+      "description": "An applicant / submitter contact.",
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name."
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Email.",
+          "format": "email"
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Phone."
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Residential or business address."
+        },
+        "zip": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ZIP code (Bronx member roster records 'Zip Code of Application')."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

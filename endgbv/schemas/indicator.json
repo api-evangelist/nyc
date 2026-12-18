@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/endgbv/schemas/indicator.json",
+  "title": "Indicator",
+  "description": "An AGGREGATE domestic/gender-based-violence statistic, normalized from ENDGBV's wide-format tables into one row per (year, category, geography). Sources: Annual Fact Sheet augs-s4dd (333 rows; Category × Year × borough columns + Citywide), Annual Report on Domestic Violence Initiatives, Indicators and Factors 7t9i-jsfp (same shape), and the Community-Board snapshots for Intimate Partner Violence qiwj-eg47 and Family Violence a35y-93e7 (DV/FAM felony assault, rape, DIR counts by Comm_District × Report_Year). Counts only — never incidents, never individuals. Small-cell suppression is assumed to be applied upstream by ENDGBV/NYPD (not verified). SURVIVOR SAFETY: this object carries no survivor-level data. ENDGBV serves survivors of domestic and gender-based violence; this design models only aggregate, program and directory data.",
+  "type": "object",
+  "x-source": {
+    "opendata": [
+      "augs-s4dd",
+      "7t9i-jsfp",
+      "qiwj-eg47",
+      "a35y-93e7"
+    ],
+    "site": "https://www.nyc.gov/content/endgbv/pages/statistics"
+  },
+  "properties": {
+    "year": {
+      "$ref": "_common.json#/$defs/FiscalYear"
+    },
+    "category": {
+      "type": "string",
+      "description": "Category as published (e.g. Hotline calls, family-related homicides, DV felony assaults)."
+    },
+    "geographyLevel": {
+      "type": "string",
+      "enum": [
+        "Citywide",
+        "Borough",
+        "Community District"
+      ]
+    },
+    "borough": {
+      "$ref": "_common.json#/$defs/BoroughOrCitywide"
+    },
+    "communityDistrict": {
+      "$ref": "_common.json#/$defs/CommunityDistrict"
+    },
+    "value": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "count",
+        "rate",
+        "percent"
+      ],
+      "default": "count"
+    },
+    "source": {
+      "$ref": "_common.json#/$defs/SourceRef"
+    }
+  },
+  "required": [
+    "year",
+    "category",
+    "geographyLevel",
+    "value"
+  ],
+  "additionalProperties": false
+}

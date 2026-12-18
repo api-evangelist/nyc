@@ -1,0 +1,511 @@
+{
+  "x-artifact": {
+    "kind": "mcp-server-definition",
+    "designFirst": true,
+    "deployed": false,
+    "note": "Design-first artifact only \u2014 describes the MCP tool surface, not a running server. Tool schemas $ref the same object schemas as the OpenAPI; each tool maps to an OpenAPI operationId. Federates the 59 community boards (directory, meetings, budget requests, land-use recommendations, DCP profiles) behind one BoroCD-keyed surface and adds apply_to_community_board \u2014 the net-new citizen write.",
+    "openapi": "../openapi/communityboards.yaml",
+    "schemas": "../schemas/"
+  },
+  "server": {
+    "name": "io.nyc.communityboards",
+    "title": "NYC Community Boards (all 59)",
+    "version": "0.1.0",
+    "description": "Agent-native access to NYC's 59 community boards \u2014 find your board, its meetings and public sessions, the budget requests it filed and how agencies answered, its land-use recommendations, and DCP's district profile and needs statements; and apply to serve on a board.",
+    "instructions": "Start with find_board_for_location (address/BBL/point) or get_community_board (BoroCD, e.g. 307 = Brooklyn CD 7). Meetings come from each board's own site and vary by platform \u2014 treat absence as 'not published', not 'no meeting'. Budget requests come from OMB's register; filter by publication to avoid duplicates across cycles. Land-use recommendations are a modeled gap. apply_to_community_board mutates state and requires an authenticated applicant; confirm the board, cycle and the applicant's district connection with the user. Appointments are made by the Borough President."
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    },
+    "resources": {
+      "listChanged": false,
+      "subscribe": false
+    }
+  },
+  "tools": [
+    {
+      "name": "find_community_boards",
+      "title": "Find Community Boards",
+      "description": "List/search the 59 community boards (CAU directory ruf7-3wgc) by borough, web platform or free text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "webPlatform": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/community-board.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listCommunityBoards",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_community_board",
+      "title": "Get Community Board",
+      "description": "Get one board by BoroCD \u2014 contacts, chair, district manager, meeting cadence, website platform.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "boroCD": {
+            "type": "integer",
+            "description": "BoroCD, e.g. 101 = Manhattan CD 1"
+          }
+        },
+        "required": [
+          "boroCD"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/community-board.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getCommunityBoard",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_board_for_location",
+      "title": "Find My Community Board",
+      "description": "Resolve an address, BBL or lat/lon to its community district and board (DCP boundaries 5crt-au7u).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "bbl": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          }
+        }
+      },
+      "outputSchema": {
+        "$ref": "../schemas/community-board.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "findBoardForLocation",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "find_board_meetings",
+      "title": "Find Board Meetings",
+      "description": "List full-board, committee, hearing and cabinet meetings for a board and date range \u2014 federated from board sites (The Events Calendar REST on the cityofnewyork.us WordPress multisite; HTML/PDF elsewhere).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "boroCD": {
+            "type": "integer",
+            "description": "BoroCD, e.g. 101 = Manhattan CD 1"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "Full Board",
+              "Committee",
+              "Public Hearing",
+              "District Service Cabinet",
+              "Other"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/board-meeting.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listBoardMeetings",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_board_meeting",
+      "title": "Get Board Meeting",
+      "description": "Get a meeting's agenda, location, livestream link and whether it has a public session.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "meetingId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "meetingId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/board-meeting.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getBoardMeeting",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "find_budget_requests",
+      "title": "Find Budget Requests",
+      "description": "Search board capital/expense budget requests and the agency/OMB responses (OMB register vn4m-mk4t, 95,389 rows across 26 publications).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "boroCD": {
+            "type": "integer",
+            "description": "BoroCD, e.g. 101 = Manhattan CD 1"
+          },
+          "publication": {
+            "type": "string"
+          },
+          "responsibleAgency": {
+            "type": "string"
+          },
+          "requestType": {
+            "type": "string",
+            "enum": [
+              "Capital",
+              "Expense"
+            ]
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/budget-request.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listBudgetRequests",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_budget_request",
+      "title": "Get Budget Request",
+      "description": "Get a budget request by tracking code, latest publication.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "trackingCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "trackingCode"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/budget-request.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getBudgetRequest",
+      "x-agent-skill": "check-application-or-case-status"
+    },
+    {
+      "name": "find_land_use_recommendations",
+      "title": "Find Land Use Recommendations",
+      "description": "List a board's ULURP recommendations. NOTE: no dataset publishes board votes today (only Borough President recommendations and DCP ZAP project data) \u2014 this tool models a gap.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "boroCD": {
+            "type": "integer",
+            "description": "BoroCD, e.g. 101 = Manhattan CD 1"
+          },
+          "ulurpNumber": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/land-use-recommendation.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listLandUseRecommendations",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_community_district_profile",
+      "title": "Get Community District Profile",
+      "description": "Get DCP's Community District Profile and the board's Statements of Community District Needs (FY2008\u2013FY2027 PDFs).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "boroCD": {
+            "type": "integer",
+            "description": "BoroCD, e.g. 101 = Manhattan CD 1"
+          }
+        },
+        "required": [
+          "boroCD"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/community-district-profile.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getCommunityDistrictProfile",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "list_my_board_applications",
+      "title": "List My Board Applications",
+      "description": "List the authenticated user's community board membership applications.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/board-membership-application.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listMyBoardMembershipApplications",
+      "x-auth": "user",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_board_application",
+      "title": "Get Board Application",
+      "description": "Get the status of a membership application.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "applicationId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/board-membership-application.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getBoardMembershipApplication",
+      "x-auth": "user",
+      "x-agent-skill": "check-application-or-case-status"
+    },
+    {
+      "name": "apply_to_community_board",
+      "title": "Apply to a Community Board",
+      "description": "NET-NEW citizen write: apply to serve on a community board. Today five separate Borough President intakes (Brooklyn JotForm + PDF; Queens seasonal page). Requires an authenticated applicant; mutates state \u2014 confirm the board (BoroCD), cycle year, and the applicant's connection to the district first.",
+      "inputSchema": {
+        "$ref": "../schemas/board-membership-application.json"
+      },
+      "outputSchema": {
+        "$ref": "../schemas/board-membership-application.json"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "submitBoardMembershipApplication",
+      "x-auth": "user",
+      "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+    }
+  ],
+  "x-agent-skills": {
+    "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+    "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+  },
+  "prompts": [
+    {
+      "name": "explore_communityboards",
+      "domain": "communityboards",
+      "description": "Search and read NYC Community Boards records \u2014 Boards, Meetings, Budget Requests, Land Use.",
+      "uses": [
+        "find_community_boards",
+        "get_community_board",
+        "find_board_for_location",
+        "find_board_meetings"
+      ]
+    },
+    {
+      "name": "apply_for_communityboards",
+      "domain": "communityboards",
+      "description": "BoardMembershipApplication \u2014 a resident applies to serve on their community board. Today five separate Borough President intakes (Brooklyn: JotForm + PDF); no API, no status.",
+      "uses": [
+        "apply_to_community_board"
+      ]
+    },
+    {
+      "name": "check_communityboards_status",
+      "domain": "communityboards",
+      "description": "Check the status of a NYC Community Boards application, case, or request.",
+      "uses": [
+        "get_budget_request",
+        "get_board_application"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "uri": "nyc://communityboards",
+      "name": "NYC Community Boards \u2014 profile",
+      "description": "NYC Community Boards: 12 operations, 12 tools, verb \u201cfederate\u201d.",
+      "mimeType": "application/json",
+      "backing": "domain.html?d=communityboards"
+    },
+    {
+      "uri": "nyc://communityboards/openapi",
+      "name": "NYC Community Boards OpenAPI",
+      "description": "The agency's OpenAPI 3.1 contract (every operation).",
+      "mimeType": "application/yaml",
+      "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/communityboards/openapi/communityboards.yaml"
+    },
+    {
+      "uri": "nyc://communityboards/boards/{id}",
+      "name": "Boards record (templated)",
+      "description": "A single NYC Community Boards Boards record by id.",
+      "mimeType": "application/json",
+      "template": true
+    }
+  ]
+}

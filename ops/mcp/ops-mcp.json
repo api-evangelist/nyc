@@ -1,0 +1,425 @@
+{
+  "x-artifact": {
+    "kind": "mcp-server-definition",
+    "designFirst": true,
+    "deployed": false,
+    "note": "Design-first artifact only \u2014 describes the MCP tool surface, not a running server. Tool schemas $ref the same object schemas as the OpenAPI; each tool maps to an OpenAPI operationId. Surfaces the City's own performance measurement (MMR/DMMR indicators for 56 agency codes, 46 of them assessed elsewhere in this project) and adds submit_customer_service_feedback, the net-new write.",
+    "openapi": "../openapi/ops.yaml",
+    "schemas": "../schemas/"
+  },
+  "server": {
+    "name": "io.nyc.ops",
+    "title": "NYC Mayor's Office of Operations (OPS)",
+    "version": "0.1.0",
+    "description": "Agent-native access to how New York City measures itself \u2014 Mayor's Management Report performance indicators, agency goals and resources, the Capital Projects Dashboard and CORE walk-in center scores \u2014 and a structured way to leave customer-service feedback about any agency.",
+    "instructions": "Use find_performance_indicators / get_agency_indicators to answer 'how is agency X performing?' \u2014 the agency code (NYPD, DSNY, 3-1-1 \u2026) is the join to that agency's own MCP server in this project. get_agency_goals and get_agency_resources give the frame and the budget. find_capital_projects / get_capital_project cover capital budget and schedule. find_facility_inspections returns CORE scores for walk-in centers. submit_customer_service_feedback (net-new) writes \u2014 confirm details and consent first; get_customer_service_feedback requires the submitter's login. Values marked Preliminary (PMMR) cover four months, not a full year."
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    },
+    "resources": {
+      "listChanged": false,
+      "subscribe": false
+    }
+  },
+  "tools": [
+    {
+      "name": "find_performance_indicators",
+      "title": "List / search MMR performance indicators",
+      "description": "Search the 836,746-row MMR/DMMR indicator corpus (rbed-zzin) across all 56 agency codes by agency, service, goal, fiscal year, critical flag or free text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agency": {
+            "type": "string"
+          },
+          "fiscalYear": {
+            "type": "integer"
+          },
+          "critical": {
+            "type": "boolean"
+          },
+          "service": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/performance-indicator.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listPerformanceIndicators",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_performance_indicator",
+      "title": "Get one indicator with its time series",
+      "description": "Return an indicator's definition, targets and reported values.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/performance-indicator.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getPerformanceIndicator",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_agency_indicators",
+      "title": "List an agency's indicators",
+      "description": "Every indicator for one agency \u2014 the link from OPS to that agency's own assessment folder (x-project-domain).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agency": {
+            "type": "string"
+          },
+          "fiscalYear": {
+            "type": "integer"
+          },
+          "critical": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "agency"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/performance-indicator.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listAgencyIndicators",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_agency_goals",
+      "title": "List an agency's MMR services and goals",
+      "description": "Service areas and goals that frame an agency's indicators.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agency": {
+            "type": "string"
+          },
+          "fiscalYear": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "agency"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/agency-service-goal.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listAgencyServiceGoals",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_agency_resources",
+      "title": "List an agency's MMR resources and budget",
+      "description": "Expenditures, personnel, overtime, revenue and spending by unit of appropriation as reported in the MMR/PMMR.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agency": {
+            "type": "string"
+          },
+          "fiscalYear": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "agency"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/agency-resource.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listAgencyResources",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_capital_projects",
+      "title": "List capital projects",
+      "description": "Search the Capital Projects Dashboard by managing agency, borough, phase or free text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "managingAgency": {
+            "type": "string"
+          },
+          "borough": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/capital-project.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listCapitalProjects",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_capital_project",
+      "title": "Get a capital project",
+      "description": "Budget, spend and schedule for one project by FMS ID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fmsId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fmsId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/capital-project.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getCapitalProject",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_facility_inspections",
+      "title": "List CORE walk-in center scores",
+      "description": "CORE inspection scores for city walk-in service centers, filterable by agency, borough, year or BBL.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agency": {
+            "type": "string"
+          },
+          "borough": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "bbl": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/facility-inspection.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listFacilityInspections",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "submit_customer_service_feedback",
+      "title": "Submit customer-service feedback",
+      "description": "NET-NEW write: digitizes the NYC Customer Service Survey (today an ASP.NET event-registration form at a002-irm.nyc.gov) as a structured submission keyed to the agency and, optionally, the walk-in center \u2014 so feedback can sit beside that agency's MMR indicators and CORE score. Mutates state \u2014 confirm agency, channel and respondent type with the user first; never submit contact details without consent.",
+      "inputSchema": {
+        "$ref": "../schemas/customer-service-feedback.json"
+      },
+      "outputSchema": {
+        "$ref": "../schemas/customer-service-feedback.json"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "submitCustomerServiceFeedback",
+      "x-agent-skill": "apply-for-a-permit-license-or-benefit",
+      "x-auth": "optional"
+    },
+    {
+      "name": "get_customer_service_feedback",
+      "title": "Get a feedback submission's status",
+      "description": "Status of a submitted feedback item (submitter only).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "feedbackId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "feedbackId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/customer-service-feedback.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getCustomerServiceFeedback",
+      "x-agent-skill": "check-application-or-case-status",
+      "x-auth": "user"
+    }
+  ],
+  "x-agent-skills": {
+    "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+    "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+  },
+  "prompts": [
+    {
+      "name": "explore_ops",
+      "domain": "ops",
+      "description": "Search and read NYC Mayor's Office of Operations (OPS) records \u2014 Indicators, Agencies, Capital Projects, Customer Experience.",
+      "uses": [
+        "find_performance_indicators",
+        "get_performance_indicator",
+        "get_agency_indicators",
+        "get_agency_goals"
+      ]
+    },
+    {
+      "name": "apply_for_ops",
+      "domain": "ops",
+      "description": "CustomerServiceFeedback \u2014 a resident or business owner leaves structured feedback about an agency interaction or walk-in center, keyed to the MMR agency code and CORE facility. Today an ASP.NET event-registration form wi",
+      "uses": [
+        "submit_customer_service_feedback"
+      ]
+    },
+    {
+      "name": "check_ops_status",
+      "domain": "ops",
+      "description": "Check the status of a NYC Mayor's Office of Operations (OPS) application, case, or request.",
+      "uses": [
+        "get_customer_service_feedback"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "uri": "nyc://ops",
+      "name": "NYC Mayor's Office of Operations (OPS) \u2014 profile",
+      "description": "NYC Mayor's Office of Operations (OPS): 10 operations, 10 tools, verb \u201cmeasure\u201d.",
+      "mimeType": "application/json",
+      "backing": "domain.html?d=ops"
+    },
+    {
+      "uri": "nyc://ops/openapi",
+      "name": "NYC Mayor's Office of Operations (OPS) OpenAPI",
+      "description": "The agency's OpenAPI 3.1 contract (every operation).",
+      "mimeType": "application/yaml",
+      "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/ops/openapi/ops.yaml"
+    },
+    {
+      "uri": "nyc://ops/indicators/{id}",
+      "name": "Indicators record (templated)",
+      "description": "A single NYC Mayor's Office of Operations (OPS) Indicators record by id.",
+      "mimeType": "application/json",
+      "template": true
+    }
+  ]
+}

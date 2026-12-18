@@ -1,0 +1,430 @@
+openapi: 3.1.0
+info:
+  title: NYC Department of Probation API (proposed)
+  version: 0.1.0
+  summary: 'One owned API for the NYC Department of Probation — refreshing its stale office and program directories
+    into live resources, consolidating 16 parallel aggregate performance tables into three metric resources, and
+    adding the one net-new citizen write DOP could own: an offer to volunteer at or donate to a NeON Nutrition Kitchen
+    / Clothing Closet.'
+  description: 'Proposed API-first surface for the NYC Department of Probation (DOP), from the NYC Modernization
+    low-hanging-fruit assessment of nyc.gov/site/probation, nyc.gov/site/neon and DOP''s 18 Open Data datasets (2026-12-18).
+
+
+    DOP''s performance data is open and fresh — 14 of 18 datasets refreshed in Sept–Oct 2026 — but split across
+    16 near-identical monthly/annual tables, while its public-facing directory data (office locations tfbb-gszk,
+    Arches partners jign-uhe6, court contacts su6u-afcg) stopped updating in 2017. All data modeled here is AGGREGATE
+    or about public places; no endpoint exposes any individual probation client.
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`, `../crosswalk.md`,
+    `../tech-stack.md`, `../apis-observed.md`.'
+  contact:
+    name: API Evangelist — NYC Modernization
+    url: https://github.com/api-evangelist/nyc
+servers:
+- url: https://api.probation.nyc.gov/v1
+  description: Proposed production host (illustrative)
+tags:
+- name: Offices
+  description: DOP offices and NeON sites.
+- name: Programs
+  description: Community programs and service sites.
+- name: Metrics
+  description: Aggregate performance data (caseload, closings, investigations, rearrest, annual summaries).
+- name: Volunteer
+  description: 'Net-new: volunteer/donation offers to NeON Nutrition Kitchens and Clothing Closets.'
+paths:
+  /offices:
+    get:
+      operationId: listProbationOffices
+      summary: List DOP offices and NeON sites
+      description: Live replacement for tfbb-gszk (last updated 2017-09-16) — includes hours and NeON flag.
+      tags:
+      - Offices
+      parameters:
+      - $ref: '#/components/parameters/borough'
+      - name: neon
+        in: query
+        schema:
+          type: boolean
+      - $ref: '#/components/parameters/q'
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/probation-office.json
+  /offices/{officeId}:
+    get:
+      operationId: getProbationOffice
+      summary: Get a DOP office
+      tags:
+      - Offices
+      parameters:
+      - name: officeId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The resource.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/probation-office.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /programs:
+    get:
+      operationId: listCommunityPrograms
+      summary: List community programs and service sites (NeON, Nutrition Kitchen, Clothing Closet, Arches)
+      tags:
+      - Programs
+      parameters:
+      - $ref: '#/components/parameters/borough'
+      - name: program
+        in: query
+        schema:
+          type: string
+      - name: openToPublic
+        in: query
+        schema:
+          type: boolean
+      - name: zip
+        in: query
+        description: Zip-code search (what the Program Locator page promises).
+        schema:
+          type: string
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/community-program.json
+  /programs/{programId}:
+    get:
+      operationId: getCommunityProgram
+      summary: Get a community program site
+      tags:
+      - Programs
+      parameters:
+      - name: programId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The resource.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/community-program.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /metrics/supervision:
+    get:
+      operationId: listSupervisionMetrics
+      summary: Monthly caseload, closings and investigations (aggregate)
+      description: One resource over 8 Socrata tables (y3gq-zv28, c49b-3kmd, u6p4-fsey, k72f-2ytm, wha7-46h5, sefr-5pmx,
+        kkwv-djnk, vk9f-gvzq).
+      tags:
+      - Metrics
+      parameters:
+      - &id001
+        name: population
+        in: query
+        schema:
+          type: string
+          enum:
+          - Adult
+          - Juvenile
+      - name: measure
+        in: query
+        schema:
+          type: string
+          enum:
+          - caseload
+          - closings
+          - investigations
+      - &id002
+        name: region
+        in: query
+        schema:
+          type: string
+          enum:
+          - Citywide
+          - Bronx
+          - Brooklyn
+          - Manhattan
+          - Queens
+          - Staten Island
+      - &id003
+        name: year
+        in: query
+        schema:
+          type: integer
+      - name: month
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/supervision-metric.json
+  /metrics/rearrest-rates:
+    get:
+      operationId: listRearrestRates
+      summary: Monthly rearrest indicators (aggregate)
+      tags:
+      - Metrics
+      parameters:
+      - *id001
+      - name: indicator
+        in: query
+        schema:
+          type: string
+          enum:
+          - rearrestRate
+          - shareOfNypdArrests
+      - *id002
+      - *id003
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/rearrest-rate.json
+  /metrics/annual:
+    get:
+      operationId: listAnnualCaseSummaries
+      summary: Annual adult/juvenile case summaries by borough (aggregate)
+      tags:
+      - Metrics
+      parameters:
+      - *id001
+      - *id003
+      - name: yearBasis
+        in: query
+        schema:
+          type: string
+          enum:
+          - Calendar
+          - Fiscal
+      - $ref: '#/components/parameters/borough'
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/annual-case-summary.json
+  /volunteer-offers:
+    get:
+      operationId: listMyNeonVolunteerOffers
+      summary: List the caller's own volunteer/donation offers
+      tags:
+      - Volunteer
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/neon-volunteer-offer.json
+    post:
+      operationId: createNeonVolunteerOffer
+      summary: Offer to volunteer at or donate to a NeON Nutrition Kitchen / Clothing Closet (net-new)
+      description: Net-new citizen write. Today the Volunteer/Donate page has no intake mechanism at all.
+      tags:
+      - Volunteer
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/neon-volunteer-offer.json
+      responses:
+        '201':
+          description: Offer received.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/neon-volunteer-offer.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /volunteer-offers/{offerId}:
+    get:
+      operationId: getNeonVolunteerOffer
+      summary: Get the status of a volunteer/donation offer
+      tags:
+      - Volunteer
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: offerId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The resource.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/neon-volunteer-offer.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ProbationOffice:
+      $ref: ../schemas/probation-office.json
+    CommunityProgram:
+      $ref: ../schemas/community-program.json
+    SupervisionMetric:
+      $ref: ../schemas/supervision-metric.json
+    RearrestRate:
+      $ref: ../schemas/rearrest-rate.json
+    AnnualCaseSummary:
+      $ref: ../schemas/annual-case-summary.json
+    NeonVolunteerOffer:
+      $ref: ../schemas/neon-volunteer-offer.json
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            perPage:
+              type: integer
+            total:
+              type: integer
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+      - error
+  parameters:
+    borough:
+      name: borough
+      in: query
+      schema:
+        type: string
+        enum:
+        - Manhattan
+        - Bronx
+        - Brooklyn
+        - Queens
+        - Staten Island
+    q:
+      name: q
+      in: query
+      description: Free-text search.
+      schema:
+        type: string
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    perPage:
+      name: perPage
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

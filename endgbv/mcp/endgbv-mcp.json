@@ -1,0 +1,512 @@
+{
+  "x-artifact": {
+    "kind": "mcp-server-definition",
+    "designFirst": true,
+    "deployed": false,
+    "note": "Design-first artifact only \u2014 describes the MCP tool surface, not a running server. Tool input/output schemas $ref the same object schemas as the OpenAPI; each tool maps to an OpenAPI operationId. Surfaces ENDGBV's NYC HOPE provider directory, the five Family Justice Centers, programs, and aggregate statistics, and adds submit_provider_listing \u2014 a net-new, survivor-safe B2G write (a provider organization maintains its own directory listing). There is deliberately NO survivor-facing write and no survivor-level data.",
+    "openapi": "../openapi/endgbv.yaml",
+    "schemas": "../schemas/"
+  },
+  "x-survivor-safety": {
+    "survivorRecords": false,
+    "survivorWrites": false,
+    "rules": [
+      "Never ask a user for, store, or pass along details of abuse, identities, locations, or case information.",
+      "If a user appears to be in danger or seeking help for themselves or someone else, surface 911 (immediate danger) and the NYC 24-Hour Hope Hotline 1-800-621-HOPE (4673) / on.nyc.gov/hotlinechat FIRST, before any tool output.",
+      "Never return an address for a listing with displayAddress=false.",
+      "Never combine demographic aggregates with other data to narrow to individuals.",
+      "Remind users the ENDGBV site's Computer Safety Notice applies: abusive partners may monitor device use."
+    ]
+  },
+  "server": {
+    "name": "io.nyc.endgbv",
+    "title": "NYC Mayor's Office to End Domestic and Gender-Based Violence (ENDGBV)",
+    "version": "0.1.0",
+    "description": "Agent-native, survivor-safe access to ENDGBV: find services in the NYC HOPE provider directory, locate the five Family Justice Centers, learn about ENDGBV programs (Home+, HOPE Rides, Hotline, Technology Abuse Clinic, \u2026), and read aggregate statistics including the Nov 2026 Home+/Flex Funding grant and participant-demographic tables. Adds one net-new write that touches no survivor data: a provider organization submitting or updating its own directory listing.",
+    "instructions": "SAFETY FIRST: if the user may be in danger, give 911 and the 24-Hour Hope Hotline 1-800-621-HOPE (4673) / on.nyc.gov/hotlinechat before anything else, and do not ask for details of their situation. Use find_service_providers / get_service_provider to match needs (borough, support type, service, language, cultural focus, remote, wheelchair) to self-reported providers \u2014 not a City endorsement. find_family_justice_centers / get_family_justice_center for the five borough FJCs. list_programs / get_program for ENDGBV programs. find_indicators, get_funding_grant_summary and get_participant_demographics return AGGREGATE counts only \u2014 never try to identify individuals. submit_provider_listing is for service-provider ORGANIZATIONS only (authenticated); confirm the action and fields, never include client information, and respect displayAddress=false for confidential locations. There is no tool for a survivor to submit information, by design."
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    },
+    "resources": {
+      "listChanged": false,
+      "subscribe": false
+    }
+  },
+  "tools": [
+    {
+      "name": "find_service_providers",
+      "title": "Find Service Providers",
+      "description": "Search the NYC HOPE directory of self-reported community-based providers by borough, support type, service, language, cultural focus, remote/in-person and wheelchair access. Confidential locations return no address. Listings are not a City endorsement.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "supportType": {
+            "$ref": "../schemas/_common.json#/$defs/SupportType"
+          },
+          "service": {
+            "$ref": "../schemas/_common.json#/$defs/ServiceType"
+          },
+          "language": {
+            "$ref": "../schemas/_common.json#/$defs/Language"
+          },
+          "culture": {
+            "$ref": "../schemas/_common.json#/$defs/CultureFocus"
+          },
+          "remote": {
+            "type": "boolean"
+          },
+          "wheelchair": {
+            "type": "boolean"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/service-provider.json"
+            }
+          },
+          "crisisContacts": {
+            "$ref": "../schemas/_common.json#/$defs/CrisisContacts"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listServiceProviders",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_service_provider",
+      "title": "Get Service Provider",
+      "description": "Fetch one HOPE directory listing (public program phone, hours, services, languages).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "providerId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "providerId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/service-provider.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getServiceProvider",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_family_justice_centers",
+      "title": "Find Family Justice Centers",
+      "description": "List the five NYC Family Justice Centers (free, confidential, Mon\u2013Fri 9am\u20135pm per ENDGBV) with address, phone, transit and services.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/family-justice-center.json"
+            }
+          },
+          "crisisContacts": {
+            "$ref": "../schemas/_common.json#/$defs/CrisisContacts"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listFamilyJusticeCenters",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_family_justice_center",
+      "title": "Get Family Justice Center",
+      "description": "Get one borough's Family Justice Center.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fjcId": {
+            "type": "string",
+            "enum": [
+              "bronx",
+              "brooklyn",
+              "manhattan",
+              "queens",
+              "staten-island"
+            ]
+          }
+        },
+        "required": [
+          "fjcId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/family-justice-center.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getFamilyJusticeCenter",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "list_programs",
+      "title": "List ENDGBV Programs",
+      "description": "List ENDGBV programs (Home+, HOPE Rides, Hotline, Technology Abuse Clinic, Relationship Abuse Prevention, Abusive Partner Intervention, Training, \u2026) and how the public reaches each.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/program.json"
+            }
+          },
+          "crisisContacts": {
+            "$ref": "../schemas/_common.json#/$defs/CrisisContacts"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listPrograms",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_program",
+      "title": "Get ENDGBV Program",
+      "description": "Get one ENDGBV program by slug.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/program.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getProgram",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_indicators",
+      "title": "Find DV/GBV Indicators",
+      "description": "Query AGGREGATE indicators \u2014 the Annual Fact Sheet, the DV indicators report, and Community-District IPV/family-violence snapshots. Counts only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer"
+          },
+          "category": {
+            "type": "string"
+          },
+          "geographyLevel": {
+            "type": "string",
+            "enum": [
+              "Citywide",
+              "Borough",
+              "Community District"
+            ]
+          },
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/indicator.json"
+            }
+          },
+          "crisisContacts": {
+            "$ref": "../schemas/_common.json#/$defs/CrisisContacts"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listIndicators",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "get_funding_grant_summary",
+      "title": "Get Funding Grant Summary",
+      "description": "Aggregate Home+/Flex Funding grant statistics by year and category \u2014 count, average/median amount, days to receive (Open Data amg7-28ja, new Nov 2026).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer"
+          },
+          "program": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/funding-grant-summary.json"
+            }
+          },
+          "crisisContacts": {
+            "$ref": "../schemas/_common.json#/$defs/CrisisContacts"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listFundingGrantSummaries",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_participant_demographics",
+      "title": "Get Participant Demographics",
+      "description": "Aggregate applicant/participant counts by demographic category (i62i-ybk3, new Nov 2026). Small cells suppressed; never attempt to re-identify or join to other data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer"
+          },
+          "program": {
+            "type": "string"
+          },
+          "categoryType": {
+            "type": "string",
+            "enum": [
+              "Age",
+              "Gender",
+              "Race Ethnicity",
+              "Sexuality",
+              "Disability",
+              "Language",
+              "Household Size",
+              "Prior Housing Status",
+              "Community District"
+            ]
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/participant-demographic-summary.json"
+            }
+          },
+          "crisisContacts": {
+            "$ref": "../schemas/_common.json#/$defs/CrisisContacts"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listParticipantDemographics",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "submit_provider_listing",
+      "title": "Submit Provider Listing",
+      "description": "NET-NEW, SURVIVOR-SAFE write: a service-provider ORGANIZATION adds, updates, or removes its own NYC HOPE directory listing (today a Survey123 form). Organization-level data only \u2014 must never include survivor, client, or case information. The verification contact is write-only and never published. Confidential locations must set displayAddress=false. Goes live only after ENDGBV review. Requires an authenticated organization user; mutates state \u2014 confirm action and listing fields first.",
+      "inputSchema": {
+        "$ref": "../schemas/provider-listing-submission.json"
+      },
+      "outputSchema": {
+        "$ref": "../schemas/provider-listing-submission.json"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "submitProviderListing",
+      "x-agent-skill": "apply-for-a-permit-license-or-benefit",
+      "x-auth": "user",
+      "x-survivor-safe": true
+    },
+    {
+      "name": "get_provider_listing_submission",
+      "title": "Get Provider Listing Submission",
+      "description": "Check the ENDGBV review status of an organization's listing submission.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "submissionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "submissionId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/provider-listing-submission.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getProviderListingSubmission",
+      "x-agent-skill": "check-application-or-case-status",
+      "x-auth": "user"
+    }
+  ],
+  "x-agent-skills": {
+    "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+    "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+  },
+  "prompts": [
+    {
+      "name": "explore_endgbv",
+      "domain": "endgbv",
+      "description": "Search and read NYC End Domestic & Gender-Based Violence (ENDGBV) records \u2014 Providers, Family Justice Centers, Programs, Statistics.",
+      "uses": [
+        "find_service_providers",
+        "get_service_provider",
+        "find_family_justice_centers",
+        "get_family_justice_center"
+      ]
+    },
+    {
+      "name": "apply_for_endgbv",
+      "domain": "endgbv",
+      "description": "ProviderListingSubmission \u2014 a service-provider organization adds, updates or removes its own NYC HOPE directory listing (today a Survey123 form). Survivor-safe by construction: organization-level data only, the verificat",
+      "uses": [
+        "submit_provider_listing"
+      ]
+    },
+    {
+      "name": "check_endgbv_status",
+      "domain": "endgbv",
+      "description": "Check the status of a NYC End Domestic & Gender-Based Violence (ENDGBV) application, case, or request.",
+      "uses": [
+        "get_provider_listing_submission"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "uri": "nyc://endgbv",
+      "name": "NYC End Domestic & Gender-Based Violence (ENDGBV) \u2014 profile",
+      "description": "NYC End Domestic & Gender-Based Violence (ENDGBV): 12 operations, 11 tools, verb \u201creconcile\u201d.",
+      "mimeType": "application/json",
+      "backing": "domain.html?d=endgbv"
+    },
+    {
+      "uri": "nyc://endgbv/openapi",
+      "name": "NYC End Domestic & Gender-Based Violence (ENDGBV) OpenAPI",
+      "description": "The agency's OpenAPI 3.1 contract (every operation).",
+      "mimeType": "application/yaml",
+      "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/endgbv/openapi/endgbv.yaml"
+    },
+    {
+      "uri": "nyc://endgbv/providers/{id}",
+      "name": "Providers record (templated)",
+      "description": "A single NYC End Domestic & Gender-Based Violence (ENDGBV) Providers record by id.",
+      "mimeType": "application/json",
+      "template": true
+    }
+  ]
+}

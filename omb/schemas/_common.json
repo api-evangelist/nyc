@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/omb/schemas/_common.json",
+  "title": "OMB — Shared Definitions",
+  "description": "Reusable JSON Schema definitions shared across NYC Mayor's Office of Management and Budget (OMB) object schemas. Reconciles fields common to OMB's 79 Open Data datasets (data.cityofnewyork.us — e.g. Expense Budget mwzb-yiwb, Expense Financial Plan - Qtr1 sqmu-2ixd, Capital Budget 46m8-77gv, Revenue Budget & Financial Plan ugzk-a6x4, Register of Community Board Budget Requests vn4m-mk4t) and the publication pages served by the NYC.gov Content API (apps.nyc.gov/content-api/v1/content/omb/...). Money, fiscal year, geography and BBL/BIN are $ref'd from nyc-commons.",
+  "x-nyc-commons": {
+    "role": "consumer",
+    "source": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/nyc-commons.json",
+    "version": "0.1.0",
+    "note": "Money/FiscalYear/geography/identifier definitions are $ref'd from nyc-commons; budget-specific code lists (agency, unit of appropriation, object class, budget condition) remain local."
+  },
+  "$defs": {
+    "Money": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/money.json#/$defs/MoneyUSD",
+      "$comment": "Canonical nyc-commons MoneyUSD. NOTE: several OMB datasets publish amounts in THOUSANDS (e.g. sqmu-2ixd); see AmountUnit."
+    },
+    "FiscalYear": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/money.json#/$defs/FiscalYear",
+      "$comment": "NYC fiscal year runs July 1 – June 30 (OMB: 'FY 2026 Publications July 1, 2025 to June 30, 2026')."
+    },
+    "Borough": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Borough"
+    },
+    "Coordinates": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Coordinates"
+    },
+    "Geography": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/GeographySpine",
+      "$comment": "Carried by the Register of Community Board Budget Requests (vn4m-mk4t): Borough, Community Board, Council District, Census Tract (2020), NTA (2020), Postcode, BBL, BIN."
+    },
+    "BBL": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BBL"
+    },
+    "BIN": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BIN"
+    },
+    "CommunityDistrict": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/CommunityDistrict"
+    },
+    "AmountUnit": {
+      "type": "string",
+      "enum": [
+        "dollars",
+        "thousands"
+      ],
+      "description": "Unit of the amount fields. Expense Budget (mwzb-yiwb) and Community Boards Geographic Report (f9xn-fiww) are in actual dollars; Expense Financial Plan - Qtr1 (sqmu-2ixd) is rounded to thousands."
+    },
+    "AgencyRef": {
+      "type": "object",
+      "description": "A City agency as coded in the budget ('Agency Number'/'Agency Name').",
+      "properties": {
+        "agencyNumber": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Three-digit budget agency code ('Agency Number')."
+        },
+        "agencyName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "'Agency Name'."
+        }
+      },
+      "additionalProperties": false
+    },
+    "UnitOfAppropriation": {
+      "type": "object",
+      "description": "Unit of Appropriation (U/A) — the level at which the City Council adopts the expense budget.",
+      "properties": {
+        "number": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "'Unit Appropriation Number'."
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "'Unit Appropriation Name'."
+        }
+      },
+      "additionalProperties": false
+    },
+    "BudgetCondition": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Preliminary",
+        "Executive",
+        "Adopted",
+        "November Plan",
+        "Financial Plan",
+        "Current Modified",
+        null
+      ],
+      "description": "Which budget condition/release a figure belongs to. OMB releases a Preliminary Budget (Jan/Feb), Executive Budget (May), Adopted Budget (June) and a November modification each year (verified on the OMB 'NYC Budget Cycle' and 'Budget FAQ' pages)."
+    },
+    "PSIndicator": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "PS",
+        "OTPS",
+        null
+      ],
+      "description": "Personal Services vs Other Than Personal Services."
+    },
+    "PartyContact": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "organization": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "email"
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "PageLink": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "format": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "pdf",
+            "xlsx",
+            "csv",
+            "html",
+            "socrata",
+            null
+          ]
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

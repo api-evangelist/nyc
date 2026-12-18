@@ -10,7 +10,7 @@ The resident wants to apply for, enroll in, or file for something the city grant
 
 ## What it orchestrates
 
-This skill spans **38 agencies** and **41 operations** across the corpus. It resolves the right agency for the task, then calls that agency's MCP tools (each backed by a REST operation) to complete it — anchoring any location on the [nyc-commons](https://nyc.apievangelist.com/commons.html) geography spine.
+This skill spans **47 agencies** and **50 operations** across the corpus. It resolves the right agency for the task, then calls that agency's MCP tools (each backed by a REST operation) to complete it — anchoring any location on the [nyc-commons](https://nyc.apievangelist.com/commons.html) geography spine.
 
 ## Agencies
 
@@ -19,6 +19,7 @@ This skill spans **38 agencies** and **41 operations** across the corpus. It res
 - [Brooklyn Borough President](https://nyc.apievangelist.com/domain.html?d=brooklynbp)
 - [NYC Campaign Finance Board (CFB)](https://nyc.apievangelist.com/domain.html?d=cfb)
 - [NYC City Clerk](https://nyc.apievangelist.com/domain.html?d=cityclerk)
+- [NYC Community Boards](https://nyc.apievangelist.com/domain.html?d=communityboards)
 - [NYC Comptroller](https://nyc.apievangelist.com/domain.html?d=comptroller.nyc.gov)
 - [City University of New York (CUNY)](https://nyc.apievangelist.com/domain.html?d=cuny)
 - [NYC Cultural Affairs (DCLA)](https://nyc.apievangelist.com/domain.html?d=dcla)
@@ -26,10 +27,12 @@ This skill spans **38 agencies** and **41 operations** across the corpus. It res
 - [NYC Design & Construction (DDC)](https://nyc.apievangelist.com/domain.html?d=ddc)
 - [NYC Aging (DFTA)](https://nyc.apievangelist.com/domain.html?d=dfta)
 - [NYC Buildings (DOB)](https://nyc.apievangelist.com/domain.html?d=dob)
+- [NYC Probation (DOP)](https://nyc.apievangelist.com/domain.html?d=dop)
 - [NYC Records (DORIS)](https://nyc.apievangelist.com/domain.html?d=doris)
 - [NYC Transportation (DOT)](https://nyc.apievangelist.com/domain.html?d=dot)
 - [NYC Veterans' Services (DVS)](https://nyc.apievangelist.com/domain.html?d=dvs)
 - [NYC Youth & Community Dev (DYCD)](https://nyc.apievangelist.com/domain.html?d=dycd)
+- [NYC End Domestic & Gender-Based Violence (ENDGBV)](https://nyc.apievangelist.com/domain.html?d=endgbv)
 - [NYC Fire (FDNY)](https://nyc.apievangelist.com/domain.html?d=fdny)
 - [NYC Housing Development Corp (HDC)](https://nyc.apievangelist.com/domain.html?d=hdc)
 - [NYC Housing (HPD)](https://nyc.apievangelist.com/domain.html?d=hpd)
@@ -38,11 +41,17 @@ This skill spans **38 agencies** and **41 operations** across the corpus. It res
 - [NYC Law Department](https://nyc.apievangelist.com/domain.html?d=law)
 - [NYC Landmarks (LPC)](https://nyc.apievangelist.com/domain.html?d=lpc)
 - [Manhattan Borough President](https://nyc.apievangelist.com/domain.html?d=manhattanbp)
+- [NYC Climate & Environmental Justice (MOCEJ)](https://nyc.apievangelist.com/domain.html?d=mocej)
 - [NYC Criminal Justice (MOCJ)](https://nyc.apievangelist.com/domain.html?d=mocj)
+- [NYC Contract Services (MOCS)](https://nyc.apievangelist.com/domain.html?d=mocs)
 - [NYC Environmental Remediation (OER)](https://nyc.apievangelist.com/domain.html?d=moer)
 - [NYC Media & Entertainment (MOME)](https://nyc.apievangelist.com/domain.html?d=mome)
 - [NYC Emergency Management (NYCEM)](https://nyc.apievangelist.com/domain.html?d=nycem)
 - [NYC Parks & Recreation](https://nyc.apievangelist.com/domain.html?d=nycgovparks.org)
+- [NYC Opportunity (Economic Opportunity)](https://nyc.apievangelist.com/domain.html?d=nycopportunity)
+- [NYC Community Safety (OCS)](https://nyc.apievangelist.com/domain.html?d=ocs)
+- [NYC Management & Budget (OMB)](https://nyc.apievangelist.com/domain.html?d=omb)
+- [NYC Mayor's Office of Operations (OPS)](https://nyc.apievangelist.com/domain.html?d=ops)
 - [NYC Technology & Innovation (OTI)](https://nyc.apievangelist.com/domain.html?d=oti)
 - [NYC Public Design Commission (PDC)](https://nyc.apievangelist.com/domain.html?d=pdc)
 - [Queens Borough President](https://nyc.apievangelist.com/domain.html?d=queensbp)

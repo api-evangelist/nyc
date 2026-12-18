@@ -1,0 +1,483 @@
+openapi: 3.1.0
+info:
+  title: MOCS API (proposed)
+  version: 0.1.0
+  summary: One owned, resource-oriented API for NYC procurement — solicitations, vendors and contracts that today
+    ship only as JavaScript arrays on PASSPort Public — plus the net-new bid/proposal submission write that today
+    runs only inside the PASSPort application.
+  description: 'Proposed API-first surface for the NYC Mayor''s Office of Contract Services (MOCS), from the NYC
+    Modernization low-hanging-fruit assessment of nyc.gov/site/mocs, PASSPort, PASSPort Public and The City Record
+    Online.
+
+
+    MOCS runs the City''s procurement system of record, PASSPort (launched 2017; an Ivalua-based application at
+    passport.cityofnewyork.us), covering vendor enrollment, solicitations (RFx), awards, contract registration and
+    payments. The live procurement data already leaves PASSPort every day — but as three large JavaScript arrays
+    (rfxData.js, vendorData.js, contractData.js) behind the static PASSPort Public site on S3, not as an API and
+    not on NYC Open Data. MOCS''s own 47 Open Data assets are overwhelmingly stale annual exhibits (45 of 47 not
+    updated in over a year). The City Record Online dataset is published by DCAS, and spend lives in the Comptroller''s
+    Checkbook NYC.
+
+
+    This contract (1) unbundles solicitations, vendors and contracts into resource-oriented reads keyed on EPIN,
+    PASSPort Supplier-ID and contract id, with Checkbook links for spend; and (2) adds the one net-new write — submitProposal,
+    a Filed vendor responding to a solicitation — that today exists only inside the PASSPort UI. Every resource
+    schema is an individual JSON Schema file referenced by $ref. See ../schemas/, ../crosswalk.md, ../tech-stack.md,
+    ../apis-observed.md.'
+  contact:
+    name: API Evangelist — NYC Modernization
+    url: https://github.com/api-evangelist/nyc
+servers:
+- url: https://api.mocs.nyc.gov/v1
+  description: Proposed production host (illustrative)
+tags:
+- name: Solicitations
+  description: PASSPort RFx — bids, RFPs, RFIs. Keyed on EPIN.
+- name: Vendors
+  description: PASSPort vendors and their enrollment status.
+- name: Contracts
+  description: Contracts procured through PASSPort; spend via Checkbook NYC (Comptroller).
+- name: Accountability
+  description: Doing Business Database and discretionary awards.
+- name: City Record
+  description: 'Procurement notices in The City Record Online (Open Data publisher: DCAS).'
+- name: Submissions
+  description: Vendor bids / proposals — the net-new write.
+paths:
+  /solicitations:
+    get:
+      operationId: listSolicitations
+      summary: List / search PASSPort solicitations (RFx)
+      tags:
+      - Solicitations
+      parameters:
+      - name: agency
+        in: query
+        schema:
+          type: string
+      - name: status
+        in: query
+        schema:
+          type: string
+      - name: industry
+        in: query
+        schema:
+          type: string
+      - name: procurementMethod
+        in: query
+        schema:
+          type: string
+      - name: dueAfter
+        in: query
+        schema:
+          type: string
+          format: date
+      - $ref: '#/components/parameters/q'
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/solicitation.json
+  /solicitations/{epin}:
+    get:
+      operationId: getSolicitation
+      summary: Get a solicitation by EPIN
+      tags:
+      - Solicitations
+      parameters:
+      - name: epin
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The resource.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/solicitation.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /vendors:
+    get:
+      operationId: listVendors
+      summary: List / search PASSPort vendors
+      tags:
+      - Vendors
+      parameters:
+      - name: passportStatus
+        in: query
+        schema:
+          type: string
+      - name: certificationType
+        in: query
+        schema:
+          type: string
+      - name: businessCategory
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/q'
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/vendor.json
+  /vendors/{supplierId}:
+    get:
+      operationId: getVendor
+      summary: Get a vendor by PASSPort Supplier-ID
+      tags:
+      - Vendors
+      parameters:
+      - name: supplierId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The resource.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/vendor.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /contracts:
+    get:
+      operationId: listContracts
+      summary: List / search City contracts
+      tags:
+      - Contracts
+      parameters:
+      - name: agency
+        in: query
+        schema:
+          type: string
+      - name: supplierId
+        in: query
+        schema:
+          type: string
+      - name: status
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/q'
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/contract.json
+  /contracts/{contractId}:
+    get:
+      operationId: getContract
+      summary: Get a contract (with a Checkbook NYC link for spend)
+      tags:
+      - Contracts
+      parameters:
+      - name: contractId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The resource.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/contract.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /doing-business:
+    get:
+      operationId: listDoingBusinessEntities
+      summary: Search the Doing Business Database
+      tags:
+      - Accountability
+      parameters:
+      - name: organizationName
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/q'
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/doing-business-entity.json
+  /discretionary-awards:
+    get:
+      operationId: listDiscretionaryAwards
+      summary: List discretionary awards
+      tags:
+      - Accountability
+      parameters:
+      - name: agency
+        in: query
+        schema:
+          type: string
+      - name: vendorName
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/q'
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/discretionary-award.json
+  /city-record/notices:
+    get:
+      operationId: listCityRecordNotices
+      summary: List City Record procurement notices
+      tags:
+      - City Record
+      parameters:
+      - name: epin
+        in: query
+        schema:
+          type: string
+      - name: agency
+        in: query
+        schema:
+          type: string
+      - name: typeOfNotice
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/q'
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/city-record-notice.json
+  /proposal-submissions:
+    get:
+      operationId: listProposalSubmissions
+      summary: List the authenticated vendor's bids / proposals
+      tags:
+      - Submissions
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/q'
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/proposal-submission.json
+    post:
+      operationId: submitProposal
+      summary: Submit a bid / proposal to a solicitation
+      tags:
+      - Submissions
+      security:
+      - bearerAuth: []
+      description: The net-new write surface — an agent-callable way for a PASSPort vendor (Vendor Enrollment complete,
+        status 'Filed') to submit a bid or proposal in response to a released solicitation before its due date.
+        Replaces a UI-only task inside the Ivalua-based PASSPort application, which exposes no API. B2G; mutates
+        state.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: &id001
+              $ref: ../schemas/proposal-submission.json
+      responses:
+        '201':
+          description: Submission received.
+          content:
+            application/json:
+              schema: *id001
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Solicitation not open (past due date or not Released).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /proposal-submissions/{submissionId}:
+    get:
+      operationId: getProposalSubmission
+      summary: Get a bid / proposal and its status
+      tags:
+      - Submissions
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: submissionId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The resource.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/proposal-submission.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Solicitation:
+      $ref: ../schemas/solicitation.json
+    Vendor:
+      $ref: ../schemas/vendor.json
+    Contract:
+      $ref: ../schemas/contract.json
+    DoingBusinessEntity:
+      $ref: ../schemas/doing-business-entity.json
+    DiscretionaryAward:
+      $ref: ../schemas/discretionary-award.json
+    CityRecordNotice:
+      $ref: ../schemas/city-record-notice.json
+    ProposalSubmission:
+      $ref: ../schemas/proposal-submission.json
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            perPage:
+              type: integer
+            total:
+              type: integer
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+      - error
+  parameters:
+    q:
+      name: q
+      in: query
+      description: Free-text search.
+      schema:
+        type: string
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    perPage:
+      name: perPage
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

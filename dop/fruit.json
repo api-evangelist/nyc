@@ -1,0 +1,239 @@
+{
+  "domain": "dop",
+  "agency": "New York City Department of Probation (DOP)",
+  "assessment_date": "2026-12-18",
+  "method": "Outside-in crawl (browser UA — nyc.gov returns 403 to non-browser agents; robots.txt disallows only /html/misc/). Fingerprinted nyc.gov/site/probation (nginx + Akamai + NYC.gov 'Livesite' v22 + Dynatrace + Webtrends) and the sibling NeON site nyc.gov/site/neon. Read the Data, Services, Adult Court, Family Court, Locations, Contact, FAQ, FOIL, Arches, NeON, Nutrition Kitchen, Volunteer/Donate, Program Locator and Identifying-Information Complaint Form pages. Verified the NYC Open Data agency label 'Department of Probation (DOP)' via the Socrata Discovery API (18 assets, all with column schemas; 14 updated since July 2026) and spot-queried SODA for row counts and distinct values. Only aggregate data was examined; no individual-level records exist in DOP's open data and none are modeled.",
+  "related_domains": [
+    "nyc.gov/site/neon",
+    "data.cityofnewyork.us",
+    "a860-openrecords.nyc.gov",
+    "nyc.gov/site/operations (MMR)",
+    "apps.nyc.gov/nyc-mailform"
+  ],
+  "headline_findings": [
+    "DOP's performance data is genuinely open and fresh: 18 Open Data datasets, 14 refreshed in Sept–Oct 2026 — monthly adult and juvenile caseload by program type, closings by reason/type, investigations, and rearrest rates, plus twice-yearly annual adult/juvenile case summaries by borough. All aggregate; no individual records.",
+    "But the 'where do I go' layer is stale: the most-viewed DOP dataset, Directory of DOP Office Locations (tfbb-gszk, 3,347 views), was last updated 2017-09-16; Arches partner organizations (jign-uhe6) 2017-09-16; Court Contact Information (su6u-afcg) 2017-07-12; Target Community District (tngj-drbu) 2013-06-21. The live locations, NeON, Nutrition Kitchen and Arches pages carry addresses and hours as prose only.",
+    "No DOP API of any kind. The site is the shared NYC.gov Livesite chassis; the DOP Program Locator page is a search box with no identifiable backing data source (Google Maps JS loaded); the FAQ page still contains lorem ipsum placeholder text; the Conditional Release Commission page reads 'Page is under construction'.",
+    "Data quality friction in the open feeds: SODA field names diverge from display names (display 'Region' is API field `borough`), monthly datasets include empty rows, and the annual adult dataset exposes duplicate-ish fields (early_discharge_requests, early_discharge_requests_1).",
+    "Net-new write surface: NeonVolunteerOffer — a New Yorker offers to volunteer at or donate to a NeON Nutrition Kitchen / Clothing Closet. The Volunteer/Donate page exists but has no form, email or intake mechanism. A genuine citizen write that touches no probation-client data. The core probation transactions (PSI, supervision, violations) are court-ordered casework and correctly NOT modeled as public writes."
+  ],
+  "apis_observed": [
+    {
+      "endpoint": "data.cityofnewyork.us (SODA)",
+      "type": "open data API",
+      "owner": "NYC (Socrata/Tyler)",
+      "public": true,
+      "note": "18 DOP datasets; 14 updated 2026-09-18 or 2026-10-30. Monthly and annual aggregates are the strong, live surface; the 4 place/contact datasets are 2013–2017 snapshots."
+    },
+    {
+      "endpoint": "www.nyc.gov/site/probation",
+      "type": "informational site",
+      "owner": "NYC.gov shared platform (Livesite)",
+      "public": "html",
+      "note": "nginx + Akamai + livesite-version 22 + Dynatrace + Webtrends. Content only; no content API. Data page links to MMR/PMMR and Local Law 89/90 PDFs (both 200)."
+    },
+    {
+      "endpoint": "www.nyc.gov/site/neon",
+      "type": "informational site",
+      "owner": "DOP (NeON), NYC.gov Livesite",
+      "public": "html",
+      "note": "Neighborhood Opportunity Network program site; Nutrition Kitchen locations/hours as prose + PDF flyer (kitchen-all-times-2026.pdf)."
+    },
+    {
+      "endpoint": "apps.nyc.gov/nyc-mailform/validation",
+      "type": "form handler",
+      "owner": "NYC.gov shared mailform service",
+      "public": "form POST (reCAPTCHA)",
+      "note": "Backs the Identifying Information Complaint Form and the email-* contact pages. Unstructured email relay, not an API."
+    },
+    {
+      "endpoint": "a860-openrecords.nyc.gov",
+      "type": "records request portal",
+      "owner": "NYC OpenRecords (citywide, not DOP)",
+      "public": "returned 403 to our crawler",
+      "note": "DOP's FOIL page routes all FOIL requests here. Linked from DOP; not DOP-owned. Not reachable by our crawler (403) — existence inferred from DOP's link only."
+    }
+  ],
+  "fruit": [
+    {
+      "name": "Probation Office & NeON Locations",
+      "type": "directory",
+      "entity": "ProbationOffice",
+      "url": "https://www.nyc.gov/site/probation/about/locations.page",
+      "machine_readable": "Open Data (SODA) — stale",
+      "verified": true,
+      "opendata_match": [
+        "Directory Of DOP Office Locations tfbb-gszk (12c, last updated 2017-09-16)"
+      ],
+      "opendata_gap": true,
+      "notes": "DOP's most-viewed dataset (3,347 views) is a 2017 snapshot with a full BBL/BIN spine but no hours or NeON flag; the live locations page carries addresses, phones and hours (incl. NeON sites) as prose."
+    },
+    {
+      "name": "Supervision Caseload by Program Type (adult + juvenile, monthly)",
+      "type": "data table",
+      "entity": "SupervisionMetric",
+      "url": "https://data.cityofnewyork.us/d/y3gq-zv28",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "DOP Adult Case Count By Type y3gq-zv28 (802 rows)",
+        "DOP Juvenile Case Count By Type c49b-3kmd"
+      ],
+      "notes": "Monthly counts by program (NeON, Intensive Engagement, CRC/Gun Diversion, PACT/DV, etc.). Fresh (2026-10-30)."
+    },
+    {
+      "name": "Supervision Closings by Reason / Type",
+      "type": "data table",
+      "entity": "SupervisionMetric",
+      "url": "https://data.cityofnewyork.us/d/u6p4-fsey",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "u6p4-fsey Adult by Reason",
+        "k72f-2ytm Adult by Type",
+        "wha7-46h5 Juvenile by Reason",
+        "sefr-5pmx Juvenile by Type"
+      ],
+      "notes": "Four parallel monthly tables that one API resource with a `measure` dimension would collapse."
+    },
+    {
+      "name": "Investigations (adult ordered, juvenile assigned)",
+      "type": "data table",
+      "entity": "SupervisionMetric",
+      "url": "https://data.cityofnewyork.us/d/kkwv-djnk",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "kkwv-djnk Adult Investigations Ordered",
+        "vk9f-gvzq Juvenile Investigations Assigned"
+      ],
+      "notes": "Pre-Sentence / Family Court investigation volumes, monthly."
+    },
+    {
+      "name": "Rearrest Rates (adult + juvenile)",
+      "type": "performance indicator",
+      "entity": "RearrestRate",
+      "url": "https://data.cityofnewyork.us/d/c87b-2j3i",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "gk9u-c3tv Adult Rearrest Rate",
+        "c87b-2j3i Juvenile Rearrest Rate (127 rows)",
+        "arhf-esqb Adult % of NYPD arrests",
+        "7m8q-jgtg Juvenile % of NYPD arrests"
+      ],
+      "notes": "DOP's headline outcome measures, monthly averages. Also reported in the MMR/PMMR and the Local Law 90 recidivism report (PDF)."
+    },
+    {
+      "name": "Annual Adult & Juvenile Case Summaries",
+      "type": "data table",
+      "entity": "AnnualCaseSummary",
+      "url": "https://data.cityofnewyork.us/d/xsj8-452q",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "xsj8-452q Annual Adult Cases (18c, 205 rows)",
+        "5dfs-vnre Annual Juvenile Cases (16c)"
+      ],
+      "notes": "Calendar- and fiscal-year aggregates by borough: intakes, caseload, investigations by charge class, early-discharge requests, filed/disposed violations, juvenile diversion rate."
+    },
+    {
+      "name": "Community Programs (NeON, Arches, Nutrition Kitchen, Clothing Closet)",
+      "type": "program directory",
+      "entity": "CommunityProgram",
+      "url": "https://www.nyc.gov/site/probation/community/community.page",
+      "machine_readable": "partial (Arches only, stale)",
+      "verified": true,
+      "opendata_match": [
+        "Arches Organization Information jign-uhe6 (last updated 2017-09-16)"
+      ],
+      "opendata_gap": true,
+      "notes": "Program schedules and locations (e.g., five Nutrition Kitchens, Senior Hours 8–9am) live as prose and a PDF flyer. Nutrition Kitchens are open to all New Yorkers."
+    },
+    {
+      "name": "DOP Program Locator",
+      "type": "search UI",
+      "entity": "CommunityProgram",
+      "url": "https://www.nyc.gov/site/probation/services/dop-program-locator.page",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "'Enter your zip code or borough' search box; backing data source could not be identified from the page (UNVERIFIED backing). Not an API."
+    },
+    {
+      "name": "Volunteer / Donate to NeON Nutrition Kitchens",
+      "type": "request workflow (citizen)",
+      "entity": "NeonVolunteerOffer",
+      "url": "https://www.nyc.gov/site/neon/programs/volunteer-donate.page",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "The page is titled Volunteer / Donate but contains no form, email or intake mechanism — only locations. The net-new WRITE surface."
+    },
+    {
+      "name": "Court & Contact Information",
+      "type": "directory",
+      "entity": "ProbationOffice",
+      "url": "https://www.nyc.gov/site/probation/about/contact-probation.page",
+      "machine_readable": "Open Data (SODA) — stale",
+      "verified": true,
+      "opendata_match": [
+        "Family & Adult Court Contact Information su6u-afcg (2c, last updated 2017-07-12)"
+      ],
+      "opendata_gap": true,
+      "notes": "Borough adult/juvenile operations phone numbers live on the contact page as prose."
+    },
+    {
+      "name": "Target Community Districts (probationers 16–24)",
+      "type": "data table",
+      "entity": "AnnualCaseSummary",
+      "url": "https://data.cityofnewyork.us/d/tngj-drbu",
+      "machine_readable": "Open Data (SODA) — stale",
+      "verified": true,
+      "opendata_match": [
+        "tngj-drbu (last updated 2013-06-21)"
+      ],
+      "notes": "Aggregate counts by community district; 13 years stale.",
+      "source": "opendata-sweep"
+    },
+    {
+      "name": "Performance Reports (MMR/PMMR, Local Law 89 & 90)",
+      "type": "PDF reports",
+      "entity": "RearrestRate",
+      "url": "https://www.nyc.gov/site/probation/data/data.page",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "notes": "dop-pmmr-2026.pdf and local-law-90-cy24.pdf (both fetched 200). PDF only."
+    }
+  ],
+  "meta": {
+    "short": "NYC Probation (DOP)",
+    "verb": "refresh",
+    "platform": "One surface family: the informational site nyc.gov/site/probation and its NeON sibling nyc.gov/site/neon, both on the NYC.gov shared 'Livesite' platform (nginx + Akamai + Dynatrace + Webtrends), with contact forms relayed through the shared apps.nyc.gov mailform service and FOIL routed to citywide OpenRecords. Open data on Socrata. No DOP-owned application or API was observed.",
+    "netnew": "NeonVolunteerOffer — a New Yorker offers to volunteer at, or donate to, a NeON Nutrition Kitchen or Clothing Closet. The Volunteer/Donate page exists with no intake mechanism at all. A genuine citizen write that touches no probation-client data.",
+    "accent": "#7a5c3e",
+    "tagline": "An agency whose performance numbers are open and refreshed monthly, but whose 'where do I go and what can I get' layer froze in 2017.",
+    "headline": "DOP refreshes 14 of its 18 Open Data datasets every month — caseloads, closings, investigations, rearrest rates — yet its most-viewed dataset, the office directory, was last updated in 2017, its NeON and Nutrition Kitchen services live only as prose and PDFs, and the Volunteer/Donate page has no way to volunteer or donate."
+  },
+  "scorecard": {
+    "platform": 1,
+    "siteApi": 0,
+    "openData": 3,
+    "coreData": 2,
+    "writeApi": 0,
+    "agent": 0,
+    "ownership": 1
+  },
+  "scorecard_notes": {
+    "platform": "Only the shared NYC.gov Livesite chassis (two sites) plus citywide mailform and OpenRecords; no DOP-run application observed. Placeholder lorem ipsum on the FAQ and an 'under construction' CRC page.",
+    "siteApi": "No site or content API; Program Locator is a search UI with no identifiable backing data source.",
+    "openData": "Strong for an agency of its kind: 18 datasets, 14 refreshed in Sept–Oct 2026, monthly cadence, all with column schemas — offset by four 2013–2017 snapshots including the most-viewed one.",
+    "coreData": "Performance aggregates (SupervisionMetric, RearrestRate, AnnualCaseSummary) are open and live; the service layer (ProbationOffice, CommunityProgram) is stale or prose-only. Field names diverge from display names and some tables carry empty rows.",
+    "writeApi": "No write surface; Volunteer/Donate has no intake at all; contact runs through an email relay form.",
+    "agent": "No agent-native surface; no MCP, no structured endpoint beyond Socrata.",
+    "ownership": "DOP owns its datasets and content but runs on citywide shared systems (Livesite, mailform, OpenRecords); its core casework systems are not public and should not be."
+  }
+}

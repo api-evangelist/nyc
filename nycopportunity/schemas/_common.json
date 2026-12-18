@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nycopportunity/schemas/_common.json",
+  "title": "NYC Opportunity — Shared Definitions",
+  "description": "Reusable JSON Schema definitions shared across NYC Mayor's Office for Economic Opportunity (NYC Opportunity) object schemas. Reconciles fields common to the NYC Benefits Platform (the 'Benefits and Programs Dataset' kvhd-5fmu on NYC Open Data, and the WordPress REST API behind access.nyc.gov), the NYC Benefits Screening API (screeningapi.cityofnewyork.us, documented by an OpenAPI 3.0 file in github.com/CityOfNewYork/screeningapi-docs), the NYCgov Poverty Measure microdata, EquityNYC, the Workforce Data Portal, and the Verified Locations for City-funded social service contracts. The program code (S2R###) is the join key between screening results and program content; geography is $ref'd from nyc-commons.",
+  "x-nyc-commons": {
+    "role": "consumer",
+    "source": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/nyc-commons.json",
+    "version": "0.1.0",
+    "note": "Geography/identifier definitions are $ref'd from nyc-commons; benefits- and screening-specific definitions remain local."
+  },
+  "$defs": {
+    "Borough": { "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Borough", "$comment": "Canonical definition provided by nyc-commons." },
+    "Coordinates": { "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Coordinates", "$comment": "Canonical definition provided by nyc-commons." },
+    "Geography": { "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/GeographySpine", "$comment": "Canonical spine from nyc-commons. Carried by the Verified Locations 'Sites' (y9si-s7ab) and 'Providers' (x882-mwt5) datasets — BBL, BIN, Community Board, Council District, Census Tract, NTA, postcode." },
+    "BBL": { "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BBL" },
+    "BIN": { "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BIN" },
+    "ProgramCode": {
+      "type": "string",
+      "pattern": "^S2R[0-9]{3}$",
+      "description": "NYC Benefits Platform program code (e.g. S2R007 = SNAP). Returned by the Screening API's eligiblePrograms[].code and carried as 'program_code' in the Benefits and Programs Dataset (kvhd-5fmu) — the join key between screening and program content. Pattern inferred from observed values (S2R001, S2R007, S2R013, S2R019).",
+      "examples": ["S2R007"]
+    },
+    "Language": {
+      "type": "string",
+      "description": "One of the eleven Local Law 30 languages ACCESS NYC and the Benefits and Programs Multilingual Dataset (yjpx-srhp) publish in. access.nyc.gov serves en, es, zh-hant, ru, bn, ht, ko, ar, fr, pl, ur.",
+      "enum": ["en", "es", "zh-hant", "ru", "bn", "ht", "ko", "ar", "fr", "pl", "ur"]
+    },
+    "Frequency": {
+      "type": "string",
+      "description": "Income/expense frequency, as enumerated in the Screening API documentation.",
+      "enum": ["Weekly", "Biweekly", "Monthly", "Semimonthly", "Yearly"]
+    },
+    "MoneyString": {
+      "type": "string",
+      "pattern": "^[0-9]{1,7}(\\.[0-9]{1,2})?$",
+      "description": "USD amount as a numeric string — the Screening API transmits money as strings (e.g. '50000.00')."
+    },
+    "IncomeType": {
+      "type": "string",
+      "enum": ["Wages", "SelfEmployment", "Unemployment", "CashAssistance", "ChildSupport", "DisabilityMedicaid", "SSI", "SSDependent", "SSDisability", "SSSurvivor", "SSRetirement", "NYSDisability", "Veteran", "Pension", "DeferredComp", "WorkersComp", "Alimony", "Boarder", "Gifts", "Rental", "Investment"],
+      "description": "Income source, per the Screening API documentation."
+    },
+    "ExpenseType": {
+      "type": "string",
+      "enum": ["ChildCare", "ChildSupport", "DependentCare", "Rent", "Medical", "Heating", "Cooling", "Mortgage", "Utilities", "Telephone", "InsurancePremiums"],
+      "description": "Expense type, per the Screening API documentation."
+    },
+    "ProgramRef": {
+      "type": "object",
+      "description": "A program reference as returned by the Screening API (eligiblePrograms[]).",
+      "properties": {
+        "code": { "$ref": "#/$defs/ProgramCode" },
+        "name": { "type": "string" }
+      },
+      "required": ["code"],
+      "additionalProperties": false
+    },
+    "PartyContact": {
+      "type": "object",
+      "description": "A resident, caseworker or community-based-organization contact.",
+      "properties": {
+        "name": { "type": ["string", "null"] },
+        "organization": { "type": ["string", "null"] },
+        "role": { "type": ["string", "null"], "enum": ["Resident", "Caseworker", "Community-Based Organization", "Agency Staff", "Other", null] },
+        "phone": { "type": ["string", "null"] },
+        "email": { "type": ["string", "null"], "format": "email" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/endgbv/schemas/provider-listing-submission.json",
+  "title": "ProviderListingSubmission",
+  "description": "The net-new WRITE surface for ENDGBV, and it is SURVIVOR-SAFE BY CONSTRUCTION: a service-provider ORGANIZATION adds or updates its own listing in the NYC HOPE Services Finder. Today this runs through an Esri Survey123 form linked from the NYC HOPE resources page ('To update your organizations' information or to add your organization to the resource directory, please complete this form' -> survey123.arcgis.com/share/e3cc33a8076241239192907b0d063416), feeding the ArcGIS FeatureServer — there is no documented API. The submission describes an organization and its public services only. It MUST NOT contain any information about a survivor, client, case, or person who has caused harm, and nothing about the submitter is ever published: the reviewer contact is write-only and stored for ENDGBV verification only. A survivor-facing write (e.g. a request for help) is intentionally NOT modeled — survivors are routed to the 24-Hour Hope Hotline, chat, 911, or a Family Justice Center.",
+  "type": "object",
+  "x-source": {
+    "intake": "https://survey123.arcgis.com/share/e3cc33a8076241239192907b0d063416",
+    "linked_from": "https://www.nyc.gov/content/nychope/pages/neighborhood-resources",
+    "opendata": null,
+    "opendata_gap": true
+  },
+  "x-survivor-safety": {
+    "survivorRecords": false,
+    "publishesSubmitterIdentity": false,
+    "note": "Organization-level data only; reviewer contact is writeOnly and never returned or published."
+  },
+  "properties": {
+    "submissionId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "readOnly": true
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Submitted",
+        "Under Review",
+        "Published",
+        "Returned for Edits",
+        "Declined",
+        null
+      ],
+      "readOnly": true
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "Add",
+        "Update",
+        "Remove"
+      ]
+    },
+    "existingListingId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Required for Update/Remove."
+    },
+    "listing": {
+      "$ref": "service-provider.json",
+      "description": "The proposed public listing (organization-level fields only). Set displayAddress=false for confidential locations; address and coordinates are then rejected."
+    },
+    "verificationContact": {
+      "type": "object",
+      "writeOnly": true,
+      "description": "Organization staff contact for ENDGBV to verify the listing. Write-only: never returned in any read, never published, never on Open Data.",
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "workEmail": {
+          "type": "string",
+          "format": "email"
+        },
+        "workPhone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "workEmail"
+      ],
+      "additionalProperties": false
+    },
+    "attestation": {
+      "type": "boolean",
+      "const": true,
+      "description": "Submitter attests the listing contains no survivor or client information and that services are accurately self-reported."
+    },
+    "submittedDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "readOnly": true
+    }
+  },
+  "required": [
+    "action",
+    "listing",
+    "verificationContact",
+    "attestation"
+  ],
+  "additionalProperties": false
+}

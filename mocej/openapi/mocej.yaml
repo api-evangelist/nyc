@@ -1,0 +1,310 @@
+openapi: 3.1.0
+info:
+  title: MOCEJ API (proposed)
+  version: 0.1.0
+  summary: >-
+    One owned, documented API for the NYC Mayor's Office of Climate and Environmental Justice — curating
+    its building-energy, emissions, climate-projection and flood-vulnerability data into clean resources,
+    documenting the content API its website already runs on, and adding the one write MOCEJ owns:
+    public comment on the Environmental Justice Plan.
+  description: >-
+    Proposed API-first surface for MOCEJ, from the NYC Modernization low-hanging-fruit assessment
+    (2026-12-18) of nyc.gov/content/climate/pages/, apps.nyc.gov/content-api and MOCEJ's 46 NYC Open Data
+    assets (41 stale over a year).
+
+
+    Custody note: LL84 benchmarking 2023-onward and all Local Law 97 filing belong to the Department of
+    Buildings (5zyy-y8am; nyc.beam-portal.org). Benchmarks are exposed here read-only, keyed on BBL, with a
+    `custodian` field; filing stays with DOB (see ../../dob/openapi/dob.yaml).
+
+
+    The net-new write is **submitEJPlanComment** — a public comment on EJNYC All In during its
+    2027-01-04 to 2027-03-19 review, today Google Forms and hearings.
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`.
+  contact:
+    name: API Evangelist — NYC Modernization
+    url: https://github.com/api-evangelist/nyc
+servers:
+  - url: https://api.climate.nyc.gov/v1
+    description: Proposed production host (illustrative)
+tags:
+  - name: Buildings
+    description: LL84 energy & water benchmarking (read-only; MOCEJ 2022, DOB 2023+).
+  - name: Emissions
+    description: Citywide and municipal greenhouse gas inventories.
+  - name: Climate Risk
+    description: Climate projections and the Flood Vulnerability Index.
+  - name: Resources
+    description: Reports, publications and initiatives (documents apps.nyc.gov/content-api).
+  - name: Environmental Justice
+    description: Public comment on the EJNYC All In plan — the net-new write.
+
+paths:
+  /building-benchmarks:
+    get:
+      operationId: listBuildingBenchmarks
+      summary: List / search LL84 benchmarking records
+      tags: [Buildings]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - name: bbl
+          in: query
+          schema: { type: string }
+        - name: year
+          in: query
+          schema: { type: integer }
+        - name: propertyType
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of benchmarks.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/building-benchmark.json' } }
+  /building-benchmarks/{bbl}:
+    get:
+      operationId: getBuildingBenchmark
+      summary: Get benchmarking history for a tax lot (BBL)
+      tags: [Buildings]
+      parameters:
+        - name: bbl
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: All reported years for the BBL, newest first.
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '../schemas/building-benchmark.json' } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /emissions-inventory:
+    get:
+      operationId: listEmissionsInventory
+      summary: Query the citywide or municipal GHG inventory
+      tags: [Emissions]
+      parameters:
+        - name: scope
+          in: query
+          schema: { type: string, enum: [Citywide, Municipal] }
+        - name: year
+          in: query
+          schema: { type: integer }
+        - name: sector
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: Inventory rows (long format).
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/emissions-inventory-entry.json' } }
+
+  /climate-projections:
+    get:
+      operationId: listClimateProjections
+      summary: List climate projections by period and indicator
+      tags: [Climate Risk]
+      parameters:
+        - name: period
+          in: query
+          schema: { type: string }
+        - name: indicator
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Projection values.
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '../schemas/climate-projection.json' } }
+
+  /flood-vulnerability:
+    get:
+      operationId: listFloodVulnerability
+      summary: List Flood Vulnerability Index scores by census tract
+      tags: [Climate Risk]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of tract scores.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/flood-vulnerability.json' } }
+  /flood-vulnerability/{geoid}:
+    get:
+      operationId: getFloodVulnerability
+      summary: Get the Flood Vulnerability Index for one census tract
+      tags: [Climate Risk]
+      parameters:
+        - name: geoid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The tract score.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/flood-vulnerability.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /resources:
+    get:
+      operationId: listClimateResources
+      summary: List / search reports, publications and initiatives
+      description: Documents what apps.nyc.gov/content-api/v1/content-references/climate and /v1/contents/climate/Public/tags already serve.
+      tags: [Resources]
+      parameters:
+        - name: topic
+          in: query
+          schema: { type: string, enum: ['Buildings, Infrastructure and Land', Energy, Environmental Justice, Social and Economic Opportunities, Transportation] }
+        - name: kind
+          in: query
+          schema: { type: string, enum: [Reports and Publications, Initiatives, News, Page] }
+        - $ref: '#/components/parameters/q'
+      responses:
+        '200':
+          description: Matching resources.
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '../schemas/climate-resource.json' } }
+  /resources/{id}:
+    get:
+      operationId: getClimateResource
+      summary: Get one resource
+      tags: [Resources]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The resource.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/climate-resource.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /ej-plan-comments:
+    post:
+      operationId: submitEJPlanComment
+      summary: Submit a public comment on EJNYC All In (net-new)
+      description: >-
+        Net-new citizen write. Replaces Google Forms / hearing-only intake during the 2027-01-04 to
+        2027-03-19 public review. Accepts anonymous comments.
+      tags: [Environmental Justice]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/ej-plan-comment.json' }
+      responses:
+        '201':
+          description: Comment received.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/ej-plan-comment.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /ej-plan-comments/{commentId}:
+    get:
+      operationId: getEJPlanComment
+      summary: Read back a submitted comment and its status
+      tags: [Environmental Justice]
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - name: commentId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The comment.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/ej-plan-comment.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    BuildingBenchmark: { $ref: '../schemas/building-benchmark.json' }
+    EmissionsInventoryEntry: { $ref: '../schemas/emissions-inventory-entry.json' }
+    ClimateProjection: { $ref: '../schemas/climate-projection.json' }
+    FloodVulnerability: { $ref: '../schemas/flood-vulnerability.json' }
+    ClimateResource: { $ref: '../schemas/climate-resource.json' }
+    EJPlanComment: { $ref: '../schemas/ej-plan-comment.json' }
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page: { type: integer }
+            perPage: { type: integer }
+            total: { type: integer }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        message: { type: string }
+      required: [error]
+  parameters:
+    borough:
+      name: borough
+      in: query
+      schema: { type: string, enum: [Manhattan, Bronx, Brooklyn, Queens, Staten Island] }
+    q:
+      name: q
+      in: query
+      description: Free-text search.
+      schema: { type: string }
+    page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    perPage:
+      name: perPage
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+  responses:
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

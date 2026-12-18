@@ -1,0 +1,430 @@
+openapi: 3.1.0
+info:
+  title: Mayor's Office of Operations (OPS) API (proposed)
+  version: 0.1.0
+  summary: One owned API for how the City measures itself — MMR/DMMR performance indicators, agency goals and resources,
+    capital projects, CORE walk-in center scores — plus the net-new customer-service feedback write.
+  description: 'Proposed API-first surface for the NYC Mayor''s Office of Operations, from the NYC Modernization
+    low-hanging-fruit assessment of nyc.gov/site/operations, dmmr.nyc.gov and OPS''s 43 NYC Open Data assets (assessed
+    2026-12-18).
+
+
+    OPS publishes the Mayor''s Management Report: rbed-zzin alone holds 836,746 indicator rows for 56 agency codes,
+    46 of which are agencies already assessed in this project. That makes this contract the measurement layer for
+    every other domain — each indicator, resource line, capital project and CORE score carries an agency key that
+    resolves to another agency''s API. Today the data reaches people as PDFs, a Gatsby static site (dmmr.nyc.gov)
+    and Socrata datasets, and resident feedback goes into an ASP.NET event-registration form with no open twin.
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`, `../crosswalk.md`,
+    `../tech-stack.md`, `../apis-observed.md`.'
+  contact:
+    name: API Evangelist — NYC Modernization
+    url: https://github.com/api-evangelist/nyc
+servers:
+- url: https://api.operations.nyc.gov/v1
+  description: Proposed production host (illustrative)
+tags:
+- name: Indicators
+  description: MMR / DMMR performance indicators (rbed-zzin).
+- name: Agencies
+  description: Per-agency indicators, goals and resources — the cross-agency join.
+- name: Capital Projects
+  description: Capital Projects Dashboard.
+- name: Customer Experience
+  description: CORE inspections and the net-new customer-service feedback write.
+paths:
+  /indicators:
+    get:
+      operationId: listPerformanceIndicators
+      summary: List / search MMR performance indicators
+      description: Search the 836,746-row MMR/DMMR indicator corpus (rbed-zzin) across all 56 agency codes by agency,
+        service, goal, fiscal year, critical flag or free text.
+      tags:
+      - Indicators
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: ../schemas/performance-indicator.json
+                  meta:
+                    $ref: '#/components/schemas/Page'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-agent-skill: search-city-data-and-records
+      parameters:
+      - name: agency
+        in: query
+        schema:
+          type: string
+      - &id001
+        name: fiscalYear
+        in: query
+        schema:
+          type: integer
+      - name: critical
+        in: query
+        schema:
+          type: boolean
+      - name: service
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/q'
+      - &id002
+        $ref: '#/components/parameters/page'
+      - &id003
+        $ref: '#/components/parameters/perPage'
+  /indicators/{id}:
+    get:
+      operationId: getPerformanceIndicator
+      summary: Get one indicator with its time series
+      description: Return an indicator's definition, targets and reported values.
+      tags:
+      - Indicators
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/performance-indicator.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-agent-skill: search-city-data-and-records
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /agencies/{agency}/indicators:
+    get:
+      operationId: listAgencyIndicators
+      summary: List an agency's indicators
+      description: Every indicator for one agency — the link from OPS to that agency's own assessment folder (x-project-domain).
+      tags:
+      - Agencies
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: ../schemas/performance-indicator.json
+                  meta:
+                    $ref: '#/components/schemas/Page'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-agent-skill: search-city-data-and-records
+      parameters:
+      - &id004
+        name: agency
+        in: path
+        required: true
+        description: MMR agency code (e.g. NYPD, DSNY, 3-1-1).
+        schema:
+          type: string
+      - *id001
+      - name: critical
+        in: query
+        schema:
+          type: boolean
+      - *id002
+      - *id003
+  /agencies/{agency}/goals:
+    get:
+      operationId: listAgencyServiceGoals
+      summary: List an agency's MMR services and goals
+      description: Service areas and goals that frame an agency's indicators.
+      tags:
+      - Agencies
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: ../schemas/agency-service-goal.json
+                  meta:
+                    $ref: '#/components/schemas/Page'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-agent-skill: search-city-data-and-records
+      parameters:
+      - *id004
+      - *id001
+  /agencies/{agency}/resources:
+    get:
+      operationId: listAgencyResources
+      summary: List an agency's MMR resources and budget
+      description: Expenditures, personnel, overtime, revenue and spending by unit of appropriation as reported
+        in the MMR/PMMR.
+      tags:
+      - Agencies
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: ../schemas/agency-resource.json
+                  meta:
+                    $ref: '#/components/schemas/Page'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-agent-skill: search-city-data-and-records
+      parameters:
+      - *id004
+      - *id001
+  /capital-projects:
+    get:
+      operationId: listCapitalProjects
+      summary: List capital projects
+      description: Search the Capital Projects Dashboard by managing agency, borough, phase or free text.
+      tags:
+      - Capital Projects
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: ../schemas/capital-project.json
+                  meta:
+                    $ref: '#/components/schemas/Page'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-agent-skill: search-city-data-and-records
+      parameters:
+      - name: managingAgency
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/borough'
+      - name: phase
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/q'
+      - *id002
+      - *id003
+  /capital-projects/{fmsId}:
+    get:
+      operationId: getCapitalProject
+      summary: Get a capital project
+      description: Budget, spend and schedule for one project by FMS ID.
+      tags:
+      - Capital Projects
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/capital-project.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-agent-skill: search-city-data-and-records
+      parameters:
+      - name: fmsId
+        in: path
+        required: true
+        schema:
+          type: string
+  /facility-inspections:
+    get:
+      operationId: listFacilityInspections
+      summary: List CORE walk-in center scores
+      description: CORE inspection scores for city walk-in service centers, filterable by agency, borough, year
+        or BBL.
+      tags:
+      - Customer Experience
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: ../schemas/facility-inspection.json
+                  meta:
+                    $ref: '#/components/schemas/Page'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-agent-skill: look-up-a-property-or-place
+      parameters:
+      - name: agency
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/borough'
+      - name: year
+        in: query
+        schema:
+          type: integer
+      - name: bbl
+        in: query
+        schema:
+          type: string
+      - *id002
+      - *id003
+  /feedback:
+    post:
+      operationId: submitCustomerServiceFeedback
+      summary: Submit customer-service feedback (net-new)
+      description: 'NET-NEW write: digitizes the NYC Customer Service Survey (today an ASP.NET event-registration
+        form at a002-irm.nyc.gov) as a structured submission keyed to the agency and, optionally, the walk-in center
+        — so feedback can sit beside that agency''s MMR indicators and CORE score.'
+      tags:
+      - Customer Experience
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/customer-service-feedback.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-agent-skill: report-a-problem-or-file-a-complaint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customer-service-feedback.json
+      security:
+      - {}
+      - nycId: []
+  /feedback/{feedbackId}:
+    get:
+      operationId: getCustomerServiceFeedback
+      summary: Get a feedback submission's status
+      description: Status of a submitted feedback item (submitter only).
+      tags:
+      - Customer Experience
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/customer-service-feedback.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-agent-skill: check-application-or-case-status
+      parameters:
+      - name: feedbackId
+        in: path
+        required: true
+        schema:
+          type: string
+      security:
+      - nycId: []
+components:
+  securitySchemes:
+    nycId:
+      type: oauth2
+      description: Illustrative NYC.ID login.
+      flows:
+        authorizationCode:
+          authorizationUrl: https://example.invalid/authorize
+          tokenUrl: https://example.invalid/token
+          scopes: {}
+  schemas:
+    Page:
+      type: object
+      properties:
+        page:
+          type: integer
+        perPage:
+          type: integer
+        total:
+          type: integer
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+      - error
+  parameters:
+    borough:
+      name: borough
+      in: query
+      schema:
+        type: string
+        enum:
+        - Manhattan
+        - Bronx
+        - Brooklyn
+        - Queens
+        - Staten Island
+    q:
+      name: q
+      in: query
+      description: Free-text search.
+      schema:
+        type: string
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    perPage:
+      name: perPage
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

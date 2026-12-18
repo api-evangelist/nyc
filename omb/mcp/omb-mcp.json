@@ -1,0 +1,511 @@
+{
+  "x-artifact": {
+    "kind": "mcp-server-definition",
+    "designFirst": true,
+    "deployed": false,
+    "note": "Design-first artifact only \u2014 describes the MCP tool surface, not a running server. Tool schemas $ref the same object schemas as the OpenAPI; each tool maps to an OpenAPI operationId. Structures OMB's budget releases and expense/revenue/capital/financial-plan tables, and adds submit_community_board_budget_request \u2014 the net-new B2G write.",
+    "openapi": "../openapi/omb.yaml",
+    "schemas": "../schemas/"
+  },
+  "server": {
+    "name": "io.nyc.omb",
+    "title": "NYC Mayor's Office of Management and Budget (OMB)",
+    "version": "0.1.0",
+    "description": "Agent-native access to the NYC budget: find budget releases and their PDF/XLSX documents, query the expense budget, four-year financial plan, revenue and capital budget by fiscal year, condition and agency, and read or submit community board budget requests.",
+    "instructions": "NYC fiscal years run July\u2013June. Always state which budget condition (Preliminary, Executive, Adopted, November Plan, Current Modified) a number comes from, and check amountUnit \u2014 some OMB tables are in thousands. Use find_budget_publications for narrative documents (PDF) and the query_* tools for numbers. For what the City actually SPENT or contracted, use the Comptroller (Checkbook NYC), not OMB. submit_community_board_budget_request is net-new, B2G and mutating \u2014 it requires an authenticated community board user."
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    },
+    "resources": {
+      "listChanged": false,
+      "subscribe": false
+    }
+  },
+  "tools": [
+    {
+      "name": "find_budget_publications",
+      "title": "Find Budget Publications",
+      "description": "Every budget release (Preliminary, Executive, Adopted, November Plan, Capital Commitment Plan, FPS, tax methodology) with its PDF volumes, XLSX/CSV files and the Open Data tables loaded for it. Today: Content API pages per fiscal year (publications, fiscal-year-2026 \u2026 fiscal-year-2015, fiscal-year-archives).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fiscalYear": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/budget-publication.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listBudgetPublications",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_budget_publication",
+      "title": "Get Budget Publication",
+      "description": "Get a budget publication",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/budget-publication.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getBudgetPublication",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "query_expense_budget",
+      "title": "Query Expense Budget",
+      "description": "Expense budget by agency / unit of appropriation / object code across Adopted, Financial Plan and Current Modified conditions (mwzb-yiwb).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fiscalYear": {
+            "type": "integer"
+          },
+          "agency": {
+            "type": "string"
+          },
+          "unitOfAppropriation": {
+            "type": "string"
+          },
+          "ps": {
+            "type": "string",
+            "enum": [
+              "PS",
+              "OTPS"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/expense-budget-line.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listExpenseBudgetLines",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "query_financial_plan",
+      "title": "Query Financial Plan",
+      "description": "Agency four-year plan lines for a given release (sqmu-2ixd, x5tk-fa54, e4p3-6ecr, e64w-ctmw). Answers 'what does the November Plan project for agency X through FY 2030?'.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "condition": {
+            "type": "string",
+            "enum": [
+              "Preliminary",
+              "Executive",
+              "Adopted",
+              "November Plan",
+              "Current Modified"
+            ]
+          },
+          "fiscalYear": {
+            "type": "integer"
+          },
+          "agency": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/financial-plan-line.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listFinancialPlanLines",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "query_revenue",
+      "title": "Query Revenue",
+      "description": "Revenue by source for a release, plus actual collections (ugzk-a6x4, vf4p-p8ui, qbvv-9nzz, j3uq-sh95).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "condition": {
+            "type": "string",
+            "enum": [
+              "Preliminary",
+              "Executive",
+              "Adopted",
+              "November Plan",
+              "Current Modified"
+            ]
+          },
+          "fiscalYear": {
+            "type": "integer"
+          },
+          "source": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/revenue-budget-line.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listRevenueBudgetLines",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "query_capital_budget",
+      "title": "Query Capital Budget",
+      "description": "Capital appropriations and planned commitments by agency/project (46m8-77gv, 2cmn-uidm, 4utb-pisg, b37a-3faw).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fiscalYear": {
+            "type": "integer"
+          },
+          "agency": {
+            "type": "string"
+          },
+          "planType": {
+            "type": "string",
+            "enum": [
+              "Capital Budget",
+              "Capital Commitment Plan",
+              "Ten-Year Capital Strategy"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/capital-budget-line.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listCapitalBudgetLines",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_community_board_budget_requests",
+      "title": "Find Community Board Budget Requests",
+      "description": "The Register of Community Board Budget Requests (vn4m-mk4t) with agency responses \u2014 by borough, board, agency, BBL.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "communityBoard": {
+            "type": "string"
+          },
+          "responsibleAgency": {
+            "type": "string"
+          },
+          "bbl": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/community-board-budget-request.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listCommunityBoardBudgetRequests",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "submit_community_board_budget_request",
+      "title": "Submit Community Board Budget Request",
+      "description": "NET-NEW write. A community board submits a capital or expense budget request for the upcoming budget cycle, routed to the responsible agency, which responds through the same resource. Today OMB publishes only the resulting register (vn4m-mk4t); there is no OMB API for submission, tracking or response. B2G \u2014 requires an authenticated community board user. Mutates state \u2014 confirm the community board, request type, responsible agency and site (BBL preferred) first.",
+      "inputSchema": {
+        "$ref": "../schemas/community-board-budget-request.json"
+      },
+      "outputSchema": {
+        "$ref": "../schemas/community-board-budget-request.json"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "submitCommunityBoardBudgetRequest",
+      "x-agent-skill": "apply-for-a-permit-license-or-benefit",
+      "x-auth": "user"
+    },
+    {
+      "name": "get_community_board_budget_request",
+      "title": "Get Community Board Budget Request",
+      "description": "Get a community board budget request and its agency response",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "trackingCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "trackingCode"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/community-board-budget-request.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getCommunityBoardBudgetRequest",
+      "x-agent-skill": "check-application-or-case-status"
+    },
+    {
+      "name": "list_my_community_board_budget_requests",
+      "title": "List My Community Board Budget Requests",
+      "description": "List requests submitted by my community board",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/community-board-budget-request.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listMyCommunityBoardBudgetRequests",
+      "x-agent-skill": "search-city-data-and-records",
+      "x-auth": "user"
+    }
+  ],
+  "x-agent-skills": {
+    "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+    "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+  },
+  "prompts": [
+    {
+      "name": "explore_omb",
+      "domain": "omb",
+      "description": "Search and read NYC Management & Budget (OMB) records \u2014 Publications, Expense Budget, Financial Plan, Revenue.",
+      "uses": [
+        "find_budget_publications",
+        "get_budget_publication",
+        "query_expense_budget",
+        "query_financial_plan"
+      ]
+    },
+    {
+      "name": "apply_for_omb",
+      "domain": "omb",
+      "description": "CommunityBoardBudgetRequest \u2014 a community board submits a capital or expense budget request that is routed to the responsible agency and answered; today OMB publishes only the resulting register (vn4m-mk4t), with no API ",
+      "uses": [
+        "submit_community_board_budget_request"
+      ]
+    },
+    {
+      "name": "check_omb_status",
+      "domain": "omb",
+      "description": "Check the status of a NYC Management & Budget (OMB) application, case, or request.",
+      "uses": [
+        "get_community_board_budget_request"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "uri": "nyc://omb",
+      "name": "NYC Management & Budget (OMB) \u2014 profile",
+      "description": "NYC Management & Budget (OMB): 10 operations, 10 tools, verb \u201cstructure\u201d.",
+      "mimeType": "application/json",
+      "backing": "domain.html?d=omb"
+    },
+    {
+      "uri": "nyc://omb/openapi",
+      "name": "NYC Management & Budget (OMB) OpenAPI",
+      "description": "The agency's OpenAPI 3.1 contract (every operation).",
+      "mimeType": "application/yaml",
+      "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/omb/openapi/omb.yaml"
+    },
+    {
+      "uri": "nyc://omb/publications/{id}",
+      "name": "Publications record (templated)",
+      "description": "A single NYC Management & Budget (OMB) Publications record by id.",
+      "mimeType": "application/json",
+      "template": true
+    }
+  ]
+}

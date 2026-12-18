@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/mocs/schemas/_common.json",
+  "title": "MOCS — Shared Definitions",
+  "description": "Reusable JSON Schema definitions shared across NYC Mayor's Office of Contract Services (MOCS) object schemas. Reconciles fields common to MOCS's Open Data datasets (data.cityofnewyork.us — notably the Doing Business tables 72mk-a8z7 / 2sps-j9st), the PASSPort Public transparency portal (a0333-passportpublic.nyc.gov, whose rfxData.js / vendorData.js / contractData.js arrays carry the live solicitation, vendor and contract columns), the PASSPort procurement application itself (passport.cityofnewyork.us, an Ivalua-based system), and The City Record Online (a856-cityrecord.nyc.gov). Procurement data is vendor/agency/money-keyed rather than parcel-keyed, so money, address and party definitions are $ref'd from nyc-commons.",
+  "x-nyc-commons": {
+    "role": "consumer",
+    "source": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/nyc-commons.json",
+    "version": "0.1.0",
+    "note": "Money/address/party/geography definitions are $ref'd from the canonical nyc-commons set; procurement-specific definitions (EPIN, PASSPort Supplier-ID, procurement method, RFx status) remain local."
+  },
+  "$defs": {
+    "Borough": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Borough",
+      "$comment": "Canonical definition provided by nyc-commons."
+    },
+    "Address": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/address.json#/$defs/Address",
+      "$comment": "Canonical address from nyc-commons; vendor and related-entity addresses on PASSPort Public."
+    },
+    "MoneyUSD": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/money.json#/$defs/MoneyUSD",
+      "$comment": "Canonical money from nyc-commons; contract amounts on PASSPort Public are formatted strings like '$1,711,867.76' and normalize to this."
+    },
+    "FiscalYear": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/money.json#/$defs/FiscalYear",
+      "$comment": "Canonical City fiscal year from nyc-commons; most MOCS Procurement Indicators exhibits are by fiscal year."
+    },
+    "AgencyReference": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/party.json#/$defs/AgencyReference",
+      "$comment": "Canonical agency reference from nyc-commons; PASSPort carries the awarding agency as an uppercase name (e.g. 'DEPARTMENT OF ENVIRONMENTAL PROTECTION')."
+    },
+    "OrganizationReference": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/party.json#/$defs/OrganizationReference",
+      "$comment": "Canonical organization reference from nyc-commons."
+    },
+    "EPIN": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Electronic Procurement Identification Number — the City's solicitation identifier (PASSPort Public 'EPIN', e.g. '82627B0013'). The procurement join key across PASSPort, The City Record and Bid Tabulations.",
+      "pattern": "^[0-9A-Z]{6,}$"
+    },
+    "SupplierId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "PASSPort Supplier-ID (PASSPort Public vendor column). The vendor join key inside PASSPort."
+    },
+    "FMSVendorCode": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "FMS (Financial Management System) vendor code — the join key to payments and to Checkbook NYC (Comptroller)."
+    },
+    "ProcurementMethod": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Procurement method as published on PASSPort Public (e.g. 'Competitive Sealed Bid', 'RFI (M/WBE)'). Open-ended: the observed list is not exhaustive."
+    },
+    "RfxStatus": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "PASSPort solicitation status as published on PASSPort Public (observed values include 'Released' and 'Planned'). Open-ended."
+    },
+    "Industry": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "PASSPort industry (observed: 'Construction', 'Goods', 'Goods - IT Related', 'Standard Services', 'Professional Services - IT Related')."
+    },
+    "PartyContact": {
+      "type": "object",
+      "description": "A vendor-side contact on a MOCS/PASSPort matter.",
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "organization": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "Vendor Admin",
+            "Bidder",
+            "Principal",
+            "Agent",
+            "Other",
+            null
+          ]
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "email"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

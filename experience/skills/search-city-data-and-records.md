@@ -10,7 +10,7 @@ The question needs facts from a city dataset or record. Pick the owning agency's
 
 ## What it orchestrates
 
-This skill spans **70 agencies** and **555 operations** across the corpus. It resolves the right agency for the task, then calls that agency's MCP tools (each backed by a REST operation) to complete it — anchoring any location on the [nyc-commons](https://nyc.apievangelist.com/commons.html) geography spine.
+This skill spans **79 agencies** and **623 operations** across the corpus. It resolves the right agency for the task, then calls that agency's MCP tools (each backed by a REST operation) to complete it — anchoring any location on the [nyc-commons](https://nyc.apievangelist.com/commons.html) geography spine.
 
 ## Agencies
 
@@ -27,6 +27,7 @@ This skill spans **70 agencies** and **555 operations** across the corpus. It re
 - [NYC Campaign Finance Board (CFB)](https://nyc.apievangelist.com/domain.html?d=cfb)
 - [NYC City Clerk](https://nyc.apievangelist.com/domain.html?d=cityclerk)
 - [NYC Conflicts of Interest Board (COIB)](https://nyc.apievangelist.com/domain.html?d=coib)
+- [NYC Community Boards](https://nyc.apievangelist.com/domain.html?d=communityboards)
 - [NYC Comptroller](https://nyc.apievangelist.com/domain.html?d=comptroller.nyc.gov)
 - [NYC Council](https://nyc.apievangelist.com/domain.html?d=council.nyc.gov)
 - [City University of New York (CUNY)](https://nyc.apievangelist.com/domain.html?d=cuny)
@@ -43,12 +44,14 @@ This skill spans **70 agencies** and **555 operations** across the corpus. It re
 - [NYC Finance (DOF)](https://nyc.apievangelist.com/domain.html?d=dof)
 - [NYC Health (DOHMH)](https://nyc.apievangelist.com/domain.html?d=dohmh)
 - [NYC Investigation (DOI)](https://nyc.apievangelist.com/domain.html?d=doi)
+- [NYC Probation (DOP)](https://nyc.apievangelist.com/domain.html?d=dop)
 - [NYC Records (DORIS)](https://nyc.apievangelist.com/domain.html?d=doris)
 - [NYC Transportation (DOT)](https://nyc.apievangelist.com/domain.html?d=dot)
 - [NYC Sanitation (DSNY)](https://nyc.apievangelist.com/domain.html?d=dsny)
 - [NYC Veterans' Services (DVS)](https://nyc.apievangelist.com/domain.html?d=dvs)
 - [NYC Youth & Community Dev (DYCD)](https://nyc.apievangelist.com/domain.html?d=dycd)
 - [NYC Economic Development (EDC)](https://nyc.apievangelist.com/domain.html?d=edc)
+- [NYC End Domestic & Gender-Based Violence (ENDGBV)](https://nyc.apievangelist.com/domain.html?d=endgbv)
 - [NYC Fire (FDNY)](https://nyc.apievangelist.com/domain.html?d=fdny)
 - [NYC Housing Development Corp (HDC)](https://nyc.apievangelist.com/domain.html?d=hdc)
 - [NYC Health + Hospitals](https://nyc.apievangelist.com/domain.html?d=hhc)
@@ -59,17 +62,23 @@ This skill spans **70 agencies** and **555 operations** across the corpus. It re
 - [NYC Landmarks (LPC)](https://nyc.apievangelist.com/domain.html?d=lpc)
 - [Manhattan Borough President](https://nyc.apievangelist.com/domain.html?d=manhattanbp)
 - [Manhattan District Attorney](https://nyc.apievangelist.com/domain.html?d=manhattanda)
+- [NYC Climate & Environmental Justice (MOCEJ)](https://nyc.apievangelist.com/domain.html?d=mocej)
 - [NYC Criminal Justice (MOCJ)](https://nyc.apievangelist.com/domain.html?d=mocj)
+- [NYC Contract Services (MOCS)](https://nyc.apievangelist.com/domain.html?d=mocs)
 - [NYC Environmental Remediation (OER)](https://nyc.apievangelist.com/domain.html?d=moer)
 - [NYC Media & Entertainment (MOME)](https://nyc.apievangelist.com/domain.html?d=mome)
 - [NYC311](https://nyc.apievangelist.com/domain.html?d=nyc311)
 - [NYC Emergency Management (NYCEM)](https://nyc.apievangelist.com/domain.html?d=nycem)
 - [NYC Parks & Recreation](https://nyc.apievangelist.com/domain.html?d=nycgovparks.org)
 - [NYC Housing Authority (NYCHA)](https://nyc.apievangelist.com/domain.html?d=nycha)
+- [NYC Opportunity (Economic Opportunity)](https://nyc.apievangelist.com/domain.html?d=nycopportunity)
 - [NYPD](https://nyc.apievangelist.com/domain.html?d=nypd)
 - [New York Public Library (NYPL)](https://nyc.apievangelist.com/domain.html?d=nypl)
 - [NYC Admin Trials & Hearings (OATH)](https://nyc.apievangelist.com/domain.html?d=oath)
 - [NYC Medical Examiner (OCME)](https://nyc.apievangelist.com/domain.html?d=ocme)
+- [NYC Community Safety (OCS)](https://nyc.apievangelist.com/domain.html?d=ocs)
+- [NYC Management & Budget (OMB)](https://nyc.apievangelist.com/domain.html?d=omb)
+- [NYC Mayor's Office of Operations (OPS)](https://nyc.apievangelist.com/domain.html?d=ops)
 - [NYC Technology & Innovation (OTI)](https://nyc.apievangelist.com/domain.html?d=oti)
 - [NYC Public Design Commission (PDC)](https://nyc.apievangelist.com/domain.html?d=pdc)
 - [NYC Public Advocate](https://nyc.apievangelist.com/domain.html?d=pubadvocate)

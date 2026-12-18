@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nycopportunity/schemas/screening-referral.json",
+  "title": "ScreeningReferral",
+  "description": "NET-NEW WRITE. A resident (or a caseworker / community-based organization on their behalf, with consent) saves a benefits-screening result and hands it off to apply — sending the matched programs, their how-to-apply content, and an optional handoff to the administering agency's application (for HRA programs, HRA's BenefitsApplication — ../../hra/schemas/benefits-application.json). Today the Screening API is stateless (a result is never stored), ACCESS NYC's 'share results' sends an email/SMS through WordPress (post types smnyc-email / smnyc-sms behind reCAPTCHA Enterprise), and nothing carries the screen into an application. This schema serves both the write (create) and the read (status of a referral).",
+  "type": "object",
+  "x-source": {
+    "screener": "https://access.nyc.gov/eligibility/",
+    "wp_rest_types": [
+      "https://access.nyc.gov/wp-json/wp/v2/smnyc-email",
+      "https://access.nyc.gov/wp-json/wp/v2/smnyc-sms"
+    ],
+    "opendata": null,
+    "opendata_gap": true,
+    "citizen_write": true,
+    "related": "../../hra/schemas/benefits-application.json"
+  },
+  "properties": {
+    "referralId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "readOnly": true
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Saved",
+        "Sent",
+        "Handed Off",
+        "Application Started",
+        "Expired",
+        null
+      ],
+      "readOnly": true
+    },
+    "screeningId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The ScreeningResult this referral carries (screening-result.json)."
+    },
+    "programs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "_common.json#/$defs/ProgramCode"
+      },
+      "description": "Program codes the resident chose to pursue."
+    },
+    "deliveryChannel": {
+      "type": "string",
+      "enum": [
+        "email",
+        "sms",
+        "link",
+        "agency-handoff"
+      ]
+    },
+    "recipient": {
+      "$ref": "_common.json#/$defs/PartyContact",
+      "description": "Where to send it — contact required for email/sms only."
+    },
+    "language": {
+      "$ref": "_common.json#/$defs/Language"
+    },
+    "referredBy": {
+      "$ref": "_common.json#/$defs/PartyContact",
+      "description": "Caseworker/CBO submitting on a resident's behalf, if any."
+    },
+    "consentToShare": {
+      "type": "boolean",
+      "description": "Explicit consent to pass the screen to the administering agency. Required true for agency-handoff."
+    },
+    "handoff": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "agency": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "e.g. HRA"
+        },
+        "applicationRef": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Id of the application started at the agency (e.g. HRA BenefitsApplication)."
+        }
+      },
+      "additionalProperties": false,
+      "readOnly": true
+    },
+    "createdAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "readOnly": true
+    },
+    "expiresAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "readOnly": true
+    }
+  },
+  "required": [
+    "programs",
+    "deliveryChannel",
+    "consentToShare"
+  ],
+  "additionalProperties": false
+}

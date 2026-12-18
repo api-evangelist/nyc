@@ -4,7 +4,9 @@ Are all of New York City's agencies covered? Checked 2026-12-18 against two list
 
 **Result:** the operating agencies are covered. The gaps are (1) one new agency, (2) Probation, (3) the Mayor's offices that live inside budget code 002 "Mayoralty" but publish heavily to Open Data, and (4) a set of small oversight and back-office bodies.
 
-## Tier 1 — assess next (high public impact or heavy data)
+## Tier 1 — ✅ assessed 2026-12-18 (now 79 domains)
+All nine below now have full domain folders: `ocs` (converge) · `dop` (refresh) · `omb` (structure) · `mocs` (unbundle) · `mocej` (curate) · `ops` (measure) · `nycopportunity` (open) · `endgbv` (reconcile) · `communityboards` (federate). Stale counts in this table were **datasets only**; the assessments count every asset type (maps, files, links), so they report higher: MOCS 45/47, MOCEJ 41/46, NYC Opportunity 31/33.
+
 | Agency | Why | Evidence |
 |---|---|---|
 | **Office of Community Safety (OCS)** | New in 2026 (executive order, March; commissioner May). Budget code 058. Centralizes non-police public safety: mental-health response, violence prevention; the context for the 311 encampment re-routing. | nyc.gov/communitysafety; 0 Open Data assets |

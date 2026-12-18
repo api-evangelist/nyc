@@ -1,0 +1,195 @@
+{
+  "domain": "mocs",
+  "agency": "New York City Mayor's Office of Contract Services (MOCS)",
+  "assessment_date": "2026-12-18",
+  "method": "Outside-in crawl (browser UA — nyc.gov returns 403 to non-browser agents; robots.txt disallows only /html/misc/). Fingerprinted four surfaces: the informational site nyc.gov/site/mocs (nginx + Akamai server-timing + Dynatrace + Webtrends; GovDelivery signup); the PASSPort procurement application passport.cityofnewyork.us (ASP.NET session cookie, page.aspx routes, /dist/css/ivalua.min.css — Ivalua); the PASSPort Public transparency site a0333-passportpublic.nyc.gov (static HTML on AmazonS3 + DataTables + Highcharts + Google Analytics/GTM, data shipped as dataJs/rfxData.js, vendorData.js, contractData.js); and The City Record Online a856-cityrecord.nyc.gov (Microsoft-IIS/10.0 + ASP.NET MVC bundles + Google Analytics). Verified the Open Data agency label 'Mayor's Office of Contract Services (MOCS)' via the Socrata Discovery API (47 assets, with columns); confirmed City Record Online dg92-zbpx is DCAS-labeled.",
+  "related_domains": [
+    "passport.cityofnewyork.us",
+    "a0333-passportpublic.nyc.gov",
+    "a856-cityrecord.nyc.gov",
+    "data.cityofnewyork.us",
+    "www.checkbooknyc.com",
+    "comptroller.nyc.gov"
+  ],
+  "headline_findings": [
+    "PASSPort, the City's end-to-end procurement platform (launched 2017 per MOCS), is a commercial Ivalua application (passport.cityofnewyork.us serves /dist/css/ivalua.min.css). Vendor enrollment, solicitations, responses, awards and contract management run inside it; it exposes no public API.",
+    "The live procurement data DOES leave PASSPort daily — as three JavaScript arrays on the static PASSPort Public site (S3): rfxData.js 12,772 solicitations (3.6 MB, Last-Modified 2026-12-18), vendorData.js 37,813 vendors (5.0 MB), contractData.js 64,369 contracts (25.7 MB). Not an API, not paginated, not on NYC Open Data.",
+    "MOCS's own Open Data shelf is 47 assets, and 45 of them have not had data updated in over a year (measured by data_updated_at). Only the two Doing Business tables (72mk-a8z7, 2sps-j9st, Monthly) are live; the rest are annual Procurement Indicators exhibits, many from 2014–2016, and 13 are column-less files or links.",
+    "Adjacent records MOCS does not publish: The City Record Online dataset (dg92-zbpx, Daily) is labeled DCAS, and contract spend/payments live in the Comptroller's Checkbook NYC.",
+    "Net-new write surface: ProposalSubmission — a Filed PASSPort vendor submits a bid or proposal to a released solicitation. Today a UI-only task in PASSPort. B2G; no general citizen write."
+  ],
+  "apis_observed": [
+    {
+      "endpoint": "a0333-passportpublic.nyc.gov/dataJs/*.js",
+      "type": "static JS data bundle",
+      "owner": "MOCS (hosted on AWS S3)",
+      "public": true,
+      "note": "rfxData.js (public_rfx_data, 12,772 rows), vendorData.js (public_vend_data, 37,813 rows), contractData.js (public_ctr_data, 64,369 rows). Positional arrays; column names only in rfx.js/vendor.js DataTables config. The real live data surface — but a download, not an API."
+    },
+    {
+      "endpoint": "passport.cityofnewyork.us",
+      "type": "procurement application",
+      "owner": "MOCS (vendor: Ivalua)",
+      "public": "login-walled, no API",
+      "note": "ASP.NET session, page.aspx routes (/page.aspx/en/buy/homepage → login). Public RFx browse route /page.aspx/en/rfp/request_browse_public returns 200 (content not inspected)."
+    },
+    {
+      "endpoint": "data.cityofnewyork.us (SODA)",
+      "type": "open data API",
+      "owner": "NYC (Socrata/Tyler)",
+      "public": true,
+      "note": "47 MOCS assets; 45 stale over a year. Live: Doing Business Entities/People (Monthly)."
+    },
+    {
+      "endpoint": "a856-cityrecord.nyc.gov",
+      "type": "notice publication site",
+      "owner": "City Record (Open Data label: DCAS)",
+      "public": "html + Open Data twin dg92-zbpx",
+      "note": "Microsoft-IIS/10.0 + ASP.NET MVC. Links its Open Data dataset dg92-zbpx (Daily, DCAS)."
+    },
+    {
+      "endpoint": "www.nyc.gov/site/mocs",
+      "type": "informational site",
+      "owner": "NYC.gov shared platform",
+      "public": "html",
+      "note": "nginx, Akamai, Dynatrace, Webtrends. No content API. 403 to non-browser agents."
+    }
+  ],
+  "fruit": [
+    {
+      "name": "Solicitations (RFx)",
+      "type": "data table",
+      "entity": "Solicitation",
+      "url": "https://a0333-passportpublic.nyc.gov/rfx.html",
+      "count": "12,772 rows (rfxData.js, 2026-12-18)",
+      "machine_readable": "JS array (not API)",
+      "verified": true,
+      "opendata_match": [
+        "Bid Tabulations (Historical) 9k82-ys7w (11c)",
+        "RFP Summary by Agency mfz4-pj9t"
+      ],
+      "opendata_gap": true,
+      "notes": "Live solicitations keyed on EPIN with agency, industry, method, status, release and due dates. Only historical bid tabulations are on Open Data."
+    },
+    {
+      "name": "PASSPort Vendors",
+      "type": "data table",
+      "entity": "Vendor",
+      "url": "https://a0333-passportpublic.nyc.gov/vendor.html",
+      "count": "37,813 rows (vendorData.js)",
+      "machine_readable": "JS array (not API)",
+      "verified": true,
+      "opendata_match": [
+        "Vendor List by Commodity irs3-wn2g (data 2020)"
+      ],
+      "opendata_gap": true,
+      "notes": "Supplier-ID, status (e.g. Filed), FMS vendor code, certification, business category. PASSPort Public also offers entity, principals, other-names and performance-evaluation reports."
+    },
+    {
+      "name": "Contracts",
+      "type": "data table",
+      "entity": "Contract",
+      "url": "https://a0333-passportpublic.nyc.gov/contracts.html",
+      "count": "64,369 rows (contractData.js)",
+      "machine_readable": "JS array (not API)",
+      "verified": true,
+      "opendata_match": [
+        "5w2t-dbac LL76 COVID-19 Contracts",
+        "7pza-ynkh",
+        "rqvv-d722"
+      ],
+      "opendata_gap": true,
+      "notes": "Contract terms and lifecycle status. Spend lives in Checkbook NYC (Comptroller)."
+    },
+    {
+      "name": "Doing Business Database",
+      "type": "data table",
+      "entity": "DoingBusinessEntity",
+      "url": "https://data.cityofnewyork.us/d/72mk-a8z7",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "72mk-a8z7 (Monthly)",
+        "2sps-j9st (Monthly)",
+        "73qb-dcc3"
+      ],
+      "notes": "The only live MOCS datasets."
+    },
+    {
+      "name": "Discretionary Award Tracker",
+      "type": "data table",
+      "entity": "DiscretionaryAward",
+      "url": "https://www.nyc.gov/site/mocs/opportunities/discretionary-award-tracker.page",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "ujre-m2tj (data 2021-06-30)"
+      ],
+      "notes": "Stale since 2021."
+    },
+    {
+      "name": "City Record procurement notices",
+      "type": "publication",
+      "entity": "CityRecordNotice",
+      "url": "https://a856-cityrecord.nyc.gov/",
+      "machine_readable": "Open Data (SODA, DCAS-owned)",
+      "verified": true,
+      "opendata_match": [
+        "City Record Online dg92-zbpx (DCAS, Daily)"
+      ],
+      "opendata_gap": true,
+      "notes": "Publisher of record on Open Data is DCAS, not MOCS."
+    },
+    {
+      "name": "Submit a bid / proposal",
+      "type": "respond workflow (B2G)",
+      "entity": "ProposalSubmission",
+      "url": "https://passport.cityofnewyork.us/",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "Net-new WRITE. 'Respond to Contract Opportunities' is a PASSPort UI task after Vendor Enrollment ('Filed'). No API. No general citizen write in this domain."
+    },
+    {
+      "name": "Procurement Indicators exhibits",
+      "type": "data tables + files",
+      "entity": "Contract",
+      "url": "https://data.cityofnewyork.us/browse?Dataset-Information_Agency=Mayor%27s+Office+of+Contract+Services+%28MOCS%29",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "~35 annual exhibits (cycle times, change orders, small purchases, P-Card, M/WBE waivers, FCRC concessions)"
+      ],
+      "notes": "Mostly 2014–2021 snapshots.",
+      "source": "opendata-sweep"
+    }
+  ],
+  "meta": {
+    "short": "NYC Contract Services (MOCS)",
+    "verb": "unbundle",
+    "platform": "Four surfaces: the NYC.gov shared site (nginx + Akamai + Dynatrace + Webtrends); PASSPort, an Ivalua procurement application (ASP.NET, login-walled, no API); PASSPort Public, a static S3 site that ships live solicitation/vendor/contract data as three large JavaScript arrays; and The City Record Online (IIS/ASP.NET MVC, Open Data published by DCAS). 47 mostly-stale Socrata assets; spend lives in the Comptroller's Checkbook NYC.",
+    "netnew": "ProposalSubmission — an enrolled (Filed) PASSPort vendor submits a bid or proposal to a released solicitation. B2G; today UI-only inside the Ivalua-based PASSPort application.",
+    "accent": "#4f7f9f",
+    "tagline": "An agency that runs the City's procurement system of record and already exports its live data every day, but only as JavaScript bundles behind a dashboard, while its Open Data shelf is frozen annual exhibits.",
+    "headline": "MOCS ships 12,772 solicitations, 37,813 vendors and 64,369 contracts out of PASSPort daily, but only as JavaScript arrays on PASSPort Public. 45 of its 47 Open Data assets have not been updated in over a year, and bid submission stays locked inside the Ivalua application."
+  },
+  "scorecard": {
+    "platform": 2,
+    "siteApi": 0,
+    "openData": 1,
+    "coreData": 2,
+    "writeApi": 0,
+    "agent": 0,
+    "ownership": 1
+  },
+  "scorecard_notes": {
+    "platform": "A real enterprise procurement platform (PASSPort/Ivalua) plus a purpose-built transparency site, but the transparency site is static S3 + DataTables and the platform is login-walled.",
+    "siteApi": "No API on nyc.gov/site/mocs, PASSPort or PASSPort Public. The JS arrays are bulk downloads with positional columns.",
+    "openData": "47 assets but 45 stale over a year and 13 column-less; the only live tables are Doing Business. None of the PASSPort Public data is on Open Data.",
+    "coreData": "The core entities (solicitations, vendors, contracts) are published daily and in full, with EPIN and Supplier-ID keys — just in the wrong shape.",
+    "writeApi": "No write surface outside the PASSPort UI; vendor enrollment and bid/proposal submission are UI-only.",
+    "agent": "No MCP, no API an agent could call.",
+    "ownership": "MOCS owns PASSPort and PASSPort Public, but PASSPort is a commercial Ivalua product; The City Record dataset is DCAS's and spend is the Comptroller's."
+  }
+}

@@ -1,0 +1,317 @@
+openapi: 3.1.0
+info:
+  title: OCS — Mayor's Office of Community Safety API (proposed)
+  version: 0.1.0
+  summary: >-
+    One owned, resource-oriented API for the NYC Mayor's Office of Community Safety — converging the
+    partners, service locations, crisis-response activity, indicators and grants of its four component
+    offices (ONS, OCMH, OPHC, ENDGBV) into one contract, and adding the net-new write OCS has no intake
+    for today: a New Yorker's request for non-police community-safety support.
+  description: >-
+    Proposed API-first surface for the NYC Mayor's Office of Community Safety (OCS), from the NYC
+    Modernization low-hanging-fruit assessment (2026-12-18) of nyc.gov/communitysafety and the sites of
+    its component offices.
+
+
+    OCS was established by Executive Order No. 15 (March 2026) under the Deputy Mayor for Community
+    Safety and is comprised of the Office of Neighborhood Safety (ONS — Crisis Management System, MAP,
+    OPGV, Atlas), the Office of Community Mental Health (OCMH — B-HEARD), the Office for the Prevention of
+    Hate Crimes (OPHC) and the Office to End Domestic and Gender-Based Violence (ENDGBV — Family Justice
+    Centers). It has **0** NYC Open Data assets under its own name; the only open rows are ENDGBV's 29,
+    still labelled ENDGBV. B-HEARD, CMS, ONS, OPHC and OCMH publish no Open Data at all. The four offices
+    run on four different web stacks (AEM, Livesite, and two WordPress sites on WP Engine).
+
+
+    This contract (1) presents partners, service locations, crisis responses, indicators and grants as
+    one model with an `office` discriminator, and (2) adds **requestSupport** — a non-emergency,
+    non-police support request routed to the right office and partner. Emergencies remain on 911/988.
+    Every resource schema is a JSON Schema file referenced by `$ref`. See `../schemas/`,
+    `../crosswalk.md`, `../tech-stack.md`, `../apis-observed.md`.
+  contact:
+    name: API Evangelist — NYC Modernization
+    url: https://github.com/api-evangelist/nyc
+servers:
+  - url: https://api.communitysafety.nyc.gov/v1
+    description: Proposed production host (illustrative)
+tags:
+  - name: Partners
+    description: Community-based organizations — CMS, PATH and ENDGBV partners.
+  - name: Locations
+    description: Family Justice Centers and ENDGBV Resource Directory programs.
+  - name: Crisis Response
+    description: Aggregate B-HEARD, CMS and related 311 routing activity.
+  - name: Indicators
+    description: Published community-safety measures (ENDGBV tables; pointers to NYPD outcome series).
+  - name: Grants
+    description: OPHC community project grants and ENDGBV survivor funding.
+  - name: Support Requests
+    description: Net-new non-police support intake (read + write).
+paths:
+  /partners:
+    get:
+      operationId: listCommunityPartners
+      summary: List community partners
+      description: CMS, PATH and ENDGBV partners — today an HTML list only.
+      tags: [Partners]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - $ref: '#/components/parameters/office'
+        - name: initiative
+          in: query
+          schema: { type: string, enum: [Crisis Management System, Partners Against The Hate (PATH), ENDGBV Partners, Other] }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of partners.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/CommunityPartner' } }
+  /partners/{partnerId}:
+    get:
+      operationId: getCommunityPartner
+      summary: Get a community partner
+      tags: [Partners]
+      parameters:
+        - { name: partnerId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The partner.
+          content: { application/json: { schema: { $ref: '#/components/schemas/CommunityPartner' } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /locations:
+    get:
+      operationId: listServiceLocations
+      summary: List service locations
+      description: Family Justice Centers (xggi-kgx9) and Resource Directory programs (5ziv-wcy4).
+      tags: [Locations]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - name: kind
+          in: query
+          schema: { type: string, enum: [Family Justice Center, Resource Directory Program, Other] }
+        - name: language
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of service locations.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/ServiceLocation' } }
+  /locations/{locationId}:
+    get:
+      operationId: getServiceLocation
+      summary: Get a service location
+      tags: [Locations]
+      parameters:
+        - { name: locationId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The location.
+          content: { application/json: { schema: { $ref: '#/components/schemas/ServiceLocation' } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /crisis-responses:
+    get:
+      operationId: listCrisisResponses
+      summary: List aggregate crisis-response activity
+      description: B-HEARD, CMS and 311 Encampment routing by period and geography. Aggregate only.
+      tags: [Crisis Response]
+      parameters:
+        - name: program
+          in: query
+          schema: { type: string, enum: [B-HEARD, Crisis Management System, 311 Encampment Routing, Other] }
+        - $ref: '#/components/parameters/borough'
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of crisis-response aggregates.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/CrisisResponse' } }
+  /indicators:
+    get:
+      operationId: listSafetyIndicators
+      summary: List community-safety indicators
+      tags: [Indicators]
+      parameters:
+        - $ref: '#/components/parameters/office'
+        - $ref: '#/components/parameters/borough'
+        - { name: year, in: query, schema: { type: integer } }
+        - { name: category, in: query, schema: { type: string } }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of indicators.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/SafetyIndicator' } }
+  /grants:
+    get:
+      operationId: listCommunityGrants
+      summary: List community grants and survivor funding
+      tags: [Grants]
+      parameters:
+        - $ref: '#/components/parameters/office'
+        - { name: fiscalYear, in: query, schema: { type: integer } }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of grants.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/CommunityGrant' } }
+  /grants/{grantId}:
+    get:
+      operationId: getCommunityGrant
+      summary: Get a grant record
+      tags: [Grants]
+      parameters:
+        - { name: grantId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The grant.
+          content: { application/json: { schema: { $ref: '#/components/schemas/CommunityGrant' } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /support-requests:
+    post:
+      operationId: requestSupport
+      summary: Request non-police community-safety support (net-new)
+      description: >-
+        A New Yorker or trusted referrer requests violence interruption / mediation, survivor services,
+        hate/bias incident support or community mental-health follow-up, routed to the right OCS office
+        and partner. NOT an emergency channel — isEmergency must be false; emergencies go to 911 or 988.
+        No API or intake exists today (the OCS contact form accepts only media, partnership and general
+        questions).
+      tags: [Support Requests]
+      security: [{ bearerAuth: [] }, {}]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SupportRequest' } } }
+      responses:
+        '201':
+          description: Request received and routed.
+          content: { application/json: { schema: { $ref: '#/components/schemas/SupportRequest' } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+    get:
+      operationId: listMySupportRequests
+      summary: List my support requests
+      tags: [Support Requests]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: The caller's requests.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/SupportRequest' } }
+  /support-requests/{requestId}:
+    get:
+      operationId: getSupportRequest
+      summary: Get the status of a support request
+      tags: [Support Requests]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: requestId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The request and its routing status.
+          content: { application/json: { schema: { $ref: '#/components/schemas/SupportRequest' } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CommunityPartner: { $ref: '../schemas/community-partner.json' }
+    ServiceLocation: { $ref: '../schemas/service-location.json' }
+    CrisisResponse: { $ref: '../schemas/crisis-response.json' }
+    SafetyIndicator: { $ref: '../schemas/safety-indicator.json' }
+    CommunityGrant: { $ref: '../schemas/community-grant.json' }
+    SupportRequest: { $ref: '../schemas/support-request.json' }
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page: { type: integer }
+            perPage: { type: integer }
+            total: { type: integer }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        message: { type: string }
+      required: [error]
+  parameters:
+    borough:
+      name: borough
+      in: query
+      schema: { type: string, enum: [Manhattan, Bronx, Brooklyn, Queens, Staten Island] }
+    office:
+      name: office
+      in: query
+      schema: { type: string, enum: [OCS, ONS, OCMH, OPHC, ENDGBV] }
+    q:
+      name: q
+      in: query
+      description: Free-text search.
+      schema: { type: string }
+    page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    perPage:
+      name: perPage
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+  responses:
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

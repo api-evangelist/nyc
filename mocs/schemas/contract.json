@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/mocs/schemas/contract.json",
+  "title": "Contract",
+  "description": "A City contract procured through PASSPort. Reconciles the PASSPort Public 'Contracts' table (contractData.js, 64,369 rows on 2026-12-18; observed columns include contract/award ids, purpose, agency, vendor, program, transaction type, status and amounts) with Open Data snapshots (5w2t-dbac Local Law 76 COVID-19 Contracts, 7pza-ynkh, rqvv-d722). Spend and payments are owned by the Comptroller's Checkbook NYC, joined by FMS vendor code / contract id.",
+  "type": "object",
+  "x-source": {
+    "passport_public": "https://a0333-passportpublic.nyc.gov/contracts.html",
+    "passport_public_data": "https://a0333-passportpublic.nyc.gov/dataJs/contractData.js",
+    "checkbook": "https://www.checkbooknyc.com/",
+    "opendata": [
+      "5w2t-dbac",
+      "7pza-ynkh",
+      "rqvv-d722"
+    ],
+    "opendata_gap": true,
+    "x-note": "contracts.html column titles were not extracted (contract.js exposed no title list); field names below are modeled from observed contractData.js rows and the 5w2t-dbac schema."
+  },
+  "properties": {
+    "contractId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Contract identification number (e.g. 'CT1-057-20268807736')."
+    },
+    "epin": {
+      "$ref": "_common.json#/$defs/EPIN"
+    },
+    "purpose": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "agency": {
+      "$ref": "_common.json#/$defs/AgencyReference"
+    },
+    "vendor": {
+      "type": "object",
+      "properties": {
+        "supplierId": {
+          "$ref": "_common.json#/$defs/SupplierId"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "transactionType": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "e.g. 'Amendment', 'General Contract Revision (CTR)'."
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "e.g. 'In Progress', 'Registered'."
+    },
+    "industry": {
+      "$ref": "_common.json#/$defs/Industry"
+    },
+    "awardMethod": {
+      "$ref": "_common.json#/$defs/ProcurementMethod"
+    },
+    "amounts": {
+      "type": "object",
+      "properties": {
+        "current": {
+          "$ref": "_common.json#/$defs/MoneyUSD"
+        },
+        "original": {
+          "$ref": "_common.json#/$defs/MoneyUSD"
+        },
+        "cumulative": {
+          "$ref": "_common.json#/$defs/MoneyUSD"
+        }
+      },
+      "additionalProperties": false
+    },
+    "startDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "endDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "checkbookUrl": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    }
+  },
+  "required": [
+    "contractId"
+  ],
+  "additionalProperties": false
+}

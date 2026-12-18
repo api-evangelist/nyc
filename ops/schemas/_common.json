@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/ops/schemas/_common.json",
+  "title": "OPS — Shared Definitions",
+  "description": "Reusable definitions shared across Mayor's Office of Operations (OPS) object schemas. Reconciles fields common to the OPS Open Data corpus (notably 'Mayor's Management Report - Agency Performance Indicators' rbed-zzin), the MMR PDFs on nyc.gov/site/operations, and the Dynamic MMR (dmmr.nyc.gov, a Gatsby static site over a Strapi CMS). OPS is the city measuring itself, so its distinctive shared definition is MMRAgencyCode — the agency key that links every performance indicator to another agency in this project.",
+  "x-nyc-commons": {
+    "role": "consumer",
+    "source": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/nyc-commons.json",
+    "version": "0.1.0",
+    "note": "Geography, BBL/BIN, agency reference, money and fiscal-year definitions are $ref'd from nyc-commons; MMR-specific definitions remain local."
+  },
+  "$defs": {
+    "Borough": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Borough"
+    },
+    "Coordinates": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Coordinates"
+    },
+    "Geography": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/GeographySpine",
+      "$comment": "Used by CORE facility scores (xrwg-eczf), which carry BBL/BIN/Borough/CB/Council/CT/NTA."
+    },
+    "BBL": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BBL"
+    },
+    "BIN": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BIN"
+    },
+    "AgencyReference": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/party.json#/$defs/AgencyReference"
+    },
+    "MoneyUSD": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/money.json#/$defs/MoneyUSD"
+    },
+    "FiscalYear": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/money.json#/$defs/FiscalYear",
+      "$comment": "rbed-zzin carries fiscal years 2016-2027 (verified 2026-12-18)."
+    },
+    "MMRAgencyCode": {
+      "type": "string",
+      "description": "The agency code used in the MMR performance-indicator dataset (rbed-zzin 'Agency' column). 56 distinct codes verified 2026-12-18: 46 resolve to an agency already assessed in this project (x-project-domain maps code -> folder); the rest are cross-agency initiatives (Vision Zero, Block by Block, Housing Blueprint, etc.) or the Department of Probation, not yet assessed.",
+      "examples": [
+        "NYPD",
+        "DSNY",
+        "DOE",
+        "3-1-1"
+      ],
+      "x-project-domain": {
+        "3-1-1": "nyc311",
+        "ACS": "acs",
+        "BIC": "bic",
+        "BOE": "vote.nyc",
+        "BPL": "bklynlibrary",
+        "CCHR": "cchr",
+        "CCRB": "ccrb",
+        "CUNY": "cuny",
+        "DCAS": "dcas",
+        "DCLA": "dcla",
+        "DCP": "dcp",
+        "DCWP": "dcwp",
+        "DDC": "ddc",
+        "DEP": "dep",
+        "DFTA": "dfta",
+        "DHS": "dhs",
+        "DOB": "dob",
+        "DOC": "doc",
+        "DOE": "schools.nyc.gov",
+        "DOF": "dof",
+        "DOHMH": "dohmh",
+        "DOI": "doi",
+        "DORIS": "doris",
+        "DOT": "dot",
+        "DPR": "nycgovparks.org",
+        "DSNY": "dsny",
+        "DVS": "dvs",
+        "DYCD": "dycd",
+        "EDC": "edc",
+        "FDNY": "fdny",
+        "HPD": "hpd",
+        "HRA": "hra",
+        "LAW": "law",
+        "LPC": "lpc",
+        "NYCEM": "nycem",
+        "NYCHA": "nycha",
+        "NYCHH": "hhc",
+        "NYPD": "nypd",
+        "NYPL": "nypl",
+        "OATH": "oath",
+        "OCME": "ocme",
+        "OTI": "oti",
+        "QPL": "queenslibrary",
+        "SBS": "sbs",
+        "SCA": "sca",
+        "TLC": "tlc"
+      }
+    },
+    "ReportingPeriod": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "MMR reporting cycle, e.g. Preliminary MMR (PMMR, four months) or MMR (full fiscal year), or a monthly DMMR period. Raw text in rbed-zzin 'Reporting Period'."
+    },
+    "DesiredDirection": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Up",
+        "Down",
+        "Neutral",
+        null
+      ],
+      "description": "Whether higher or lower values are better ('Desired Direction'). Enum values inferred; verify against source."
+    },
+    "PartyContact": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "email"
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Language": {
+      "type": "string",
+      "description": "Language of a survey/feedback submission. The NYC Customer Service Survey (a002-irm.nyc.gov) offers 14 verified 2026-12-18.",
+      "enum": [
+        "English",
+        "Spanish",
+        "Bengali",
+        "Haitian Creole",
+        "Korean",
+        "Russian",
+        "Chinese (Simplified)",
+        "Chinese (Traditional)",
+        "French",
+        "Arabic",
+        "Polish",
+        "Urdu",
+        "Pular",
+        "Wolof"
+      ]
+    }
+  }
+}

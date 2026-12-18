@@ -1,0 +1,424 @@
+openapi: 3.1.0
+info:
+  title: NYC Opportunity API (proposed)
+  version: 0.1.0
+  summary: >-
+    One owned, resource-oriented API for the NYC Mayor's Office for Economic Opportunity — the
+    benefits-program content and the benefits screen it already publishes, opened as a self-serve,
+    versioned contract; the NYCgov Poverty Measure, EquityNYC and workforce data as current resources;
+    and the one net-new write NYC Opportunity could own: a resident saving a screening result and
+    handing it off to apply.
+  description: >-
+    Proposed API-first surface for NYC Opportunity, from the NYC Modernization low-hanging-fruit
+    assessment of nyc.gov/site/opportunity, access.nyc.gov, the NYC Benefits Screening API, and the
+    office's 33 NYC Open Data assets.
+
+
+    NYC Opportunity is unusual: it ALREADY ships an API. The **NYC Benefits Screening API**
+    (screeningapi.cityofnewyork.us — AWS API Gateway behind CloudFront, AWS Lambda per the office's own
+    page) screens household composition against eligibility rules for 35+ programs and returns program
+    codes; it is documented by an OpenAPI 3.0 file in github.com/CityOfNewYork/screeningapi-docs. But it
+    is gated behind an account request and token (`/authToken`), unauthenticated calls return 401/403,
+    it is stateless (no result is ever stored), and the docs site still loads a script from polyfill.io.
+    The program content behind it is open and live (kvhd-5fmu, weekly; also the access.nyc.gov WordPress
+    REST API), but 31 of the office's 33 Open Data assets are more than a year stale, and the NYCgov
+    Poverty Measure — the City's Charter-mandated poverty number — stops at data year 2018 on Open Data.
+
+
+    This contract does three things: (1) presents programs (keyed by program code) and the screen as
+    one owned resource model with **screenBenefits**; (2) exposes poverty, equity, workforce and
+    social-service-site data as current resources; and (3) adds the net-new write
+    **createScreeningReferral** — save a screen and hand it off to the administering agency's
+    application (for HRA programs, HRA's `createApplication` / MCP `apply_for_benefits`, see ../../hra/openapi/hra.yaml).
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`,
+    `../crosswalk.md`, `../tech-stack.md`, and `../apis-observed.md`.
+  contact:
+    name: API Evangelist — NYC Modernization
+    url: https://github.com/api-evangelist/nyc
+servers:
+  - url: https://api.opportunity.nyc.gov/v1
+    description: Proposed production host (illustrative)
+tags:
+  - name: Programs
+    description: Plain-language benefit/program content (Benefits and Programs Dataset kvhd-5fmu; access.nyc.gov programs).
+  - name: Screening
+    description: Household benefits screening — the Benefits Screening API, opened and made stateful.
+  - name: Referrals
+    description: Save a screen and hand it off to apply (read + write). The net-new surface.
+  - name: Poverty & Equity
+    description: NYCgov Poverty Measure microdata, EquityNYC indicators, and workforce program metrics.
+  - name: Service Sites
+    description: Verified locations of City-funded social service contracts.
+
+paths:
+  /programs:
+    get:
+      operationId: listPrograms
+      summary: List / search benefit programs
+      description: Programs from the Benefits and Programs Dataset (kvhd-5fmu, weekly) — filter by category, population served, language, or free text.
+      tags: [Programs]
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: population
+          in: query
+          schema: { type: string }
+        - name: language
+          in: query
+          schema: { $ref: '../schemas/_common.json#/$defs/Language' }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of programs.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/benefits-program.json' }
+  /programs/{programCode}:
+    get:
+      operationId: getProgram
+      summary: Get a program by program code
+      tags: [Programs]
+      parameters:
+        - name: programCode
+          in: path
+          required: true
+          schema: { $ref: '../schemas/_common.json#/$defs/ProgramCode' }
+        - name: language
+          in: query
+          schema: { $ref: '../schemas/_common.json#/$defs/Language' }
+      responses:
+        '200':
+          description: The program.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/benefits-program.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /screenings:
+    post:
+      operationId: screenBenefits
+      summary: Screen a household for potentially eligible programs
+      description: >-
+        Fronts the existing Screening API's POST /eligibilityPrograms (same rules engine as the ACCESS NYC
+        screener) but as an owned, self-serve contract: typed fields, a stored ScreeningResult with an id,
+        and a reported rules version. No PII is accepted.
+      tags: [Screening]
+      security: [{ apiKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/screening-request.json' }
+      responses:
+        '201':
+          description: The screening result.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/screening-result.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /screenings/bulk:
+    post:
+      operationId: screenBenefitsBulk
+      summary: Screen many households from a CSV
+      description: Fronts the existing /bulkSubmission/import (CSV in, CSV of program codes out) for agencies and CBOs.
+      tags: [Screening]
+      security: [{ apiKey: [] }]
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema: { type: string }
+      responses:
+        '200':
+          description: CSV of potentially eligible program codes per caseId.
+          content:
+            text/csv:
+              schema: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /screenings/{screeningId}:
+    get:
+      operationId: getScreening
+      summary: Get a stored screening result
+      tags: [Screening]
+      security: [{ apiKey: [] }]
+      parameters:
+        - name: screeningId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The screening result.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/screening-result.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /referrals:
+    get:
+      operationId: listMyScreeningReferrals
+      summary: List my screening referrals
+      tags: [Referrals]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of referrals.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/screening-referral.json' }
+    post:
+      operationId: createScreeningReferral
+      summary: Save a screen and hand it off to apply (net-new)
+      description: >-
+        NET-NEW write. Saves a ScreeningResult for the programs a resident chose, sends it by email/SMS/link,
+        or — with explicit consent — hands it off to the administering agency's application (for HRA
+        programs, HRA's createApplication). Today the screen is never stored and ACCESS NYC's share is a
+        WordPress email/SMS with no handoff.
+      tags: [Referrals]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/screening-referral.json' }
+      responses:
+        '201':
+          description: The created referral.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/screening-referral.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /referrals/{referralId}:
+    get:
+      operationId: getScreeningReferral
+      summary: Get a screening referral and its handoff status
+      tags: [Referrals]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: referralId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The referral.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/screening-referral.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /poverty-measure/records:
+    get:
+      operationId: listPovertyMeasureRecords
+      summary: Query NYCgov Poverty Measure person records
+      description: The NYCgov Poverty Measure research file by data year and borough — on Open Data today only through 2018 (cts7-vksw).
+      tags: [Poverty & Equity]
+      parameters:
+        - name: dataYear
+          in: query
+          required: true
+          schema: { type: integer }
+        - $ref: '#/components/parameters/borough'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of person records.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/poverty-measure-record.json' }
+  /equity-indicators:
+    get:
+      operationId: listEquityIndicators
+      summary: List EquityNYC indicator values
+      tags: [Poverty & Equity]
+      parameters:
+        - name: domain
+          in: query
+          schema: { type: string }
+        - name: indicatorId
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of indicator values.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/equity-indicator.json' }
+  /workforce-metrics:
+    get:
+      operationId: listWorkforceMetrics
+      summary: List workforce development program metrics
+      tags: [Poverty & Equity]
+      parameters:
+        - name: metricName
+          in: query
+          schema: { type: string }
+        - name: period
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of metrics.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/workforce-metric.json' }
+
+  /social-service-sites:
+    get:
+      operationId: listSocialServiceSites
+      summary: Find City-funded social service sites
+      tags: [Service Sites]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - name: bbl
+          in: query
+          schema: { type: string }
+        - name: service
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of sites.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/social-service-site.json' }
+  /social-service-sites/{siteId}:
+    get:
+      operationId: getSocialServiceSite
+      summary: Get a social service site
+      tags: [Service Sites]
+      parameters:
+        - name: siteId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The site.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/social-service-site.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Self-serve key (proposed) replacing today's request-an-account + /authToken flow.
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    BenefitsProgram: { $ref: '../schemas/benefits-program.json' }
+    ScreeningRequest: { $ref: '../schemas/screening-request.json' }
+    ScreeningResult: { $ref: '../schemas/screening-result.json' }
+    ScreeningReferral: { $ref: '../schemas/screening-referral.json' }
+    PovertyMeasureRecord: { $ref: '../schemas/poverty-measure-record.json' }
+    EquityIndicator: { $ref: '../schemas/equity-indicator.json' }
+    WorkforceMetric: { $ref: '../schemas/workforce-metric.json' }
+    SocialServiceSite: { $ref: '../schemas/social-service-site.json' }
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page: { type: integer }
+            perPage: { type: integer }
+            total: { type: integer }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        message: { type: string }
+      required: [error]
+  parameters:
+    borough:
+      name: borough
+      in: query
+      schema: { type: string, enum: [Manhattan, Bronx, Brooklyn, Queens, Staten Island] }
+    q:
+      name: q
+      in: query
+      description: Free-text search.
+      schema: { type: string }
+    page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    perPage:
+      name: perPage
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+  responses:
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/ocs/schemas/support-request.json",
+  "title": "SupportRequest",
+  "description": "The net-new WRITE surface for OCS: a New Yorker (or a trusted referrer — a CMS partner, school, 311 or an agent acting for the person) asks for NON-POLICE community-safety support — violence interruption / conflict mediation through a CMS partner, survivor services at a Family Justice Center, support after a hate or bias incident, or non-emergency community mental-health follow-up — and is routed to the right OCS office and partner. Today there is no such intake: the OCS contact form offers only 'Media Inquiry', 'Partnership inquiry' and 'General Question' behind reCAPTCHA; help is reached by phone, walk-in, 911 (B-HEARD) or 988. NOT an emergency channel — emergencies stay on 911/988. Minimizes PII; survivor-safety flags control contact.",
+  "type": "object",
+  "x-source": {
+    "site_contact": "https://www.nyc.gov/communitysafety/contact-ocs",
+    "opendata": null,
+    "opendata_gap": true,
+    "citizen_write": true
+  },
+  "properties": {
+    "requestId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "readOnly": true
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "readOnly": true,
+      "enum": [
+        "Received",
+        "Routed",
+        "Contacted",
+        "Connected to Services",
+        "Closed",
+        "Referred Elsewhere",
+        null
+      ]
+    },
+    "supportType": {
+      "$ref": "_common.json#/$defs/SupportType"
+    },
+    "routedOffice": {
+      "$ref": "_common.json#/$defs/OCSOffice",
+      "readOnly": true
+    },
+    "routedPartner": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "readOnly": true,
+      "description": "CommunityPartner id or ServiceLocation id the request was routed to."
+    },
+    "onBehalfOf": {
+      "type": "string",
+      "enum": [
+        "Self",
+        "Family Member",
+        "Community Partner Referral",
+        "Agency Referral",
+        "Agent"
+      ]
+    },
+    "borough": {
+      "$ref": "_common.json#/$defs/Borough"
+    },
+    "neighborhoodOrPrecinct": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Coarse location only — enough to route to a CMS service area or nearest FJC."
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 1000
+    },
+    "preferredLanguage": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "safeToContact": {
+      "type": "boolean",
+      "description": "Survivor-safety flag: false means do not call/text; OCS must use the channel in safeContactInstructions."
+    },
+    "safeContactInstructions": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "contact": {
+      "$ref": "_common.json#/$defs/ContactPoint"
+    },
+    "isEmergency": {
+      "type": "boolean",
+      "const": false,
+      "description": "Must be false; emergencies go to 911 or 988."
+    },
+    "submittedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "readOnly": true
+    }
+  },
+  "required": [
+    "supportType",
+    "onBehalfOf",
+    "borough",
+    "safeToContact",
+    "isEmergency"
+  ],
+  "additionalProperties": false
+}

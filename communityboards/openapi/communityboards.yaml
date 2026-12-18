@@ -1,0 +1,339 @@
+openapi: 3.1.0
+info:
+  title: NYC Community Boards API (proposed)
+  version: 0.1.0
+  summary: >-
+    One owned, federated API over all 59 NYC community boards — a directory keyed by community district
+    (BoroCD), their meetings, their budget requests and the city's responses, their land-use (ULURP)
+    recommendations, DCP's district profiles and needs statements, and the one net-new citizen write:
+    applying to serve on a community board.
+  description: >-
+    Proposed API-first surface for NYC's 59 community boards (budget code 499), from the NYC Modernization
+    low-hanging-fruit assessment (2026-12-18).
+
+
+    Community boards are the most local layer of city government — advisory on land use (ULURP), liquor
+    licenses, budget priorities and service delivery. Their digital presence is fragmented across at
+    least four platforms: 33 boards listed on the NYC.gov "Livesite" platform (www.nyc.gov/site/<boro>cbN),
+    9 on a WordPress multisite on cb<borough>.cityofnewyork.us (WP Engine behind Cloudflare; one,
+    queenscb3, SiteGround-hosted), 10 on independent sites (mostly WordPress), 6 legacy nyc.gov/html
+    redirects and 1 with no website listed (counts from the CAU directory ruf7-3wgc). The data about boards is
+    published by OTHER offices: the directory by the Mayor's Community Affairs Unit, budget requests by
+    OMB, boundaries and profiles by DCP, member rosters by Borough Presidents. No dataset carries a
+    board's own ULURP vote.
+
+
+    This contract federates those sources behind one BoroCD-keyed model and adds
+    **submitBoardMembershipApplication** — today five separate Borough President intakes (e.g. a JotForm
+    in Brooklyn). Related: ../../dcp/ (boundaries, ZAP, profiles), OMB (budget register — no omb/ folder
+    exists yet in this project), council.nyc.gov (Council Members nominate half of appointees).
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`,
+    `../crosswalk.md`, `../tech-stack.md`, and `../apis-observed.md`.
+  contact:
+    name: API Evangelist — NYC Modernization
+    url: https://github.com/api-evangelist/nyc
+servers:
+  - url: https://api.communityboards.nyc.gov/v1
+    description: Proposed production host (illustrative)
+tags:
+  - name: Boards
+    description: The 59 community boards, keyed by community district (BoroCD).
+  - name: Meetings
+    description: Full-board, committee, public-hearing and cabinet meetings.
+  - name: Budget Requests
+    description: Board capital/expense budget requests and agency/OMB responses (OMB register vn4m-mk4t).
+  - name: Land Use
+    description: Board recommendations on ULURP applications (no Open Data twin today).
+  - name: Profiles
+    description: DCP Community District Profiles and Statements of Community District Needs.
+  - name: Applications
+    description: Applications to serve on a community board (net-new write).
+
+paths:
+  /boards:
+    get:
+      operationId: listCommunityBoards
+      summary: List community boards
+      description: All 59 boards from the CAU directory (ruf7-3wgc), with platform fingerprint and contacts.
+      tags: [Boards]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - name: webPlatform
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of community boards.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/community-board.json' } }
+  /boards/{boroCD}:
+    get:
+      operationId: getCommunityBoard
+      summary: Get a community board by BoroCD
+      tags: [Boards]
+      parameters:
+        - $ref: '#/components/parameters/boroCD'
+      responses:
+        '200':
+          description: The board.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/community-board.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /lookup:
+    get:
+      operationId: findBoardForLocation
+      summary: Which community board covers this address / BBL / point?
+      description: Resolves a location to its community district via DCP boundaries (5crt-au7u) and returns the board.
+      tags: [Boards]
+      parameters:
+        - { name: address, in: query, schema: { type: string } }
+        - { name: bbl, in: query, schema: { type: string } }
+        - { name: lat, in: query, schema: { type: number } }
+        - { name: lon, in: query, schema: { type: number } }
+      responses:
+        '200':
+          description: The board covering the location.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/community-board.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /meetings:
+    get:
+      operationId: listBoardMeetings
+      summary: List upcoming / past board meetings
+      description: >-
+        Federated from each board's site — The Events Calendar REST API on the cityofnewyork.us WordPress
+        multisite, HTML/PDF calendars elsewhere.
+      tags: [Meetings]
+      parameters:
+        - { name: boroCD, in: query, schema: { type: integer } }
+        - { name: type, in: query, schema: { type: string, enum: [Full Board, Committee, Public Hearing, District Service Cabinet, Other] } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of meetings.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/board-meeting.json' } }
+  /meetings/{meetingId}:
+    get:
+      operationId: getBoardMeeting
+      summary: Get a meeting (agenda, location, livestream)
+      tags: [Meetings]
+      parameters:
+        - { name: meetingId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The meeting.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/board-meeting.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /budget-requests:
+    get:
+      operationId: listBudgetRequests
+      summary: List board budget requests and responses
+      description: From OMB's Register of Community Board Budget Requests (vn4m-mk4t).
+      tags: [Budget Requests]
+      parameters:
+        - { name: boroCD, in: query, schema: { type: integer } }
+        - { name: publication, in: query, description: Register publication date (YYYYMMDD)., schema: { type: string } }
+        - { name: responsibleAgency, in: query, schema: { type: string } }
+        - { name: requestType, in: query, schema: { type: string, enum: [Capital, Expense] } }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of budget requests.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/budget-request.json' } }
+  /budget-requests/{trackingCode}:
+    get:
+      operationId: getBudgetRequest
+      summary: Get a budget request by tracking code (latest publication)
+      tags: [Budget Requests]
+      parameters:
+        - { name: trackingCode, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The budget request.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/budget-request.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /land-use-recommendations:
+    get:
+      operationId: listLandUseRecommendations
+      summary: List board ULURP recommendations
+      tags: [Land Use]
+      parameters:
+        - { name: boroCD, in: query, schema: { type: integer } }
+        - { name: ulurpNumber, in: query, schema: { type: string } }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of recommendations.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/land-use-recommendation.json' } }
+  /profiles/{boroCD}:
+    get:
+      operationId: getCommunityDistrictProfile
+      summary: Get the DCP Community District Profile and needs statements
+      tags: [Profiles]
+      parameters:
+        - $ref: '#/components/parameters/boroCD'
+      responses:
+        '200':
+          description: The profile.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/community-district-profile.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /membership-applications:
+    get:
+      operationId: listMyBoardMembershipApplications
+      summary: List my board membership applications
+      tags: [Applications]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: The caller's applications.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '../schemas/board-membership-application.json' } }
+    post:
+      operationId: submitBoardMembershipApplication
+      summary: Apply to serve on a community board (net-new)
+      description: >-
+        Today five separate Borough President intakes (Brooklyn: JotForm + PDF; Queens: seasonal page).
+        Routed to the Borough President of the board's borough.
+      tags: [Applications]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/board-membership-application.json' }
+      responses:
+        '201':
+          description: Application received.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/board-membership-application.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /membership-applications/{applicationId}:
+    get:
+      operationId: getBoardMembershipApplication
+      summary: Get the status of a membership application
+      tags: [Applications]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The application.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/board-membership-application.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CommunityBoard: { $ref: '../schemas/community-board.json' }
+    BoardMeeting: { $ref: '../schemas/board-meeting.json' }
+    BudgetRequest: { $ref: '../schemas/budget-request.json' }
+    LandUseRecommendation: { $ref: '../schemas/land-use-recommendation.json' }
+    CommunityDistrictProfile: { $ref: '../schemas/community-district-profile.json' }
+    BoardMembershipApplication: { $ref: '../schemas/board-membership-application.json' }
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page: { type: integer }
+            perPage: { type: integer }
+            total: { type: integer }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        message: { type: string }
+      required: [error]
+  parameters:
+    borough:
+      name: borough
+      in: query
+      schema: { type: string, enum: [Manhattan, Bronx, Brooklyn, Queens, Staten Island] }
+    boroCD:
+      name: boroCD
+      in: path
+      required: true
+      description: Community district code, e.g. 101 = Manhattan CD 1.
+      schema: { type: integer }
+    q:
+      name: q
+      in: query
+      description: Free-text search.
+      schema: { type: string }
+    page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    perPage:
+      name: perPage
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+  responses:
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

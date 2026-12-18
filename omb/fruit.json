@@ -1,0 +1,267 @@
+{
+  "domain": "omb",
+  "agency": "New York City Mayor's Office of Management and Budget (OMB)",
+  "assessment_date": "2026-12-18",
+  "method": "Outside-in crawl (browser UA — nyc.gov returns 403 to non-browser agents; robots.txt disallows only /html/misc/). nyc.gov/site/omb/index.page is a Livesite stub that meta-refreshes to www.nyc.gov/content/omb/pages/ — the NYC.gov Content API client-side shell (jQuery 3.3.1, Bootstrap 4.3.1, content-loader.js, Webtrends, Google Translate, Dynatrace, Akamai mPulse). Read OMB's content-config.js (contentName 'omb'), pulled the nav tree from apps.nyc.gov/content-api/v2/nav/omb and page bodies from apps.nyc.gov/content-api/v1/content/omb/<slug> (home, publications, fiscal-year-2026, the November 2026 Financial Plan, nyc-budget-cycle, budget-faqs, send-message, public-notices, doing-business-with-omb, related-entities). Counted PDF/XLSX/CSV links on publication pages and HEAD-checked a PDF. Verified the NYC Open Data agency label 'Mayor's Office of Management & Budget (OMB)' via the Socrata Discovery API and pulled all 79 assets with column schemas and update metadata.",
+  "related_domains": [
+    "apps.nyc.gov/content-api",
+    "data.cityofnewyork.us",
+    "a860-gpp.nyc.gov",
+    "nyc.gov/site/investorrelations",
+    "comptroller.nyc.gov",
+    "ibo.nyc.gov"
+  ],
+  "headline_findings": [
+    "OMB is one of the largest publishers on NYC Open Data: 79 OMB-labeled datasets (verified), led by the Expense Budget (mwzb-yiwb, 40,362 views), Capital Budget (46m8-77gv), Revenue Budget & Financial Plan (ugzk-a6x4) and the quarterly/exec/adopted Expense Financial Plan tables (sqmu-2ixd, x5tk-fa54, e4p3-6ecr).",
+    "But the data is publication-shaped: 0 of 79 assets are automated; 29 update 'Other' and 28 'Annually' — snapshots loaded per release, with budget condition and publication date as columns. Only the 6 Financial Plan Statements tables are Monthly.",
+    "The narrative budget — Financial Plan, Message, Budget Function Analysis, Capital Commitment Plan volumes, monthly FPS reports — is PDF. The November 2026 Financial Plan page links 8 PDFs + 5 XLSX; the FY 2026 publications page links 17 PDFs, 22 CSVs and 1 XLSX.",
+    "The website already runs on an API: nyc.gov/content/omb is the NYC.gov Content API SPA (same chassis as IBO), and apps.nyc.gov/content-api/v1/content/omb/<slug> returns every page as JSON. It is undocumented and the JSON body is an HTML blob, so publications are not structured records.",
+    "Net-new write: CommunityBoardBudgetRequest. OMB publishes the Register of Community Board Budget Requests (vn4m-mk4t, BBL-keyed, with agency responses) and its Budget FAQ describes the board hearings that feed it, but there is no API to submit, track or respond to a request. The only public write on the OMB site is the 'Email the Budget Director' form (reCAPTCHA)."
+  ],
+  "apis_observed": [
+    {
+      "endpoint": "data.cityofnewyork.us (SODA)",
+      "type": "open data API",
+      "owner": "NYC (Socrata/Tyler)",
+      "public": true,
+      "note": "79 OMB datasets — expense, revenue, capital, financial plan, headcount, debt, FPS, climate budgeting, CB budget requests. None automated; release-stamped snapshots."
+    },
+    {
+      "endpoint": "apps.nyc.gov/content-api/v1/content/omb/{slug} + /content-api/v2/nav/omb",
+      "type": "content CMS API",
+      "owner": "NYC (OTI) — NYC.gov Content API",
+      "public": "public JSON, undocumented",
+      "note": "Backs www.nyc.gov/content/omb/pages/. Returns {id,name,type,description(HTML),url,siteId,relatedContent,media}; nav returns the 6-section, 34-page tree. /content-api/v2/custom-contents/omb returns 404 (no structured publication collection, unlike IBO)."
+    },
+    {
+      "endpoint": "www.nyc.gov/assets/omb/downloads/{pdf,xlsx,csv}/...",
+      "type": "static files",
+      "owner": "OMB",
+      "public": true,
+      "note": "Where the budget actually lives: PDF volumes, XLSX data files, monthly NYC employment CSVs. Not an API; no index other than the HTML pages."
+    },
+    {
+      "endpoint": "a860-gpp.nyc.gov",
+      "type": "document archive",
+      "owner": "DORIS (Government Publications Portal)",
+      "public": true,
+      "note": "Linked from OMB publications for historical reports. Not OMB-owned."
+    },
+    {
+      "endpoint": "www.nyc.gov/content/omb/pages/send-message",
+      "type": "web form",
+      "owner": "NYC.gov",
+      "public": "form, no API",
+      "note": "'Email the Budget Director' — Message Type (Compliment/Complaint/Invitation/Request for Information/Other), Topic (Budget/Mayor's Message/Other); reCAPTCHA. The only public write."
+    }
+  ],
+  "fruit": [
+    {
+      "name": "Budget Publications (Preliminary / Executive / Adopted / November Plan)",
+      "type": "document set",
+      "entity": "BudgetPublication",
+      "url": "https://www.nyc.gov/content/omb/pages/publications",
+      "machine_readable": "partial (Content API HTML + PDF/XLSX)",
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "Four releases a year (verified on Budget Cycle/FAQ pages). Each release is a Content API page listing PDF volumes and XLSX files — e.g. November 2026 Financial Plan: 8 PDFs + 5 XLSX. No structured publication record; the Content API returns an HTML blob."
+    },
+    {
+      "name": "Expense Budget",
+      "type": "data table",
+      "entity": "ExpenseBudgetLine",
+      "url": "https://data.cityofnewyork.us/d/mwzb-yiwb",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "Expense Budget mwzb-yiwb (26c, Other)",
+        "Expense Budget Funding - All Source 39g5-gbp3 (31c, Other)",
+        "Agency Spending by Budget Function gzfs-3h4m (15c, Other)",
+        "Community Boards Geographic Report f9xn-fiww (15c, Other)"
+      ],
+      "notes": "The most-viewed OMB asset. Agency × U/A × responsibility center × object code for Adopted, Financial Plan and Current Modified conditions."
+    },
+    {
+      "name": "Expense Financial Plan (four-year)",
+      "type": "data table",
+      "entity": "FinancialPlanLine",
+      "url": "https://data.cityofnewyork.us/d/sqmu-2ixd",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "Expense Financial Plan - Qtr1 sqmu-2ixd (11c, Annually)",
+        "Expense Financial Plan - Exec x5tk-fa54 (15c, Annually)",
+        "Expense Financial Plan - Adpt\\Prel e4p3-6ecr (12c, Other)",
+        "Financial Plan Baseline & Initiatives By Funding e64w-ctmw (18c, Other)"
+      ],
+      "notes": "One table per release (Qtr1/Exec/Adpt-Prel); amounts in thousands in sqmu-2ixd. 'What does the plan project for agency X' requires knowing which table and publication date."
+    },
+    {
+      "name": "Revenue Budget, Forecast & Actuals",
+      "type": "data table",
+      "entity": "RevenueBudgetLine",
+      "url": "https://data.cityofnewyork.us/d/ugzk-a6x4",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "Revenue Budget & Financial Plan -- Exec\\Adpt\\Prel ugzk-a6x4 (23c, Other)",
+        "Revenue Budget & Financial Plan--Qtr1 vf4p-p8ui (23c, Annually)",
+        "Revenue Actuals qbvv-9nzz (6c, Annually)",
+        "New York City Tax Revenue Actuals j3uq-sh95 (4c, Annually)",
+        "New York City Personal Income Tax Collections By Component 5mdy-gux8 (5c, Annually)"
+      ],
+      "notes": "Revenue by source per release plus actuals; tax forecasting methodology is a PDF (methodology-2026-11.pdf)."
+    },
+    {
+      "name": "Capital Budget & Commitment Plan",
+      "type": "data table + PDF volumes",
+      "entity": "CapitalBudgetLine",
+      "url": "https://data.cityofnewyork.us/d/46m8-77gv",
+      "machine_readable": "Open Data (SODA) + PDF",
+      "verified": true,
+      "opendata_match": [
+        "Capital Budget 46m8-77gv (11c, Other)",
+        "Capital Commitment Plan 2cmn-uidm (13c, Other)",
+        "Capital Plan Funding Source 4utb-pisg (10c, Other)",
+        "Ten-Year Capital Strategy b37a-3faw (17c, Every 2 years)"
+      ],
+      "notes": "September 2026 Capital Commitment Plan is 4 PDF volumes + 1 XLSX data file; the tables are on Open Data."
+    },
+    {
+      "name": "Register of Community Board Budget Requests",
+      "type": "data table",
+      "entity": "CommunityBoardBudgetRequest",
+      "url": "https://data.cityofnewyork.us/d/vn4m-mk4t",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "Register of Community Board Budget Requests vn4m-mk4t (26c, Other)"
+      ],
+      "notes": "Charter-mandated register of the 59 boards' capital/expense requests with agency responses; BBL/BIN + full geography spine. The read twin of the net-new write."
+    },
+    {
+      "name": "Submit a Community Board Budget Request",
+      "type": "request workflow (B2G)",
+      "entity": "CommunityBoardBudgetRequest",
+      "url": "https://www.nyc.gov/content/omb/pages/budget-faqs",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "Net-new WRITE. Budget FAQ: boards hold hearings Sept–Oct 'culminating in a final Statement of Community District Needs submitted by late October'. No OMB API to submit, track or respond. The system boards use today to enter requests was NOT verified in this crawl. Public participation otherwise = Council hearings and participatory budgeting (not OMB-run)."
+    },
+    {
+      "name": "Financial Plan Statements (monthly)",
+      "type": "data table + PDF",
+      "entity": "FinancialPlanLine",
+      "url": "https://data.cityofnewyork.us/d/4ubz-8kkx",
+      "machine_readable": "Open Data (SODA) + PDF",
+      "verified": true,
+      "opendata_match": [
+        "Financial Plan Statements - Cash Flow 4ubz-8kkx (6c, Monthly)",
+        "Financial Plan Statements - Revenue g2t5-u7v8 (7c, Monthly)",
+        "Financial Plan Statements - Revenue and Obligation Forecast fpfg-qx2w (6c, Monthly)",
+        "Financial Plan Statements - Personal Service Expenditures nhtw-fjuj (7c, Monthly)",
+        "Financial Plan Statements - Obligation hjjq-k984 (7c, Monthly)",
+        "Financial Plan Statements - Capital Cashflow 4xfc-mzbg (8c, Monthly)"
+      ],
+      "notes": "The only Monthly OMB tables (refreshed 2026-12-10); also published as monthly PDFs (fps-sep-2026.pdf, HEAD 200, application/pdf).",
+      "source": "opendata-sweep"
+    },
+    {
+      "name": "Headcount & Staffing",
+      "type": "data table",
+      "entity": "FinancialPlanLine",
+      "url": "https://data.cityofnewyork.us/d/2t2c-qih9",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "Full-Time And Full-Time Equivalent Staffing Levels 2t2c-qih9 (13c, Other)",
+        "Full-Time and FTE Headcount including Covered Organizations 84ax-hg3y (8c, Other)",
+        "Financial Plan Headcount Baseline & Initiatives By Funding d33y-i2m7 (19c, Other)",
+        "Headcount Actuals By Funding Source dcjb-es8v (6c, Annually)",
+        "Position Schedule f4wx-5ve6 (12c, Other)"
+      ],
+      "notes": "Full-time/FTE staffing by release and actuals.",
+      "source": "opendata-sweep"
+    },
+    {
+      "name": "Debt & Financing",
+      "type": "data table",
+      "entity": "CapitalBudgetLine",
+      "url": "https://data.cityofnewyork.us/d/hdie-5bdv",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "Debt Burden hdie-5bdv (9c, Other)",
+        "Debt Service Major Indicators 4yay-s2us (10c, Other)",
+        "Debt Affordability Statement Schedules bd8j-m46a (14c, Annually)",
+        "Debt Issuance by Issuer n5n4-5k5r (7c, Other)",
+        "NYW Bond Issuance 7c9t-ckpj (9c, Other)",
+        "Quarterly Borrowing Schedule rsnp-rdyf (8c, Other)",
+        "NYC Floating Rate Exposure y4pq-zdn5 (4c, Other)"
+      ],
+      "notes": "Debt burden, issuance, borrowing schedule. Bond disclosure itself lives on OMB Investor Relations (nyc.gov/site/investorrelations).",
+      "source": "opendata-sweep"
+    },
+    {
+      "name": "NYC Climate Budgeting suite",
+      "type": "data table",
+      "entity": "CapitalBudgetLine",
+      "url": "https://data.cityofnewyork.us/d/c99a-c5ux",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "NYC Climate Budgeting Report: Climate Alignment Assessment and Capital Climate Investments c99a-c5ux (19c, Annually)",
+        "NYC Climate Budgeting Report: Climate Funding Expense Highlights 5bsb-haw5 (6c, Annually)",
+        "NYC Climate Budgeting Report: New Climate Investments And Reallocations In Executive Plan yvbp-zcpt (7c, Annually)",
+        "NYC Climate Budgeting Report: Forecast of Citywide Emissions czei-7bxd (9c, Annually)"
+      ],
+      "notes": "12 'NYC Climate Budgeting Report' tables (alignment, emissions, resiliency exposure, avoided health events).",
+      "source": "opendata-sweep"
+    },
+    {
+      "name": "NYC Economy (employment, forecasts)",
+      "type": "data table + CSV",
+      "entity": "RevenueBudgetLine",
+      "url": "https://data.cityofnewyork.us/d/5hjv-bjbv",
+      "machine_readable": "Open Data (SODA) + CSV",
+      "verified": true,
+      "opendata_match": [
+        "New York City Seasonally Adjusted Employment 5hjv-bjbv (7c, As needed)",
+        "New York City Employment Forecast nsk4-4pvs (6c, Other)",
+        "New York City Forecasts of Selected Economic Indicators xatq-cxeq (6c, Other)"
+      ],
+      "notes": "Seasonally adjusted employment updated 2026-12-18 ('As needed'); monthly SA/NSA CSVs also posted on publications page.",
+      "source": "opendata-sweep"
+    }
+  ],
+  "meta": {
+    "short": "NYC Management & Budget (OMB)",
+    "verb": "structure",
+    "platform": "Informational site on the NYC.gov Content API SPA (nyc.gov/site/omb meta-refreshes to nyc.gov/content/omb/pages/; jQuery/Bootstrap, Akamai, nginx, Dynatrace, Webtrends, Google Translate) backed by the undocumented apps.nyc.gov/content-api; budget documents as PDF/XLSX/CSV under /assets/omb/downloads/; 79 manually loaded Socrata datasets.",
+    "netnew": "CommunityBoardBudgetRequest — a community board submits a capital or expense budget request that is routed to the responsible agency and answered; today OMB publishes only the resulting register (vn4m-mk4t), with no API to submit, track or respond.",
+    "accent": "#2f7d6d",
+    "tagline": "The City's budget office publishes 79 datasets and a site that already runs on an API — yet the budget itself still ships as PDF volumes and release-stamped snapshots.",
+    "headline": "OMB is one of NYC Open Data's biggest publishers (79 datasets) and its site already runs on the NYC.gov Content API, but every release is a page of PDFs plus manually loaded, release-stamped tables — the fruit is structuring the budget into fiscal-year/condition/agency resources and adding the missing community board budget request write."
+  },
+  "scorecard": {
+    "platform": 2,
+    "siteApi": 1,
+    "openData": 3,
+    "coreData": 2,
+    "writeApi": 0,
+    "agent": 0,
+    "ownership": 2
+  },
+  "scorecard_notes": {
+    "platform": "Modern shared chassis — the NYC.gov Content API SPA — not a legacy Livesite page set; but OMB runs no application of its own and the budget is static files.",
+    "siteApi": "A real but undocumented JSON content API (apps.nyc.gov/content-api) returns every page; bodies are HTML blobs and there is no structured publications collection (custom-contents/omb 404s).",
+    "openData": "Very strong: 79 OMB-labeled datasets covering expense, revenue, capital, financial plan, headcount, debt, monthly FPS, climate budgeting and CB budget requests.",
+    "coreData": "Budget lines are open, but as wide, release-stamped, non-automated snapshots (0/79 automated); narrative documents and explanations are PDF only.",
+    "writeApi": "No write API. The only public write is the reCAPTCHA 'Email the Budget Director' form; community board budget requests have no submission API.",
+    "agent": "No agent-native surface — no OpenAPI, no MCP, no documented contract.",
+    "ownership": "OMB owns its data and its publications, but the site platform is the citywide Content API (OTI), historical reports sit in DORIS's portal, and spending actuals belong to the Comptroller."
+  }
+}

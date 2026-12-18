@@ -1,0 +1,519 @@
+{
+  "x-artifact": {
+    "kind": "mcp-server-definition",
+    "designFirst": true,
+    "deployed": false,
+    "note": "Design-first artifact only \u2014 describes the MCP tool surface, not a running server. Tool input/output schemas $ref the same object schemas as the OpenAPI; each tool maps to an OpenAPI operationId. Surfaces NYC Opportunity's benefit-program content and the benefits screen (today the token-gated, stateless NYC Benefits Screening API), the poverty/equity/workforce data, and adds create_screening_referral \u2014 the net-new write that saves a screen and hands it off to apply.",
+    "openapi": "../openapi/nycopportunity.yaml",
+    "schemas": "../schemas/"
+  },
+  "server": {
+    "name": "io.nyc.nycopportunity",
+    "title": "NYC Mayor's Office for Economic Opportunity (NYC Opportunity)",
+    "version": "0.1.0",
+    "description": "Agent-native access to NYC Opportunity \u2014 the office behind ACCESS NYC, the NYC Benefits Screening API, and the NYCgov Poverty Measure. Look up benefit programs in plain language, screen a household for programs it may qualify for, and read poverty, equity, workforce, and social-service-site data. Adds the net-new ability to save a screen and hand it off to apply.",
+    "instructions": "Use find_programs / get_program for plain-language program content keyed by program code (S2R###). screen_benefits runs the ACCESS NYC eligibility rules on household composition \u2014 collect ages, relationships, incomes, expenses, and housing only; never collect name, address, or date of birth, and tell the user the result is a screen, not a determination. Program codes in a result join to get_program. create_screening_referral (net-new) mutates state: confirm which programs, the delivery channel, and explicit consent before any agency handoff; for HRA-administered programs (SNAP, Cash Assistance, Medicaid) the handoff continues in the HRA server's apply_for_benefits. find_poverty_measure_records stops at data year 2018 on Open Data \u2014 say so when asked about current poverty."
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    },
+    "resources": {
+      "listChanged": false,
+      "subscribe": false
+    }
+  },
+  "tools": [
+    {
+      "name": "find_programs",
+      "title": "Find Benefit Programs",
+      "description": "Search NYC benefit programs (Benefits and Programs Dataset kvhd-5fmu \u2014 the content behind access.nyc.gov) by category, population served, language, or free text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "population": {
+            "type": "string"
+          },
+          "language": {
+            "$ref": "../schemas/_common.json#/$defs/Language"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/benefits-program.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listPrograms",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_program",
+      "title": "Get Benefit Program",
+      "description": "Get one program by program code (S2R###) \u2014 plain-language description, eligibility, required documents, and how to apply.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "programCode": {
+            "$ref": "../schemas/_common.json#/$defs/ProgramCode"
+          },
+          "language": {
+            "$ref": "../schemas/_common.json#/$defs/Language"
+          }
+        },
+        "required": [
+          "programCode"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/benefits-program.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getProgram",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "screen_benefits",
+      "title": "Screen for Benefits",
+      "description": "Screen a household for programs it may be eligible for \u2014 the same rules as the ACCESS NYC screener and the NYC Benefits Screening API. Returns program codes and names; a result is NOT an eligibility determination. Collect no PII (no name, address, or date of birth).",
+      "inputSchema": {
+        "$ref": "../schemas/screening-request.json"
+      },
+      "outputSchema": {
+        "$ref": "../schemas/screening-result.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "screenBenefits",
+      "x-auth": "api-key",
+      "x-agent-skill": "schedule-or-reserve"
+    },
+    {
+      "name": "get_screening",
+      "title": "Get Screening Result",
+      "description": "Get a stored screening result by id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "screeningId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "screeningId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/screening-result.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getScreening",
+      "x-auth": "api-key",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "list_my_screening_referrals",
+      "title": "List My Screening Referrals",
+      "description": "List the screening referrals the authenticated resident or caseworker has created.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/screening-referral.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listMyScreeningReferrals",
+      "x-auth": "user",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_screening_referral",
+      "title": "Get Screening Referral",
+      "description": "Get a referral and where its handoff stands (Saved / Sent / Handed Off / Application Started).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "referralId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "referralId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/screening-referral.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getScreeningReferral",
+      "x-auth": "user",
+      "x-agent-skill": "check-application-or-case-status"
+    },
+    {
+      "name": "create_screening_referral",
+      "title": "Save & Hand Off a Screening",
+      "description": "NET-NEW write. Save a screening result for the programs the resident chose and send it (email / SMS / link) or \u2014 with explicit consent \u2014 hand it off to the administering agency's application (HRA programs: HRA apply_for_benefits). Mutates state \u2014 confirm the programs, delivery channel, and consent with the user first.",
+      "inputSchema": {
+        "$ref": "../schemas/screening-referral.json"
+      },
+      "outputSchema": {
+        "$ref": "../schemas/screening-referral.json"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "createScreeningReferral",
+      "x-auth": "user",
+      "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+    },
+    {
+      "name": "find_poverty_measure_records",
+      "title": "Find NYCgov Poverty Measure Records",
+      "description": "Query NYCgov Poverty Measure person records by data year and borough (on Open Data only through 2018).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "dataYear": {
+            "type": "integer"
+          },
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "dataYear"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/poverty-measure-record.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listPovertyMeasureRecords",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_equity_indicators",
+      "title": "Find EquityNYC Indicators",
+      "description": "List EquityNYC indicator values by domain or indicator id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "indicatorId": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/equity-indicator.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listEquityIndicators",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_workforce_metrics",
+      "title": "Find Workforce Metrics",
+      "description": "List performance metrics for City-funded workforce development programs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metricName": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/workforce-metric.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listWorkforceMetrics",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_social_service_sites",
+      "title": "Find Social Service Sites",
+      "description": "Find verified locations of City-funded social service contracts by borough, BBL, service, or free text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "bbl": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/social-service-site.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listSocialServiceSites",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_social_service_site",
+      "title": "Get Social Service Site",
+      "description": "Get one social service site by site id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/social-service-site.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getSocialServiceSite",
+      "x-agent-skill": "search-city-data-and-records"
+    }
+  ],
+  "x-agent-skills": {
+    "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+    "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+  },
+  "prompts": [
+    {
+      "name": "explore_nycopportunity",
+      "domain": "nycopportunity",
+      "description": "Search and read NYC Opportunity (Economic Opportunity) records \u2014 Programs, Screening, Referrals, Poverty & Equity.",
+      "uses": [
+        "find_programs",
+        "get_program",
+        "screen_benefits",
+        "get_screening"
+      ]
+    },
+    {
+      "name": "apply_for_nycopportunity",
+      "domain": "nycopportunity",
+      "description": "ScreeningReferral \u2014 a resident (or caseworker/CBO with consent) saves a benefits screen and hands it off to apply, carrying the matched program codes into the administering agency's application (HRA createApplication for",
+      "uses": [
+        "create_screening_referral"
+      ]
+    },
+    {
+      "name": "check_nycopportunity_status",
+      "domain": "nycopportunity",
+      "description": "Check the status of a NYC Opportunity (Economic Opportunity) application, case, or request.",
+      "uses": [
+        "get_screening_referral"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "uri": "nyc://nycopportunity",
+      "name": "NYC Opportunity (Economic Opportunity) \u2014 profile",
+      "description": "NYC Opportunity (Economic Opportunity): 13 operations, 12 tools, verb \u201copen\u201d.",
+      "mimeType": "application/json",
+      "backing": "domain.html?d=nycopportunity"
+    },
+    {
+      "uri": "nyc://nycopportunity/openapi",
+      "name": "NYC Opportunity (Economic Opportunity) OpenAPI",
+      "description": "The agency's OpenAPI 3.1 contract (every operation).",
+      "mimeType": "application/yaml",
+      "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nycopportunity/openapi/nycopportunity.yaml"
+    },
+    {
+      "uri": "nyc://nycopportunity/programs/{id}",
+      "name": "Programs record (templated)",
+      "description": "A single NYC Opportunity (Economic Opportunity) Programs record by id.",
+      "mimeType": "application/json",
+      "template": true
+    }
+  ]
+}

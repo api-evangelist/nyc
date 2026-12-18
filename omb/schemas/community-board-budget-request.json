@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/omb/schemas/community-board-budget-request.json",
+  "title": "CommunityBoardBudgetRequest",
+  "description": "A capital or expense budget request from one of NYC's 59 community boards, and the responsible agency's response. READ side: canonical over the 'Register of Community Board Budget Requests' (vn4m-mk4t, 26 columns, BBL/BIN + full geography spine) — the Charter-mandated register OMB publishes. WRITE side (NET-NEW): OMB's Budget FAQ says each board holds hearings Sept–Oct 'culminating in a final Statement of Community District Needs submitted by late October' — but there is no OMB API to submit, track or respond to a request, and no general public channel beyond the board hearings and the 'Email the Budget Director' web form. This schema models the request so an owned API can accept it from a community board (B2G, authenticated) and expose its lifecycle. The intake system boards use today was NOT verified in this crawl.",
+  "type": "object",
+  "x-source": {
+    "opendata": "https://data.cityofnewyork.us/d/vn4m-mk4t",
+    "site_faq": "https://www.nyc.gov/content/omb/pages/budget-faqs",
+    "opendata_gap": "write",
+    "citizen_write": false
+  },
+  "properties": {
+    "trackingCode": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "'Tracking Code' — server-assigned on create.",
+      "readOnly": true
+    },
+    "publication": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "'Publication' — which budget cycle's register.",
+      "readOnly": true
+    },
+    "communityBoard": {
+      "$ref": "_common.json#/$defs/CommunityDistrict",
+      "description": "'Community Board' submitting the request."
+    },
+    "borough": {
+      "$ref": "_common.json#/$defs/Borough"
+    },
+    "requestType": {
+      "type": "string",
+      "enum": [
+        "Capital",
+        "Expense"
+      ]
+    },
+    "priority": {
+      "type": [
+        "integer",
+        "string",
+        "null"
+      ],
+      "description": "'Priority' rank within the board's list."
+    },
+    "request": {
+      "type": "string",
+      "description": "'Request' — what the board is asking for."
+    },
+    "explanation": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "'Explanation'."
+    },
+    "responsibleAgency": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "'Responsible Agency'."
+    },
+    "site": {
+      "type": "object",
+      "properties": {
+        "streetAddress": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "siteStreet": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "crossStreet1": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "crossStreet2": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "postcode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bbl": {
+          "$ref": "_common.json#/$defs/BBL"
+        },
+        "bin": {
+          "$ref": "_common.json#/$defs/BIN"
+        },
+        "block": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lot": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "coordinates": {
+          "$ref": "_common.json#/$defs/Coordinates"
+        },
+        "geography": {
+          "$ref": "_common.json#/$defs/Geography"
+        }
+      },
+      "additionalProperties": false
+    },
+    "supportedBy": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "'Support by 1' / 'Support by 2' — supporting organizations."
+    },
+    "response": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "'Response' — agency response text.",
+      "readOnly": true
+    },
+    "respondedBy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "'Responded By'.",
+      "readOnly": true
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Submitted",
+        "Under Agency Review",
+        "Responded",
+        "Funded",
+        "Not Funded",
+        null
+      ],
+      "readOnly": true,
+      "description": "Proposed lifecycle (not a field in vn4m-mk4t)."
+    },
+    "submitter": {
+      "$ref": "_common.json#/$defs/PartyContact"
+    }
+  },
+  "required": [
+    "communityBoard",
+    "requestType",
+    "request"
+  ],
+  "additionalProperties": false
+}

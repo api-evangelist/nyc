@@ -10,7 +10,7 @@ The resident needs a time or a resource reserved. Find availability, reserve it,
 
 ## What it orchestrates
 
-This skill spans **7 agencies** and **7 operations** across the corpus. It resolves the right agency for the task, then calls that agency's MCP tools (each backed by a REST operation) to complete it — anchoring any location on the [nyc-commons](https://nyc.apievangelist.com/commons.html) geography spine.
+This skill spans **8 agencies** and **9 operations** across the corpus. It resolves the right agency for the task, then calls that agency's MCP tools (each backed by a REST operation) to complete it — anchoring any location on the [nyc-commons](https://nyc.apievangelist.com/commons.html) geography spine.
 
 ## Agencies
 
@@ -19,6 +19,7 @@ This skill spans **7 agencies** and **7 operations** across the corpus. It resol
 - [NYC Sanitation (DSNY)](https://nyc.apievangelist.com/domain.html?d=dsny)
 - [NYC Health + Hospitals](https://nyc.apievangelist.com/domain.html?d=hhc)
 - [NYC Social Services (HRA)](https://nyc.apievangelist.com/domain.html?d=hra)
+- [NYC Opportunity (Economic Opportunity)](https://nyc.apievangelist.com/domain.html?d=nycopportunity)
 - [New York Public Library (NYPL)](https://nyc.apievangelist.com/domain.html?d=nypl)
 - [Queens Public Library (QPL)](https://nyc.apievangelist.com/domain.html?d=queenslibrary)
 

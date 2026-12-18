@@ -1,0 +1,343 @@
+openapi: 3.1.0
+info:
+  title: ENDGBV API (proposed)
+  version: 0.1.0
+  summary: >-
+    One owned, survivor-safe API for the NYC Mayor's Office to End Domestic and Gender-Based Violence —
+    the NYC HOPE service-provider directory, the five Family Justice Centers, ENDGBV programs, and the
+    agency's aggregate statistics as coherent resources, plus one net-new write that touches no survivor
+    data: a provider organization adding or updating its own HOPE directory listing.
+  description: >-
+    Proposed API-first surface for the NYC Mayor's Office to End Domestic and Gender-Based Violence
+    (ENDGBV, site path nyc.gov/site/ocdv, now redirecting to nyc.gov/content/endgbv), from the NYC
+    Modernization low-hanging-fruit assessment (2026-12-18).
+
+
+    **Survivor safety is the first design rule.** ENDGBV serves survivors of domestic and gender-based
+    violence. This contract models ONLY aggregate statistics, program descriptions, public facilities and
+    a self-reported provider directory. It has no survivor, client, case, incident or person-who-caused-harm
+    resource, and no operation that accepts survivor data. Every read response carries a `crisisContacts`
+    block (911; NYC 24-Hour Hope Hotline 1-800-621-HOPE; on.nyc.gov/hotlinechat) so a client can surface
+    help first. Directory listings with `displayAddress: false` (e.g. confidential locations) never return
+    an address or coordinates. Demographic aggregates should be small-cell suppressed by the server.
+
+
+    What exists today: ENDGBV's site is already rendered from a JSON content API
+    (apps.nyc.gov/content-api/v1/content/endgbv/{slug}, nav at /v2/nav/endgbv) — undocumented, HTML-in-JSON.
+    The NYC HOPE Services Finder (finder.nyc.gov/hopeservices) is an Esri React app over a public ArcGIS
+    Online FeatureServer (159 listings, edited daily) — while the Open Data resource directory (5ziv-wcy4)
+    stopped updating in 2019. 29 Open Data assets, mostly historical research tables, plus two new (Nov 2026)
+    aggregate funding tables (amg7-28ja, i62i-ybk3). Provider listings are submitted via a Survey123 form.
+    This contract reconciles those into one model and replaces the Survey123 intake with
+    `submitProviderListing`.
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`,
+    `../crosswalk.md`, `../tech-stack.md`, and `../apis-observed.md`.
+  contact:
+    name: API Evangelist — NYC Modernization
+    url: https://github.com/api-evangelist/nyc
+  x-survivor-safety:
+    survivorRecords: false
+    survivorWrites: false
+    note: Aggregate, program and directory data only. Survivors are routed to 911, the Hope Hotline, chat, or a Family Justice Center — never to an API intake.
+servers:
+  - url: https://api.endgbv.nyc.gov/v1
+    description: Proposed production host (illustrative)
+tags:
+  - name: Providers
+    description: NYC HOPE Services Finder — self-reported community-based service providers (not a City endorsement).
+  - name: Family Justice Centers
+    description: The five borough Family Justice Centers (public facility data).
+  - name: Programs
+    description: ENDGBV programs (Home+, HOPE Rides, Hotline, Technology Abuse Clinic, RAPP, Training, …).
+  - name: Statistics
+    description: Aggregate indicators, fact sheets, and the Nov 2026 funding grant + participant demographic tables. Counts only.
+  - name: Listings
+    description: Net-new, survivor-safe write — a provider organization adds/updates its own directory listing (today a Survey123 form).
+
+paths:
+  /providers:
+    get:
+      operationId: listServiceProviders
+      summary: Search the NYC HOPE service-provider directory
+      description: >-
+        Filter by borough, support type, service, language, cultural focus, in-person/remote, and wheelchair
+        access. Mirrors the HOPE Services Finder filters. Confidential locations return no address.
+      tags: [Providers]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - { name: supportType, in: query, schema: { $ref: '../schemas/_common.json#/$defs/SupportType' } }
+        - { name: service, in: query, schema: { $ref: '../schemas/_common.json#/$defs/ServiceType' } }
+        - { name: language, in: query, schema: { $ref: '../schemas/_common.json#/$defs/Language' } }
+        - { name: culture, in: query, schema: { $ref: '../schemas/_common.json#/$defs/CultureFocus' } }
+        - { name: remote, in: query, schema: { type: boolean } }
+        - { name: wheelchair, in: query, schema: { type: boolean } }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of providers.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - $ref: '#/components/schemas/WithCrisisContacts'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/service-provider.json' } }
+  /providers/{providerId}:
+    get:
+      operationId: getServiceProvider
+      summary: Get one provider listing
+      tags: [Providers]
+      parameters:
+        - { name: providerId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The provider listing.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/service-provider.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /family-justice-centers:
+    get:
+      operationId: listFamilyJusticeCenters
+      summary: List the five Family Justice Centers
+      tags: [Family Justice Centers]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+      responses:
+        '200':
+          description: Family Justice Centers.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/WithCrisisContacts'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/family-justice-center.json' } }
+  /family-justice-centers/{fjcId}:
+    get:
+      operationId: getFamilyJusticeCenter
+      summary: Get one Family Justice Center (address, phone, hours, transit, services)
+      tags: [Family Justice Centers]
+      parameters:
+        - { name: fjcId, in: path, required: true, schema: { type: string, enum: [bronx, brooklyn, manhattan, queens, staten-island] } }
+      responses:
+        '200':
+          description: The Family Justice Center.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/family-justice-center.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /programs:
+    get:
+      operationId: listPrograms
+      summary: List ENDGBV programs
+      tags: [Programs]
+      parameters:
+        - $ref: '#/components/parameters/q'
+      responses:
+        '200':
+          description: Programs.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '../schemas/program.json' } }
+  /programs/{slug}:
+    get:
+      operationId: getProgram
+      summary: Get one ENDGBV program
+      tags: [Programs]
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The program.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/program.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /indicators:
+    get:
+      operationId: listIndicators
+      summary: Query aggregate DV/GBV indicators (fact sheet, indicators report, Community District snapshots)
+      tags: [Statistics]
+      parameters:
+        - { name: year, in: query, schema: { type: integer } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: geographyLevel, in: query, schema: { type: string, enum: [Citywide, Borough, Community District] } }
+        - $ref: '#/components/parameters/borough'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: Aggregate indicator rows.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/indicator.json' } }
+  /funding/grants:
+    get:
+      operationId: listFundingGrantSummaries
+      summary: Aggregate flexible-funding grant statistics by year, program and category (amg7-28ja)
+      tags: [Statistics]
+      parameters:
+        - { name: year, in: query, schema: { type: integer } }
+        - { name: program, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Grant summaries.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '../schemas/funding-grant-summary.json' } }
+  /funding/participants:
+    get:
+      operationId: listParticipantDemographics
+      summary: Aggregate applicant/participant counts by demographic category (i62i-ybk3), small cells suppressed
+      tags: [Statistics]
+      parameters:
+        - { name: year, in: query, schema: { type: integer } }
+        - { name: program, in: query, schema: { type: string } }
+        - { name: categoryType, in: query, schema: { type: string, enum: [Age, Gender, Race Ethnicity, Sexuality, Disability, Language, Household Size, Prior Housing Status, Community District] } }
+      responses:
+        '200':
+          description: Demographic count rows.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '../schemas/participant-demographic-summary.json' } }
+
+  /provider-listings:
+    get:
+      operationId: listProviderListingSubmissions
+      summary: List my organization's listing submissions
+      tags: [Listings]
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: The caller organization's submissions (verificationContact is never returned).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '../schemas/provider-listing-submission.json' } }
+    post:
+      operationId: submitProviderListing
+      summary: Add, update, or remove a provider organization's HOPE directory listing (net-new, survivor-safe)
+      description: >-
+        Replaces the Survey123 form linked from the NYC HOPE resources page. Organization-level data only:
+        the request must not contain any survivor, client or case information, and the submitter's
+        verification contact is write-only — stored for ENDGBV review, never returned or published. A
+        listing goes live only after ENDGBV review. Confidential locations set `displayAddress: false`.
+      tags: [Listings]
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/provider-listing-submission.json' }
+      responses:
+        '201':
+          description: Submission received (status Submitted).
+          content:
+            application/json:
+              schema: { $ref: '../schemas/provider-listing-submission.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /provider-listings/{submissionId}:
+    get:
+      operationId: getProviderListingSubmission
+      summary: Get the review status of a listing submission
+      tags: [Listings]
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: submissionId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The submission.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/provider-listing-submission.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ServiceProvider: { $ref: '../schemas/service-provider.json' }
+    FamilyJusticeCenter: { $ref: '../schemas/family-justice-center.json' }
+    Program: { $ref: '../schemas/program.json' }
+    Indicator: { $ref: '../schemas/indicator.json' }
+    FundingGrantSummary: { $ref: '../schemas/funding-grant-summary.json' }
+    ParticipantDemographicSummary: { $ref: '../schemas/participant-demographic-summary.json' }
+    ProviderListingSubmission: { $ref: '../schemas/provider-listing-submission.json' }
+    WithCrisisContacts:
+      type: object
+      properties:
+        crisisContacts: { $ref: '../schemas/_common.json#/$defs/CrisisContacts' }
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page: { type: integer }
+            perPage: { type: integer }
+            total: { type: integer }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        message: { type: string }
+      required: [error]
+  parameters:
+    borough:
+      name: borough
+      in: query
+      schema: { type: string, enum: [Manhattan, Bronx, Brooklyn, Queens, Staten Island] }
+    q:
+      name: q
+      in: query
+      description: Free-text search.
+      schema: { type: string }
+    page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    perPage:
+      name: perPage
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+  responses:
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    BadRequest:
+      description: Invalid request (including any payload that appears to contain survivor or client information).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

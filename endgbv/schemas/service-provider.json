@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/endgbv/schemas/service-provider.json",
+  "title": "ServiceProvider",
+  "description": "A community-based organization / program listed in the NYC HOPE Services Finder — the City's searchable directory of services for survivors of domestic and gender-based violence (and for people who have caused harm). Live source: the public Esri ArcGIS Online FeatureServer NYC_HOPE_Services_Finder layer 0 (159 features, 99 with address_display='Yes', data last edited 2026-12-18). Legacy Open Data twin: '…Resource Directory' 5ziv-wcy4 (306 rows, metadata says Weekly but data last updated 2019-07-15 — a stale disconnect). Listings are SELF-REPORTED by providers and are not a City endorsement. SURVIVOR SAFETY: this object carries no survivor-level data. ENDGBV serves survivors of domestic and gender-based violence; this design models only aggregate, program and directory data. The FeatureServer schema also contains provider staff-contact and editor fields (contact_first_name, contact_last_name, contact_email, contact_phone_number, Creator, Editor) — deliberately NOT modeled or republished here.",
+  "type": "object",
+  "x-source": {
+    "live": "https://services6.arcgis.com/yG5s3afENB5iO9fj/arcgis/rest/services/NYC_HOPE_Services_Finder/FeatureServer/0",
+    "app": "https://finder.nyc.gov/hopeservices/",
+    "opendata": "5ziv-wcy4",
+    "opendata_stale": true
+  },
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable id (FeatureServer objectid/globalid)."
+    },
+    "organizationName": {
+      "type": "string",
+      "description": "org_name"
+    },
+    "programName": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "program_name"
+    },
+    "displayAddress": {
+      "type": "boolean",
+      "description": "address_display — many providers (e.g. confidential shelters) choose NOT to display an address. When false, address and coordinates MUST be omitted."
+    },
+    "address": {
+      "$ref": "_common.json#/$defs/Address"
+    },
+    "coordinates": {
+      "$ref": "_common.json#/$defs/Coordinates"
+    },
+    "boroughsWithLocation": {
+      "type": "array",
+      "items": {
+        "$ref": "_common.json#/$defs/Borough"
+      },
+      "description": "*_location flags."
+    },
+    "boroughsServed": {
+      "type": "array",
+      "items": {
+        "$ref": "_common.json#/$defs/Borough"
+      },
+      "description": "*_served flags."
+    },
+    "phone": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "services_phone_num / org_contact_num — the program's public line."
+    },
+    "tty": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "tty"
+    },
+    "website": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    },
+    "hours": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "org_hours / org_hours_other"
+    },
+    "hotline": {
+      "type": "object",
+      "properties": {
+        "available": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hours": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "chat": {
+      "type": "object",
+      "properties": {
+        "onlineChat": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "textChat": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "supportTypes": {
+      "type": "array",
+      "items": {
+        "$ref": "_common.json#/$defs/SupportType"
+      }
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "$ref": "_common.json#/$defs/ServiceType"
+      }
+    },
+    "cultures": {
+      "type": "array",
+      "items": {
+        "$ref": "_common.json#/$defs/CultureFocus"
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "$ref": "_common.json#/$defs/Language"
+      }
+    },
+    "inPerson": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "remote": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "wheelchairAccessible": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "freeServices": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "selfReported": {
+      "const": true,
+      "description": "Always true: provider-reported, not a City endorsement."
+    },
+    "lastEdited": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "readOnly": true
+    }
+  },
+  "required": [
+    "id",
+    "organizationName",
+    "displayAddress"
+  ],
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "displayAddress": {
+        "const": false
+      }
+    }
+  },
+  "then": {
+    "not": {
+      "anyOf": [
+        {
+          "required": [
+            "address"
+          ]
+        },
+        {
+          "required": [
+            "coordinates"
+          ]
+        }
+      ]
+    }
+  }
+}

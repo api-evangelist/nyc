@@ -1,0 +1,232 @@
+{
+  "domain": "communityboards",
+  "agency": "NYC Community Boards (all 59) — budget code 499",
+  "assessment_date": "2026-12-18",
+  "method": "Outside-in crawl (browser UA; nyc.gov returns Akamai 403 to non-browser agents; robots.txt respected, Crawl-delay 10 honored on cbbrooklyn.cityofnewyork.us). Pulled the CAU directory 'NYC Community Boards' (ruf7-3wgc, 59 rows) via SODA and classified every board's listed website by platform; fingerprinted a representative sample of 14 boards (2–3 per borough: MN2, MN3, MN6, MN9, BX1, BX6, BX9, BK6, BK8, BK10, QN3, QN7, SI1, SI2) from headers/markup; probed WordPress REST (/wp-json) on the cityofnewyork.us multisite and an independent board; read the DCP Community Profiles app bundle (communityprofiles.planning.nyc.gov) for its data sources; listed the NYCPlanning/labs-cd-needs-statements repo via the GitHub API; checked Borough President membership-application pages (Brooklyn, Queens, Manhattan). Open Data via the Socrata Discovery API (queries: community board(s), community district, budget request, ULURP) with column schemas and SODA row counts.",
+  "related_domains": [
+    "data.cityofnewyork.us",
+    "www.nyc.gov/site/<boro>cbN",
+    "cbmanhattan.cityofnewyork.us",
+    "cbbronx.cityofnewyork.us",
+    "cbbrooklyn.cityofnewyork.us",
+    "queenscb3.cityofnewyork.us",
+    "communityprofiles.planning.nyc.gov",
+    "github.com/NYCPlanning/labs-cd-needs-statements",
+    "www.brooklynbp.nyc.gov",
+    "www.queensbp.nyc.gov",
+    "dcp",
+    "council.nyc.gov"
+  ],
+  "headline_findings": [
+    "59 boards, at least five web platforms. From the CAU directory: 33 on NYC.gov Livesite (/site/<boro>cbN), 9 on cb<borough>.cityofnewyork.us (WordPress multisite on WP Engine behind Cloudflare; queenscb3 instead SiteGround-hosted, which served a bot captcha), 10 independent sites (5 Manhattan, 5 Brooklyn; sampled ones are WordPress on Cloudflare/Apache), 6 legacy nyc.gov/html or short URLs that meta-refresh to Livesite, and 1 (Bronx CB2) with no website listed.",
+    "Accidentally, the WordPress boards are the most machine-readable surface in the domain: /wp-json is open, and Brooklyn CB10 exposes The Events Calendar REST API (/wp-json/tribe/events/v1/events) with 7 upcoming Monthly Board Meetings. Livesite boards publish meetings only as HTML/PDF. Template residue: CB10's WP posts endpoint still returns 2019 placeholder posts ('News Title 3').",
+    "No board publishes its own data. The directory is CAU's (ruf7-3wgc), budget requests are OMB's (vn4m-mk4t, 95,389 rows over 26 publications — the strongest asset), boundaries and profiles are DCP's, member rosters are Borough Presidents' and mostly stale (Manhattan 2018, Brooklyn/Queens 2019 metadata dates; Bronx 1,101-row roster is the exception).",
+    "The board's defining act — its ULURP recommendation — has no Open Data twin: only Borough President recommendations (Manhattan gt5i-dmde, Brooklyn 4j6i-9rmr) and DCP ZAP project data (hgx4-8ukb, keyed by community_district, no board-vote column).",
+    "DCP's Community District Profiles (Ember app on Netlify, open source) are good but brittle: its indicator CSVs on edm-publishing.nyc3.digitaloceanspaces.com returned 403 AccessDenied on 2026-12-18; needs statements are PDFs in a GitHub repo (103 FY folders, FY2008–FY2027).",
+    "Net-new citizen write: apply to serve on a community board (BoardMembershipApplication). Today five separate Borough President intakes — Brooklyn a JotForm + PDF for 2027; Queens says its 2026 period has closed; Manhattan/Bronx/Staten Island intakes not verified."
+  ],
+  "apis_observed": [
+    {
+      "endpoint": "data.cityofnewyork.us (SODA)",
+      "type": "open data API",
+      "owner": "NYC (Socrata/Tyler); datasets owned by CAU, OMB, DCP, BPs",
+      "public": true,
+      "note": "19 related assets; none published under any community board label. Flagship: OMB Register of Community Board Budget Requests vn4m-mk4t (95,389 rows) and CAU directory ruf7-3wgc (59 rows)."
+    },
+    {
+      "endpoint": "cb<borough>.cityofnewyork.us/cbN/wp-json (WordPress REST + The Events Calendar)",
+      "type": "CMS REST API (incidental)",
+      "owner": "Boards on the shared WordPress multisite (WP Engine)",
+      "public": true,
+      "note": "Verified open on Manhattan CB2, Bronx CB6, Brooklyn CB10. tribe/events/v1/events returns real meetings on BK CB10. Undocumented as a city API; no shared schema across boards."
+    },
+    {
+      "endpoint": "independent board sites /wp-json (e.g. cbsix.org, cb9m.org, brooklyncb8.org)",
+      "type": "CMS REST API (incidental)",
+      "owner": "Individual boards",
+      "public": true,
+      "note": "WordPress 7.2 generator on MN6 and MN9; each with different plugins (Contact Form 7, Mailchimp, Pods on MN6). MN6 embeds Airtable views."
+    },
+    {
+      "endpoint": "communityprofiles.planning.nyc.gov",
+      "type": "public web app",
+      "owner": "DCP (Netlify-hosted Ember app)",
+      "public": "public UI; backing CSVs 403",
+      "note": "Bundle references planninglabs.carto.com/api/v2/sql, geosearch.planninglabs.nyc, layers-api.planninglabs.nyc, edm-publishing DigitalOcean Spaces CSVs (403 on fetch) and the GitHub API for needs statements."
+    },
+    {
+      "endpoint": "api.github.com/repos/NYCPlanning/labs-cd-needs-statements",
+      "type": "file repository",
+      "owner": "DCP",
+      "public": true,
+      "note": "Statements of Community District Needs as PDFs, 103 folders BK/BX/MN/QN/SI FY2008–FY2027."
+    },
+    {
+      "endpoint": "www.nyc.gov/site/<boro>cbN",
+      "type": "informational site",
+      "owner": "NYC.gov shared Livesite platform",
+      "public": "html",
+      "note": "33 boards; Akamai + nginx + AWS ELB, livesite-version: 22. No content API."
+    },
+    {
+      "endpoint": "form.jotform.com/bkbpjotforms/2027-brooklyn-cb-application",
+      "type": "third-party form",
+      "owner": "Brooklyn Borough President",
+      "public": "form",
+      "note": "The membership-application intake for Brooklyn; no API, no status."
+    }
+  ],
+  "fruit": [
+    {
+      "name": "Community Board directory (who / where / when)",
+      "type": "directory",
+      "entity": "CommunityBoard",
+      "url": "https://data.cityofnewyork.us/d/ruf7-3wgc",
+      "count": "59 boards",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "NYC Community Boards ruf7-3wgc (30c, CAU)"
+      ],
+      "notes": "Chair, district manager, office, meeting cadence, website — published by CAU, 'As needed'. Several website values are legacy redirects."
+    },
+    {
+      "name": "Which board is mine? (district lookup)",
+      "type": "geospatial lookup",
+      "entity": "CommunityBoard",
+      "url": "https://data.cityofnewyork.us/d/5crt-au7u",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "Community Districts 5crt-au7u (71 features)",
+        "6ak9-vek3",
+        "xn3r-zk6y CDTAs"
+      ],
+      "notes": "Boundaries are open (DCP, quarterly); no board-owned lookup. Modeled as findBoardForLocation."
+    },
+    {
+      "name": "Board meetings, hearings and public sessions",
+      "type": "calendar",
+      "entity": "BoardMeeting",
+      "url": "https://cbbrooklyn.cityofnewyork.us/cb10/wp-json/tribe/events/v1/events",
+      "machine_readable": "partial",
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "Only cadence text in ruf7-3wgc. 9 WordPress-multisite boards can expose The Events Calendar REST (verified on BK CB10); Livesite boards publish HTML/PDF. The venue for ULURP hearings, SLA liquor-license reviews and public comment."
+    },
+    {
+      "name": "Budget requests & agency responses",
+      "type": "data table",
+      "entity": "BudgetRequest",
+      "url": "https://data.cityofnewyork.us/d/vn4m-mk4t",
+      "count": "95,389 rows / 26 publications",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "Register of Community Board Budget Requests vn4m-mk4t (26c, OMB)",
+        "Community Boards Geographic Report f9xn-fiww (OMB)"
+      ],
+      "notes": "The domain's best data — but OMB's. One publication value reads 20270217 (future-dated) as of 2026-12-18."
+    },
+    {
+      "name": "Land-use (ULURP) recommendations",
+      "type": "advisory decision",
+      "entity": "LandUseRecommendation",
+      "url": "https://data.cityofnewyork.us/d/hgx4-8ukb",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [
+        "BP recs gt5i-dmde (MN)",
+        "BP recs 4j6i-9rmr (BK)",
+        "ZAP hgx4-8ukb (no board-vote column)"
+      ],
+      "opendata_gap": true,
+      "notes": "Board votes live in board resolutions/minutes (PDF). Whether DCP's ZAP portal records them was not verified."
+    },
+    {
+      "name": "Community District Profile & Needs Statements",
+      "type": "profile + documents",
+      "entity": "CommunityDistrictProfile",
+      "url": "https://communityprofiles.planning.nyc.gov/",
+      "machine_readable": "partial",
+      "verified": true,
+      "opendata_match": [
+        "xi7c-iiu2 population",
+        "dbdt-5s7j housing by CD"
+      ],
+      "notes": "DCP app; needs statements as PDFs in GitHub (FY2008–FY2027); indicator CSVs 403 on fetch."
+    },
+    {
+      "name": "Apply to serve on a community board",
+      "type": "application (citizen write)",
+      "entity": "BoardMembershipApplication",
+      "url": "https://www.brooklynbp.nyc.gov/community-boards/",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [
+        "Bronx members wbau-xy7g",
+        "Queens members rps4-dwwk"
+      ],
+      "opendata_gap": true,
+      "notes": "The net-new write. Five BP intakes (Brooklyn JotForm + PDF verified; Queens closed-cycle page verified; others unverified). Outcomes only in partial rosters."
+    },
+    {
+      "name": "Board member rosters & leadership",
+      "type": "data table",
+      "entity": "CommunityBoard",
+      "url": "https://data.cityofnewyork.us/d/wbau-xy7g",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "wbau-xy7g (BX, 1,101 rows)",
+        "rps4-dwwk (QN)",
+        "8z5h-tzdr (QN)",
+        "3gkd-ddzn (MN)",
+        "dy27-rrad (BK)"
+      ],
+      "notes": "Borough-by-borough, inconsistent, mostly stale (2018–2019 metadata dates); no Staten Island asset found.",
+      "source": "opendata-sweep"
+    },
+    {
+      "name": "Participatory budgeting by board",
+      "type": "data table",
+      "entity": "BudgetRequest",
+      "url": "https://data.cityofnewyork.us/d/wwhr-5ven",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "wwhr-5ven (Council)"
+      ],
+      "notes": "Council PB projects tagged by Community Board — cross-link to council.nyc.gov.",
+      "source": "opendata-sweep"
+    }
+  ],
+  "meta": {
+    "short": "NYC Community Boards",
+    "verb": "federate",
+    "platform": "59 boards across at least five web footprints: 33 on the NYC.gov Livesite platform, 9 on a cb<borough>.cityofnewyork.us WordPress multisite (WP Engine + Cloudflare; one SiteGround-hosted), 10 independent sites (sampled ones WordPress), 6 legacy nyc.gov/html redirects, 1 with none. Data about boards is published by CAU, OMB, DCP and the Borough Presidents on Socrata; DCP's profiles run on Netlify + CARTO + GitHub.",
+    "netnew": "BoardMembershipApplication — a resident applies to serve on their community board. Today five separate Borough President intakes (Brooklyn: JotForm + PDF); no API, no status.",
+    "accent": "#9a4f8f",
+    "tagline": "The most local layer of government, spread across five web platforms, whose data is all published by somebody else.",
+    "headline": "NYC's 59 community boards run on at least five different web platforms and publish none of their own data — the directory is CAU's, budget requests OMB's, profiles DCP's, rosters the Borough Presidents' — while the boards' defining act, the ULURP vote, has no dataset at all."
+  },
+  "scorecard": {
+    "platform": 1,
+    "siteApi": 1,
+    "openData": 2,
+    "coreData": 1,
+    "writeApi": 0,
+    "agent": 0,
+    "ownership": 0
+  },
+  "scorecard_notes": {
+    "platform": "Fragmented: Livesite, a WordPress multisite, independent WordPress sites, legacy redirects and one board with no site. No common board platform.",
+    "siteApi": "Incidental only — open WordPress /wp-json and The Events Calendar REST on the multisite boards; nothing on Livesite boards; nothing documented.",
+    "openData": "19 related assets including a strong OMB budget-request register (95,389 rows) and DCP boundaries — but directory and rosters are thin/stale, and no board-owned dataset exists.",
+    "coreData": "Directory and budget requests are modeled; meetings, ULURP recommendations and membership have no open twin.",
+    "writeApi": "No write API — membership applications are per-borough JotForm/PDF/seasonal pages; public comment is in-person or by email.",
+    "agent": "No agent-native surface.",
+    "ownership": "Boards own none of their published data; every dataset is CAU, OMB, DCP or a Borough President."
+  }
+}

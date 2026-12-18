@@ -1,0 +1,274 @@
+{
+  "domain": "endgbv",
+  "agency": "NYC Mayor's Office to End Domestic and Gender-Based Violence (ENDGBV)",
+  "assessment_date": "2026-12-18",
+  "method": "Outside-in crawl (browser UA — nyc.gov returns Akamai 403 to non-browser agents); robots.txt checked (nyc.gov disallows only /html/misc/), requests paced. nyc.gov/site/ocdv/index.page is a Livesite stub that meta-refreshes to nyc.gov/content/endgbv/pages/, a jQuery/Bootstrap shell whose content-loader.js pulls every page as JSON from apps.nyc.gov/content-api (v2/nav/endgbv returned a 69-node nav tree; v1/content/endgbv/{slug} returned page JSON). Fingerprinted headers (Akamai, nginx, Livesite 22, AWS ALB, Dynatrace, Akamai mPulse, Webtrends, Google Translate). Followed the NYC HOPE links to finder.nyc.gov/hopeservices (Azure-hosted React SPA built on the Esri ArcGIS Maps SDK, config at /hopeservices/config/runtime-config.json) and queried its public ArcGIS Online FeatureServer for metadata and counts only (159 features; 99 with address_display='Yes'; 142 fields; data last edited 2026-12-18). Verified the Open Data agency label via the Socrata Discovery API (29 assets with column schemas) and spot-checked SODA row counts and the two Nov 2026 tables. SURVIVOR SAFETY: modeled only aggregate, program and directory data; no survivor-level record was requested, stored or modeled.",
+  "related_domains": [
+    "www.nyc.gov/content/endgbv",
+    "apps.nyc.gov/content-api",
+    "www.nyc.gov/content/nychope",
+    "finder.nyc.gov/hopeservices",
+    "services6.arcgis.com (ArcGIS Online)",
+    "survey123.arcgis.com",
+    "a002-irm.nyc.gov",
+    "data.cityofnewyork.us"
+  ],
+  "headline_findings": [
+    "The site is already API-driven: nyc.gov/site/ocdv redirects to nyc.gov/content/endgbv, a thin shell that renders every page from a public JSON content API (apps.nyc.gov/content-api/v2/nav/endgbv + v1/content/endgbv/{slug}). It is undocumented and returns HTML-in-JSON, but it is a real, callable content API — rare among agencies assessed.",
+    "The live survivor-services directory is on ArcGIS, not Open Data. The NYC HOPE Services Finder (finder.nyc.gov/hopeservices) is an Esri-built React app over a public ArcGIS Online FeatureServer (159 listings, edited 2026-12-18). The Open Data 'Resource Directory' (5ziv-wcy4, 306 rows) is labeled Weekly and automated yet its data last updated 2019-07-15. Two copies of the same directory, seven years apart.",
+    "29 ENDGBV Open Data assets, mostly one-off historical research tables (fatality review, intersectional IPV analyses, training surveys). The recurring ones are aggregate: Annual Fact Sheet (augs-s4dd), indicators report (7t9i-jsfp), Community-District IPV/family-violence snapshots, FJC directory (xggi-kgx9, updated 2026-11-25), and two new Nov 2026 tables — Home+/Flex Funding grants (amg7-28ja) and participant/applicant demographics (i62i-ybk3).",
+    "Directory hygiene risks visible from outside: the FeatureServer schema carries provider staff-contact and editor fields (contact names/emails) that a modern API should not expose (values were not queried).",
+    "Net-new write, survivor-safe by construction: ProviderListingSubmission — a service-provider organization adds/updates its own HOPE listing, today a Survey123 form. No survivor-facing write is modeled; survivors are routed to 911, the Hope Hotline, chat, or a Family Justice Center."
+  ],
+  "apis_observed": [
+    {
+      "endpoint": "apps.nyc.gov/content-api (v2/nav/endgbv, v1/content/endgbv/{slug})",
+      "type": "content API (JSON)",
+      "owner": "NYC OTI shared content platform",
+      "public": true,
+      "note": "Undocumented but public JSON; every ENDGBV and NYC HOPE page is rendered from it. Returns {id,name,type,description(HTML),url,siteId,relatedContent,media}. Nav tree: 69 nodes for endgbv."
+    },
+    {
+      "endpoint": "services6.arcgis.com/…/NYC_HOPE_Services_Finder/FeatureServer/0",
+      "type": "ArcGIS REST (FeatureServer, Query)",
+      "owner": "ENDGBV on Esri ArcGIS Online",
+      "public": true,
+      "note": "The live NYC HOPE provider directory: 159 point features, 142 fields (support_*, services_*, cultures_*, language_* flags), maxRecordCount 1000, data last edited 2026-12-18. Callable, but a GIS layer schema, not a documented agency API; also carries staff-contact/editor fields."
+    },
+    {
+      "endpoint": "finder.nyc.gov/hopeservices/config/runtime-config.json",
+      "type": "app config (JSON)",
+      "owner": "ENDGBV / Esri Professional Services",
+      "public": true,
+      "note": "Maps filters to FeatureServer fields; references DEV/demo layers on *.nyc.aws.esri-ps.com and the api.nyc.gov NYC_OTI_Locator GeocodeServer (with an embedded subscription key)."
+    },
+    {
+      "endpoint": "data.cityofnewyork.us (SODA)",
+      "type": "open data API",
+      "owner": "NYC (Socrata/Tyler)",
+      "public": true,
+      "note": "29 ENDGBV assets; recurring aggregates + FJC directory; legacy resource directory stale since 2019."
+    },
+    {
+      "endpoint": "survey123.arcgis.com/share/e3cc33a8076241239192907b0d063416",
+      "type": "form (Esri Survey123)",
+      "owner": "ENDGBV on ArcGIS",
+      "public": "form only",
+      "note": "Provider add/update-your-listing intake for the HOPE directory. No API."
+    },
+    {
+      "endpoint": "a002-irm.nyc.gov/EventRegistration/RegForm.aspx",
+      "type": "form (ASP.NET)",
+      "owner": "NYC shared event registration",
+      "public": "form only",
+      "note": "Training / event registration linked from Training and NYC HOPE pages."
+    },
+    {
+      "endpoint": "www.nyc.gov/content/endgbv (contact, newsletter-signup)",
+      "type": "forms",
+      "owner": "NYC.gov shared platform",
+      "public": "form only",
+      "note": "Contact form (forms-bootstrap) and newsletter sign-up (reCAPTCHA). Not modeled — general correspondence, not a program write."
+    }
+  ],
+  "fruit": [
+    {
+      "name": "NYC HOPE Services Finder (provider directory)",
+      "type": "map + directory",
+      "entity": "ServiceProvider",
+      "url": "https://finder.nyc.gov/hopeservices/",
+      "count": "159 listings (99 display an address)",
+      "machine_readable": "ArcGIS FeatureServer (undocumented as an API)",
+      "verified": true,
+      "opendata_match": [
+        "Resource Directory 5ziv-wcy4 (35c, data last updated 2019-07-15)"
+      ],
+      "opendata_gap": true,
+      "notes": "The highest-value fruit. Live, filterable, self-reported provider directory on ArcGIS Online; the Open Data twin is seven years stale. Confidential locations hide addresses (address_display)."
+    },
+    {
+      "name": "Family Justice Centers",
+      "type": "facility directory",
+      "entity": "FamilyJusticeCenter",
+      "url": "https://www.nyc.gov/content/endgbv/pages/family-justice-centers",
+      "count": "5 (one per borough)",
+      "machine_readable": "Open Data (SODA) + content API",
+      "verified": true,
+      "opendata_match": [
+        "Directory of Family Justice Centers xggi-kgx9 (17c, updated 2026-11-25)"
+      ],
+      "notes": "Addresses, phones, transit and service list on the site; BBL/BIN spine on Open Data. Clean, current, small."
+    },
+    {
+      "name": "ENDGBV Programs",
+      "type": "content pages",
+      "entity": "Program",
+      "url": "https://apps.nyc.gov/content-api/v2/nav/endgbv",
+      "count": "14 program nodes in nav",
+      "machine_readable": "content API (HTML-in-JSON)",
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "Abusive Partner Intervention, Crime Victim Assistance, Community Hope Services, Court-Based, FJCs, Home+, HOPE Rides, Hotline, RAPP, Street Harassment Prevention, Technology Abuse Clinic, Training, VOICES Committee. Program descriptions only."
+    },
+    {
+      "name": "NYC 24-Hour Hope Hotline",
+      "type": "service info",
+      "entity": "Program",
+      "url": "https://www.nyc.gov/content/endgbv/pages/hotlines",
+      "machine_readable": "content API",
+      "verified": true,
+      "opendata_match": [],
+      "notes": "Overseen by ENDGBV, operated by Safe Horizon; site states 96,000 calls in 2025; 1-800-621-HOPE and on.nyc.gov/hotlinechat. Modeled as the CrisisContacts block on every response."
+    },
+    {
+      "name": "Annual Fact Sheets",
+      "type": "PDF series + data table",
+      "entity": "Indicator",
+      "url": "https://www.nyc.gov/content/endgbv/pages/statistics",
+      "count": "23 PDFs (2002–2024)",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "ENDGBV Annual Fact Sheet augs-s4dd (8c, 333 rows)"
+      ],
+      "notes": "Aggregate counts by Category x Year x borough + Citywide."
+    },
+    {
+      "name": "DV Initiatives, Indicators and Factors",
+      "type": "data table",
+      "entity": "Indicator",
+      "url": "https://data.cityofnewyork.us/d/7t9i-jsfp",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "7t9i-jsfp (8c, updated 2026-02-23)"
+      ],
+      "notes": "Same wide shape as the fact sheet.",
+      "source": "opendata-sweep"
+    },
+    {
+      "name": "Community District IPV & Family Violence Snapshots",
+      "type": "data table",
+      "entity": "Indicator",
+      "url": "https://data.cityofnewyork.us/d/qiwj-eg47",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "qiwj-eg47 (IPV, 6,609 views)",
+        "a35y-93e7 (Family Violence)"
+      ],
+      "notes": "DV/family felony assault, rape and DIR counts by Community District; data last updated 2020/2021.",
+      "source": "opendata-sweep"
+    },
+    {
+      "name": "Home+ / Flex Funding Grant Data (NEW Nov 2026)",
+      "type": "data table",
+      "entity": "FundingGrantSummary",
+      "url": "https://data.cityofnewyork.us/d/amg7-28ja",
+      "count": "10 rows (Year 2025)",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "Funding Grant Data by Fiscal Year amg7-28ja (8c)"
+      ],
+      "notes": "Grant count, average/median amount and days to receive by category (e.g. Housing Stability: 233 grants, median $2,000, median 17 days)."
+    },
+    {
+      "name": "Funding Participant & Applicant Demographics (NEW Nov 2026)",
+      "type": "data table",
+      "entity": "ParticipantDemographicSummary",
+      "url": "https://data.cityofnewyork.us/d/i62i-ybk3",
+      "count": "129 rows",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "i62i-ybk3 (6c)"
+      ],
+      "notes": "Aggregate counts across 9 category types. Sensitive even in aggregate — the API design adds small-cell suppression."
+    },
+    {
+      "name": "Research & reports suite",
+      "type": "historical data tables + PDFs",
+      "entity": "Indicator",
+      "url": "https://www.nyc.gov/content/endgbv/pages/reports",
+      "machine_readable": "Open Data (SODA), one-off",
+      "verified": true,
+      "opendata_match": [
+        "2rb7-7eqa",
+        "ge9t-ywzs",
+        "sw27-mp7d",
+        "uu87-uz8m",
+        "rvmf-4sg6",
+        "u97r-kgca",
+        "uhw3-ky8e",
+        "6ynm-g82n",
+        "s67q-ee5u",
+        "bray-s6dc",
+        "wr2n-ag8h",
+        "36qa-cicj",
+        "jcs8-anmt (file)"
+      ],
+      "notes": "Fatality review, intersectional IPV analyses, foundation reports. Historical one-offs — catalogued, not modeled as live resources.",
+      "source": "opendata-sweep"
+    },
+    {
+      "name": "FJC Client Satisfaction & program surveys",
+      "type": "data tables",
+      "entity": "Indicator",
+      "url": "https://data.cityofnewyork.us/d/g62n-cz6a",
+      "machine_readable": "Open Data (SODA)",
+      "verified": true,
+      "opendata_match": [
+        "g62n-cz6a (2,906 rows)",
+        "vtsq-3d95",
+        "wxmz-2gii",
+        "jp5w-5njc",
+        "xdd4-2y5h",
+        "mpbx-6c9k",
+        "ipu7-kigb",
+        "q7bn-wnne"
+      ],
+      "notes": "Anonymous survey/outreach tables. Exposed only as aggregates in this design.",
+      "source": "opendata-sweep"
+    },
+    {
+      "name": "Add / update your organization in NYC HOPE",
+      "type": "form (Survey123) — B2G write",
+      "entity": "ProviderListingSubmission",
+      "url": "https://survey123.arcgis.com/share/e3cc33a8076241239192907b0d063416",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "The net-new WRITE, survivor-safe by construction: organization-level data only, verification contact write-only and never published. Replaces the Survey123 intake with submitProviderListing. No survivor-facing write is modeled, by design."
+    }
+  ],
+  "meta": {
+    "short": "NYC End Domestic & Gender-Based Violence (ENDGBV)",
+    "verb": "reconcile",
+    "platform": "A JSON-content-API-driven site (nyc.gov/content/endgbv rendered from apps.nyc.gov/content-api; Livesite stub at /site/ocdv; Akamai + nginx + AWS ALB + Dynatrace + Webtrends) plus the NYC HOPE Services Finder, an Esri-built React app on Azure over a public ArcGIS Online FeatureServer, with Survey123 for provider intake. 29 assets on Socrata, the legacy directory among them stale since 2019.",
+    "netnew": "ProviderListingSubmission — a service-provider organization adds, updates or removes its own NYC HOPE directory listing (today a Survey123 form). Survivor-safe by construction: organization-level data only, the verification contact is write-only and never published, and no survivor-facing write exists in this design.",
+    "accent": "#8e3f8e",
+    "tagline": "An agency whose site already runs on a JSON content API and whose live survivor-services directory sits on ArcGIS — while its Open Data copy of that directory froze in 2019.",
+    "headline": "ENDGBV renders its whole site from a public JSON content API and runs the NYC HOPE directory on a live ArcGIS FeatureServer (159 listings, edited today), yet the Open Data resource directory stopped in 2019 — the job is to reconcile two directories, 29 mostly-historical datasets and two new funding tables into one survivor-safe API."
+  },
+  "scorecard": {
+    "platform": 2,
+    "siteApi": 1,
+    "openData": 2,
+    "coreData": 2,
+    "writeApi": 0,
+    "agent": 0,
+    "ownership": 1
+  },
+  "scorecard_notes": {
+    "platform": "A modern-ish split: the site is a shell over a JSON content API, and HOPE is a current Esri React app on ArcGIS Online — more API-shaped than most Livesite agencies, but on shared and vendor platforms.",
+    "siteApi": "A real, public JSON content API (apps.nyc.gov/content-api) renders every page — but it is undocumented and returns HTML-in-JSON, so it is content transport, not a resource API.",
+    "openData": "29 assets incl. a current FJC directory and two new Nov 2026 aggregate funding tables; but most are one-off historical research tables and the resource directory is stale since 2019.",
+    "coreData": "The core directory is live and queryable on an ArcGIS FeatureServer, FJCs are clean, and aggregates are open; nothing reconciles them, and the directory schema mixes public listing fields with staff-contact fields.",
+    "writeApi": "No write API — provider listing intake is a Survey123 form, training registration an ASP.NET form.",
+    "agent": "No agent-native surface; no MCP, no documented API, and no machine-readable crisis-contact block.",
+    "ownership": "ENDGBV owns the content and the directory data, but the systems are shared (OTI content API) or vendor-run (Esri ArcGIS Online, Survey123, Azure hosting), and the Hotline is operated by Safe Horizon."
+  }
+}

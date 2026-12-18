@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nycopportunity/schemas/screening-result.json",
+  "title": "ScreeningResult",
+  "description": "The output of a benefits screen: the programs a household is POTENTIALLY eligible for, as program codes + names (upstream response {type: SUCCESS, eligiblePrograms[]}). Codes cross-reference BenefitsProgram (kvhd-5fmu). A screening result is not an eligibility determination — determination happens at the administering agency (e.g. HRA; see ../../hra/schemas/benefits-eligibility.json).",
+  "type": "object",
+  "x-source": {
+    "screening_api": "https://screeningapi.cityofnewyork.us/eligibilityPrograms",
+    "opendata": null,
+    "opendata_gap": true,
+    "related": "../../hra/schemas/benefits-eligibility.json"
+  },
+  "properties": {
+    "screeningId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "readOnly": true,
+      "description": "Server-assigned id (net-new; the upstream API is stateless and returns none)."
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "SUCCESS",
+        "ERROR"
+      ]
+    },
+    "eligiblePrograms": {
+      "type": "array",
+      "items": {
+        "$ref": "_common.json#/$defs/ProgramRef"
+      }
+    },
+    "rulesVersion": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Rules release used (net-new; upstream does not report it)."
+    },
+    "screenedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "moreInfo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "elementPath": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "type"
+  ],
+  "additionalProperties": false
+}

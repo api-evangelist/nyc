@@ -1,0 +1,583 @@
+{
+  "x-artifact": {
+    "kind": "mcp-server-definition",
+    "designFirst": true,
+    "deployed": false,
+    "note": "Design-first artifact only \u2014 describes the MCP tool surface, not a running server. Tool schemas $ref the same object schemas as the OpenAPI; each tool maps to an OpenAPI operationId. Converges the four OCS offices (ONS, OCMH, OPHC, ENDGBV) into one agent surface and adds request_support \u2014 the net-new non-police, non-emergency support intake.",
+    "openapi": "../openapi/ocs.yaml",
+    "schemas": "../schemas/"
+  },
+  "server": {
+    "name": "io.nyc.ocs",
+    "title": "NYC Mayor's Office of Community Safety (OCS)",
+    "version": "0.1.0",
+    "description": "Agent-native access to the NYC Mayor's Office of Community Safety \u2014 community partners (Crisis Management System, PATH, ENDGBV), Family Justice Centers and survivor-service programs, aggregate crisis-response activity (B-HEARD, CMS, 311 Encampment routing), safety indicators and grants. Adds the net-new ability to request non-police community-safety support.",
+    "instructions": "This server is NOT an emergency channel. If a user describes immediate danger, tell them to call 911; for a mental-health crisis, 988 (call, text or chat). Use find_service_locations for the nearest Family Justice Center; find_community_partners for CMS violence-interruption organizations by borough. Crisis-response data is aggregate only. request_support mutates state: confirm support type, borough and safeToContact with the user; never record more personal detail than routing needs, and respect safeToContact=false for survivors. Note: OCS publishes no Open Data under its own name; ENDGBV datasets carry the ENDGBV label, and hate-crime and shooting counts are NYPD data."
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    },
+    "resources": {
+      "listChanged": false,
+      "subscribe": false
+    }
+  },
+  "tools": [
+    {
+      "name": "find_community_partners",
+      "title": "Find Community Partners",
+      "description": "Search OCS community partners \u2014 Crisis Management System gun-violence-prevention organizations (ONS), PATH partners (OPHC), ENDGBV partners \u2014 by borough, office or initiative. Today an HTML list only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "office": {
+            "type": "string",
+            "enum": [
+              "OCS",
+              "ONS",
+              "OCMH",
+              "OPHC",
+              "ENDGBV"
+            ]
+          },
+          "initiative": {
+            "type": "string",
+            "enum": [
+              "Crisis Management System",
+              "Partners Against The Hate (PATH)",
+              "ENDGBV Partners",
+              "Other"
+            ]
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/community-partner.json"
+            }
+          },
+          "meta": {
+            "type": "object"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listCommunityPartners",
+      "x-auth": "none",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_community_partner",
+      "title": "Get Community Partner",
+      "description": "Read one community partner by id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "partnerId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "partnerId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/community-partner.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getCommunityPartner",
+      "x-auth": "none",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_service_locations",
+      "title": "Find Service Locations",
+      "description": "Find Family Justice Centers and ENDGBV Resource Directory programs by borough, kind or language (backed by Open Data xggi-kgx9 and 5ziv-wcy4; note 5ziv-wcy4 has not been updated since 2019).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "Family Justice Center",
+              "Resource Directory Program",
+              "Other"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/service-location.json"
+            }
+          },
+          "meta": {
+            "type": "object"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listServiceLocations",
+      "x-auth": "none",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "get_service_location",
+      "title": "Get Service Location",
+      "description": "Read one service location by id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "locationId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/service-location.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getServiceLocation",
+      "x-auth": "none",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "find_crisis_responses",
+      "title": "Find Crisis Responses",
+      "description": "Aggregate B-HEARD, CMS and 311 Encampment-routing activity by program, borough and period. Aggregate only \u2014 never person-level. B-HEARD and CMS have no Open Data source today.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "program": {
+            "type": "string",
+            "enum": [
+              "B-HEARD",
+              "Crisis Management System",
+              "311 Encampment Routing",
+              "Other"
+            ]
+          },
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/crisis-response.json"
+            }
+          },
+          "meta": {
+            "type": "object"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listCrisisResponses",
+      "x-auth": "none",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_safety_indicators",
+      "title": "Find Safety Indicators",
+      "description": "Community-safety measures by office, borough, year and category (ENDGBV annual tables; pointers to NYPD Shootings and Hate Crimes series).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "office": {
+            "type": "string",
+            "enum": [
+              "OCS",
+              "ONS",
+              "OCMH",
+              "OPHC",
+              "ENDGBV"
+            ]
+          },
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "year": {
+            "type": "integer"
+          },
+          "category": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/safety-indicator.json"
+            }
+          },
+          "meta": {
+            "type": "object"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listSafetyIndicators",
+      "x-auth": "none",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_community_grants",
+      "title": "Find Community Grants",
+      "description": "OPHC community project grants and ENDGBV survivor funding by office and fiscal year (amg7-28ja).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "office": {
+            "type": "string",
+            "enum": [
+              "OCS",
+              "ONS",
+              "OCMH",
+              "OPHC",
+              "ENDGBV"
+            ]
+          },
+          "fiscalYear": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/community-grant.json"
+            }
+          },
+          "meta": {
+            "type": "object"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listCommunityGrants",
+      "x-auth": "none",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_community_grant",
+      "title": "Get Community Grant",
+      "description": "Read one grant record by id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "grantId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "grantId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/community-grant.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getCommunityGrant",
+      "x-auth": "none",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "request_support",
+      "title": "Request Community-Safety Support",
+      "description": "Ask OCS for NON-POLICE, NON-EMERGENCY support \u2014 violence interruption / conflict mediation (CMS), survivor services (Family Justice Centers), hate/bias incident support (OPHC), or community mental-health follow-up \u2014 routed to the right office and partner. NET-NEW: no intake exists today. If anyone is in danger, stop and direct the user to 911 (or 988 for a mental-health crisis). Mutates state \u2014 confirm support type, borough, and the safe-to-contact flag with the user before submitting; collect the minimum personal information.",
+      "inputSchema": {
+        "$ref": "../schemas/support-request.json"
+      },
+      "outputSchema": {
+        "$ref": "../schemas/support-request.json"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "requestSupport",
+      "x-auth": "optional-user",
+      "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+    },
+    {
+      "name": "list_my_support_requests",
+      "title": "List My Support Requests",
+      "description": "List the authenticated user's support requests.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/support-request.json"
+            }
+          },
+          "meta": {
+            "type": "object"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listMySupportRequests",
+      "x-auth": "user",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_support_request",
+      "title": "Get Support Request Status",
+      "description": "Where does my support request stand \u2014 routed office, partner and status.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/support-request.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getSupportRequest",
+      "x-auth": "user",
+      "x-agent-skill": "check-application-or-case-status"
+    }
+  ],
+  "x-agent-skills": {
+    "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+    "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+  },
+  "prompts": [
+    {
+      "name": "explore_ocs",
+      "domain": "ocs",
+      "description": "Search and read NYC Community Safety (OCS) records \u2014 Partners, Locations, Crisis Response, Indicators.",
+      "uses": [
+        "find_community_partners",
+        "get_community_partner",
+        "find_service_locations",
+        "get_service_location"
+      ]
+    },
+    {
+      "name": "apply_for_ocs",
+      "domain": "ocs",
+      "description": "SupportRequest \u2014 a New Yorker (or trusted referrer) requests non-police, non-emergency community-safety support \u2014 violence interruption, survivor services, hate/bias incident support or mental-health follow-up \u2014 routed t",
+      "uses": [
+        "request_support"
+      ]
+    },
+    {
+      "name": "check_ocs_status",
+      "domain": "ocs",
+      "description": "Check the status of a NYC Community Safety (OCS) application, case, or request.",
+      "uses": [
+        "get_support_request"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "uri": "nyc://ocs",
+      "name": "NYC Community Safety (OCS) \u2014 profile",
+      "description": "NYC Community Safety (OCS): 11 operations, 11 tools, verb \u201cconverge\u201d.",
+      "mimeType": "application/json",
+      "backing": "domain.html?d=ocs"
+    },
+    {
+      "uri": "nyc://ocs/openapi",
+      "name": "NYC Community Safety (OCS) OpenAPI",
+      "description": "The agency's OpenAPI 3.1 contract (every operation).",
+      "mimeType": "application/yaml",
+      "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/ocs/openapi/ocs.yaml"
+    },
+    {
+      "uri": "nyc://ocs/partners/{id}",
+      "name": "Partners record (templated)",
+      "description": "A single NYC Community Safety (OCS) Partners record by id.",
+      "mimeType": "application/json",
+      "template": true
+    }
+  ]
+}

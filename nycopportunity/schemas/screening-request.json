@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nycopportunity/schemas/screening-request.json",
+  "title": "ScreeningRequest",
+  "description": "Household composition submitted for benefits screening — the input to the NYC Benefits Screening API's POST /eligibilityPrograms (and, as Drools JSON, to the ACCESS NYC screener's admin-ajax 'drools' action). Field names follow the published OpenAPI 3.0 spec (github.com/CityOfNewYork/screeningapi-docs, dist/resources/benefits_screening_api.yaml). The upstream API transmits booleans and money as strings; this canonical schema types them. No PII (name, address, date of birth) by design.",
+  "type": "object",
+  "x-source": {
+    "screening_api": "https://screeningapi.cityofnewyork.us/eligibilityPrograms",
+    "spec": "https://raw.githubusercontent.com/CityOfNewYork/screeningapi-docs/main/dist/resources/benefits_screening_api.yaml",
+    "screener": "https://access.nyc.gov/eligibility/",
+    "rules": [
+      "https://github.com/NYCOpportunity/ACCESS-NYC-Rules",
+      "https://github.com/NYCOpportunity/benefits-screening-rules"
+    ],
+    "opendata": null,
+    "opendata_gap": true
+  },
+  "properties": {
+    "household": {
+      "type": "object",
+      "properties": {
+        "caseId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64,
+          "description": "Agency-assigned id for bulk/agency submissions."
+        },
+        "cashOnHand": {
+          "$ref": "_common.json#/$defs/MoneyString"
+        },
+        "livingRentalType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "NYCHA",
+            "MarketRate",
+            "RentControlled",
+            "RentRegulatedHotel",
+            "Section213",
+            "LimitedDividendDevelopment",
+            "MitchellLama",
+            "RedevelopmentCompany",
+            "HDFC",
+            "FamilyHome",
+            "Condo",
+            null
+          ]
+        },
+        "livingRenting": {
+          "type": "boolean"
+        },
+        "livingOwner": {
+          "type": "boolean"
+        },
+        "livingStayingWithFriend": {
+          "type": "boolean"
+        },
+        "livingHotel": {
+          "type": "boolean"
+        },
+        "livingShelter": {
+          "type": "boolean"
+        },
+        "livingPreferNotToSay": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "persons": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "age": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 999
+          },
+          "householdMemberType": {
+            "type": "string",
+            "enum": [
+              "HeadOfHousehold",
+              "Child",
+              "FosterChild",
+              "StepChild",
+              "Grandchild",
+              "Spouse",
+              "Parent",
+              "FosterParent",
+              "StepParent",
+              "Grandparent",
+              "SisterBrother",
+              "StepSisterStepBrother",
+              "BoyfriendGirlfriend",
+              "DomesticPartner",
+              "Unrelated",
+              "Other"
+            ]
+          },
+          "student": {
+            "type": "boolean"
+          },
+          "studentFulltime": {
+            "type": "boolean"
+          },
+          "pregnant": {
+            "type": "boolean"
+          },
+          "unemployed": {
+            "type": "boolean"
+          },
+          "unemployedWorkedLast18Months": {
+            "type": "boolean"
+          },
+          "blind": {
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "veteran": {
+            "type": "boolean"
+          },
+          "benefitsMedicaid": {
+            "type": "boolean"
+          },
+          "benefitsMedicaidDisability": {
+            "type": "boolean"
+          },
+          "livingOwnerOnDeed": {
+            "type": "boolean"
+          },
+          "livingRentalOnLease": {
+            "type": "boolean"
+          },
+          "incomes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "$ref": "_common.json#/$defs/MoneyString"
+                },
+                "frequency": {
+                  "$ref": "_common.json#/$defs/Frequency"
+                },
+                "type": {
+                  "$ref": "_common.json#/$defs/IncomeType"
+                }
+              },
+              "required": [
+                "amount",
+                "frequency",
+                "type"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "expenses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "$ref": "_common.json#/$defs/MoneyString"
+                },
+                "frequency": {
+                  "$ref": "_common.json#/$defs/Frequency"
+                },
+                "type": {
+                  "$ref": "_common.json#/$defs/ExpenseType"
+                }
+              },
+              "required": [
+                "amount",
+                "frequency",
+                "type"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "age",
+          "householdMemberType"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Household members; at least one HeadOfHousehold. ('person' in the upstream API.)"
+    },
+    "interestedPrograms": {
+      "type": "array",
+      "items": {
+        "$ref": "_common.json#/$defs/ProgramCode"
+      },
+      "description": "Optional filter — upstream 'interestedPrograms' query param (pipe-separated)."
+    },
+    "withholdPayload": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "household",
+    "persons"
+  ],
+  "additionalProperties": false
+}

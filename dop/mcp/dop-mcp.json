@@ -1,0 +1,534 @@
+{
+  "x-artifact": {
+    "kind": "mcp-server-definition",
+    "designFirst": true,
+    "deployed": false,
+    "note": "Design-first artifact only \u2014 describes the MCP tool surface, not a running server. Tool schemas $ref the same object schemas as the OpenAPI; each tool maps to an OpenAPI operationId. Exposes DOP's offices, community programs and AGGREGATE performance metrics, and adds offer_to_volunteer_or_donate \u2014 the net-new citizen write for NeON Nutrition Kitchens / Clothing Closets. No tool reads or writes individual probation-client records.",
+    "openapi": "../openapi/dop.yaml",
+    "schemas": "../schemas/"
+  },
+  "server": {
+    "name": "io.nyc.dop",
+    "title": "NYC Department of Probation (DOP)",
+    "version": "0.1.0",
+    "description": "Agent-native access to the NYC Department of Probation: find DOP offices and NeON sites with hours, find community programs (free NeON Nutrition Kitchens open to everyone, Clothing Closets, Arches mentoring), read aggregate caseload/closing/investigation counts and rearrest rates, and \u2014 net-new \u2014 offer to volunteer at or donate to a NeON Nutrition Kitchen or Clothing Closet.",
+    "instructions": "Use find_probation_offices / get_probation_office and find_community_programs / get_community_program for 'where do I go' questions (Nutrition Kitchens need no probation status; Senior Hours 8\u20139am). get_supervision_metrics, get_rearrest_rates and get_annual_case_summaries return AGGREGATE statistics only \u2014 never attempt to look up, infer or discuss an individual person's probation status; DOP publishes no individual data and this server has none. offer_to_volunteer_or_donate mutates state and needs an authenticated user; confirm offer type, program, borough and the user's own contact details before submitting. Supervision, investigations and violations are court-ordered casework handled by probation officers \u2014 direct people to their officer or the borough phone numbers, not to a tool."
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    },
+    "resources": {
+      "listChanged": false,
+      "subscribe": false
+    }
+  },
+  "tools": [
+    {
+      "name": "find_probation_offices",
+      "title": "List DOP offices and NeON sites",
+      "description": "Live replacement for tfbb-gszk (last updated 2017-09-16) \u2014 includes hours and NeON flag.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "neon": {
+            "type": "boolean"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/probation-office.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listProbationOffices",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_probation_office",
+      "title": "Get a DOP office",
+      "description": "Get a DOP office",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "officeId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "officeId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/probation-office.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getProbationOffice",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_community_programs",
+      "title": "List community programs and service sites (NeON, Nutrition Kitchen, Clothing Closet, Arches)",
+      "description": "List community programs and service sites (NeON, Nutrition Kitchen, Clothing Closet, Arches)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "program": {
+            "type": "string"
+          },
+          "openToPublic": {
+            "type": "boolean"
+          },
+          "zip": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/community-program.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listCommunityPrograms",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_community_program",
+      "title": "Get a community program site",
+      "description": "Get a community program site",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "programId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "programId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/community-program.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getCommunityProgram",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_supervision_metrics",
+      "title": "Monthly caseload, closings and investigations (aggregate)",
+      "description": "One resource over 8 Socrata tables (y3gq-zv28, c49b-3kmd, u6p4-fsey, k72f-2ytm, wha7-46h5, sefr-5pmx, kkwv-djnk, vk9f-gvzq).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "population": {
+            "type": "string",
+            "enum": [
+              "Adult",
+              "Juvenile"
+            ]
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "caseload",
+              "closings",
+              "investigations"
+            ]
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "Citywide",
+              "Bronx",
+              "Brooklyn",
+              "Manhattan",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "year": {
+            "type": "integer"
+          },
+          "month": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/supervision-metric.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listSupervisionMetrics",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_rearrest_rates",
+      "title": "Monthly rearrest indicators (aggregate)",
+      "description": "Monthly rearrest indicators (aggregate)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "population": {
+            "type": "string",
+            "enum": [
+              "Adult",
+              "Juvenile"
+            ]
+          },
+          "indicator": {
+            "type": "string",
+            "enum": [
+              "rearrestRate",
+              "shareOfNypdArrests"
+            ]
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "Citywide",
+              "Bronx",
+              "Brooklyn",
+              "Manhattan",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "year": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/rearrest-rate.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listRearrestRates",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_annual_case_summaries",
+      "title": "Annual adult/juvenile case summaries by borough (aggregate)",
+      "description": "Annual adult/juvenile case summaries by borough (aggregate)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "population": {
+            "type": "string",
+            "enum": [
+              "Adult",
+              "Juvenile"
+            ]
+          },
+          "year": {
+            "type": "integer"
+          },
+          "yearBasis": {
+            "type": "string",
+            "enum": [
+              "Calendar",
+              "Fiscal"
+            ]
+          },
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/annual-case-summary.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listAnnualCaseSummaries",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "list_my_volunteer_offers",
+      "title": "List the caller's own volunteer/donation offers",
+      "description": "List the caller's own volunteer/donation offers",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/neon-volunteer-offer.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listMyNeonVolunteerOffers",
+      "x-auth": "user",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "offer_to_volunteer_or_donate",
+      "title": "Offer to volunteer at or donate to a NeON Nutrition Kitchen / Clothing Closet (net-new)",
+      "description": "Net-new citizen write. Today the Volunteer/Donate page has no intake mechanism at all.",
+      "inputSchema": {
+        "$ref": "../schemas/neon-volunteer-offer.json"
+      },
+      "outputSchema": {
+        "$ref": "../schemas/neon-volunteer-offer.json"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "createNeonVolunteerOffer",
+      "x-auth": "user",
+      "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+    },
+    {
+      "name": "get_volunteer_offer_status",
+      "title": "Get the status of a volunteer/donation offer",
+      "description": "Get the status of a volunteer/donation offer",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "offerId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offerId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/neon-volunteer-offer.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getNeonVolunteerOffer",
+      "x-auth": "user",
+      "x-agent-skill": "check-application-or-case-status"
+    }
+  ],
+  "x-agent-skills": {
+    "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+    "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+  },
+  "prompts": [
+    {
+      "name": "explore_dop",
+      "domain": "dop",
+      "description": "Search and read NYC Probation (DOP) records \u2014 Offices, Programs, Metrics, Volunteer.",
+      "uses": [
+        "find_probation_offices",
+        "get_probation_office",
+        "find_community_programs",
+        "get_community_program"
+      ]
+    },
+    {
+      "name": "apply_for_dop",
+      "domain": "dop",
+      "description": "NeonVolunteerOffer \u2014 a New Yorker offers to volunteer at, or donate to, a NeON Nutrition Kitchen or Clothing Closet. The Volunteer/Donate page exists with no intake mechanism at all. A genuine citizen write that touches ",
+      "uses": [
+        "offer_to_volunteer_or_donate"
+      ]
+    },
+    {
+      "name": "check_dop_status",
+      "domain": "dop",
+      "description": "Check the status of a NYC Probation (DOP) application, case, or request.",
+      "uses": [
+        "get_volunteer_offer_status"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "uri": "nyc://dop",
+      "name": "NYC Probation (DOP) \u2014 profile",
+      "description": "NYC Probation (DOP): 10 operations, 10 tools, verb \u201crefresh\u201d.",
+      "mimeType": "application/json",
+      "backing": "domain.html?d=dop"
+    },
+    {
+      "uri": "nyc://dop/openapi",
+      "name": "NYC Probation (DOP) OpenAPI",
+      "description": "The agency's OpenAPI 3.1 contract (every operation).",
+      "mimeType": "application/yaml",
+      "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/dop/openapi/dop.yaml"
+    },
+    {
+      "uri": "nyc://dop/offices/{id}",
+      "name": "Offices record (templated)",
+      "description": "A single NYC Probation (DOP) Offices record by id.",
+      "mimeType": "application/json",
+      "template": true
+    }
+  ]
+}

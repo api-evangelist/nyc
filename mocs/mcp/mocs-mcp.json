@@ -1,0 +1,551 @@
+{
+  "x-artifact": {
+    "kind": "mcp-server-definition",
+    "designFirst": true,
+    "deployed": false,
+    "note": "Design-first artifact only \u2014 describes the MCP tool surface, not a running server. Tool input/output schemas $ref the same object schemas as the OpenAPI; each tool maps to an OpenAPI operationId. Surfaces PASSPort solicitations, vendors and contracts (today only JS arrays on PASSPort Public), the Doing Business Database, discretionary awards and City Record notices, and adds submit_proposal \u2014 the net-new B2G write. There is no general citizen write in this domain.",
+    "openapi": "../openapi/mocs.yaml",
+    "schemas": "../schemas/"
+  },
+  "server": {
+    "name": "io.nyc.mocs",
+    "title": "NYC Mayor's Office of Contract Services (MOCS)",
+    "version": "0.1.0",
+    "description": "Agent-native access to NYC procurement: find open solicitations by agency, industry, method and due date (keyed on EPIN); look up PASSPort vendors and their enrollment status; read contracts and jump to Checkbook NYC for spend; search the Doing Business Database, discretionary awards and City Record notices. Adds the net-new ability for an enrolled vendor to submit a bid or proposal.",
+    "instructions": "Use find_solicitations / get_solicitation for open RFx (check status is 'Released' and dueDate is in the future). find_vendors / get_vendor resolve a PASSPort Supplier-ID; a vendor must be 'Filed' to respond. find_contracts / get_contract return contract terms; for payments follow checkbookUrl to Checkbook NYC (Comptroller) \u2014 MOCS does not own spend. find_city_record_notices covers The City Record (Open Data publisher: DCAS). submit_proposal (net-new) is a B2G write that requires an authenticated vendor user and mutates state; confirm EPIN, Supplier-ID, price and due date first. There is no general citizen write here."
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    },
+    "resources": {
+      "listChanged": false,
+      "subscribe": false
+    }
+  },
+  "tools": [
+    {
+      "name": "find_solicitations",
+      "title": "Find Solicitations",
+      "description": "List / search PASSPort solicitations (RFx).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agency": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "industry": {
+            "type": "string"
+          },
+          "procurementMethod": {
+            "type": "string"
+          },
+          "dueAfter": {
+            "type": "string",
+            "format": "date"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/solicitation.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listSolicitations",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_solicitation",
+      "title": "Get Solicitation",
+      "description": "Get a solicitation by EPIN.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "epin": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "epin"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/solicitation.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getSolicitation",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_vendors",
+      "title": "Find Vendors",
+      "description": "List / search PASSPort vendors.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "passportStatus": {
+            "type": "string"
+          },
+          "certificationType": {
+            "type": "string"
+          },
+          "businessCategory": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/vendor.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listVendors",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_vendor",
+      "title": "Get Vendor",
+      "description": "Get a vendor by PASSPort Supplier-ID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "supplierId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "supplierId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/vendor.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getVendor",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_contracts",
+      "title": "Find Contracts",
+      "description": "List / search City contracts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agency": {
+            "type": "string"
+          },
+          "supplierId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/contract.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listContracts",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_contract",
+      "title": "Get Contract",
+      "description": "Get a contract (with a Checkbook NYC link for spend).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "contractId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contractId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/contract.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getContract",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_doing_business_entities",
+      "title": "Find Doing Business Entities",
+      "description": "Search the Doing Business Database.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "organizationName": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/doing-business-entity.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listDoingBusinessEntities",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_discretionary_awards",
+      "title": "Find Discretionary Awards",
+      "description": "List discretionary awards.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agency": {
+            "type": "string"
+          },
+          "vendorName": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/discretionary-award.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listDiscretionaryAwards",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_city_record_notices",
+      "title": "Find City Record Notices",
+      "description": "List City Record procurement notices.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "epin": {
+            "type": "string"
+          },
+          "agency": {
+            "type": "string"
+          },
+          "typeOfNotice": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/city-record-notice.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listCityRecordNotices",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "list_my_proposal_submissions",
+      "title": "List My Proposal Submissions",
+      "description": "List the authenticated vendor's bids / proposals.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/proposal-submission.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listProposalSubmissions",
+      "x-auth": "user",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "submit_proposal",
+      "title": "Submit Proposal",
+      "description": "Submit a bid or proposal to a released PASSPort solicitation (by EPIN) on behalf of a vendor whose PASSPort status is 'Filed'. NET-NEW workflow with no API today \u2014 it runs only inside the Ivalua-based PASSPort application. B2G; requires an authenticated vendor user. Mutates state \u2014 confirm the EPIN, the vendor Supplier-ID, the price and the due date with the user before submitting.",
+      "inputSchema": {
+        "$ref": "../schemas/proposal-submission.json"
+      },
+      "outputSchema": {
+        "$ref": "../schemas/proposal-submission.json"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "submitProposal",
+      "x-auth": "user",
+      "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+    },
+    {
+      "name": "get_proposal_submission",
+      "title": "Get Proposal Submission",
+      "description": "Get a bid / proposal and its status.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "submissionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "submissionId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/proposal-submission.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getProposalSubmission",
+      "x-auth": "user",
+      "x-agent-skill": "check-application-or-case-status"
+    }
+  ],
+  "x-agent-skills": {
+    "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+    "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+  },
+  "prompts": [
+    {
+      "name": "explore_mocs",
+      "domain": "mocs",
+      "description": "Search and read NYC Contract Services (MOCS) records \u2014 Solicitations, Vendors, Contracts, Accountability.",
+      "uses": [
+        "find_solicitations",
+        "get_solicitation",
+        "find_vendors",
+        "get_vendor"
+      ]
+    },
+    {
+      "name": "apply_for_mocs",
+      "domain": "mocs",
+      "description": "ProposalSubmission \u2014 an enrolled (Filed) PASSPort vendor submits a bid or proposal to a released solicitation. B2G; today UI-only inside the Ivalua-based PASSPort application.",
+      "uses": [
+        "submit_proposal"
+      ]
+    },
+    {
+      "name": "check_mocs_status",
+      "domain": "mocs",
+      "description": "Check the status of a NYC Contract Services (MOCS) application, case, or request.",
+      "uses": [
+        "get_proposal_submission"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "uri": "nyc://mocs",
+      "name": "NYC Contract Services (MOCS) \u2014 profile",
+      "description": "NYC Contract Services (MOCS): 12 operations, 12 tools, verb \u201cunbundle\u201d.",
+      "mimeType": "application/json",
+      "backing": "domain.html?d=mocs"
+    },
+    {
+      "uri": "nyc://mocs/openapi",
+      "name": "NYC Contract Services (MOCS) OpenAPI",
+      "description": "The agency's OpenAPI 3.1 contract (every operation).",
+      "mimeType": "application/yaml",
+      "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/mocs/openapi/mocs.yaml"
+    },
+    {
+      "uri": "nyc://mocs/solicitations/{id}",
+      "name": "Solicitations record (templated)",
+      "description": "A single NYC Contract Services (MOCS) Solicitations record by id.",
+      "mimeType": "application/json",
+      "template": true
+    }
+  ]
+}

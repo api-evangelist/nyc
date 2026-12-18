@@ -25,7 +25,7 @@ Where NYC API modernization matters most — every domain scored **demand × gap
 | 17 | NYC Small Business Services (SBS) | **70.3** | 0.781 | 0.9 | 1.0 | Quick win | `MWBECertificationApplication — apply for M/WBE (also EBE/LBE) certification; no API today, only the MyCity Business portal.` |
 | 18 | NYC Taxi & Limousine (TLC) | **70.0** | 1.0 | 0.7 | 1.0 | Quick win | `LicenseApplication` |
 | 19 | NYC School Construction Authority (SCA) | **69.7** | 0.774 | 0.9 | 1.0 | Quick win | `VendorPrequalification — apply to become a prequalified SCA vendor` |
-| 20 | NYC Housing Authority (NYCHA) | **69.4** | 0.771 | 0.9 | 1.0 | Quick win | `WorkOrder` |
+| 20 | NYC Mayor's Office of Operations (OPS) | **69.6** | 0.774 | 0.9 | 1.0 | Quick win | `CustomerServiceFeedback — a resident or business owner leaves structured feedback about an agency interaction or walk-in center, keyed to the MMR agency code and CORE facility. Today an ASP.NET event-registration form with no open twin.` |
 
 ## Quick wins (high impact + already feasible)
 
@@ -48,4 +48,4 @@ Where NYC API modernization matters most — every domain scored **demand × gap
 - **NYC Small Business Services (SBS)** (70.3) — a private API to open; net-new `MWBECertificationApplication — apply for M/WBE (also EBE/LBE) certification; no API today, only the MyCity Business portal.`
 - **NYC Taxi & Limousine (TLC)** (70.0) — an API already exists (expose/document); net-new `LicenseApplication`
 - **NYC School Construction Authority (SCA)** (69.7) — a private API to open; net-new `VendorPrequalification — apply to become a prequalified SCA vendor`
-- **NYC Housing Authority (NYCHA)** (69.4) — a private API to open; net-new `WorkOrder`
+- **NYC Mayor's Office of Operations (OPS)** (69.6) — open data to wrap; net-new `CustomerServiceFeedback — a resident or business owner leaves structured feedback about an agency interaction or walk-in center, keyed to the MMR agency code and CORE facility. Today an ASP.NET event-registration form with no open twin.`

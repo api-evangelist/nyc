@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/communityboards/schemas/board-membership-application.json",
+  "title": "BoardMembershipApplication",
+  "description": "NET-NEW WRITE. A resident's application to serve on a community board. Members (up to 50 per board) are appointed by the Borough President, half on Council Member nomination (per NYC Charter §2800 — background, not re-verified by fetch in this crawl). Today each of the five BPs runs its own intake: Brooklyn BP a JotForm online form + PDF for the 2027 cycle (verified brooklynbp.nyc.gov/community-boards/), Queens BP a seasonal page stating the 2026 period has closed (verified). Manhattan, Bronx and Staten Island intakes were not verified. No API; outcomes surface only in stale/partial member rosters (Bronx wbau-xy7g, Queens rps4-dwwk). This schema serves submit + status.",
+  "type": "object",
+  "x-source": {
+    "intake_bk": "https://form.jotform.com/bkbpjotforms/2027-brooklyn-cb-application",
+    "intake_page_bk": "https://www.brooklynbp.nyc.gov/community-boards/",
+    "intake_page_qn": "https://www.queensbp.nyc.gov/community-boards/",
+    "opendata_gap": true,
+    "citizen_write": true
+  },
+  "properties": {
+    "applicationId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "readOnly": true
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Submitted",
+        "Under Review",
+        "Interview",
+        "Appointed",
+        "Reappointed",
+        "Not Appointed",
+        "Withdrawn",
+        null
+      ],
+      "readOnly": true
+    },
+    "cycleYear": {
+      "type": "integer",
+      "description": "Appointment cycle, e.g. 2027."
+    },
+    "boroCD": {
+      "$ref": "_common.json#/$defs/BoroCD"
+    },
+    "preferredBoards": {
+      "type": "array",
+      "items": {
+        "$ref": "_common.json#/$defs/BoroCD"
+      },
+      "maxItems": 3
+    },
+    "applicant": {
+      "$ref": "_common.json#/$defs/PartyContact"
+    },
+    "connectionToDistrict": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "Resident",
+          "Works",
+          "Owns Business",
+          "Attends School",
+          "Other"
+        ]
+      }
+    },
+    "isReappointment": {
+      "type": "boolean",
+      "default": false
+    },
+    "nominatingCouncilMember": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Council Member nominating the applicant, if any."
+    },
+    "committeeInterests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "statementOfInterest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Why the applicant wants to serve."
+    },
+    "submittedDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "readOnly": true
+    }
+  },
+  "required": [
+    "cycleYear",
+    "boroCD",
+    "applicant"
+  ],
+  "additionalProperties": false
+}

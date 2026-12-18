@@ -1,0 +1,213 @@
+{
+  "domain": "nycopportunity",
+  "agency": "New York City Mayor's Office for Economic Opportunity (NYC Opportunity)",
+  "assessment_date": "2026-12-18",
+  "method": "Outside-in crawl (browser UA — nyc.gov returns Akamai 403 to non-browser agents; access.nyc.gov robots.txt Crawl-delay: 10 respected). Fingerprinted nyc.gov/site/opportunity (Akamai + nginx + NYC.gov 'Livesite' v22 + Dynatrace), ACCESS NYC at access.nyc.gov (Cloudflare + WP Engine / WordPress, theme 'access', WPML, public WP REST API at /wp-json), the NYC Benefits Screening API at screeningapi.cityofnewyork.us (AWS API Gateway behind CloudFront; 403 MissingAuthenticationToken at root, 401 Unauthorized on /eligibilityPrograms, sandbox also 401), its docs at screeningapidocs.cityofnewyork.us (GitHub Pages; content from github.com/CityOfNewYork/screeningapi-docs, which holds an OpenAPI 3.0 file), and the data tools povertyatlas.nyc.gov (Next.js), equity.nyc.gov and workforcedata.nyc.gov (nginx). Read the ACCESS NYC screener bundle (posts to admin-ajax.php action=drools). Listed the NYCOpportunity GitHub org (24 public repos). Verified the NYC Open Data agency label 'Mayor's Office for Economic Opportunity' via the Socrata Discovery API and pulled all 33 assets with column schemas.",
+  "related_domains": [
+    "access.nyc.gov",
+    "screeningapi.cityofnewyork.us",
+    "screeningapidocs.cityofnewyork.us",
+    "povertyatlas.nyc.gov",
+    "equity.nyc.gov",
+    "workforcedata.nyc.gov",
+    "github.com/NYCOpportunity",
+    "github.com/CityOfNewYork/screeningapi-docs",
+    "data.cityofnewyork.us",
+    "nyc.gov/site/hra"
+  ],
+  "headline_findings": [
+    "NYC Opportunity ALREADY ships an API — rare among NYC agencies. The NYC Benefits Screening API (screeningapi.cityofnewyork.us) runs household composition through the ACCESS NYC eligibility rules for 35+ programs and returns program codes; it has a published OpenAPI 3.0 file (CityOfNewYork/screeningapi-docs, pushed 2026-12-03), a sandbox host, and a bulk CSV endpoint.",
+    "But the API is closed in practice: access is by account request + /authToken, the live and sandbox hosts both answer 401/403 to unauthenticated calls, it is stateless (no screening result is ever stored or retrievable), and the docs site still loads a script from polyfill.io — a CDN domain compromised in a 2024 supply-chain attack.",
+    "The program content is open and live: 'NYC Benefits Platform: Benefits and Programs Dataset' (kvhd-5fmu, Weekly, automated, 78 rows, 16,862 views) plus a multilingual twin (yjpx-srhp), and the same content is publicly readable through access.nyc.gov's WordPress REST API (77 published programs). Program codes (S2R###) join the screen to the content.",
+    "Everything else is stale: 31 of 33 Open Data assets are more than a year old. The NYCgov Poverty Measure — the City's Charter-mandated poverty number — stops at data year 2018 on Open Data (14 yearly microdata files, last updated 2021); EquityNYC data last updated 2023-01, workforce metrics 2022-02, Verified Locations 2021-05; and the superseded 'Benefits and Programs API (Historical)' (2019) is still the 2nd most-viewed asset.",
+    "Net-new write surface: ScreeningReferral — save a screen and hand it off to apply. Today the screen is stateless, ACCESS NYC's share is a WordPress email/SMS behind reCAPTCHA, and nothing carries the result into HRA's application (see ../hra/). A citizen write."
+  ],
+  "apis_observed": [
+    {
+      "endpoint": "screeningapi.cityofnewyork.us (NYC Benefits Screening API)",
+      "type": "REST API (screening)",
+      "owner": "NYC Opportunity (hosted on AWS via OTI per nyc.gov)",
+      "public": "documented, but token-gated (account request); 401/403 unauthenticated",
+      "note": "POST /eligibilityPrograms, POST /bulkSubmission/import (CSV), POST /authToken, /forgotPassword, /confirmPassword. AWS API Gateway behind CloudFront (x-amz-apigw-id, MissingAuthenticationTokenException). Sandbox host sandbox.screeningapi.cityofnewyork.us also 401. Stateless; returns program codes + names."
+    },
+    {
+      "endpoint": "screeningapidocs.cityofnewyork.us",
+      "type": "API documentation (OpenAPI 3.0)",
+      "owner": "NYC Opportunity (repo under CityOfNewYork GitHub org)",
+      "public": true,
+      "note": "GitHub Pages; renders markdown + swagger-ui from github.com/CityOfNewYork/screeningapi-docs (dist/resources/benefits_screening_api.yaml). Loads polyfill.io/v3/polyfill.min.js."
+    },
+    {
+      "endpoint": "access.nyc.gov/wp-json (WordPress REST API)",
+      "type": "content API (incidental)",
+      "owner": "NYC Opportunity (WP Engine)",
+      "public": true,
+      "note": "Undocumented but open: /wp/v2/programs (77), /wp/v2/populations-served (9), /wp/v2/agencies (51), plus a custom /api/v1/terms namespace. Not a product — a CMS side effect."
+    },
+    {
+      "endpoint": "access.nyc.gov/wp-admin/admin-ajax.php (action=drools)",
+      "type": "screener backend (internal)",
+      "owner": "NYC Opportunity",
+      "public": "internal AJAX, not an API",
+      "note": "The ACCESS NYC screener posts Drools JSON here; results are rendered on ./results via URL parameters. Rules are open source (NYCOpportunity/ACCESS-NYC-Rules; Python replatform benefits-screening-rules)."
+    },
+    {
+      "endpoint": "data.cityofnewyork.us (SODA)",
+      "type": "open data API",
+      "owner": "NYC (Socrata/Tyler)",
+      "public": true,
+      "note": "33 NYC Opportunity assets (32 datasets + 1 href to the Screening API). Only 2 updated within a year (kvhd-5fmu Weekly; yjpx-srhp)."
+    },
+    {
+      "endpoint": "povertyatlas.nyc.gov / equity.nyc.gov / workforcedata.nyc.gov",
+      "type": "data tool front-ends",
+      "owner": "NYC Opportunity",
+      "public": "html/JS apps, no documented API",
+      "note": "NYC Poverty Atlas (Next.js), EquityNYC and Workforce Data Portal (nginx, React). No documented API found."
+    },
+    {
+      "endpoint": "www.nyc.gov/site/opportunity",
+      "type": "informational site",
+      "owner": "NYC.gov shared platform (Livesite)",
+      "public": "html",
+      "note": "Akamai edge, nginx, Livesite v22, Dynatrace. Content only. Returns Akamai 403 to non-browser agents."
+    }
+  ],
+  "fruit": [
+    {
+      "name": "Benefit Programs (plain-language content)",
+      "type": "data table + content API",
+      "entity": "BenefitsProgram",
+      "url": "https://access.nyc.gov/programs/",
+      "count": "78 rows (kvhd-5fmu); 77 published WP programs",
+      "machine_readable": "Open Data (SODA) + WP REST",
+      "verified": true,
+      "opendata_match": [
+        "NYC Benefits Platform: Benefits and Programs Dataset kvhd-5fmu (34c, Weekly)",
+        "Multilingual yjpx-srhp (34c)",
+        "Benefits and Programs API (Historical) 2j8u-wtju (2019, superseded)"
+      ],
+      "notes": "The live, open core. Keyed by program_code (S2R###) — the same code the Screening API returns. Also modeled HRA-side as ../hra/schemas/program.json."
+    },
+    {
+      "name": "Benefits Screening (Am I eligible?)",
+      "type": "rules engine + API",
+      "entity": "ScreeningRequest",
+      "url": "https://screeningapidocs.cityofnewyork.us/",
+      "machine_readable": "API (token-gated)",
+      "verified": true,
+      "opendata_match": [
+        "NYC Benefits Screening API qcqw-kzj6 (href only)"
+      ],
+      "opendata_gap": true,
+      "notes": "POST /eligibilityPrograms with household + person composition (no PII). Existing API, documented with OpenAPI 3.0, but gated by account request; live and sandbox both 401 unauthenticated. Rules open source (ACCESS-NYC-Rules, benefits-screening-rules)."
+    },
+    {
+      "name": "Screening Result (potentially eligible programs)",
+      "type": "derived result",
+      "entity": "ScreeningResult",
+      "url": "https://access.nyc.gov/eligibility/",
+      "machine_readable": "API response only (stateless)",
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "{type, eligiblePrograms[code,name]}. Never stored; no id; no rules version reported. A screen, not a determination (determination is HRA's — ../hra/)."
+    },
+    {
+      "name": "Save & hand off a screen to apply",
+      "type": "request workflow (citizen)",
+      "entity": "ScreeningReferral",
+      "url": "https://access.nyc.gov/eligibility/",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "The net-new WRITE. Today 'share results' sends an email/SMS via WordPress (smnyc-email / smnyc-sms post types, reCAPTCHA Enterprise) and nothing carries the screen into an application. Proposed: createScreeningReferral, handing off to HRA createApplication / apply_for_benefits for HRA programs."
+    },
+    {
+      "name": "NYCgov Poverty Measure",
+      "type": "research microdata",
+      "entity": "PovertyMeasureRecord",
+      "url": "https://www.nyc.gov/site/opportunity/portfolio/poverty-research-unit.page",
+      "count": "14 yearly files (2005–2018)",
+      "machine_readable": "Open Data (SODA), stale",
+      "verified": true,
+      "opendata_match": [
+        "NYCgov Poverty Measure Data (2018) cts7-vksw (61c)",
+        "13 earlier yearly files 2005–2017"
+      ],
+      "opendata_gap": true,
+      "notes": "The City's Charter-mandated poverty measure. Open Data stops at data year 2018 (last updated 2021-07-27); povertyatlas.nyc.gov is a Next.js app with no documented API."
+    },
+    {
+      "name": "EquityNYC indicators",
+      "type": "data table",
+      "entity": "EquityIndicator",
+      "url": "https://equity.nyc.gov/",
+      "machine_readable": "Open Data (SODA), stale",
+      "verified": true,
+      "opendata_match": [
+        "EquityNYC Data 8ek7-jxw6 (11c, 'Annually', last updated 2023-01-11)"
+      ],
+      "notes": "Backs equity.nyc.gov across eight policy domains.",
+      "source": "opendata-sweep"
+    },
+    {
+      "name": "Workforce development program metrics",
+      "type": "data table",
+      "entity": "WorkforceMetric",
+      "url": "https://workforcedata.nyc.gov/",
+      "machine_readable": "Open Data (SODA), stale",
+      "verified": true,
+      "opendata_match": [
+        "Performance Metrics for Workforce Development Programs r2np-vamf (7c, 'Quarterly', last updated 2022-02-18)"
+      ],
+      "notes": "Backs the Workforce Data Portal; 'Quarterly' label but nearly 3 years stale.",
+      "source": "opendata-sweep"
+    },
+    {
+      "name": "Verified Locations for City-funded social service contracts",
+      "type": "data table (geospatial)",
+      "entity": "SocialServiceSite",
+      "url": "https://data.cityofnewyork.us/d/y9si-s7ab",
+      "machine_readable": "Open Data (SODA), stale",
+      "verified": true,
+      "opendata_match": [
+        "Sites y9si-s7ab (40c)",
+        "Providers x882-mwt5",
+        "Programs 3t6s-yb67",
+        "Contracts 2bvn-ky2h",
+        "FY2018 suite (8 assets, 2019) + Taxonomy a6kg-wufg (2018)"
+      ],
+      "notes": "BBL/BIN-keyed service delivery sites; last updated 2021-05-13.",
+      "source": "opendata-sweep"
+    }
+  ],
+  "meta": {
+    "short": "NYC Opportunity (Economic Opportunity)",
+    "verb": "open",
+    "platform": "Five surfaces: an informational site on the NYC.gov shared 'Livesite' platform (Akamai + nginx + Dynatrace); ACCESS NYC on WordPress/WP Engine behind Cloudflare (open WP REST API, Drools screener via admin-ajax); the NYC Benefits Screening API on AWS API Gateway + CloudFront (token-gated); its docs on GitHub Pages from CityOfNewYork/screeningapi-docs (OpenAPI 3.0, still loading polyfill.io); and Next.js/React data tools (Poverty Atlas, EquityNYC, Workforce Data Portal). Open data on Socrata.",
+    "netnew": "ScreeningReferral — a resident (or caseworker/CBO with consent) saves a benefits screen and hands it off to apply, carrying the matched program codes into the administering agency's application (HRA createApplication for SNAP/Cash Assistance/Medicaid). Today the Screening API is stateless and ACCESS NYC's share is a WordPress email/SMS. A citizen write.",
+    "accent": "#2b7fd4",
+    "tagline": "The rare NYC agency that already built a documented API — then kept it behind an account request, while its poverty data stopped at 2018.",
+    "headline": "NYC Opportunity runs the Benefits Screening API, publishes an OpenAPI spec for it, and keeps a weekly program dataset — yet the API answers 401 without a requested account, stores nothing, and 31 of its 33 Open Data assets are over a year stale, with the NYCgov Poverty Measure ending at 2018."
+  },
+  "scorecard": {
+    "platform": 2,
+    "siteApi": 2,
+    "openData": 2,
+    "coreData": 2,
+    "writeApi": 1,
+    "agent": 1,
+    "ownership": 3
+  },
+  "scorecard_notes": {
+    "platform": "Modern but scattered: WordPress/WP Engine, AWS API Gateway/Lambda, GitHub Pages, Next.js — five stacks; the docs site still references polyfill.io.",
+    "siteApi": "access.nyc.gov exposes an open (if undocumented, incidental) WordPress REST API with 77 programs, 9 populations and 51 agencies.",
+    "openData": "33 assets with a strong weekly flagship (kvhd-5fmu), but 31 of 33 are more than a year stale and the Poverty Measure ends at 2018.",
+    "coreData": "Program content is live and keyed by program code; screening results, poverty, equity and workforce data are stateless or stale.",
+    "writeApi": "The Screening API is a POST, but a stateless computation behind an account request — no stateful write; save/share/handoff is a WordPress email/SMS.",
+    "agent": "A published OpenAPI 3.0 spec makes the screen agent-callable in principle; in practice it needs a requested account and token, and there is no MCP.",
+    "ownership": "NYC Opportunity owns the rules (open source), the API, the docs, the content and the data tools — the most owned surface in its class."
+  }
+}
