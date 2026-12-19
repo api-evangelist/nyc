@@ -16,6 +16,7 @@ Env: BUCKET, TABLE (optional locally), ONLY=id,id (optional), WORKDIR (default /
 """
 import csv, datetime as dt, json, os, shutil, sys, time, traceback, urllib.parse, urllib.request
 import duckdb
+csv.field_size_limit(sys.maxsize)  # geometry columns (the_geom) run past 128 KB
 
 BUCKET = os.environ.get("BUCKET", "")
 TABLE = os.environ.get("TABLE", "")
@@ -159,7 +160,7 @@ def sync_one(d):
         con.execute(f"SET memory_limit='5GB'; SET temp_directory={lit(tmp)}")
         con.execute(f"""COPY (SELECT * FROM read_csv({lit(raw)}, header=true, all_varchar=true,
                          names=[{", ".join(lit(n) for n in names)}], quote='"', escape='"',
-                         max_line_size=10000000, parallel=true))
+                         max_line_size=100000000, parallel=true))
                         TO {lit(pq)} (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 250000)""")
         e["rowsWritten"] = con.execute("SELECT count(*) FROM read_parquet(?)", [pq]).fetchone()[0]
         e["bytes"] = os.path.getsize(pq)
