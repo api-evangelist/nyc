@@ -15,9 +15,37 @@
       "fields": {
         "oerProjectNumber": "oer_project_numbers",
         "projectName": "project_name",
-        "oerProgram": "oer_program",
-        "class": "class",
-        "phase": "phase",
+        "oerProgram": {
+          "$column": "oer_program",
+          "$map": {
+            "VCP (Enrolled)": "Voluntary Cleanup Program",
+            "VCP (Enrolled), E/RD (Review)": "Voluntary Cleanup Program",
+            "VCP (Enrolled), E/RD (No Cleanup)": "Voluntary Cleanup Program",
+            "VCP (Enrolled), E/RD (Review), State BCP": "Voluntary Cleanup Program",
+            "E/RD (Review)": "E-Designation",
+            "E/RD (No Cleanup)": "E-Designation",
+            "E/RD (No Cleanup), E/RD (Review)": "E-Designation"
+          },
+          "$default": "Other"
+        },
+        "class": {
+          "$column": "class",
+          "$map": {
+            "Completed (C)": "Completed",
+            "Active (A)": "Active"
+          },
+          "$default": "Other"
+        },
+        "phase": {
+          "$column": "phase",
+          "$map": {
+            "Completed": "Completed",
+            "Construction": "Remedial Construction",
+            "Closure": "Remedial Closure Report",
+            "Approved Remedial Plan": "Remedial Action Work Plan"
+          },
+          "$default": "Other"
+        },
         "streetNumber": "street_number",
         "streetName": "street_name",
         "postcode": "zip_code",
@@ -43,7 +71,7 @@
         ]
       },
       "where": null,
-      "note": ""
+      "note": "bbl: rows covering several lots carry a comma-separated BBL list in one cell, which fails the single-BBL pattern; not split. oer_program combines several programs per row (e.g. 'VCP (Enrolled), E/RD (Review)'): mapped to the enrolled program (VCP if enrolled, else E-Designation for E/RD-only rows), others to Other. phase 'Site Management' has no designed equivalent -> Other."
     },
     {
       "operationId": "getEnvironmentalSite",
@@ -58,9 +86,37 @@
       "fields": {
         "oerProjectNumber": "oer_project_numbers",
         "projectName": "project_name",
-        "oerProgram": "oer_program",
-        "class": "class",
-        "phase": "phase",
+        "oerProgram": {
+          "$column": "oer_program",
+          "$map": {
+            "VCP (Enrolled)": "Voluntary Cleanup Program",
+            "VCP (Enrolled), E/RD (Review)": "Voluntary Cleanup Program",
+            "VCP (Enrolled), E/RD (No Cleanup)": "Voluntary Cleanup Program",
+            "VCP (Enrolled), E/RD (Review), State BCP": "Voluntary Cleanup Program",
+            "E/RD (Review)": "E-Designation",
+            "E/RD (No Cleanup)": "E-Designation",
+            "E/RD (No Cleanup), E/RD (Review)": "E-Designation"
+          },
+          "$default": "Other"
+        },
+        "class": {
+          "$column": "class",
+          "$map": {
+            "Completed (C)": "Completed",
+            "Active (A)": "Active"
+          },
+          "$default": "Other"
+        },
+        "phase": {
+          "$column": "phase",
+          "$map": {
+            "Completed": "Completed",
+            "Construction": "Remedial Construction",
+            "Closure": "Remedial Closure Report",
+            "Approved Remedial Plan": "Remedial Action Work Plan"
+          },
+          "$default": "Other"
+        },
         "streetNumber": "street_number",
         "streetName": "street_name",
         "postcode": "zip_code",
@@ -79,7 +135,7 @@
         "oerProjectNumber": "oer_project_numbers"
       },
       "where": null,
-      "note": "oer_project_numbers can hold more than one number per row; match with contains."
+      "note": "oer_project_numbers can hold more than one number per row; match with contains. bbl: rows covering several lots carry a comma-separated BBL list in one cell, which fails the single-BBL pattern; not split. oer_program combines several programs per row (e.g. 'VCP (Enrolled), E/RD (Review)'): mapped to the enrolled program (VCP if enrolled, else E-Designation for E/RD-only rows), others to Other. phase 'Site Management' has no designed equivalent -> Other."
     },
     {
       "operationId": "listEDesignations",
@@ -96,9 +152,11 @@
         "bbl": "bbl",
         "borough": "borocode",
         "eType": null,
-        "instrument": "ulurp_num",
+        "instrument": {
+          "$value": "E-Designation"
+        },
         "ceqrNumber": "ceqr_num",
-        "zoningAction": "description",
+        "zoningAction": "ulurp_num",
         "resolved": null,
         "geography.zoningMap": "zoning_map",
         "coordinates": null
@@ -108,7 +166,7 @@
         "borough": "borocode"
       },
       "where": null,
-      "note": "Owned by DCP. eType is spread over three flag columns (hazmat_code, air_code, noise_code) with dates (hazmat_date, air_date, noise_date); derive eType from them. There is no 'resolved' column: OER satisfaction of an E-designation is not in this dataset."
+      "note": "Owned by DCP. eType is spread over three flag columns (hazmat_code, air_code, noise_code) with dates (hazmat_date, air_date, noise_date); derive eType from them. There is no 'resolved' column: OER satisfaction of an E-designation is not in this dataset. instrument is constant E-Designation (the dataset lists E-designations only); zoningAction now binds ulurp_num (the ULURP action), not description (the requirement text)."
     },
     {
       "operationId": "getEDesignation",
@@ -125,9 +183,11 @@
         "bbl": "bbl",
         "borough": "borocode",
         "eType": null,
-        "instrument": "ulurp_num",
+        "instrument": {
+          "$value": "E-Designation"
+        },
         "ceqrNumber": "ceqr_num",
-        "zoningAction": "description",
+        "zoningAction": "ulurp_num",
         "resolved": null,
         "geography.zoningMap": "zoning_map",
         "coordinates": null
@@ -136,7 +196,7 @@
         "eNumber": "enumber"
       },
       "where": null,
-      "note": "Owned by DCP; see listEDesignations for eType/resolved gaps."
+      "note": "Owned by DCP; see listEDesignations for eType/resolved gaps. instrument is constant E-Designation (the dataset lists E-designations only); zoningAction now binds ulurp_num (the ULURP action), not description (the requirement text)."
     },
     {
       "operationId": "listCleanupProjects",
@@ -150,21 +210,51 @@
       "id": "oer_project_numbers",
       "fields": {
         "oerProjectNumber": "oer_project_numbers",
-        "program": "oer_program",
+        "program": {
+          "$column": "oer_program",
+          "$map": {
+            "VCP (Enrolled)": "Voluntary Cleanup Program",
+            "VCP (Enrolled), E/RD (Review)": "Voluntary Cleanup Program",
+            "VCP (Enrolled), E/RD (No Cleanup)": "Voluntary Cleanup Program",
+            "VCP (Enrolled), E/RD (Review), State BCP": "Voluntary Cleanup Program",
+            "E/RD (Review)": "E-Designation",
+            "E/RD (No Cleanup)": "E-Designation",
+            "E/RD (No Cleanup), E/RD (Review)": "E-Designation"
+          },
+          "$default": "Other"
+        },
         "projectName": "project_name",
-        "site.bbl": "bbl",
-        "site.borough": "borough",
-        "site.streetNumber": "street_number",
-        "site.streetName": "street_name",
-        "phase": "phase",
-        "class": "class",
+        "phase": {
+          "$column": "phase",
+          "$map": {
+            "Completed": "Completed",
+            "Construction": "Remedial Construction",
+            "Closure": "Remedial Closure Report",
+            "Approved Remedial Plan": "Remedial Action Work Plan"
+          },
+          "$default": "Other"
+        },
+        "class": {
+          "$column": "class",
+          "$map": {
+            "Completed (C)": "Completed",
+            "Active (A)": "Active"
+          },
+          "$default": "Other"
+        },
         "eDesignation": null,
         "volunteer": null,
         "environmentalConsultant": null,
         "enrolledDate": null,
         "noticeToProceedIssued": null,
         "noticeOfSatisfactionIssued": null,
-        "documentRepositoryUrl": "project_specific_document"
+        "documentRepositoryUrl": "project_specific_document",
+        "site": {
+          "oerProjectNumber": "oer_project_numbers",
+          "bbl": "bbl",
+          "projectName": "project_name",
+          "address": "street_number+street_name"
+        }
       },
       "filters": {
         "program": "oer_program",
@@ -176,7 +266,7 @@
         ]
       },
       "where": null,
-      "note": "Project rows come from OER Cleanup Sites 3279-pp7v (daily). Enrollment date, consultant, volunteer status, E-number link and notice issuance dates are only in the EPIC portal (a002-epic.nyc.gov, login) and the per-project document repository."
+      "note": "Project rows come from OER Cleanup Sites 3279-pp7v (daily). Enrollment date, consultant, volunteer status, E-number link and notice issuance dates are only in the EPIC portal (a002-epic.nyc.gov, login) and the per-project document repository. bbl: rows covering several lots carry a comma-separated BBL list in one cell, which fails the single-BBL pattern; not split. oer_program combines several programs per row (e.g. 'VCP (Enrolled), E/RD (Review)'): mapped to the enrolled program (VCP if enrolled, else E-Designation for E/RD-only rows), others to Other. phase 'Site Management' has no designed equivalent -> Other."
     },
     {
       "operationId": "getCleanupProject",
@@ -190,27 +280,57 @@
       "id": "oer_project_numbers",
       "fields": {
         "oerProjectNumber": "oer_project_numbers",
-        "program": "oer_program",
+        "program": {
+          "$column": "oer_program",
+          "$map": {
+            "VCP (Enrolled)": "Voluntary Cleanup Program",
+            "VCP (Enrolled), E/RD (Review)": "Voluntary Cleanup Program",
+            "VCP (Enrolled), E/RD (No Cleanup)": "Voluntary Cleanup Program",
+            "VCP (Enrolled), E/RD (Review), State BCP": "Voluntary Cleanup Program",
+            "E/RD (Review)": "E-Designation",
+            "E/RD (No Cleanup)": "E-Designation",
+            "E/RD (No Cleanup), E/RD (Review)": "E-Designation"
+          },
+          "$default": "Other"
+        },
         "projectName": "project_name",
-        "site.bbl": "bbl",
-        "site.borough": "borough",
-        "site.streetNumber": "street_number",
-        "site.streetName": "street_name",
-        "phase": "phase",
-        "class": "class",
+        "phase": {
+          "$column": "phase",
+          "$map": {
+            "Completed": "Completed",
+            "Construction": "Remedial Construction",
+            "Closure": "Remedial Closure Report",
+            "Approved Remedial Plan": "Remedial Action Work Plan"
+          },
+          "$default": "Other"
+        },
+        "class": {
+          "$column": "class",
+          "$map": {
+            "Completed (C)": "Completed",
+            "Active (A)": "Active"
+          },
+          "$default": "Other"
+        },
         "eDesignation": null,
         "volunteer": null,
         "environmentalConsultant": null,
         "enrolledDate": null,
         "noticeToProceedIssued": null,
         "noticeOfSatisfactionIssued": null,
-        "documentRepositoryUrl": "project_specific_document"
+        "documentRepositoryUrl": "project_specific_document",
+        "site": {
+          "oerProjectNumber": "oer_project_numbers",
+          "bbl": "bbl",
+          "projectName": "project_name",
+          "address": "street_number+street_name"
+        }
       },
       "filters": {
         "oerProjectNumber": "oer_project_numbers"
       },
       "where": null,
-      "note": "Project rows come from OER Cleanup Sites 3279-pp7v (daily). Enrollment date, consultant, volunteer status, E-number link and notice issuance dates are only in the EPIC portal (a002-epic.nyc.gov, login) and the per-project document repository."
+      "note": "Project rows come from OER Cleanup Sites 3279-pp7v (daily). Enrollment date, consultant, volunteer status, E-number link and notice issuance dates are only in the EPIC portal (a002-epic.nyc.gov, login) and the per-project document repository. bbl: rows covering several lots carry a comma-separated BBL list in one cell, which fails the single-BBL pattern; not split. oer_program combines several programs per row (e.g. 'VCP (Enrolled), E/RD (Review)'): mapped to the enrolled program (VCP if enrolled, else E-Designation for E/RD-only rows), others to Other. phase 'Site Management' has no designed equivalent -> Other."
     },
     {
       "operationId": "getRemediationStatus",
@@ -224,15 +344,49 @@
       "id": "oer_project_numbers",
       "fields": {
         "oerProjectNumber": "oer_project_numbers",
-        "phase": "phase",
-        "class": "class",
-        "program": "oer_program"
+        "class": {
+          "$column": "class",
+          "$map": {
+            "Completed (C)": "Completed",
+            "Active (A)": "Active"
+          },
+          "$default": "Other"
+        },
+        "program": {
+          "$column": "oer_program",
+          "$map": {
+            "VCP (Enrolled)": "Voluntary Cleanup Program",
+            "VCP (Enrolled), E/RD (Review)": "Voluntary Cleanup Program",
+            "VCP (Enrolled), E/RD (No Cleanup)": "Voluntary Cleanup Program",
+            "VCP (Enrolled), E/RD (Review), State BCP": "Voluntary Cleanup Program",
+            "E/RD (Review)": "E-Designation",
+            "E/RD (No Cleanup)": "E-Designation",
+            "E/RD (No Cleanup), E/RD (Review)": "E-Designation"
+          },
+          "$default": "Other"
+        },
+        "site": {
+          "oerProjectNumber": "oer_project_numbers",
+          "bbl": "bbl",
+          "projectName": "project_name",
+          "address": "street_number+street_name"
+        },
+        "currentPhase": {
+          "$column": "phase",
+          "$map": {
+            "Completed": "Completed",
+            "Construction": "Remedial Construction",
+            "Closure": "Remedial Closure Report",
+            "Approved Remedial Plan": "Remedial Action Work Plan"
+          },
+          "$default": "Other"
+        }
       },
       "filters": {
         "oerProjectNumber": "oer_project_numbers"
       },
       "where": null,
-      "note": "Current phase/class only; milestone dates and next steps are in EPIC, not published."
+      "note": "Current phase/class only; milestone dates and next steps are in EPIC, not published. bbl: rows covering several lots carry a comma-separated BBL list in one cell, which fails the single-BBL pattern; not split. oer_program combines several programs per row (e.g. 'VCP (Enrolled), E/RD (Review)'): mapped to the enrolled program (VCP if enrolled, else E-Designation for E/RD-only rows), others to Other. phase 'Site Management' has no designed equivalent -> Other."
     },
     {
       "operationId": "listNotices",

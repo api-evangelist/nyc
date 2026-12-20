@@ -100,6 +100,16 @@ def ident(name):
     return '"' + str(name).replace('"', '""') + '"'
 
 
+def self_constant(v):
+    if v is None:
+        return "NULL"
+    if isinstance(v, bool):
+        return "TRUE" if v else "FALSE"
+    if isinstance(v, (int, float)):
+        return repr(v)
+    return lit(v)
+
+
 class Source:
     """One dataset of a route, with its column types from current.json."""
 
@@ -136,6 +146,23 @@ class Source:
             if len(parts) == 1:
                 return self.col(spec)
             return "NULLIF(concat_ws(' ', " + ", ".join(f"NULLIF({self.raw(p)}, '')" for p in parts) + "), '')"
+        if isinstance(spec, dict) and "$value" in spec:
+            return self_constant(spec["$value"])
+        if isinstance(spec, dict) and "$column" in spec:
+            base = self.value(spec["$column"])
+            mp = spec.get("$map") or {}
+            if not mp:
+                return base
+            raw = f"trim(CAST({self.raw(spec['$column'].split('+')[0]) if '+' not in spec['$column'] else base} AS VARCHAR))"
+            def txt(v):
+                return "NULL" if v is None else lit(str(v).lower() if isinstance(v, bool) else v)
+            whens = " ".join(f"WHEN {lit(k)} THEN {txt(v)}" for k, v in mp.items())
+            dflt = txt(spec["$default"]) if "$default" in spec else f"CAST({base} AS VARCHAR)"
+            return f"(CASE {raw} {whens} ELSE {dflt} END)"
+        if isinstance(spec, dict) and "$split" in spec:
+            sep = spec.get("$sep", ";")
+            return (f"list_filter(list_transform(string_split({self.raw(spec['$split'])}, {lit(sep)}), x -> NULLIF(trim(x), '')), "
+                    f"x -> x IS NOT NULL)")
         if isinstance(spec, dict):
             if not spec:
                 return "NULL"
@@ -193,14 +220,16 @@ class Source:
             return repr(v)
         return lit(v)
 
-    def select(self, field_names, args, params, ignored, applied, keys=()):
+    def select(self, field_names, args, params, ignored, applied, keys=(), as_json=False):
         """SELECT for this source. `keys` are SQL expressions (over raw columns) exposed as
         __k0.. for joins. `latest` keeps one row per key before request filters apply."""
         sp = self.spec
         fields = sp.get("fields") or {}
         consts = sp.get("constants") or {}
-        proj = ", ".join(f"{self.constant(consts[n]) if n in consts else self.value(fields.get(n))} AS {ident(n)}"
-                         for n in field_names)
+        def col(n):
+            e = self.constant(consts[n]) if n in consts else self.value(fields.get(n))
+            return f"CAST(to_json({e}) AS VARCHAR)" if as_json else e
+        proj = ", ".join(f"{col(n)} AS {ident(n)}" for n in field_names)
         for i, k in enumerate(keys):
             proj += f", ({k}) AS __k{i}"
         inner = f"SELECT * FROM read_parquet({lit(parquet_uri(self.cur))})"
@@ -293,7 +322,7 @@ def run_route(route, args, path, path_params, query):
     if join and len(sources) > 1:
         base = join_sql(route, sources, names, args, params, ignored, applied)
     else:
-        parts = [s.select(names, args, params, ignored, applied) for s in sources]
+        parts = [s.select(names, args, params, ignored, applied, as_json=len(sources) > 1) for s in sources]
         base = parts[0] if len(parts) == 1 else " UNION ALL BY NAME ".join(f"({p})" for p in parts)
     if (item or path_params) and not applied:
         raise Problem(501, "Not supported yet",
@@ -303,6 +332,8 @@ def run_route(route, args, path, path_params, query):
     t0 = time.time()
     rows = c.execute(f"SELECT * FROM ({base}) LIMIT {limit + (0 if item else 1)} OFFSET {offset}", params).fetchall()
     cols = [d[0] for d in c.description]
+    if len(sources) > 1 and not join:  # union: fields arrive as JSON text
+        rows = [tuple(json.loads(x) if isinstance(x, str) else x for x in r) for r in rows]
     data = [conform(clean(dict(zip(cols, r))), route.get("shape")) for r in rows]
 
     meta = {"operationId": route["operationId"], "sources": [source_meta(s) for s in sources]}
@@ -395,6 +426,32 @@ POINT_WKT = re.compile(r"POINT\s*\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s*\)", re.I)
 LOC_TEXT = re.compile(r"\((-?\d+\.\d+),\s*(-?\d+\.\d+)\)")
 
 
+_WKT = re.compile(r"^\s*(MULTIPOLYGON|POLYGON|MULTILINESTRING|LINESTRING|MULTIPOINT|POINT)\s*(\(.*\))\s*$", re.I | re.S)
+_GEO_TYPES = {"POINT": "Point", "MULTIPOINT": "MultiPoint", "LINESTRING": "LineString",
+              "MULTILINESTRING": "MultiLineString", "POLYGON": "Polygon", "MULTIPOLYGON": "MultiPolygon"}
+
+
+def wkt_to_geojson(text):
+    """WKT (as Socrata exports geometry) -> GeoJSON geometry; None if it is not WKT."""
+    m = _WKT.match(text)
+    if not m:
+        return None
+    body = m.group(2)
+    # turn "x y, x y" coordinate runs into JSON arrays, keeping the nesting parentheses
+    js = re.sub(r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s+(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)", r"[\1,\2]", body)
+    js = js.replace("(", "[").replace(")", "]")
+    try:
+        coords = json.loads(js)
+    except ValueError:
+        return None
+    kind = m.group(1).upper()
+    if kind == "POINT":
+        coords = coords[0]
+    elif kind == "MULTIPOINT":
+        coords = [c[0] if c and isinstance(c[0], list) else c for c in coords]  # "((1 2), (3 4))" form
+    return {"type": _GEO_TYPES[kind], "coordinates": coords}
+
+
 def _norm(k):
     return re.sub(r"[^a-z0-9]", "", str(k).lower())
 
@@ -452,6 +509,10 @@ def conform(v, sh):
     # scalars
     if "object" in types and "string" not in types:
         props = sh.get("p") or {}
+        if isinstance(v, str) and "type" in props and "coordinates" in props:
+            g = wkt_to_geojson(v)
+            if g:
+                return g
         if isinstance(v, str) and "latitude" in props and "longitude" in props:
             m = POINT_WKT.search(v)
             if m:
@@ -480,6 +541,8 @@ def conform(v, sh):
         sv = v.strip()
         if sv == "":
             return None
+        if "string" in types and re.fullmatch(r"\d{5,}\.0+", sv):  # ids exported as floats: "2023350016.0"
+            return sv.split(".")[0]
         if "integer" in types and "string" not in types:
             try:
                 return int(float(sv.replace(",", "")))

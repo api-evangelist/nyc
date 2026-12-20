@@ -130,11 +130,39 @@
         "postEngagementDate": "post_engagement_date",
         "vrcLocation": "vrc_location",
         "affiliation": "affiliation",
-        "branch": "branch",
-        "dischargeStatus": "discharge_status",
+        "branch": {
+          "$column": "branch",
+          "$map": {
+            "Undisclosed": "Unknown",
+            "Army Reserve": "Reserves",
+            "Marine Corps Reserve": "Reserves",
+            "Army National Guard": "National Guard",
+            "Air National Guard": "National Guard"
+          }
+        },
+        "dischargeStatus": {
+          "$column": "discharge_status",
+          "$map": {
+            "Undisclosed": "Unknown",
+            "General Under Honorable Conditions": "General (Under Honorable Conditions)",
+            "Less than Honorable/Bad Conduct": "Bad Conduct",
+            "Entry Level Seperation: uncharacterized": "Uncharacterized"
+          }
+        },
         "homelessnessStatus": null,
-        "borough": "borough",
-        "councilDistrict": "council_district",
+        "borough": {
+          "$column": "borough",
+          "$map": {
+            "Undisclosed": null,
+            "Outside of NYC": null
+          }
+        },
+        "councilDistrict": {
+          "$column": "council_district",
+          "$map": {
+            "Undisclosed": null
+          }
+        },
         "zipCode": "zip_code",
         "postalCity": "postal_city",
         "state": "state",
@@ -147,7 +175,7 @@
         "branch": "branch"
       },
       "where": null,
-      "note": "requestSubCategory, serviceCategory, homelessnessStatus not in this dataset (44f4-mjxy has request_sub_category but is also stale)."
+      "note": "requestSubCategory, serviceCategory, homelessnessStatus not in this dataset (44f4-mjxy has request_sub_category but is also stale). borough 'Undisclosed'/'Outside of NYC' and council_district 'Undisclosed' map to null (no designed value means that). Reserve components -> Reserves, Army/Air National Guard -> National Guard."
     },
     {
       "operationId": "listCases",
@@ -192,9 +220,47 @@
         "calendarYear": "calendar_year",
         "currentStatus": "current_status",
         "militaryAffiliation": "military_affiliation",
-        "branch": "branch",
-        "serviceEra": "service_era",
-        "dischargeType": "discharge_type",
+        "branch": {
+          "$column": "branch",
+          "$map": {
+            "undisclosed": "Unknown",
+            "prefer_not_to_disclose": "Unknown",
+            "air_force": "Air Force",
+            "army": "Army",
+            "marines": "Marine Corps",
+            "navy": "Navy",
+            "coast_guard": "Coast Guard"
+          }
+        },
+        "serviceEra": {
+          "$column": "service_era",
+          "$map": {
+            "undisclosed": "Unknown",
+            "prefer_not_to_disclose": "Unknown",
+            "post_911": "Post-9/11",
+            "persian_gulf": "Gulf War",
+            "vietnam": "Vietnam Era",
+            "korean_war": "Korean War",
+            "ww2": "World War II",
+            "post_vietnam": "Peacetime",
+            "post_korean": "Peacetime",
+            "pre_korean": "Peacetime",
+            "merchant_marine": "Other"
+          }
+        },
+        "dischargeType": {
+          "$column": "discharge_type",
+          "$map": {
+            "undisclosed": "Unknown",
+            "prefer_not_to_disclose": "Unknown",
+            "honorable": "Honorable",
+            "general": "General (Under Honorable Conditions)",
+            "other_than_honorable": "Other Than Honorable",
+            "bad_conduct": "Bad Conduct",
+            "dishonorable": "Dishonorable",
+            "uncharacterized": "Uncharacterized"
+          }
+        },
         "gender": "gender",
         "race": "race",
         "ethnicity": "ethnicity",
@@ -208,7 +274,7 @@
         "serviceEra": "service_era"
       },
       "where": null,
-      "note": "Dataset stale: rows last updated 2024-07-16."
+      "note": "Dataset stale: rows last updated 2024-07-16. Snake_case codes mapped to the designed enums; pre_korean/post_korean/post_vietnam are the VA peacetime periods -> Peacetime. discharge_type 'other' (203 rows) has no designed equivalent (the enum has no Other) and passes through."
     },
     {
       "operationId": "listReferrals",

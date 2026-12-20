@@ -13,8 +13,23 @@
       "rowsUpdatedAt": "2026-09-24",
       "id": null,
       "fields": {
-        "programName": null,
-        "programArea": "program_area",
+        "programName": "program_type",
+        "programArea": {
+          "$column": "program_area",
+          "$map": {
+            "SYEP": "Youth Employment",
+            "Advance and Earn": "Youth Employment",
+            "WIOA": "Youth Employment",
+            "Unity Works": "Youth Employment",
+            "Compass": "After School",
+            "Beacon": "Beacon",
+            "Cornerstone": "Cornerstone",
+            "CSBG": "Community Development",
+            "CSBG-HRA": "Community Development",
+            "RHY": "Runaway and Homeless Youth"
+          },
+          "$default": "Other"
+        },
         "programType": "program_type",
         "serviceCategory": "service_category",
         "description": null,
@@ -33,7 +48,7 @@
         "age": "age_range"
       },
       "where": null,
-      "note": "No program catalog dataset. Programs are derived as DISTINCT program_area/program_type/service_category from DYCD Program Sites (ebkm-iyma); siteCount = COUNT(*) per program_type. Descriptions, min/max age, eligibility, seasonality and application windows live only on DYCD Connect (discoverdycd.dycdconnect.nyc, an Angular SPA over an internal /api/) and nyc.gov/dycd pages."
+      "note": "No program catalog dataset. Programs are derived as DISTINCT program_area/program_type/service_category from DYCD Program Sites (ebkm-iyma); siteCount = COUNT(*) per program_type. Descriptions, min/max age, eligibility, seasonality and application windows live only on DYCD Connect (discoverdycd.dycdconnect.nyc, an Angular SPA over an internal /api/) and nyc.gov/dycd pages. programName bound to program_type (the program offering, e.g. SYEP, COMPASS Elementary). program_area mapped onto the designed ProgramArea enum; CRED, Discretionary, Strategic Partnerships, Office of Neighborhood Safety and Literacy and Immigrant Services (spans two designed values) go to Other."
     },
     {
       "operationId": "getProgram",
@@ -46,8 +61,23 @@
       "rowsUpdatedAt": "2026-09-24",
       "id": null,
       "fields": {
-        "programName": null,
-        "programArea": "program_area",
+        "programName": "program_type",
+        "programArea": {
+          "$column": "program_area",
+          "$map": {
+            "SYEP": "Youth Employment",
+            "Advance and Earn": "Youth Employment",
+            "WIOA": "Youth Employment",
+            "Unity Works": "Youth Employment",
+            "Compass": "After School",
+            "Beacon": "Beacon",
+            "Cornerstone": "Cornerstone",
+            "CSBG": "Community Development",
+            "CSBG-HRA": "Community Development",
+            "RHY": "Runaway and Homeless Youth"
+          },
+          "$default": "Other"
+        },
         "programType": "program_type",
         "serviceCategory": "service_category",
         "description": null,
@@ -64,7 +94,7 @@
         "programType": "program_type"
       },
       "where": null,
-      "note": "No program catalog dataset. Programs are derived as DISTINCT program_area/program_type/service_category from DYCD Program Sites (ebkm-iyma); siteCount = COUNT(*) per program_type. Descriptions, min/max age, eligibility, seasonality and application windows live only on DYCD Connect (discoverdycd.dycdconnect.nyc, an Angular SPA over an internal /api/) and nyc.gov/dycd pages."
+      "note": "No program catalog dataset. Programs are derived as DISTINCT program_area/program_type/service_category from DYCD Program Sites (ebkm-iyma); siteCount = COUNT(*) per program_type. Descriptions, min/max age, eligibility, seasonality and application windows live only on DYCD Connect (discoverdycd.dycdconnect.nyc, an Angular SPA over an internal /api/) and nyc.gov/dycd pages. programName bound to program_type (the program offering, e.g. SYEP, COMPASS Elementary). program_area mapped onto the designed ProgramArea enum; CRED, Discretionary, Strategic Partnerships, Office of Neighborhood Safety and Literacy and Immigrant Services (spans two designed values) go to Other."
     },
     {
       "operationId": "listProgramSites",
@@ -84,8 +114,18 @@
         "contract": "contract",
         "fiscalYear": "date",
         "ageRange": "age_range",
-        "totalSlots": "totalslots",
-        "totalParticipants": "totalparticipants",
+        "totalSlots": {
+          "$column": "totalslots",
+          "$map": {
+            "NULL": null
+          }
+        },
+        "totalParticipants": {
+          "$column": "totalparticipants",
+          "$map": {
+            "NULL": null
+          }
+        },
         "address": "street_address",
         "communityName": "nta",
         "geography": "communitydistrict",
@@ -99,7 +139,7 @@
         "nda": "nda"
       },
       "where": null,
-      "note": "fiscalYear mapped to the numeric date column (fiscal year of the snapshot). portfolioid identifies a provider portfolio and may repeat across sites, so getProgramSite may return several rows."
+      "note": "fiscalYear mapped to the numeric date column (fiscal year of the snapshot). portfolioid identifies a provider portfolio and may repeat across sites, so getProgramSite may return several rows. Literal 'NULL' strings in totalslots/totalparticipants map to null."
     },
     {
       "operationId": "getProgramSite",
@@ -227,15 +267,35 @@
         "geographyType": "geography_type",
         "programType": "programtypename",
         "dataAsOfDate": "data_os_of_date",
-        "raceEthnicity": "asian_count",
-        "genderIdentity": "female_gender_identity_count"
+        "raceEthnicity": {
+          "hispanicOrLatinoCount": "hispanic_or_latino_a_count",
+          "notHispanicOrLatinoCount": "not_hispanic_or_latino_a",
+          "asianCount": "asian_count",
+          "blackOrAfricanAmericanCount": "black_or_african_american",
+          "whiteOrCaucasianCount": "white_or_caucasian_count",
+          "americanIndianOrAlaskanNativeCount": "american_indian_or_alaskan",
+          "nativeHawaiianOrOtherPacificIslanderCount": "native_hawaiian_or_other",
+          "middleEasternAndNorthAfricanCount": "middle_eastern_and_north",
+          "multiRaceCount": "multi_race_count",
+          "otherCount": "other_count"
+        },
+        "genderIdentity": {
+          "femaleCount": "female_gender_identity_count",
+          "maleCount": "male_gender_identity_count",
+          "nonBinaryCount": "non_binary_not_female_or",
+          "genderNonconformingCount": "gender_nonconforming_count",
+          "twoSpiritCount": "two_spirit_native_american",
+          "anotherGenderCount": "another_gender_count",
+          "notSureCount": "not_sure_gender_identity",
+          "declineToAnswerCount": "decline_to_answer_count"
+        }
       },
       "filters": {
         "geographyType": "geography_type",
         "programType": "programtypename"
       },
       "where": null,
-      "note": "raceEthnicity and genderIdentity are objects assembled from the wide *_count / *_percentage columns (asian_count, black_or_african_american, female_gender_identity_count, non_binary_*, etc.); the first column of each group is shown. Last updated 2023-12-13."
+      "note": "raceEthnicity and genderIdentity are assembled from the wide *_count columns (the unsuffixed twin of each *_1 percentage column is the count). Race decline-to-answer has no separate column. Last updated 2023-12-13."
     },
     {
       "operationId": "listApplications",

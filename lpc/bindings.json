@@ -133,7 +133,10 @@
       "rowsUpdatedAt": "2026-12-03",
       "id": "bin",
       "fields": {
-        "landmark": "lm_orig+lm_new",
+        "landmark": {
+          "landmarkName": "lm_orig",
+          "historicDistrict": "hist_dist"
+        },
         "propertyName": "build_nme",
         "designationAddress": "des_addres",
         "buildingType": "build_type",
@@ -152,8 +155,15 @@
         "alterationDate1": "alt_date_1",
         "alterationDate2": "alt_date_2",
         "notes": "notes",
-        "taxLot": "bbl+bin+borough+block+lot",
-        "geography": "the_geom"
+        "taxLot": {
+          "bbl": "bbl",
+          "bin": "bin",
+          "block": "block",
+          "lot": "lot"
+        },
+        "geography": {
+          "borough": "borough"
+        }
       },
       "filters": {
         "historicDistrict": "hist_dist",
@@ -162,7 +172,7 @@
         "bbl": "bbl"
       },
       "where": null,
-      "note": ""
+      "note": "geography is now {borough}; the_geom is a building footprint MULTIPOLYGON, which the designed geography has no slot for. landmark.landmarkName uses lm_orig (lm_new not bound); LPC writes '0' for empty cells."
     },
     {
       "operationId": "listHistoricDistricts",
@@ -209,8 +219,13 @@
           "rowsUpdatedAt": "2026-12-03",
           "id": "lpc_lpnumb",
           "fields": {
-            "reportType": null,
-            "landmark": "lpc_lpnumb+lpc_name",
+            "reportType": {
+              "$value": "Designation Report"
+            },
+            "landmark": {
+              "lpNumber": "lpc_lpnumb",
+              "landmarkName": "lpc_name"
+            },
             "title": "lpc_name",
             "author": null,
             "biblioId": null,
@@ -232,7 +247,9 @@
           "rowsUpdatedAt": "2026-07-07",
           "id": "biblioid",
           "fields": {
-            "reportType": null,
+            "reportType": {
+              "$value": "Archaeology Report"
+            },
             "landmark": null,
             "title": "title",
             "author": "author",
@@ -247,7 +264,7 @@
           "note": "reportType='archaeology'."
         }
       ],
-      "note": "Designation reports exist only as PDF URLs on individual landmark rows (none for historic districts/scenic/interior in this dataset); archaeology reports have metadata but no URL or LP number."
+      "note": "Designation reports exist only as PDF URLs on individual landmark rows (none for historic districts/scenic/interior in this dataset); archaeology reports have metadata but no URL or LP number. reportType is a per-dataset constant."
     },
     {
       "operationId": "listPermitApplications",
@@ -261,18 +278,51 @@
       "id": "docket",
       "fields": {
         "docket": "docket",
-        "landmark": "lmnametype",
+        "landmark": {
+          "landmarkName": "lmnametype"
+        },
         "landmarkNameType": "lmnametype",
-        "regulationType": "regulation_type",
+        "regulationType": {
+          "$column": "regulation_type",
+          "$map": {
+            "Certificate of No Effect": "Certificate of No Effect",
+            "Expedited Certificate of No Effect": "Certificate of No Effect",
+            "Permit for Minor Work": "Permit for Minor Work",
+            "Certificate of Appropriateness": "Certificate of Appropriateness",
+            "Modification of Use": "Modification of Use and Bulk",
+            "Staff Advisory Report": "Advisory Report",
+            "Commission Advisory Report": "Advisory Report"
+          },
+          "$default": "Other"
+        },
         "regulationNumber": "regulation_number",
         "workTypes": "worktypes",
         "address": "address+borough",
         "receivedDate": "received_date",
         "issueDate": "issue_date",
         "expirationDate": "expiration_date",
-        "applicant": "applicant_name+applicant_co+applicant_address1+applicant_city+applicant_state+applicant_zip",
-        "owner": "owner_name+owner_co+owner_address1+owner_city+owner_state+owner_zip",
-        "taxLot": "borough+block+lot",
+        "applicant": {
+          "name": "applicant_name",
+          "company": "applicant_co",
+          "address1": "applicant_address1",
+          "address2": "applicant_address2",
+          "city": "applicant_city",
+          "state": "applicant_state",
+          "zip": "applicant_zip"
+        },
+        "owner": {
+          "name": "owner_name",
+          "company": "owner_co",
+          "address1": "owner_address1",
+          "address2": "owner_address2",
+          "city": "owner_city",
+          "state": "owner_state",
+          "zip": "owner_zip"
+        },
+        "taxLot": {
+          "block": "block",
+          "lot": "lot"
+        },
         "geography": "communityboard",
         "coordinates": "latitude+longitude"
       },
@@ -284,7 +334,7 @@
         "to": "received_date"
       },
       "where": null,
-      "note": "No LP number; landmark is the lmnametype text."
+      "note": "No LP number; landmark is the lmnametype text. regulationType maps LPC's 20 raw types: Expedited CNE -> Certificate of No Effect, Modification of Use -> Modification of Use and Bulk, Staff/Commission Advisory Report -> Advisory Report; the rest (Withdrawn, Amendment, Notice of Compliance, Authorization to Proceed, ...) -> Other. landmark.landmarkName carries LPC's combined 'Name: Type' text."
     },
     {
       "operationId": "listViolations",
@@ -299,7 +349,9 @@
           "rowsUpdatedAt": "2026-11-10",
           "id": "lpc",
           "fields": {
-            "recordType": null,
+            "recordType": {
+              "$value": "Violation"
+            },
             "recordNumber": "lpc",
             "landmarkName": "landmark_name",
             "status": "rescinded",
@@ -313,8 +365,18 @@
             "warningLetterDate": "wl_date",
             "noticeOfViolationDate": "nov_date",
             "rescindedDate": "rescended_date",
-            "taxLot": "boro+block+lot+bin",
-            "geography": "community_board+community_district+nta+postcode",
+            "taxLot": {
+              "block": "block",
+              "lot": "lot",
+              "bin": "bin"
+            },
+            "geography": {
+              "communityBoard": "community_board",
+              "councilDistrict": "community_district",
+              "nta": "nta",
+              "zip": "postcode",
+              "borough": "boro"
+            },
             "coordinates": "latitude+longitude"
           },
           "filters": {
@@ -331,7 +393,9 @@
           "rowsUpdatedAt": "2026-11-10",
           "id": "complaint",
           "fields": {
-            "recordType": null,
+            "recordType": {
+              "$value": "Complaint"
+            },
             "recordNumber": "complaint",
             "landmarkName": "landmark_name",
             "status": "status",
@@ -345,8 +409,18 @@
             "warningLetterDate": null,
             "noticeOfViolationDate": null,
             "rescindedDate": null,
-            "taxLot": "borough+block+lot+bin",
-            "geography": "community_board+community_council+nta+postcode",
+            "taxLot": {
+              "block": "block",
+              "lot": "lot",
+              "bin": "bin"
+            },
+            "geography": {
+              "communityBoard": "community_board",
+              "councilDistrict": "community_council",
+              "nta": "nta",
+              "zip": "postcode",
+              "borough": "borough"
+            },
             "coordinates": "latitude+longitude"
           },
           "filters": {
@@ -357,7 +431,7 @@
           "note": "recordType='complaint'."
         }
       ],
-      "note": "Union of Landmarks Violations and Landmarks Complaints by recordType."
+      "note": "Union of Landmarks Violations and Landmarks Complaints by recordType. recordType is a per-dataset constant; taxLot and geography are designed objects (community_district / community_council carry the council district number)."
     },
     {
       "operationId": "listMyPermitApplications",

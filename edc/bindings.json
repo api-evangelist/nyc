@@ -77,7 +77,22 @@
       "fields": {
         "assetId": "bbl",
         "name": "parcel_name",
-        "assetType": "use_type",
+        "assetType": {
+          "$column": "use_type",
+          "$map": {
+            "OFFICE": "Office",
+            "AGENCY OFFICE": "Office",
+            "AGENCY EXECUTIVE OFFICE": "Office",
+            "BOROUGH OFFICE": "Office",
+            "RETAIL": "Retail",
+            "COMMERCIAL MARKET": "Market",
+            "PIER - MARITIME USE": "Pier / Waterfront",
+            "PIER - NO USE": "Pier / Waterfront",
+            "WATERFRONT PROPERTY": "Pier / Waterfront",
+            "NO USE-WATERFRONT (ANY AGENCY)": "Pier / Waterfront"
+          },
+          "$default": "Other"
+        },
         "status": null,
         "neighborhood": null,
         "squareFeet": null,
@@ -85,8 +100,15 @@
         "tenants": null,
         "program": null,
         "url": null,
-        "address": "address",
-        "geography": "the_geom",
+        "address": {
+          "houseNumber": "house_number",
+          "streetName": "street_name",
+          "borough": "borough"
+        },
+        "geography": {
+          "borough": "borough",
+          "communityDistrict": "cd"
+        },
         "coordinates": "latitude"
       },
       "filters": {
@@ -98,7 +120,7 @@
         ]
       },
       "where": "agency = 'EDC'",
-      "note": "Bound to DCP's City Owned and Leased Property (COLP), filtered to agency = 'EDC' (591 rows). Covers name, use type, address, geometry; no status, neighborhood, square feet, acres, tenants or program (those are on edc.nyc property pages). latitude/longitude both available for coordinates."
+      "note": "Bound to DCP's City Owned and Leased Property (COLP), filtered to agency = 'EDC' (591 rows). Covers name, use type, address, geometry; no status, neighborhood, square feet, acres, tenants or program (those are on edc.nyc property pages). latitude/longitude both available for coordinates. assetType maps COLP use_type onto the EDC asset enum (office/retail/market/pier-waterfront uses); every other use_type -> Other. bbl is published as '3085910175.0' and is not bound into geography."
     },
     {
       "operationId": "getProperty",
@@ -113,7 +135,22 @@
       "fields": {
         "assetId": "bbl",
         "name": "parcel_name",
-        "assetType": "use_type",
+        "assetType": {
+          "$column": "use_type",
+          "$map": {
+            "OFFICE": "Office",
+            "AGENCY OFFICE": "Office",
+            "AGENCY EXECUTIVE OFFICE": "Office",
+            "BOROUGH OFFICE": "Office",
+            "RETAIL": "Retail",
+            "COMMERCIAL MARKET": "Market",
+            "PIER - MARITIME USE": "Pier / Waterfront",
+            "PIER - NO USE": "Pier / Waterfront",
+            "WATERFRONT PROPERTY": "Pier / Waterfront",
+            "NO USE-WATERFRONT (ANY AGENCY)": "Pier / Waterfront"
+          },
+          "$default": "Other"
+        },
         "status": null,
         "neighborhood": null,
         "squareFeet": null,
@@ -121,15 +158,22 @@
         "tenants": null,
         "program": null,
         "url": null,
-        "address": "address",
-        "geography": "the_geom",
+        "address": {
+          "houseNumber": "house_number",
+          "streetName": "street_name",
+          "borough": "borough"
+        },
+        "geography": {
+          "borough": "borough",
+          "communityDistrict": "cd"
+        },
         "coordinates": "latitude"
       },
       "filters": {
         "assetId": "bbl"
       },
       "where": "agency = 'EDC'",
-      "note": "COLP keyed by bbl; EDC has no published asset id."
+      "note": "COLP keyed by bbl; EDC has no published asset id. assetType maps COLP use_type onto the EDC asset enum (office/retail/market/pier-waterfront uses); every other use_type -> Other."
     },
     {
       "operationId": "listSolicitations",
@@ -144,7 +188,11 @@
       "fields": {
         "solicitationId": "request_id",
         "title": "short_title",
-        "type": "type_of_notice_description",
+        "type": {
+          "$column": "type_of_notice_description",
+          "$map": {},
+          "$default": "Other"
+        },
         "summary": "additional_description_1",
         "status": null,
         "category": "category_description",
@@ -165,7 +213,7 @@
         ]
       },
       "where": "agency_name = 'Economic Development Corporation' AND section_name = 'Procurement'",
-      "note": "Bound to DCAS City Record Online filtered to agency_name = 'Economic Development Corporation' and section_name = 'Procurement' (1,297 notices, verified via SODA). EDC's own RFP list on edc.nyc/rfps (status, neighborhood, related asset) is HTML only; status derivable from due_date."
+      "note": "Bound to DCAS City Record Online filtered to agency_name = 'Economic Development Corporation' and section_name = 'Procurement' (1,297 notices, verified via SODA). EDC's own RFP list on edc.nyc/rfps (status, neighborhood, related asset) is HTML only; status derivable from due_date. type: City Record carries only the notice kind (Solicitation/Award/...), not the instrument (RFP/RFEI/RFQ/RFI); all values -> Other."
     },
     {
       "operationId": "getSolicitation",
@@ -180,7 +228,11 @@
       "fields": {
         "solicitationId": "request_id",
         "title": "short_title",
-        "type": "type_of_notice_description",
+        "type": {
+          "$column": "type_of_notice_description",
+          "$map": {},
+          "$default": "Other"
+        },
         "summary": "additional_description_1",
         "status": null,
         "category": "category_description",
@@ -196,7 +248,7 @@
         "solicitationId": "request_id"
       },
       "where": "agency_name = 'Economic Development Corporation' AND section_name = 'Procurement'",
-      "note": "City Record request_id stands in for an EDC solicitation id."
+      "note": "City Record request_id stands in for an EDC solicitation id. type: City Record carries only the notice kind, not the instrument; all values -> Other."
     },
     {
       "operationId": "listRfpResponses",
@@ -290,7 +342,13 @@
         "url": "url",
         "jobsUrl": "jobs_url",
         "hiring": "hiring",
-        "address": "address",
+        "address": {
+          "oneLine": "address",
+          "address2": "address2",
+          "city": "city",
+          "zip": "postcode",
+          "borough": "borough"
+        },
         "geography": null,
         "coordinates": "latitude"
       },
@@ -304,7 +362,7 @@
         ]
       },
       "where": null,
-      "note": "Stale: last updated 2018-07-27 (Mapped in NY program appears dormant)."
+      "note": "Stale: last updated 2018-07-27 (Mapped in NY program appears dormant). address columns in f4yq-wry5 are largely placeholder text (\"' - '\")."
     },
     {
       "operationId": "listFerryRidership",
@@ -343,7 +401,7 @@
       "datasets": [
         {
           "dataset": "37it-gmcp",
-          "datasetName": "WiredNYC \u2013 Certified Buildings",
+          "datasetName": "WiredNYC – Certified Buildings",
           "owner": "EDC",
           "rowsUpdatedAt": "2017-09-14",
           "id": "bbl",
@@ -386,7 +444,7 @@
         },
         {
           "dataset": "cfzn-4iza",
-          "datasetName": "WiredNYC \u2013 Participating Buildings",
+          "datasetName": "WiredNYC – Participating Buildings",
           "owner": "EDC",
           "rowsUpdatedAt": "2017-09-16",
           "id": "bbl",
@@ -429,7 +487,7 @@
         }
       ],
       "id": null,
-      "note": "Union of WiredNYC Certified (37it-gmcp) and Participating (cfzn-4iza) buildings; cohort is the member (certified/participating). Stale: last updated September 2017. isps also has isps_2; ispCount not published."
+      "note": "Union of WiredNYC Certified (37it-gmcp) and Participating (cfzn-4iza) buildings; cohort is the member (certified/participating). Stale: last updated September 2017. isps also has isps_2; ispCount not published. carrierCount: of_carriers holds banded text ('5 or more'), not an integer; source cannot satisfy the integer type for those rows."
     }
   ]
 }

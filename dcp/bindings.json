@@ -194,7 +194,7 @@
           "where": null
         }
       ],
-      "note": "Join, not union: geometry/key from Community Districts (5crt-au7u, boro_cd) joined to Population By Community Districts (xi7c-iiu2) on borough+cd_number. Population is the 2010 census (no 2020 column). cdtaName would need a crosswalk to CDTAs (xn3r-zk6y); communityBoardUrl is in NYC Community Boards (ruf7-3wgc, CAU) cb_website."
+      "note": "Join, not union: geometry/key from Community Districts (5crt-au7u, boro_cd) joined to Population By Community Districts (xi7c-iiu2) on borough+cd_number. Population is the 2010 census (no 2020 column). cdtaName would need a crosswalk to CDTAs (xn3r-zk6y); communityBoardUrl is in NYC Community Boards (ruf7-3wgc, CAU) cb_website. Reordered: the engine serves the first dataset without the join, and only xi7c-iiu2 carries the required borough and districtNumber, so it is now first (borocd then has no source in the served records)."
     },
     {
       "operationId": "getCommunityDistrict",
@@ -241,7 +241,7 @@
           "where": null
         }
       ],
-      "note": "Join, not union: geometry/key from Community Districts (5crt-au7u, boro_cd) joined to Population By Community Districts (xi7c-iiu2) on borough+cd_number. Population is the 2010 census (no 2020 column). cdtaName would need a crosswalk to CDTAs (xn3r-zk6y); communityBoardUrl is in NYC Community Boards (ruf7-3wgc, CAU) cb_website."
+      "note": "Join, not union: geometry/key from Community Districts (5crt-au7u, boro_cd) joined to Population By Community Districts (xi7c-iiu2) on borough+cd_number. Population is the 2010 census (no 2020 column). cdtaName would need a crosswalk to CDTAs (xn3r-zk6y); communityBoardUrl is in NYC Community Boards (ruf7-3wgc, CAU) cb_website. Kept 5crt-au7u first because the path key borocd only exists there; until the engine joins on borough+cd_number: required borough: no source, required districtNumber: no source (in 5crt-au7u)."
     },
     {
       "operationId": "listNtas",
@@ -259,7 +259,13 @@
         "abbrev": "ntaabbrev",
         "borough": "boroname",
         "borocode": "borocode",
-        "ntaType": "ntatype",
+        "ntaType": {
+          "$column": "ntatype",
+          "$map": {
+            "0": 0,
+            "9": 9
+          }
+        },
         "cdta2020": "cdta2020",
         "cdtaName": "cdtaname",
         "countyFips": "countyfips",
@@ -267,7 +273,7 @@
       },
       "filters": {},
       "where": null,
-      "note": ""
+      "note": "ntatype also holds 5, 6, 7 and 8 (65 rows), which the designed enum [0, 9] does not allow; left unmapped."
     },
     {
       "operationId": "getNta",
@@ -285,7 +291,13 @@
         "abbrev": "ntaabbrev",
         "borough": "boroname",
         "borocode": "borocode",
-        "ntaType": "ntatype",
+        "ntaType": {
+          "$column": "ntatype",
+          "$map": {
+            "0": 0,
+            "9": 9
+          }
+        },
         "cdta2020": "cdta2020",
         "cdtaName": "cdtaname",
         "countyFips": "countyfips",
@@ -295,7 +307,7 @@
         "nta2020": "nta2020"
       },
       "where": null,
-      "note": ""
+      "note": "ntatype also holds 5, 6, 7 and 8 (65 rows), which the designed enum [0, 9] does not allow; left unmapped."
     },
     {
       "operationId": "getCensusTract",
@@ -340,16 +352,41 @@
           "fields": {
             "ulurpNumber": "ulurp_numbers",
             "projectName": "project_name",
-            "actionType": "actions",
-            "status": "project_status",
+            "actionType": {
+              "$column": "actions",
+              "$map": {
+                "ZM": "Zoning Map Amendment",
+                "ZR": "Zoning Text Amendment",
+                "ZS": "Special Permit",
+                "PP": "Disposition of City Property",
+                "MM": "City Map Change",
+                "PQ": "Acquisition",
+                "PS": "Site Selection"
+              },
+              "$default": "Other"
+            },
+            "status": {
+              "$column": "project_status",
+              "$map": {
+                "Withdrawn-Other": "Withdrawn"
+              }
+            },
             "applicant": "primary_applicant",
             "borough": "borough",
-            "communityDistrict": "community_district",
+            "communityDistrict": {
+              "borough": "borough",
+              "name": "community_district"
+            },
             "councilDistrict": "cc_district",
             "primaryBbl": null,
             "affectedBbls": null,
             "ceqrNumber": "ceqr_number",
-            "dates": "app_filed_date",
+            "dates": {
+              "certified": "certified_referred",
+              "cpcHearing": null,
+              "councilVote": null,
+              "modified": "current_milestone_date"
+            },
             "councilMatterId": null,
             "url": null
           },
@@ -388,7 +425,7 @@
           "where": null
         }
       ],
-      "note": "Join of ZAP Project Data (hgx4-8ukb) with ZAP BBL (2iga-a6mk) on project_id. ZAP keys on project_id; ulurp_numbers is a multi-valued text column, so lookup by ULURP number needs a contains match. dates also uses noticed_date, certified_referred, approval_date, completed_date. councilMatterId (Legistar) and the ZAP project url are not in either dataset."
+      "note": "Join of ZAP Project Data (hgx4-8ukb) with ZAP BBL (2iga-a6mk) on project_id. ZAP keys on project_id; ulurp_numbers is a multi-valued text column, so lookup by ULURP number needs a contains match. dates also uses noticed_date, certified_referred, approval_date, completed_date. councilMatterId (Legistar) and the ZAP project url are not in either dataset. actions is a '; '-separated list of ZAP action codes: single codes ZM/ZR/ZS/PP/MM/PQ/PS map to their designed type, everything else (incl. multi-action rows) to Other. project_status 'Complete', 'Terminated', 'Active', 'On-Hold', 'Record Closed' have no designed status equivalent (Complete does not say approved vs disapproved); only Withdrawn-Other is mapped. communityDistrict: ZAP gives a label like 'M02', bound to name; borocd has no column. dates.cpcHearing and dates.councilVote: no column."
     },
     {
       "operationId": "getLandUseApplication",
@@ -405,16 +442,41 @@
           "fields": {
             "ulurpNumber": "ulurp_numbers",
             "projectName": "project_name",
-            "actionType": "actions",
-            "status": "project_status",
+            "actionType": {
+              "$column": "actions",
+              "$map": {
+                "ZM": "Zoning Map Amendment",
+                "ZR": "Zoning Text Amendment",
+                "ZS": "Special Permit",
+                "PP": "Disposition of City Property",
+                "MM": "City Map Change",
+                "PQ": "Acquisition",
+                "PS": "Site Selection"
+              },
+              "$default": "Other"
+            },
+            "status": {
+              "$column": "project_status",
+              "$map": {
+                "Withdrawn-Other": "Withdrawn"
+              }
+            },
             "applicant": "primary_applicant",
             "borough": "borough",
-            "communityDistrict": "community_district",
+            "communityDistrict": {
+              "borough": "borough",
+              "name": "community_district"
+            },
             "councilDistrict": "cc_district",
             "primaryBbl": null,
             "affectedBbls": null,
             "ceqrNumber": "ceqr_number",
-            "dates": "app_filed_date",
+            "dates": {
+              "certified": "certified_referred",
+              "cpcHearing": null,
+              "councilVote": null,
+              "modified": "current_milestone_date"
+            },
             "councilMatterId": null,
             "url": null
           },
@@ -449,7 +511,7 @@
           "where": null
         }
       ],
-      "note": "Join of ZAP Project Data (hgx4-8ukb) with ZAP BBL (2iga-a6mk) on project_id. ZAP keys on project_id; ulurp_numbers is a multi-valued text column, so lookup by ULURP number needs a contains match. dates also uses noticed_date, certified_referred, approval_date, completed_date. councilMatterId (Legistar) and the ZAP project url are not in either dataset."
+      "note": "Join of ZAP Project Data (hgx4-8ukb) with ZAP BBL (2iga-a6mk) on project_id. ZAP keys on project_id; ulurp_numbers is a multi-valued text column, so lookup by ULURP number needs a contains match. dates also uses noticed_date, certified_referred, approval_date, completed_date. councilMatterId (Legistar) and the ZAP project url are not in either dataset. actions is a '; '-separated list of ZAP action codes: single codes ZM/ZR/ZS/PP/MM/PQ/PS map to their designed type, everything else (incl. multi-action rows) to Other. project_status 'Complete', 'Terminated', 'Active', 'On-Hold', 'Record Closed' have no designed status equivalent (Complete does not say approved vs disapproved); only Withdrawn-Other is mapped. communityDistrict: ZAP gives a label like 'M02', bound to name; borocd has no column. dates.cpcHearing and dates.councilVote: no column."
     },
     {
       "operationId": "geocode",

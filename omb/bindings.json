@@ -67,13 +67,22 @@
       "fields": {
         "fiscalYear": "fiscal_year",
         "publicationDate": "publication_date",
-        "agency": "agency_name",
+        "agency": {
+          "agencyNumber": "agency_number",
+          "agencyName": "agency_name"
+        },
         "unitOfAppropriation": "unit_appropriation_number",
         "responsibilityCenter": "responsibility_center_code",
         "budgetCode": "budget_code_number",
         "objectClass": "object_class_number",
         "objectCode": "object_code",
-        "psIndicator": "personal_service_other_than_personal_service_indicator",
+        "psIndicator": {
+          "$column": "personal_service_other_than_personal_service_indicator",
+          "$map": {
+            "P": "PS",
+            "O": "OTPS"
+          }
+        },
         "intraCityPurchaseCode": "intra_city_purchase_code",
         "financialPlanSavingsFlag": "financial_plan_savings_flag",
         "adoptedAmount": "adopted_budget_amount",
@@ -163,10 +172,15 @@
           "rowsUpdatedAt": "2026-07-13",
           "id": null,
           "fields": {
-            "planType": "proj_type_name",
+            "planType": {
+              "$value": "Capital Budget"
+            },
             "publicationDate": "pub_date",
             "fiscalYear": "yr1_fy",
-            "agency": null,
+            "agency": {
+              "agencyNumber": null,
+              "agencyName": "proj_type_name"
+            },
             "projectId": "budline",
             "projectDescription": "budline_title",
             "fundingSource": "funding",
@@ -186,10 +200,15 @@
           "rowsUpdatedAt": "2026-09-28",
           "id": null,
           "fields": {
-            "planType": "projtype_desc",
+            "planType": {
+              "$value": "Capital Commitment Plan"
+            },
             "publicationDate": "pub_date",
             "fiscalYear": "yr1_fy",
-            "agency": null,
+            "agency": {
+              "agencyNumber": null,
+              "agencyName": "projtype_desc"
+            },
             "projectId": "budline",
             "projectDescription": "budline_desc",
             "fundingSource": "funding",
@@ -203,7 +222,7 @@
           "where": null
         }
       ],
-      "note": "Union of Capital Budget (46m8-77gv) and Capital Commitment Plan (2cmn-uidm). Neither has an agency or community district column (agency is the budget-line prefix of budline); amount spans year1_amt..year4/5_amt. Community-district capital detail exists only in the PDF Geographic Report (f9xn-fiww is the expense geographic report)."
+      "note": "Union of Capital Budget (46m8-77gv) and Capital Commitment Plan (2cmn-uidm). Neither has an agency or community district column (agency is the budget-line prefix of budline); amount spans year1_amt..year4/5_amt. Community-district capital detail exists only in the PDF Geographic Report (f9xn-fiww is the expense geographic report). planType is now a per-dataset constant: proj_type_name / projtype_desc hold the OMB project type (e.g. 'DEPARTMENT FOR THE AGING'), not the plan type. That project type is agency-aligned (its code is the budline prefix), so it now fills agency.agencyName; there is no agency number column. The planType filter still targets proj_type/projtype codes."
     },
     {
       "operationId": "listCommunityBoardBudgetRequests",

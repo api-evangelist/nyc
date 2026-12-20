@@ -15,27 +15,30 @@
       "fields": {
         "camis": "camis",
         "dba": "dba",
-        "address": [
-          "building",
-          "street",
-          "boro",
-          "zipcode",
-          "phone"
-        ],
+        "address": {
+          "houseNumber": "building",
+          "streetName": "street",
+          "borough": "boro",
+          "zip": "zipcode",
+          "phone": "phone"
+        },
         "cuisineDescription": "cuisine_description",
         "currentGrade": "grade",
         "gradeDate": "grade_date",
         "lastInspectionDate": "inspection_date",
-        "geo": [
-          "latitude",
-          "longitude",
-          "location",
-          "bbl",
-          "bin",
-          "community_board",
-          "council_district",
-          "nta"
-        ]
+        "geo": {
+          "borough": "boro",
+          "communityBoard": "community_board",
+          "councilDistrict": "council_district",
+          "censusTract": "census_tract",
+          "nta": "nta",
+          "bbl": "bbl",
+          "bin": "bin",
+          "coordinates": {
+            "latitude": "latitude",
+            "longitude": "longitude"
+          }
+        }
       },
       "filters": {
         "borough": "boro",
@@ -62,27 +65,30 @@
       "fields": {
         "camis": "camis",
         "dba": "dba",
-        "address": [
-          "building",
-          "street",
-          "boro",
-          "zipcode",
-          "phone"
-        ],
+        "address": {
+          "houseNumber": "building",
+          "streetName": "street",
+          "borough": "boro",
+          "zip": "zipcode",
+          "phone": "phone"
+        },
         "cuisineDescription": "cuisine_description",
         "currentGrade": "grade",
         "gradeDate": "grade_date",
         "lastInspectionDate": "inspection_date",
-        "geo": [
-          "latitude",
-          "longitude",
-          "location",
-          "bbl",
-          "bin",
-          "community_board",
-          "council_district",
-          "nta"
-        ]
+        "geo": {
+          "borough": "boro",
+          "communityBoard": "community_board",
+          "councilDistrict": "council_district",
+          "censusTract": "census_tract",
+          "nta": "nta",
+          "bbl": "bbl",
+          "bin": "bin",
+          "coordinates": {
+            "latitude": "latitude",
+            "longitude": "longitude"
+          }
+        }
       },
       "filters": {
         "camis": "camis"
@@ -110,22 +116,26 @@
         "grade": "grade",
         "gradeDate": "grade_date",
         "criticalFlag": "critical_flag",
-        "violations": [
-          "violation_code",
-          "violation_description",
-          "critical_flag"
-        ],
-        "geo": [
-          "latitude",
-          "longitude",
-          "location"
-        ]
+        "violations": null,
+        "geo": {
+          "borough": "boro",
+          "communityBoard": "community_board",
+          "councilDistrict": "council_district",
+          "censusTract": "census_tract",
+          "nta": "nta",
+          "bbl": "bbl",
+          "bin": "bin",
+          "coordinates": {
+            "latitude": "latitude",
+            "longitude": "longitude"
+          }
+        }
       },
       "filters": {
         "camis": "camis"
       },
       "where": null,
-      "note": "Group violation rows by camis + inspection_date + inspection_type into one inspection with a violations array."
+      "note": "Group violation rows by camis + inspection_date + inspection_type into one inspection with a violations array. violations left null: the source is one row per violation and the design wants an array of {code, description, critical}; no binding form rolls rows up into an array (needs engine grouping)."
     },
     {
       "operationId": "listInspections",
@@ -147,16 +157,20 @@
         "grade": "grade",
         "gradeDate": "grade_date",
         "criticalFlag": "critical_flag",
-        "violations": [
-          "violation_code",
-          "violation_description",
-          "critical_flag"
-        ],
-        "geo": [
-          "latitude",
-          "longitude",
-          "location"
-        ]
+        "violations": null,
+        "geo": {
+          "borough": "boro",
+          "communityBoard": "community_board",
+          "councilDistrict": "council_district",
+          "censusTract": "census_tract",
+          "nta": "nta",
+          "bbl": "bbl",
+          "bin": "bin",
+          "coordinates": {
+            "latitude": "latitude",
+            "longitude": "longitude"
+          }
+        }
       },
       "filters": {
         "camis": "camis",
@@ -165,7 +179,7 @@
         "to": "inspection_date"
       },
       "where": null,
-      "note": "criticalOnly maps to critical_flag = 'Critical'. Group violation rows into inspections as above."
+      "note": "criticalOnly maps to critical_flag = 'Critical'. Group violation rows into inspections as above. violations left null: the source is one row per violation and the design wants an array of {code, description, critical}; no binding form rolls rows up into an array (needs engine grouping)."
     },
     {
       "operationId": "listRodentInspections",
@@ -304,29 +318,33 @@
           "fields": {
             "facilityId": "objectid",
             "name": "facility_name",
-            "serviceCategory": "service_category",
-            "address": [
-              "address",
-              "city",
-              "borough",
-              "zip_code"
-            ],
+            "serviceCategory": {
+              "$column": "service_category",
+              "$map": {
+                "Vaccines": "Immunization"
+              },
+              "$default": "Other"
+            },
+            "address": {
+              "line1": "address",
+              "city": "city",
+              "borough": "borough",
+              "zip": "zip_code"
+            },
             "phone": "phone",
-            "hours": [
-              "monday",
-              "tuesday",
-              "wednesday",
-              "thursday",
-              "friday",
-              "saturday",
-              "sunday"
-            ],
-            "servicesOffered": "service_type",
+            "hours": null,
+            "servicesOffered": {
+              "$split": "service_type",
+              "$sep": ","
+            },
             "walkInAccepted": "walk_in",
-            "geo": [
-              "latitude",
-              "longitude"
-            ]
+            "geo": {
+              "borough": "borough",
+              "coordinates": {
+                "latitude": "latitude",
+                "longitude": "longitude"
+              }
+            }
           },
           "filters": {
             "serviceCategory": "service_category",
@@ -350,22 +368,16 @@
           "fields": {
             "facilityId": null,
             "name": "agency_name",
-            "serviceCategory": null,
-            "address": [
-              "address",
-              "borough",
-              "zip_code"
-            ],
+            "serviceCategory": {
+              "$value": "Other"
+            },
+            "address": {
+              "line1": "address",
+              "borough": "borough",
+              "zip": "zip_code"
+            },
             "phone": "phone_number",
-            "hours": [
-              "hours_monday",
-              "hours_tuesday",
-              "hours_wednesday",
-              "hours_thursday",
-              "hours_friday",
-              "hours_saturday",
-              "hours_sunday"
-            ],
+            "hours": null,
             "servicesOffered": "special_populations_served",
             "walkInAccepted": null,
             "geo": null
@@ -376,7 +388,7 @@
               "agency_name"
             ]
           },
-          "where": "'HIV Testing' AS service_category"
+          "where": null
         },
         {
           "dataset": "pwts-g83w",
@@ -387,20 +399,39 @@
           "fields": {
             "facilityId": null,
             "name": "facilityname",
-            "serviceCategory": "service_type",
-            "address": [
-              "address",
-              "borough",
-              "zipcode"
-            ],
+            "serviceCategory": {
+              "$column": "service_type",
+              "$map": {
+                "Mental Health Services": "Mental Health",
+                "Mental Health": "Mental Health"
+              },
+              "$default": "Other"
+            },
+            "address": {
+              "line1": "address",
+              "borough": "borough",
+              "zip": "zipcode"
+            },
             "phone": "organization_phone",
             "hours": null,
-            "servicesOffered": "service_type",
+            "servicesOffered": {
+              "$split": "service_type",
+              "$sep": ","
+            },
             "walkInAccepted": null,
-            "geo": [
-              "latitude",
-              "longitude"
-            ]
+            "geo": {
+              "borough": "borough",
+              "communityBoard": "community_board",
+              "councilDistrict": "city_council_district",
+              "censusTract": "_2010_census_tract",
+              "nta": "nta",
+              "bbl": "bbl",
+              "bin": "bin",
+              "coordinates": {
+                "latitude": "latitude",
+                "longitude": "longitude"
+              }
+            }
           },
           "filters": {
             "serviceCategory": "service_type",
@@ -416,7 +447,7 @@
           "where": null
         }
       ],
-      "note": "Union of DOHMH location directories; there is no single DOHMH clinics dataset. w9ei-idxz (flu vaccination sites) is STALE (2016-11-28). Sexual health clinics, TB/immunization clinics and the full NYC Health Map clinic list (a816-health.nyc.gov / nyc.gov/site/doh allclinics pages) are not published as tabular data. facilityId has no stable column in 72ss-25qh."
+      "note": "Union of DOHMH location directories; there is no single DOHMH clinics dataset. w9ei-idxz (flu vaccination sites) is STALE (2016-11-28). Sexual health clinics, TB/immunization clinics and the full NYC Health Map clinic list (a816-health.nyc.gov / nyc.gov/site/doh allclinics pages) are not published as tabular data. facilityId has no stable column in 72ss-25qh. 72ss-25qh where was not a condition ('HIV Testing' AS service_category); removed, serviceCategory is now the constant 'Other'. w9ei 'Vaccines' -> Immunization. hours left null: the sources hold one column per weekday and joining them would drop the day labels."
     },
     {
       "operationId": "listComplaints",

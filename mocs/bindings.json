@@ -92,17 +92,17 @@
         "businessCategory": "business_description",
         "corporateStructure": null,
         "workerCooperative": null,
-        "address": [
-          "address1",
-          "address2",
-          "city",
-          "state",
-          "zip"
-        ],
-        "commodities": [
-          "naics_title",
-          "nigp_codes"
-        ]
+        "address": {
+          "address1": "address1",
+          "address2": "address2",
+          "city": "city",
+          "state": "state",
+          "zip": "zip"
+        },
+        "commodities": {
+          "$split": "nigp_codes",
+          "$sep": " | "
+        }
       },
       "filters": {
         "certificationType": "certification",
@@ -114,7 +114,7 @@
         ]
       },
       "where": null,
-      "note": "Only M/WBE/EBE/LBE certified vendors (SBS-owned Certified Business List). The PASSPort vendor registry (all enrolled suppliers, FMS vendor codes, corporate structure) is published only as vendorData.js on PASSPort Public. MOCS Vendor List by Commodity irs3-wn2g is stale (2020-05-05) and has only name + commodity."
+      "note": "Only M/WBE/EBE/LBE certified vendors (SBS-owned Certified Business List). The PASSPort vendor registry (all enrolled suppliers, FMS vendor codes, corporate structure) is published only as vendorData.js on PASSPort Public. MOCS Vendor List by Commodity irs3-wn2g is stale (2020-05-05) and has only name + commodity. address.zip: source zip drops leading zeros (e.g. NJ '7724'), so some values fail the 5-digit pattern; not fixable from the column."
     },
     {
       "operationId": "getVendor",
@@ -137,23 +137,23 @@
         "businessCategory": "business_description",
         "corporateStructure": null,
         "workerCooperative": null,
-        "address": [
-          "address1",
-          "address2",
-          "city",
-          "state",
-          "zip"
-        ],
-        "commodities": [
-          "naics_title",
-          "nigp_codes"
-        ]
+        "address": {
+          "address1": "address1",
+          "address2": "address2",
+          "city": "city",
+          "state": "state",
+          "zip": "zip"
+        },
+        "commodities": {
+          "$split": "nigp_codes",
+          "$sep": " | "
+        }
       },
       "filters": {
         "supplierId": "account_number"
       },
       "where": null,
-      "note": "SBS account_number is not the PASSPort supplier id; see listVendors."
+      "note": "SBS account_number is not the PASSPort supplier id; see listVendors. address.zip: source zip drops leading zeros (e.g. NJ '7724'), so some values fail the 5-digit pattern; not fixable from the column."
     },
     {
       "operationId": "listContracts",
@@ -170,15 +170,16 @@
         "epin": "pin",
         "purpose": "short_title",
         "agency": "agency_name",
-        "vendor": [
-          "vendor_name",
-          "vendor_address"
-        ],
+        "vendor": {
+          "name": "vendor_name"
+        },
         "transactionType": "type_of_notice_description",
         "status": null,
         "industry": "category_description",
         "awardMethod": "selection_method_description",
-        "amounts": "contract_amount",
+        "amounts": {
+          "current": "contract_amount"
+        },
         "startDate": "start_date",
         "endDate": "end_date",
         "checkbookUrl": null
@@ -192,7 +193,7 @@
         ]
       },
       "where": "section_name = 'Procurement' AND type_of_notice_description = 'Award'",
-      "note": "Awards as noticed in City Record (DCAS; filtered view qyyg-4tf5 \"Recent Contract Awards\" is on this dataset). No contract id, registration status or Checkbook link; supplierId can only match vendor_name. Registered contract records live in Checkbook NYC (Comptroller) and PASSPort Public contractData.js."
+      "note": "Awards as noticed in City Record (DCAS; filtered view qyyg-4tf5 \"Recent Contract Awards\" is on this dataset). No contract id, registration status or Checkbook link; supplierId can only match vendor_name. Registered contract records live in Checkbook NYC (Comptroller) and PASSPort Public contractData.js. vendor_address has no designed vendor sub-property and is not bound. epin: some pin values are free text (e.g. 'Number,') and fail the EPIN pattern; source data issue."
     },
     {
       "operationId": "getContract",
@@ -209,15 +210,16 @@
         "epin": "pin",
         "purpose": "short_title",
         "agency": "agency_name",
-        "vendor": [
-          "vendor_name",
-          "vendor_address"
-        ],
+        "vendor": {
+          "name": "vendor_name"
+        },
         "transactionType": "type_of_notice_description",
         "status": null,
         "industry": "category_description",
         "awardMethod": "selection_method_description",
-        "amounts": "contract_amount",
+        "amounts": {
+          "current": "contract_amount"
+        },
         "startDate": "start_date",
         "endDate": "end_date",
         "checkbookUrl": null
@@ -226,7 +228,7 @@
         "contractId": "request_id"
       },
       "where": "section_name = 'Procurement' AND type_of_notice_description = 'Award'",
-      "note": "City Record request_id stands in for a contract id; see listContracts."
+      "note": "City Record request_id stands in for a contract id; see listContracts. vendor_address has no designed vendor sub-property and is not bound. epin: some pin values are free text (e.g. 'Number,') and fail the EPIN pattern; source data issue."
     },
     {
       "operationId": "listDoingBusinessEntities",
@@ -261,16 +263,16 @@
           "rowsUpdatedAt": "2026-12-15",
           "id": "mocs_peopleid",
           "fields": {
-            "people": [
-              "mocs_peopleid",
-              "person_name_first",
-              "person_name_middle",
-              "person_name_last",
-              "person_name_suffix",
-              "relationship_type_code",
-              "doing_business_start_date",
-              "doing_business_end_date"
-            ]
+            "people": {
+              "mocsPeopleId": "mocs_peopleid",
+              "firstName": "person_name_first",
+              "middleName": "person_name_middle",
+              "lastName": "person_name_last",
+              "suffix": "person_name_suffix",
+              "relationshipTypeCode": "relationship_type_code",
+              "doingBusinessStartDate": "doing_business_start_date",
+              "doingBusinessEndDate": "doing_business_end_date"
+            }
           },
           "filters": {
             "organizationName": "organization_name"

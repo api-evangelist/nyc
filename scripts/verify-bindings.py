@@ -47,7 +47,20 @@ def cols_named(b):
     out = []
     if b.get("id"):
         out.append(b["id"])
-    out += [c for c in (b.get("fields") or {}).values() if isinstance(c, str)]
+    def walk(spec):
+        if isinstance(spec, str):
+            out.append(spec)
+        elif isinstance(spec, list):
+            for c in spec:
+                walk(c)
+        elif isinstance(spec, dict):
+            if "$column" in spec or "$split" in spec:
+                out.append(spec.get("$column") or spec.get("$split"))
+            elif "$value" not in spec:
+                for c in spec.values():
+                    walk(c)
+    for c in (b.get("fields") or {}).values():
+        walk(c)
     for c in (b.get("filters") or {}).values():
         out += c if isinstance(c, list) else [c] if isinstance(c, str) else []
     return [p.strip() for c in out for p in c.split("+") if p.strip()]
@@ -57,8 +70,12 @@ def main():
     m = json.load(open("data/manifest.json"))
     merged, errors, missing = [], [], []
     tally = {}
+    only = set(filter(None, os.environ.get("DOMAINS", "").split(",")))
+    check_only = bool(only) or os.environ.get("CHECK_ONLY") == "1"
     for d in m["domains"]:
         did = d["id"]
+        if only and did not in only:
+            continue
         bp = f"{did}/bindings.json"
         oa = yaml.safe_load(open(f"{did}/{d['files']['openapi']}"))
         ops = {(meth.upper(), p) for p, o in oa.get("paths", {}).items() for meth in o if meth in METHODS}
@@ -86,7 +103,8 @@ def main():
                     errors.append(f"{tag}: unknown columns {bad[:5]}")
             x["domain"] = did
             merged.append(x)
-    json.dump({"generated": time.strftime("%Y-%m-%d"), "operations": merged}, open("data/bindings.json", "w"), indent=1)
+    if not check_only:  # DOMAINS=a,b or CHECK_ONLY=1: verify without writing the merged file
+        json.dump({"generated": time.strftime("%Y-%m-%d"), "operations": merged}, open("data/bindings.json", "w"), indent=1)
     datasets = {s["dataset"] for x in merged for s in (x.get("datasets") or ([x] if x.get("dataset") else []))}
     print(f"operations {len(merged)}  {tally}  datasets to mirror {len(datasets)}")
     if missing:

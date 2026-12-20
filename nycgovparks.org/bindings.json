@@ -15,7 +15,16 @@
       "fields": {
         "gisPropNum": "gispropnum",
         "name": "signname",
-        "borough": "borough",
+        "borough": {
+          "$column": "borough",
+          "$map": {
+            "M": "Manhattan",
+            "X": "Bronx",
+            "B": "Brooklyn",
+            "Q": "Queens",
+            "R": "Staten Island"
+          }
+        },
         "address": "address",
         "location": "location",
         "zipCode": "zipcode",
@@ -29,13 +38,13 @@
         "department": "department",
         "acquisitionDate": "acquisitiondate",
         "admin": "communityboard",
-        "coordinates": "multipolygon",
+        "coordinates": null,
         "retired": "retired",
         "url": null
       },
       "filters": {},
       "where": null,
-      "note": ""
+      "note": " borough is a one-letter code (M/X/B/Q/R), mapped explicitly. coordinates: the dataset carries only a MULTIPOLYGON park boundary, no point column, so coordinates is null."
     },
     {
       "operationId": "getPark",
@@ -50,7 +59,16 @@
       "fields": {
         "gisPropNum": "gispropnum",
         "name": "signname",
-        "borough": "borough",
+        "borough": {
+          "$column": "borough",
+          "$map": {
+            "M": "Manhattan",
+            "X": "Bronx",
+            "B": "Brooklyn",
+            "Q": "Queens",
+            "R": "Staten Island"
+          }
+        },
         "address": "address",
         "location": "location",
         "zipCode": "zipcode",
@@ -64,7 +82,7 @@
         "department": "department",
         "acquisitionDate": "acquisitiondate",
         "admin": "communityboard",
-        "coordinates": "multipolygon",
+        "coordinates": null,
         "retired": "retired",
         "url": null
       },
@@ -72,7 +90,7 @@
         "gisPropNum": "gispropnum"
       },
       "where": null,
-      "note": ""
+      "note": " borough is a one-letter code (M/X/B/Q/R), mapped explicitly. coordinates: the dataset carries only a MULTIPOLYGON park boundary, no point column, so coordinates is null."
     },
     {
       "operationId": "listParkFacilities",
@@ -291,7 +309,7 @@
       "path": "/events",
       "status": "partial",
       "dataset": "w3wp-dpdi",
-      "datasetName": "NYC Parks Public Events \u2013 Upcoming 14 Days",
+      "datasetName": "NYC Parks Public Events – Upcoming 14 Days",
       "owner": "DPR",
       "rowsUpdatedAt": "2026-12-18",
       "id": "guid",
@@ -328,7 +346,7 @@
       "path": "/events/{eventId}",
       "status": "partial",
       "dataset": "w3wp-dpdi",
-      "datasetName": "NYC Parks Public Events \u2013 Upcoming 14 Days",
+      "datasetName": "NYC Parks Public Events – Upcoming 14 Days",
       "owner": "DPR",
       "rowsUpdatedAt": "2026-12-18",
       "id": "guid",
@@ -371,7 +389,10 @@
         "id": "number",
         "name": "name",
         "alternateNames": "name2",
-        "park": "parkprop",
+        "park": {
+          "gisPropNum": "parknumber",
+          "name": "parkname"
+        },
         "parkName": "parkname",
         "parkNumber": "parknumber",
         "borough": "borough",
@@ -391,7 +412,7 @@
       },
       "filters": {},
       "where": null,
-      "note": ""
+      "note": " park.gisPropNum is parknumber (e.g. M010); parkprop is a Y/N on-park-property flag with no designed field, so it is no longer bound."
     },
     {
       "operationId": "getMonument",
@@ -407,7 +428,10 @@
         "id": "number",
         "name": "name",
         "alternateNames": "name2",
-        "park": "parkprop",
+        "park": {
+          "gisPropNum": "parknumber",
+          "name": "parkname"
+        },
         "parkName": "parkname",
         "parkNumber": "parknumber",
         "borough": "borough",
@@ -429,7 +453,7 @@
         "id": "number"
       },
       "where": null,
-      "note": ""
+      "note": " park.gisPropNum is parknumber (e.g. M010); parkprop is a Y/N on-park-property flag with no designed field, so it is no longer bound."
     },
     {
       "operationId": "listTrees",
@@ -518,13 +542,47 @@
         "title": "title",
         "name": "name",
         "summary": "summary",
-        "park": "name",
+        "park": {
+          "gisPropNum": "parkid"
+        },
         "parkId": "parkid",
         "borough": "borough",
-        "currentPhase": "currentphase",
+        "currentPhase": {
+          "$column": "currentphase",
+          "$map": {
+            "completed": "Completed",
+            "design": "Design",
+            "procurement": "Procurement",
+            "construction": "Construction",
+            "proposed": null,
+            "design-procurement": null
+          }
+        },
         "fundingSource": "fundingsource",
         "totalFunding": "totalfunding",
-        "phases": "designstart",
+        "phases": {
+          "design": {
+            "start": "designstart",
+            "projectedCompletion": "designprojectedcompletion",
+            "adjustedCompletion": "designadjustedcompletion",
+            "actualCompletion": "designactualcompletion",
+            "percentComplete": "designpercentcomplete"
+          },
+          "procurement": {
+            "start": "procurementstart",
+            "projectedCompletion": "procurementprojectedcompletion",
+            "adjustedCompletion": "procurementadjustedcompletion",
+            "actualCompletion": "procurementactualcompletion",
+            "percentComplete": "procurementpercentcomplete"
+          },
+          "construction": {
+            "start": "constructionstart",
+            "projectedCompletion": "constructionprojectedcom",
+            "adjustedCompletion": "constructionadjustedcompletion",
+            "actualCompletion": "constructionactualcompletion",
+            "percentComplete": "constructionpercentcomplete"
+          }
+        },
         "projectLiaison": "projectliaison",
         "coordinates": "latitude",
         "lastUpdated": "lastupdated"
@@ -533,7 +591,7 @@
         "phase": "currentphase"
       },
       "where": null,
-      "note": "phases is assembled from the design*/procurement*/construction* start, projected, adjusted and actual completion and percent-complete columns; mapped here to designstart as the first of them."
+      "note": "phases is assembled from the design*/procurement*/construction* start, projected, adjusted and actual completion and percent-complete columns; mapped here to designstart as the first of them. park.gisPropNum is parkid; the dataset's name column is a location description, not the park name, so park.name is not bound. currentPhase 'proposed' and 'design-procurement' have no designed equivalent and return null."
     },
     {
       "operationId": "getCapitalProject",
@@ -551,13 +609,47 @@
         "title": "title",
         "name": "name",
         "summary": "summary",
-        "park": "name",
+        "park": {
+          "gisPropNum": "parkid"
+        },
         "parkId": "parkid",
         "borough": "borough",
-        "currentPhase": "currentphase",
+        "currentPhase": {
+          "$column": "currentphase",
+          "$map": {
+            "completed": "Completed",
+            "design": "Design",
+            "procurement": "Procurement",
+            "construction": "Construction",
+            "proposed": null,
+            "design-procurement": null
+          }
+        },
         "fundingSource": "fundingsource",
         "totalFunding": "totalfunding",
-        "phases": "designstart",
+        "phases": {
+          "design": {
+            "start": "designstart",
+            "projectedCompletion": "designprojectedcompletion",
+            "adjustedCompletion": "designadjustedcompletion",
+            "actualCompletion": "designactualcompletion",
+            "percentComplete": "designpercentcomplete"
+          },
+          "procurement": {
+            "start": "procurementstart",
+            "projectedCompletion": "procurementprojectedcompletion",
+            "adjustedCompletion": "procurementadjustedcompletion",
+            "actualCompletion": "procurementactualcompletion",
+            "percentComplete": "procurementpercentcomplete"
+          },
+          "construction": {
+            "start": "constructionstart",
+            "projectedCompletion": "constructionprojectedcom",
+            "adjustedCompletion": "constructionadjustedcompletion",
+            "actualCompletion": "constructionactualcompletion",
+            "percentComplete": "constructionpercentcomplete"
+          }
+        },
         "projectLiaison": "projectliaison",
         "coordinates": "latitude",
         "lastUpdated": "lastupdated"
@@ -566,7 +658,7 @@
         "trackerId": "trackerid"
       },
       "where": null,
-      "note": "phases is assembled from the design*/procurement*/construction* start, projected, adjusted and actual completion and percent-complete columns; mapped here to designstart as the first of them."
+      "note": "phases is assembled from the design*/procurement*/construction* start, projected, adjusted and actual completion and percent-complete columns; mapped here to designstart as the first of them. park.gisPropNum is parkid; the dataset's name column is a location description, not the park name, so park.name is not bound. currentPhase 'proposed' and 'design-procurement' have no designed equivalent and return null."
     },
     {
       "operationId": "listPermitApplications",
