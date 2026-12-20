@@ -221,6 +221,20 @@ def main():
         e["finishedAt"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
         log_entry(e)
         entries.append(e)
+    # NYC Open Data can turn us away for hours (every dataset after the parking-violations
+    # download failed 503 on 2026-12-19): after a cool-down, give transient failures one more pass.
+    transient = ("503", "502", "504", "429", "timed out", "Temporarily")
+    again = [i for i, e in enumerate(entries)
+             if e["status"] == "failed" and any(t in str(e.get("error")) for t in transient)]
+    if again and not LOCAL:
+        print(f"RETRY {len(again)} datasets after a cool-down")
+        time.sleep(int(os.environ.get("RETRY_COOLDOWN", "1800")))
+        for i in again:
+            e = sync_one(lst[i])
+            e["finishedAt"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+            e["retried"] = True
+            log_entry(e)
+            entries[i] = e
     tally = {}
     for e in entries:
         tally[e["status"]] = tally.get(e["status"], 0) + 1
