@@ -56,6 +56,9 @@ def cols_named(b):
         elif isinstance(spec, dict):
             if "$column" in spec or "$split" in spec:
                 out.append(spec.get("$column") or spec.get("$split"))
+            elif "$list" in spec:
+                for e in spec["$list"]:
+                    walk(e)
             elif "$value" not in spec:
                 for c in spec.values():
                     walk(c)

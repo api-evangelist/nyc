@@ -160,9 +160,40 @@ class Source:
             dflt = txt(spec["$default"]) if "$default" in spec else f"CAST({base} AS VARCHAR)"
             return f"(CASE {raw} {whens} ELSE {dflt} END)"
         if isinstance(spec, dict) and "$split" in spec:
+            # {"$split": col, "$sep": ";", "$map": {raw: value}, "$as": "field" | {field: "$" | regex}}
             sep = spec.get("$sep", ";")
-            return (f"list_filter(list_transform(string_split({self.raw(spec['$split'])}, {lit(sep)}), x -> NULLIF(trim(x), '')), "
-                    f"x -> x IS NOT NULL)")
+            items = (f"list_filter(list_transform(string_split(CAST({self.raw(spec['$split'])} AS VARCHAR), {lit(sep)}), "
+                     f"x -> NULLIF(trim(x), '')), x -> x IS NOT NULL)")
+            mp = spec.get("$map")
+            if mp:  # a mapped value may be a list: one source label naming several design values
+                def many(v):
+                    vs = v if isinstance(v, list) else [] if v is None else [v]
+                    return "CAST([" + ", ".join(lit(x) for x in vs) + "] AS VARCHAR[])"
+                whens = " ".join(f"WHEN {lit(k)} THEN {many(v)}" for k, v in mp.items())
+                dflt = "CAST([] AS VARCHAR[])" if spec.get("$strict") else "[x]"
+                items = f"list_distinct(flatten(list_transform({items}, x -> CASE x {whens} ELSE {dflt} END)))"
+            ws = spec.get("$as")
+            if isinstance(ws, str):
+                ws = {ws: "$"}
+            if ws:
+                def part(rx):
+                    return "x" if rx == "$" else "NULLIF(regexp_extract(x, " + lit(rx) + ", 1), '')"
+                parts = ", ".join(f"{ident(k)} := {part(rx)}" for k, rx in ws.items())
+                items = f"list_transform({items}, x -> struct_pack({parts}))"
+            return items
+        if isinstance(spec, dict) and "$list" in spec:
+            # {"$list": [{field: spec, ...}, ...], "$require": "field"} -> array of objects, one per
+            # entry, dropping entries whose $require field is null (an unpivot of wide columns).
+            entries = spec["$list"]
+            if not entries:
+                return "NULL"
+            need = spec.get("$require") or next(
+                (k for k, v in entries[0].items() if not (isinstance(v, dict) and "$value" in v)), None)
+            structs = ", ".join(self.value(e) for e in entries)
+            out = f"[{structs}]"
+            if need:
+                out = f"list_filter({out}, x -> x.{ident(need)} IS NOT NULL)"
+            return out
         if isinstance(spec, dict):
             if not spec:
                 return "NULL"
@@ -476,6 +507,20 @@ def expand(rec):
     return out
 
 
+SUPPRESSED = re.compile(r"\*+|-+|n/?a|s|suppressed|redacted", re.I)
+DIGIT_WIDTH = re.compile(r"\^\[0-9\]\{(\d+)\}")
+NUMERIC = re.compile(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?")
+
+
+def number(sv):
+    """'16.97%', '$1,200', '* 140,000.00' -> float; None unless the whole text is one number
+    with only currency, percent, thousands separators or a footnote star around it."""
+    t = re.sub(r"[\s,$%*]", "", str(sv))
+    if not NUMERIC.fullmatch(t):
+        return None
+    return float(t)
+
+
 def conform(v, sh):
     """Coerce a value toward its compiled shape ({t, e, p, i}). Never invents data:
     unknown keys are kept, unparseable values are left as they are."""
@@ -492,7 +537,9 @@ def conform(v, sh):
                 if x is None or x == [] or x == {}:
                     continue
                 key = k if k in props else idx.get(_norm(k), k)
-                x = conform(x, props.get(key))
+                if key not in props and sh.get("c"):
+                    continue  # the design closes this object: an undeclared key is not part of the contract
+                x = conform(x, props.get(key) or sh.get("a"))
                 if x is None:
                     continue
                 if key in out and isinstance(out[key], dict) and isinstance(x, dict):
@@ -500,7 +547,9 @@ def conform(v, sh):
                 else:
                     out[key] = x
             return out
-        return {k: x for k, x in v.items() if x is not None}
+        ap = sh.get("a")
+        out = {k: conform(x, ap) if ap else x for k, x in v.items()}
+        return {k: x for k, x in out.items() if x is not None}
     if isinstance(v, list):
         it = sh.get("i")
         if "array" in types or not types:
@@ -534,6 +583,11 @@ def conform(v, sh):
                 return e
         if "Manhattan" in enum and sv.upper().split(".")[0] in BOROUGHS:
             return BOROUGHS[sv.upper().split(".")[0]]
+        n = number(sv)
+        if n is not None:
+            for e in enum:
+                if not isinstance(e, (bool, str)) and e == n:
+                    return e
         return v
     if "string" in types and isinstance(v, (int, float)) and not isinstance(v, bool):
         return str(int(v)) if isinstance(v, float) and v.is_integer() else str(v)
@@ -541,18 +595,20 @@ def conform(v, sh):
         sv = v.strip()
         if sv == "":
             return None
+        pad = DIGIT_WIDTH.match(sh.get("x") or "")
+        if pad and sv.isdigit() and len(sv) < int(pad.group(1)):
+            return sv.zfill(int(pad.group(1)))  # a zip read as a number lost its leading zero
         if "string" in types and re.fullmatch(r"\d{5,}\.0+", sv):  # ids exported as floats: "2023350016.0"
             return sv.split(".")[0]
-        if "integer" in types and "string" not in types:
-            try:
-                return int(float(sv.replace(",", "")))
-            except ValueError:
+        if ("integer" in types or "number" in types) and "string" not in types:
+            if SUPPRESSED.fullmatch(sv) and "null" in types:
+                return None  # a suppression mark ("*", "-", "N/A") is a withheld value, not a number
+            n = number(sv)
+            if n is None:
                 return v
-        if "number" in types and "string" not in types:
-            try:
-                return float(sv.replace(",", "").replace("$", ""))
-            except ValueError:
-                return v
+            if "integer" in types and float(n).is_integer():
+                return int(n)
+            return n if "number" in types else v
         if "boolean" in types and "string" not in types:
             b = {"y": True, "yes": True, "true": True, "1": True, "t": True,
                  "n": False, "no": False, "false": False, "0": False, "f": False}.get(sv.lower())

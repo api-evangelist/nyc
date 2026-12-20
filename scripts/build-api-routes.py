@@ -76,7 +76,7 @@ def compile_shape(sch, base, depth=0):
                 c = compile_shape(b, base, depth + 1)
                 merged["t"] += [t for t in c.get("t", []) if t not in merged["t"]]
                 merged["p"].update(c.get("p", {}))
-                for k in ("e", "i"):
+                for k in ("e", "i", "c", "a", "x"):
                     if k in c:
                         merged[k] = c[k]
             own = {k: v for k, v in sch.items() if k != comb}
@@ -96,6 +96,13 @@ def compile_shape(sch, base, depth=0):
         out.setdefault("t", ["object"])
     if "items" in sch:
         out["i"] = compile_shape(sch["items"], base, depth + 1)
+    ap = sch.get("additionalProperties")
+    if ap is False and "properties" in sch:
+        out["c"] = True  # closed: keys the design does not declare are dropped
+    elif isinstance(ap, dict):
+        out["a"] = compile_shape(ap, base, depth + 1)
+    if isinstance(sch.get("pattern"), str):
+        out["x"] = sch["pattern"]
     return out
 
 
