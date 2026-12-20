@@ -63,8 +63,8 @@ def ex_string(name, schema):
     if enum:
         return next((e for e in enum if e is not None), None)
     fmt = schema.get("format", "")
-    if "bbl" == n or n.endswith("bbl"): return "1000160001"
-    if "bin" == n or n.endswith("bin"): return "1000000"
+    if n.endswith("bbl") or n.endswith("bbls"): return "1000160001"
+    if n.endswith("bin") or n.endswith("bins"): return "1000000"
     if "borough" in n: return "Manhattan"
     if n in ("zip", "zipcode", "postcode", "postalcode") or "zip" in n: return "10007"
     if "censustract" in n or n == "ct2020": return "000100"
