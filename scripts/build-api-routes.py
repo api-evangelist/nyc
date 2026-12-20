@@ -12,6 +12,24 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "infra", "api", "routes.json")
+SHAPES = os.path.join(ROOT, "infra", "api", "shapes.json")
+
+
+def normalize_where(src, siblings):
+    """Bindings sometimes put a constant in `where` ("'X' AS col", "flag = true (constant per
+    source)"). Those are values for a field, not conditions: move them to `constants`."""
+    w = (src.get("where") or "").strip()
+    m = re.fullmatch(r"'(.*)'\s+AS\s+(\w+)", w, re.I)
+    if m:
+        val, col = m.groups()
+        field = next((f for sib in siblings for f, c in (sib.get("fields") or {}).items() if c == col), col)
+        src["constants"] = {field: val}
+        src["where"] = None
+        return
+    m = re.fullmatch(r"(\w+)\s*=\s*(true|false)\s*\(constant per source\)", w, re.I)
+    if m:
+        src["constants"] = {m.group(1): m.group(2).lower() == "true"}
+        src["where"] = None
 
 
 def load_openapi(domain):
@@ -47,6 +65,8 @@ def kind_of(op):
 def main():
     ops = json.load(open(os.path.join(ROOT, "data", "bindings.json")))["operations"]
     routes, skipped = [], {}
+    shapes = {k: v for k, v in json.load(open(SHAPES)).items() if not k.startswith("_")} if os.path.exists(SHAPES) else {}
+    used = set()
     cache = {}
     for o in ops:
         if o["method"] != "GET" or o["status"] not in ("bound", "partial"):
@@ -59,6 +79,12 @@ def main():
         srcs = o.get("datasets") or [o]
         sources = [{k: s.get(k) for k in ("dataset", "datasetName", "owner", "id", "fields", "filters", "where")}
                    for s in srcs if s.get("dataset")]
+        for src in sources:
+            normalize_where(src, sources)
+        shape = shapes.get(f"{dom} {o['path']}") or {}
+        for src in sources:
+            extra = (shape.get("sources") or {}).get(src["dataset"]) or {}
+            src.update(extra)
         if not sources:
             skipped["no-dataset"] = skipped.get("no-dataset", 0) + 1
             continue
@@ -67,12 +93,18 @@ def main():
             "pattern": "^/" + re.escape(dom) + re.sub(r"\\\{(\w+)\\\}", r"(?P<\1>[^/]+)", re.escape(o["path"])) + "$",
             "kind": spec["kind"], "params": spec["params"], "status": o["status"],
             "note": o.get("note") or "", "sources": sources,
+            **({"join": shape["join"]} if shape.get("join") else {}),
         })
+        used.add(f"{dom} {o['path']}")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump({"routes": routes}, open(OUT, "w"), indent=1)
     ds = {s["dataset"] for r in routes for s in r["sources"]}
     print(f"{len(routes)} routes over {len(ds)} datasets in {len({r['domain'] for r in routes})} domains -> {os.path.relpath(OUT, ROOT)}")
     print("skipped:", skipped)
+    unknown = set(shapes) - used
+    if unknown:
+        sys.exit(f"shapes.json names routes that do not exist: {sorted(unknown)}")
+    print(f"{len(used & set(shapes))} routes shaped by shapes.json")
 
 
 if __name__ == "__main__":

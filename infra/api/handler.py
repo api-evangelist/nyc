@@ -107,6 +107,7 @@ class Source:
         self.spec, self.cur = spec, cur
         self.types = {c["field"]: c.get("type") or "text" for c in cur.get("columns", [])}
         self.missing = set()
+        self.applied = set()
 
     def col(self, name):
         """Typed expression for a source column (NULL if the mirror lacks it)."""
@@ -185,13 +186,31 @@ class Source:
                 conds.append(f"upper(trim({self.raw(c)})) = upper(trim(?))"); params.append(value)
         return "(" + " OR ".join(conds) + ")"
 
-    def select(self, field_names, args, params, ignored, applied):
+    def constant(self, v):
+        if isinstance(v, bool):
+            return "TRUE" if v else "FALSE"
+        if isinstance(v, (int, float)):
+            return repr(v)
+        return lit(v)
+
+    def select(self, field_names, args, params, ignored, applied, keys=()):
+        """SELECT for this source. `keys` are SQL expressions (over raw columns) exposed as
+        __k0.. for joins. `latest` keeps one row per key before request filters apply."""
         sp = self.spec
         fields = sp.get("fields") or {}
-        proj = ", ".join(f"{self.value(fields.get(n))} AS {ident(n)}" for n in field_names)
-        where = []
+        consts = sp.get("constants") or {}
+        proj = ", ".join(f"{self.constant(consts[n]) if n in consts else self.value(fields.get(n))} AS {ident(n)}"
+                         for n in field_names)
+        for i, k in enumerate(keys):
+            proj += f", ({k}) AS __k{i}"
+        inner = f"SELECT * FROM read_parquet({lit(parquet_uri(self.cur))})"
         if sp.get("where"):
-            where.append(f"({sp['where']})")
+            inner += f" WHERE ({sp['where']})"
+        lt = sp.get("latest")
+        if lt:
+            part = ", ".join(lt["key"]) if isinstance(lt["key"], list) else lt["key"]
+            inner += f" QUALIFY row_number() OVER (PARTITION BY {part} ORDER BY {lt['order']} DESC NULLS LAST) = 1"
+        where = []
         filters = sp.get("filters") or {}
         for k, v in args.items():
             if k in PAGING:
@@ -205,10 +224,15 @@ class Source:
             else:
                 where.append(cond)
                 applied.add(k)
-        sql = f"SELECT {proj} FROM read_parquet({lit(parquet_uri(self.cur))})"
+                self.applied.add(k)
+        sql = f"SELECT {proj} FROM ({inner})"
         if where:
             sql += " WHERE " + " AND ".join(where)
         return sql
+
+    @property
+    def narrowed(self):
+        return bool(self.spec.get("where") or self.spec.get("latest") or self.applied)
 
 
 # ---------------------------------------------------------------- handlers
@@ -222,10 +246,12 @@ def source_meta(s):
 
 
 def run_route(route, args, path, path_params, query):
+    join = route.get("join")
     sources, unsynced = [], []
-    for sp in route["sources"]:
+    for i, sp in enumerate(route["sources"]):
         # a source with no filter for a path parameter cannot answer for that item
-        if any(not (sp.get("filters") or {}).get(k) for k in path_params):
+        # (in a join only the primary must; the others hang off it)
+        if (not join or i == 0) and any(not (sp.get("filters") or {}).get(k) for k in path_params):
             continue
         cur = current(sp["dataset"])
         (sources if cur else unsynced).append(Source(sp, cur) if cur else sp["dataset"])
@@ -238,9 +264,12 @@ def run_route(route, args, path, path_params, query):
 
     names = []
     for s in sources:
-        for n in (s.spec.get("fields") or {}):
+        for n in list(s.spec.get("fields") or {}) + list(s.spec.get("constants") or {}):
             if n not in names:
                 names.append(n)
+    if join and sources[0].spec["dataset"] != route["sources"][0]["dataset"]:
+        raise Problem(503, "Not yet mirrored", "The primary dataset of this operation has not been mirrored yet.",
+                      datasets=[route["sources"][0]["dataset"]])
 
     item = route["kind"] == "item"
     limit = 1 if item else args.get("limit") or args.get("perPage") or args.get("per_page") or DEFAULT_LIMIT
@@ -261,11 +290,14 @@ def run_route(route, args, path, path_params, query):
             raise Problem(400, "Bad page", "page must be an integer.")
 
     params, ignored, applied = [], set(), set()
-    parts = [s.select(names, args, params, ignored, applied) for s in sources]
+    if join and len(sources) > 1:
+        base = join_sql(route, sources, names, args, params, ignored, applied)
+    else:
+        parts = [s.select(names, args, params, ignored, applied) for s in sources]
+        base = parts[0] if len(parts) == 1 else " UNION ALL BY NAME ".join(f"({p})" for p in parts)
     if (item or path_params) and not applied:
         raise Problem(501, "Not supported yet",
                       "This lookup needs a filter the mirror cannot apply yet: " + ", ".join(sorted(ignored) or path_params) + ".")
-    base = parts[0] if len(parts) == 1 else " UNION ALL BY NAME ".join(f"({p})" for p in parts)
 
     c = con().cursor()
     t0 = time.time()
@@ -290,7 +322,13 @@ def run_route(route, args, path, path_params, query):
 
     more = len(data) > limit
     data = data[:limit]
-    total = c.execute(f"SELECT count(*) FROM ({base})", params).fetchone()[0]
+    primary = sources[0]
+    if join and len(sources) > 1 and not primary.narrowed and not any(s.applied for s in sources[1:]):
+        total = primary.cur.get("rows")  # left joins keep every primary row: the synced count is exact
+    elif not (join and len(sources) > 1) and not any(s.narrowed for s in sources):
+        total = sum(s.cur.get("rows") or 0 for s in sources)  # nothing narrows: synced counts are exact
+    else:
+        total = c.execute(f"SELECT count(*) FROM ({base})", params).fetchone()[0]
     meta.update({"total": total, "limit": limit, "offset": offset, "ms": int((time.time() - t0) * 1000)})
     if more:
         nxt = dict(query)
@@ -298,6 +336,51 @@ def run_route(route, args, path, path_params, query):
         nxt["cursor"] = base64.urlsafe_b64encode(str(offset + limit).encode()).decode().rstrip("=")
         links["next"] = BASE + path + qs(nxt)
     return {"data": data, "meta": meta, "links": links}
+
+
+def join_sql(route, sources, names, args, params, ignored, applied):
+    """Primary source LEFT JOIN each other source on route["join"][dataset] key pairs.
+    Each field comes from the first source (primary first) that maps it. A request
+    filter that lands on a joined source makes that join INNER."""
+    by_ds = {j["dataset"]: j for j in route["join"]}
+    owner = {}
+    for n in names:
+        for s in sources:
+            if (s.spec.get("fields") or {}).get(n) is not None or n in (s.spec.get("constants") or {}):
+                owner[n] = s
+                break
+    sel, frm = [], ""
+    for i, s in enumerate(sources):
+        alias = f"s{i}"
+        mine = [n for n in names if owner.get(n) is s]
+        if i == 0:
+            keys = [k[0] for j in route["join"] for k in j["on"]]
+            sql = s.select(mine, args, params, ignored, applied, keys)
+            frm = f"({sql}) s0"
+        else:
+            j = by_ds.get(s.spec["dataset"])
+            if not j:
+                continue
+            first = sum(len(x["on"]) for x in route["join"][:route["join"].index(j)])
+            sql = s.select(mine, args, params, ignored, applied, [k[1] for k in j["on"]])
+            ks = ", ".join(f"__k{n}" for n in range(len(j["on"])))
+            if j.get("many"):  # one-to-many: collect this source's fields into arrays per key
+                aggs = ", ".join(f"list(DISTINCT {ident(n)}) AS {ident(n)}" for n in mine)
+                sql = f"SELECT {ks}{', ' + aggs if aggs else ''} FROM ({sql}) GROUP BY {ks}"
+            else:
+                sql = f"SELECT * FROM ({sql}) QUALIFY row_number() OVER (PARTITION BY {ks}) = 1"
+            on = " AND ".join(f"s0.__k{first + n} = {alias}.__k{n}" for n in range(len(j["on"])))
+            frm += f" {'INNER' if s.applied else 'LEFT'} JOIN ({sql}) {alias} ON {on}"
+        sel += [f"{alias}.{ident(n)}" for n in mine]
+    cols = ", ".join(sel_for(n, sel) for n in names)
+    return f"SELECT {cols} FROM {frm}"
+
+
+def sel_for(name, sel):
+    for x in sel:
+        if x.endswith("." + ident(name)):
+            return x
+    return f"NULL AS {ident(name)}"
 
 
 def clean(v):

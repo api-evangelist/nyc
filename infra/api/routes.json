@@ -1446,7 +1446,11 @@
       "url": null
      },
      "filters": {},
-     "where": null
+     "where": null,
+     "latest": {
+      "key": "committee_id",
+      "order": "TRY_CAST(start_date AS TIMESTAMP)"
+     }
     }
    ]
   },
@@ -1779,7 +1783,10 @@
      "owner": "Board of Elections (BOENY)",
      "id": null,
      "fields": {
-      "electionDistricts": "ed"
+      "electionDistricts": {
+       "assemblyDistrict": "ad",
+       "electionDistrict": "ed"
+      }
      },
      "filters": {
       "electionDistrict": [
@@ -1788,6 +1795,22 @@
       ]
      },
      "where": null
+    }
+   ],
+   "join": [
+    {
+     "dataset": "i3a3-qxkf",
+     "on": [
+      [
+       "site_number",
+       "site_number"
+      ],
+      [
+       "upper(trim(borough))",
+       "upper(trim(borough))"
+      ]
+     ],
+     "many": true
     }
    ]
   },
@@ -2106,6 +2129,17 @@
      },
      "where": null
     }
+   ],
+   "join": [
+    {
+     "dataset": "64uk-42ks",
+     "on": [
+      [
+       "TRY_CAST(TRY_CAST(base_bbl AS DOUBLE) AS BIGINT)",
+       "TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT)"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -2177,6 +2211,17 @@
       ]
      },
      "where": null
+    }
+   ],
+   "join": [
+    {
+     "dataset": "64uk-42ks",
+     "on": [
+      [
+       "TRY_CAST(TRY_CAST(base_bbl AS DOUBLE) AS BIGINT)",
+       "TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT)"
+      ]
+     ]
     }
    ]
   },
@@ -3325,7 +3370,11 @@
      "filters": {
       "bin": "bin_number"
      },
-     "where": null
+     "where": null,
+     "latest": {
+      "key": "bin_number",
+      "order": "TRY_CAST(c_o_issue_date AS TIMESTAMP)"
+     }
     }
    ]
   },
@@ -3719,12 +3768,35 @@
      "owner": "Department of Housing Preservation and Development (HPD)",
      "id": "registrationcontactid",
      "fields": {
-      "contacts": "registrationcontactid"
+      "contacts": {
+       "type": "type",
+       "description": "contactdescription",
+       "corporationName": "corporationname",
+       "title": "title",
+       "firstName": "firstname",
+       "lastName": "lastname",
+       "businessAddress": "businesshousenumber+businessstreetname+businessapartment",
+       "businessCity": "businesscity",
+       "businessState": "businessstate",
+       "businessZip": "businesszip"
+      }
      },
      "filters": {
       "registrationId": "registrationid"
      },
      "where": null
+    }
+   ],
+   "join": [
+    {
+     "dataset": "feu5-w2e2",
+     "on": [
+      [
+       "registrationid",
+       "registrationid"
+      ]
+     ],
+     "many": true
     }
    ]
   },
@@ -3765,12 +3837,35 @@
      "owner": "Department of Housing Preservation and Development (HPD)",
      "id": "registrationcontactid",
      "fields": {
-      "contacts": "registrationcontactid"
+      "contacts": {
+       "type": "type",
+       "description": "contactdescription",
+       "corporationName": "corporationname",
+       "title": "title",
+       "firstName": "firstname",
+       "lastName": "lastname",
+       "businessAddress": "businesshousenumber+businessstreetname+businessapartment",
+       "businessCity": "businesscity",
+       "businessState": "businessstate",
+       "businessZip": "businesszip"
+      }
      },
      "filters": {
       "registrationId": "registrationid"
      },
      "where": null
+    }
+   ],
+   "join": [
+    {
+     "dataset": "feu5-w2e2",
+     "on": [
+      [
+       "registrationid",
+       "registrationid"
+      ]
+     ],
+     "many": true
     }
    ]
   },
@@ -4520,7 +4615,11 @@
        "dba"
       ]
      },
-     "where": null
+     "where": null,
+     "latest": {
+      "key": "camis",
+      "order": "TRY_CAST(inspection_date AS TIMESTAMP)"
+     }
     }
    ]
   },
@@ -4569,7 +4668,11 @@
      "filters": {
       "camis": "camis"
      },
-     "where": null
+     "where": null,
+     "latest": {
+      "key": "camis",
+      "order": "TRY_CAST(inspection_date AS TIMESTAMP)"
+     }
     }
    ]
   },
@@ -4922,7 +5025,10 @@
        "agency_name"
       ]
      },
-     "where": "'HIV Testing' AS service_category"
+     "where": null,
+     "constants": {
+      "serviceCategory": "HIV Testing"
+     }
     },
     {
      "dataset": "pwts-g83w",
@@ -6700,21 +6806,31 @@
      "owner": "TLC",
      "id": "base_license_number",
      "fields": {
-      "baseNumber": null,
-      "entityName": null,
-      "typeOfBase": null,
-      "shlEndorsed": null,
-      "telephone": null,
-      "address": null,
-      "city": null,
-      "state": null,
-      "zip": null,
-      "location": null,
-      "geography": null,
-      "aggregate": "total_dispatched_trips"
+      "aggregate": {
+       "year": "year",
+       "month": "month",
+       "dispatchedTrips": "total_dispatched_trips",
+       "sharedTrips": "total_dispatched_shared_trips",
+       "uniqueVehicles": "unique_dispatched_vehicles"
+      }
      },
      "filters": {},
-     "where": null
+     "where": null,
+     "latest": {
+      "key": "base_license_number",
+      "order": "TRY_CAST(year AS INT) * 100 + TRY_CAST(month AS INT)"
+     }
+    }
+   ],
+   "join": [
+    {
+     "dataset": "2v9c-2k7f",
+     "on": [
+      [
+       "license_number",
+       "base_license_number"
+      ]
+     ]
     }
    ]
   },
@@ -6760,21 +6876,31 @@
      "owner": "TLC",
      "id": "base_license_number",
      "fields": {
-      "baseNumber": null,
-      "entityName": null,
-      "typeOfBase": null,
-      "shlEndorsed": null,
-      "telephone": null,
-      "address": null,
-      "city": null,
-      "state": null,
-      "zip": null,
-      "location": null,
-      "geography": null,
-      "aggregate": "total_dispatched_trips"
+      "aggregate": {
+       "year": "year",
+       "month": "month",
+       "dispatchedTrips": "total_dispatched_trips",
+       "sharedTrips": "total_dispatched_shared_trips",
+       "uniqueVehicles": "unique_dispatched_vehicles"
+      }
      },
      "filters": {},
-     "where": null
+     "where": null,
+     "latest": {
+      "key": "base_license_number",
+      "order": "TRY_CAST(year AS INT) * 100 + TRY_CAST(month AS INT)"
+     }
+    }
+   ],
+   "join": [
+    {
+     "dataset": "2v9c-2k7f",
+     "on": [
+      [
+       "license_number",
+       "base_license_number"
+      ]
+     ]
     }
    ]
   },
@@ -7179,6 +7305,17 @@
      "filters": {},
      "where": null
     }
+   ],
+   "join": [
+    {
+     "dataset": "xi7c-iiu2",
+     "on": [
+      [
+       "TRY_CAST(TRY_CAST(boro_cd AS DOUBLE) AS INT)",
+       "(CASE upper(trim(borough)) WHEN 'MANHATTAN' THEN 1 WHEN 'BRONX' THEN 2 WHEN 'BROOKLYN' THEN 3 WHEN 'QUEENS' THEN 4 WHEN 'STATEN ISLAND' THEN 5 END) * 100 + TRY_CAST(cd_number AS INT)"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -7228,6 +7365,17 @@
      },
      "filters": {},
      "where": null
+    }
+   ],
+   "join": [
+    {
+     "dataset": "xi7c-iiu2",
+     "on": [
+      [
+       "TRY_CAST(TRY_CAST(boro_cd AS DOUBLE) AS INT)",
+       "(CASE upper(trim(borough)) WHEN 'MANHATTAN' THEN 1 WHEN 'BRONX' THEN 2 WHEN 'BROOKLYN' THEN 3 WHEN 'QUEENS' THEN 4 WHEN 'STATEN ISLAND' THEN 5 END) * 100 + TRY_CAST(cd_number AS INT)"
+      ]
+     ]
     }
    ]
   },
@@ -7390,25 +7538,24 @@
      "owner": "DCP",
      "id": "project_id",
      "fields": {
-      "ulurpNumber": null,
-      "projectName": null,
-      "actionType": null,
-      "status": null,
-      "applicant": null,
-      "borough": null,
-      "communityDistrict": null,
-      "councilDistrict": null,
-      "primaryBbl": "bbl",
-      "affectedBbls": "bbl",
-      "ceqrNumber": null,
-      "dates": null,
-      "councilMatterId": null,
-      "url": null
+      "affectedBbls": "bbl"
      },
      "filters": {
       "bbl": "bbl"
      },
      "where": null
+    }
+   ],
+   "join": [
+    {
+     "dataset": "2iga-a6mk",
+     "on": [
+      [
+       "project_id",
+       "project_id"
+      ]
+     ],
+     "many": true
     }
    ]
   },
@@ -7456,23 +7603,22 @@
      "owner": "DCP",
      "id": "project_id",
      "fields": {
-      "ulurpNumber": null,
-      "projectName": null,
-      "actionType": null,
-      "status": null,
-      "applicant": null,
-      "borough": null,
-      "communityDistrict": null,
-      "councilDistrict": null,
-      "primaryBbl": "bbl",
-      "affectedBbls": "bbl",
-      "ceqrNumber": null,
-      "dates": null,
-      "councilMatterId": null,
-      "url": null
+      "affectedBbls": "bbl"
      },
      "filters": {},
      "where": null
+    }
+   ],
+   "join": [
+    {
+     "dataset": "2iga-a6mk",
+     "on": [
+      [
+       "project_id",
+       "project_id"
+      ]
+     ],
+     "many": true
     }
    ]
   },
@@ -8600,7 +8746,10 @@
       "borough": "borough",
       "year": "calendar_year"
      },
-     "where": "'Detention admissions' AS metric"
+     "where": null,
+     "constants": {
+      "metric": "Detention admissions"
+     }
     },
     {
      "dataset": "iwat-y983",
@@ -11273,7 +11422,11 @@
       "clientIndustry": "client_industry",
       "reportYear": "report_year"
      },
-     "where": null
+     "where": null,
+     "latest": {
+      "key": "registration_id",
+      "order": "TRY_CAST(periodic_year AS INT)"
+     }
     }
    ]
   },
@@ -11313,7 +11466,11 @@
      "filters": {
       "registrationId": "registration_id"
      },
-     "where": null
+     "where": null,
+     "latest": {
+      "key": "registration_id",
+      "order": "TRY_CAST(periodic_year AS INT)"
+     }
     }
    ]
   },
@@ -12205,7 +12362,11 @@
      "filters": {
       "jobId": "job_id"
      },
-     "where": null
+     "where": null,
+     "latest": {
+      "key": "job_id",
+      "order": "TRY_CAST(posting_updated AS TIMESTAMP)"
+     }
     }
    ]
   },
@@ -13341,7 +13502,10 @@
        "scope"
       ]
      },
-     "where": "historical = false (constant per source)"
+     "where": null,
+     "constants": {
+      "historical": false
+     }
     },
     {
      "dataset": "rukc-mmqu",
@@ -13372,7 +13536,10 @@
        "scope"
       ]
      },
-     "where": "historical = true (constant per source)"
+     "where": null,
+     "constants": {
+      "historical": true
+     }
     },
     {
      "dataset": "g9ub-hrve",
@@ -13403,7 +13570,10 @@
        "scope"
       ]
      },
-     "where": "historical = true (constant per source)"
+     "where": null,
+     "constants": {
+      "historical": true
+     }
     }
    ]
   },
@@ -13449,7 +13619,10 @@
       ],
       "projectId": "project_id"
      },
-     "where": "historical = false (constant per source)"
+     "where": null,
+     "constants": {
+      "historical": false
+     }
     },
     {
      "dataset": "rukc-mmqu",
@@ -13481,7 +13654,10 @@
       ],
       "projectId": "project_id"
      },
-     "where": "historical = true (constant per source)"
+     "where": null,
+     "constants": {
+      "historical": true
+     }
     },
     {
      "dataset": "g9ub-hrve",
@@ -13513,7 +13689,10 @@
       ],
       "projectId": "project_id"
      },
-     "where": "historical = true (constant per source)"
+     "where": null,
+     "constants": {
+      "historical": true
+     }
     }
    ]
   },
@@ -13629,7 +13808,11 @@
        "selected_firm"
       ]
      },
-     "where": null
+     "where": null,
+     "latest": {
+      "key": "selected_firm",
+      "order": "TRY_CAST(value AS DOUBLE)"
+     }
     }
    ]
   },
@@ -13696,7 +13879,7 @@
      "filters": {
       "category": "category_description"
      },
-     "where": "agency_name IN ('DEPT. OF DESIGN & CONSTRUCTION','DESIGN AND CONSTRUCTION') AND section_name = 'Procurement' AND type_of_notice_description = 'Solicitation'"
+     "where": "upper(agency_name) IN ('DEPT. OF DESIGN & CONSTRUCTION','DESIGN AND CONSTRUCTION') AND section_name = 'Procurement' AND type_of_notice_description = 'Solicitation'"
     }
    ]
   },
@@ -14596,7 +14779,22 @@
       "fiscalYear": "fiscal_year"
      },
      "filters": {},
-     "where": null
+     "where": null,
+     "latest": {
+      "key": "dfta_id",
+      "order": "fiscal_year"
+     }
+    }
+   ],
+   "join": [
+    {
+     "dataset": "u7wp-np5k",
+     "on": [
+      [
+       "dfta_id",
+       "dfta_id"
+      ]
+     ]
     }
    ]
   },
@@ -14677,7 +14875,22 @@
       "fiscalYear": "fiscal_year"
      },
      "filters": {},
-     "where": null
+     "where": null,
+     "latest": {
+      "key": "dfta_id",
+      "order": "fiscal_year"
+     }
+    }
+   ],
+   "join": [
+    {
+     "dataset": "u7wp-np5k",
+     "on": [
+      [
+       "dfta_id",
+       "dfta_id"
+      ]
+     ]
     }
    ]
   },
@@ -20056,6 +20269,35 @@
      },
      "where": null
     }
+   ],
+   "join": [
+    {
+     "dataset": "gffu-ps8j",
+     "on": [
+      [
+       "trim(income_group)",
+       "trim(income_group)"
+      ]
+     ]
+    },
+    {
+     "dataset": "3vvi-fwjs",
+     "on": [
+      [
+       "trim(income_group)",
+       "trim(income_group)"
+      ]
+     ]
+    },
+    {
+     "dataset": "nwet-nc6h",
+     "on": [
+      [
+       "trim(income_group)",
+       "trim(income_group)"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -21735,7 +21977,11 @@
      "filters": {
       "epin": "pin"
      },
-     "where": "section_name = 'Procurement' AND type_of_notice_description = 'Solicitation'"
+     "where": "section_name = 'Procurement' AND type_of_notice_description = 'Solicitation'",
+     "latest": {
+      "key": "pin",
+      "order": "TRY_CAST(request_id AS BIGINT)"
+     }
     }
    ]
   },
@@ -21978,21 +22224,33 @@
      "owner": "Mayor's Office of Contract Services (MOCS)",
      "id": "mocs_peopleid",
      "fields": {
-      "people": [
-       "mocs_peopleid",
-       "person_name_first",
-       "person_name_middle",
-       "person_name_last",
-       "person_name_suffix",
-       "relationship_type_code",
-       "doing_business_start_date",
-       "doing_business_end_date"
-      ]
+      "people": {
+       "id": "mocs_peopleid",
+       "firstName": "person_name_first",
+       "middleName": "person_name_middle",
+       "lastName": "person_name_last",
+       "suffix": "person_name_suffix",
+       "relationship": "relationship_type_code",
+       "startDate": "doing_business_start_date",
+       "endDate": "doing_business_end_date"
+      }
      },
      "filters": {
       "organizationName": "organization_name"
      },
      "where": null
+    }
+   ],
+   "join": [
+    {
+     "dataset": "2sps-j9st",
+     "on": [
+      [
+       "upper(trim(organization_name))",
+       "upper(trim(organization_name))"
+      ]
+     ],
+     "many": true
     }
    ]
   },
@@ -24625,7 +24883,15 @@
       "agency": "agency",
       "fiscalYear": "fiscalyear"
      },
-     "where": null
+     "where": null,
+     "latest": {
+      "key": [
+       "agency",
+       "service",
+       "goal"
+      ],
+      "order": "TRY_CAST(fiscalyear AS INT)"
+     }
     }
    ]
   },
@@ -24746,7 +25012,11 @@
        "agency_project_description"
       ]
      },
-     "where": null
+     "where": null,
+     "latest": {
+      "key": "pid",
+      "order": "reporting_period"
+     }
     }
    ]
   },
@@ -25483,7 +25753,11 @@
       "to": "date",
       "kind": null
      },
-     "where": null
+     "where": null,
+     "latest": {
+      "key": "date",
+      "order": "date"
+     }
     }
    ]
   },
@@ -27082,16 +27356,11 @@
      "owner": "SCA",
      "id": null,
      "fields": {
-      "schoolCode": "school_code",
-      "dobNumber": null,
-      "borough": "borough_name",
-      "category": "inspection_category",
-      "dateRequested": null,
-      "inspectionDate": "inspection_date",
-      "requestStatus": null,
-      "stage": "inspection_stage_description",
-      "observation": "observation_description",
-      "tcoObtainedDate": "tco_obtained_date"
+      "observations": {
+       "stage": "inspection_stage_description",
+       "observation": "observation_description",
+       "tcoObtainedDate": "tco_obtained_date"
+      }
      },
      "filters": {
       "schoolCode": "school_code",
@@ -27101,6 +27370,26 @@
       "to": "inspection_date"
      },
      "where": null
+    }
+   ],
+   "join": [
+    {
+     "dataset": "6246-94tp",
+     "on": [
+      [
+       "school_code",
+       "school_code"
+      ],
+      [
+       "inspection_category",
+       "inspection_category"
+      ],
+      [
+       "inspection_date",
+       "inspection_date"
+      ]
+     ],
+     "many": true
     }
    ]
   },
