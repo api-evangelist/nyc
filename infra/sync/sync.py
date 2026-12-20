@@ -162,18 +162,24 @@ def sync_one(d):
                          names=[{", ".join(lit(n) for n in names)}], quote='"', escape='"',
                          max_line_size=100000000, parallel=true)"""
         out_opts = f"TO {lit(pq)} (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 250000)"
+        con.execute(f"COPY ({src_sql}) {out_opts}")
         key = d.get("sortBy")
         if key and key in names:
             # sorted on the lookup key, the Parquet min/max stats let an exact match skip
-            # every row group but one or two; if the sort fails, write unsorted as before
+            # every row group but one or two. Sorting straight from the CSV ran out of memory
+            # on ACRIS (17M rows); sort from the unsorted Parquet, lean, and keep it on failure.
+            srt = pq + ".sorted"
             try:
-                con.execute(f'COPY ({src_sql} ORDER BY "{key.replace(chr(34), chr(34) * 2)}" NULLS LAST) {out_opts}')
+                con.execute("SET preserve_insertion_order=false; SET threads=2")
+                con.execute(f'COPY (SELECT * FROM read_parquet({lit(pq)}) '
+                            f'ORDER BY "{key.replace(chr(34), chr(34) * 2)}" NULLS LAST) '
+                            f'TO {lit(srt)} (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 250000)')
+                os.replace(srt, pq)
                 e["sortedBy"] = key
             except duckdb.Error as err:
                 e["sortError"] = str(err)[:300]
-                con.execute(f"COPY ({src_sql}) {out_opts}")
-        else:
-            con.execute(f"COPY ({src_sql}) {out_opts}")
+                if os.path.exists(srt):
+                    os.remove(srt)
         e["rowsWritten"] = con.execute("SELECT count(*) FROM read_parquet(?)", [pq]).fetchone()[0]
         e["bytes"] = os.path.getsize(pq)
         con.close()
