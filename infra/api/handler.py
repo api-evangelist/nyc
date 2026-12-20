@@ -322,6 +322,12 @@ class Source:
                 ignored.add(k)
                 continue
             fs = filters[k]
+            if isinstance(fs, dict) and "$field" not in fs:
+                # a mapped filter ($column/$map...) filters on the field it produces
+                if k not in (self.spec.get("fields") or {}):
+                    ignored.add(k)
+                    continue
+                fs = {"$field": k}
             if isinstance(fs, dict) and "$field" in fs:  # filter on an output field (e.g. an unpivoted year)
                 f = fs["$field"]
                 val = f"trim(CAST({ident(f)} AS VARCHAR), '\" ')"  # plain or JSON text (unions)
@@ -447,8 +453,10 @@ def run_route(route, args, path, path_params, query):
         meta["partial"] = route["note"] or "Some fields of this operation have no public source."
     if unsynced:
         meta["notYetMirrored"] = unsynced
-    if ignored:
-        meta["ignoredParameters"] = sorted(ignored)
+    # in a join one source applying a filter narrows every row; in a union each member must
+    ign = ignored - applied if join else ignored
+    if ign:
+        meta["ignoredParameters"] = sorted(ign)
     links = {"self": BASE + path + qs(query)}
 
     if item:

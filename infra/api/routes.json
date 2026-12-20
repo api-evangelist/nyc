@@ -33480,7 +33480,7 @@
     "perPage"
    ],
    "status": "bound",
-   "note": "Union of three per-license-class snapshots: FHV (8wbx-tsch), medallion (rhe8-mgbb), SHL (yhuu-4pt3). licenseType is a static discriminator per member for medallion/SHL. Medallion set has no active/wheelchair/base columns; FHV has no vehicleType/medallionType. licenseType is a per-dataset constant (8wbx-tsch license_type is always 'For Hire Vehicle'). In yhuu-4pt3 the column named license_type actually holds the permit expiration date, so it is bound to expirationDate. wheelchairAccessible: 'WAV' is true; 'PILOT' (about 400 vehicles) and blank are null, since the column does not say what they mean.",
+   "note": "Union of three per-license-class snapshots: FHV (8wbx-tsch), medallion (rhe8-mgbb), SHL (yhuu-4pt3). licenseType is a static discriminator per member for medallion/SHL. Medallion set has no active/wheelchair/base columns; FHV has no vehicleType/medallionType. licenseType is a per-dataset constant (8wbx-tsch license_type is always 'For Hire Vehicle'). In yhuu-4pt3 the column named license_type actually holds the permit expiration date, so it is bound to expirationDate. wheelchairAccessible: 'WAV' is true; 'PILOT' (about 400 vehicles) and blank are null, since the column does not say what they mean. wavPilot carries the PILOT marking (true; WAV false; blank null).",
    "sources": [
     {
      "dataset": "8wbx-tsch",
@@ -33507,6 +33507,14 @@
         "PILOT": null
        }
       },
+      "wavPilot": {
+       "$column": "wheelchair_accessible",
+       "$map": {
+        "PILOT": true,
+        "WAV": false
+       },
+       "$default": null
+      },
       "base": {
        "baseNumber": "base_number"
       },
@@ -33518,7 +33526,9 @@
       "lastUpdated": "last_date_updated"
      },
      "filters": {
-      "licenseType": "license_type",
+      "licenseType": {
+       "$field": "licenseType"
+      },
       "active": "active",
       "wheelchairAccessible": {
        "$column": "wheelchair_accessible",
@@ -33533,7 +33543,10 @@
        "dmv_license_plate_number",
        "vehicle_vin_number"
       ],
-      "licenseNumber": "vehicle_license_number"
+      "licenseNumber": "vehicle_license_number",
+      "wavPilot": {
+       "$field": "wavPilot"
+      }
      },
      "where": null
     },
@@ -33570,7 +33583,10 @@
        "dmv_license_plate_number",
        "vehicle_vin_number"
       ],
-      "licenseNumber": "license_number"
+      "licenseNumber": "license_number",
+      "licenseType": {
+       "$field": "licenseType"
+      }
      },
      "where": null
     },
@@ -33611,7 +33627,10 @@
        "dmv_license_plate_number",
        "vehicle_vin_number"
       ],
-      "licenseNumber": "license_number"
+      "licenseNumber": "license_number",
+      "licenseType": {
+       "$field": "licenseType"
+      }
      },
      "where": null
     }
@@ -33691,6 +33710,12 @@
       ]
      },
      "wheelchairAccessible": {
+      "t": [
+       "boolean",
+       "null"
+      ]
+     },
+     "wavPilot": {
       "t": [
        "boolean",
        "null"
@@ -33766,7 +33791,7 @@
     "licenseNumber"
    ],
    "status": "bound",
-   "note": "Union of three per-license-class snapshots: FHV (8wbx-tsch), medallion (rhe8-mgbb), SHL (yhuu-4pt3). licenseType is a static discriminator per member for medallion/SHL. Medallion set has no active/wheelchair/base columns; FHV has no vehicleType/medallionType. licenseType is a per-dataset constant (8wbx-tsch license_type is always 'For Hire Vehicle'). In yhuu-4pt3 the column named license_type actually holds the permit expiration date, so it is bound to expirationDate. wheelchairAccessible: 'WAV' is true; 'PILOT' (about 400 vehicles) and blank are null, since the column does not say what they mean.",
+   "note": "Union of three per-license-class snapshots: FHV (8wbx-tsch), medallion (rhe8-mgbb), SHL (yhuu-4pt3). licenseType is a static discriminator per member for medallion/SHL. Medallion set has no active/wheelchair/base columns; FHV has no vehicleType/medallionType. licenseType is a per-dataset constant (8wbx-tsch license_type is always 'For Hire Vehicle'). In yhuu-4pt3 the column named license_type actually holds the permit expiration date, so it is bound to expirationDate. wheelchairAccessible: 'WAV' is true; 'PILOT' (about 400 vehicles) and blank are null, since the column does not say what they mean. wavPilot carries the PILOT marking (true; WAV false; blank null).",
    "sources": [
     {
      "dataset": "8wbx-tsch",
@@ -33792,6 +33817,14 @@
         "WAV": true,
         "PILOT": null
        }
+      },
+      "wavPilot": {
+       "$column": "wheelchair_accessible",
+       "$map": {
+        "PILOT": true,
+        "WAV": false
+       },
+       "$default": null
       },
       "base": {
        "baseNumber": "base_number"
@@ -33950,6 +33983,12 @@
       ]
      },
      "wheelchairAccessible": {
+      "t": [
+       "boolean",
+       "null"
+      ]
+     },
+     "wavPilot": {
       "t": [
        "boolean",
        "null"
@@ -37996,7 +38035,7 @@
     "perPage"
    ],
    "status": "partial",
-   "note": "Join of ZAP Project Data (hgx4-8ukb) with ZAP BBL (2iga-a6mk) on project_id. ZAP keys on project_id; ulurp_numbers is a multi-valued text column, so lookup by ULURP number needs a contains match. dates also uses noticed_date, certified_referred, approval_date, completed_date. councilMatterId (Legistar) and the ZAP project url are not in either dataset. actions is a '; '-separated list of ZAP action codes: single codes ZM/ZR/ZS/PP/MM/PQ/PS map to their designed type, everything else (incl. multi-action rows) to Other. project_status 'Complete', 'Terminated', 'Active', 'On-Hold', 'Record Closed' have no designed status equivalent (Complete does not say approved vs disapproved); they are null; status reads public_status with project_status: Filed, Noticed (pre-certification) and Withdrawn map. The design needs Completed and Terminated values. communityDistrict: ZAP gives a label like 'M02', bound to name; borocd has no column. dates.cpcHearing and dates.councilVote: no column.",
+   "note": "Join of ZAP Project Data (hgx4-8ukb) with ZAP BBL (2iga-a6mk) on project_id. ZAP keys on project_id; ulurp_numbers is a multi-valued text column, so lookup by ULURP number needs a contains match. dates also uses noticed_date, certified_referred, approval_date, completed_date. councilMatterId (Legistar) and the ZAP project url are not in either dataset. actions is a '; '-separated list of ZAP action codes: single codes ZM/ZR/ZS/PP/MM/PQ/PS map to their designed type, everything else (incl. multi-action rows) to Other. status reads public_status with project_status: Withdrawn, Terminated, Complete -> Completed (finished; it does not say approved vs disapproved), Filed, Noticed -> Pre-Certification; 'Active', 'On-Hold', 'Record Closed' are null. The status filter matches these designed values. communityDistrict: ZAP gives a label like 'M02', bound to name; borocd has no column. dates.cpcHearing and dates.councilVote: no column.",
    "sources": [
     {
      "dataset": "hgx4-8ukb",
@@ -38025,6 +38064,14 @@
         [
          "withdrawn",
          "Withdrawn"
+        ],
+        [
+         "terminat",
+         "Terminated"
+        ],
+        [
+         "complete",
+         "Completed"
         ],
         [
          "^filed",
@@ -38058,7 +38105,9 @@
      },
      "filters": {
       "communityDistrict": "community_district",
-      "status": "project_status",
+      "status": {
+       "$field": "status"
+      },
       "actionType": "actions"
      },
      "where": null
@@ -38125,7 +38174,9 @@
        "Approved",
        "Disapproved",
        "Withdrawn",
-       "Filed"
+       "Filed",
+       "Completed",
+       "Terminated"
       ]
      },
      "applicant": {
@@ -38277,7 +38328,7 @@
     "ulurpNumber"
    ],
    "status": "partial",
-   "note": "Join of ZAP Project Data (hgx4-8ukb) with ZAP BBL (2iga-a6mk) on project_id. ZAP keys on project_id; ulurp_numbers is a multi-valued text column, so lookup by ULURP number needs a contains match. dates also uses noticed_date, certified_referred, approval_date, completed_date. councilMatterId (Legistar) and the ZAP project url are not in either dataset. actions is a '; '-separated list of ZAP action codes: single codes ZM/ZR/ZS/PP/MM/PQ/PS map to their designed type, everything else (incl. multi-action rows) to Other. project_status 'Complete', 'Terminated', 'Active', 'On-Hold', 'Record Closed' have no designed status equivalent (Complete does not say approved vs disapproved); they are null; status reads public_status with project_status: Filed, Noticed (pre-certification) and Withdrawn map. The design needs Completed and Terminated values. communityDistrict: ZAP gives a label like 'M02', bound to name; borocd has no column. dates.cpcHearing and dates.councilVote: no column.",
+   "note": "Join of ZAP Project Data (hgx4-8ukb) with ZAP BBL (2iga-a6mk) on project_id. ZAP keys on project_id; ulurp_numbers is a multi-valued text column, so lookup by ULURP number needs a contains match. dates also uses noticed_date, certified_referred, approval_date, completed_date. councilMatterId (Legistar) and the ZAP project url are not in either dataset. actions is a '; '-separated list of ZAP action codes: single codes ZM/ZR/ZS/PP/MM/PQ/PS map to their designed type, everything else (incl. multi-action rows) to Other. status reads public_status with project_status: Withdrawn, Terminated, Complete -> Completed (finished; it does not say approved vs disapproved), Filed, Noticed -> Pre-Certification; 'Active', 'On-Hold', 'Record Closed' are null. The status filter matches these designed values. communityDistrict: ZAP gives a label like 'M02', bound to name; borocd has no column. dates.cpcHearing and dates.councilVote: no column.",
    "sources": [
     {
      "dataset": "hgx4-8ukb",
@@ -38306,6 +38357,14 @@
         [
          "withdrawn",
          "Withdrawn"
+        ],
+        [
+         "terminat",
+         "Terminated"
+        ],
+        [
+         "complete",
+         "Completed"
         ],
         [
          "^filed",
@@ -38402,7 +38461,9 @@
        "Approved",
        "Disapproved",
        "Withdrawn",
-       "Filed"
+       "Filed",
+       "Completed",
+       "Terminated"
       ]
      },
      "applicant": {
@@ -56996,7 +57057,9 @@
       "fadoType": "fado_type",
       "allegation": "allegation",
       "ccrbInvestigationRecommendation": "investigator_recommendation",
-      "ccrbAllegationDisposition": "ccrb_allegation_disposition",
+      "ccrbAllegationDisposition": {
+       "$field": "ccrbAllegationDisposition"
+      },
       "nypdAllegationDisposition": "nypd_allegation_disposition",
       "officer": {
        "taxId": "tax_id"
@@ -57077,7 +57140,8 @@
        "Complaint Withdrawn",
        "Miscellaneous",
        "Mediated",
-       "Pending"
+       "Pending",
+       "Truncated"
       ]
      },
      "nypdAllegationDisposition": {
@@ -57213,7 +57277,7 @@
     "perPage"
    ],
    "status": "bound",
-   "note": "victim is assembled from victim_allegedvictim_age_range_at_incident, victim_allegedvictim_gender and victim_alleged_victim_race_ethnicity; officer is the tax_id (join to 2fir-qns4 for name/rank). ccrbAllegationDisposition: 'Substantiated (...)' -> Substantiated, 'Miscellaneous - Subject ...' -> Miscellaneous, 'Unable to Determine' -> Unsubstantiated, 'Within NYPD Guidelines' -> Exonerated. Closures (Closed - Pending Litigation, SRAD/OMB PEG, Alleged Victim/Witness Uncooperative/Unavailable, Victim Unidentified) have no designed value and no catch-all; they pass through. ccrbAllegationDisposition: 'Unable to Determine' and 'Within NYPD Guidelines' are the CCRB's 2022 renames of Unsubstantiated and Exonerated (complaints closed from Feb 2023). Truncated closures (complainant/victim/witness uncooperative or unavailable, victim unidentified, closed pending litigation, SRAD and OMB PEG closures; about half of all allegations) have no design value and are null: the design needs a 'Truncated' disposition.",
+   "note": "victim is assembled from victim_allegedvictim_age_range_at_incident, victim_allegedvictim_gender and victim_alleged_victim_race_ethnicity; officer is the tax_id (join to 2fir-qns4 for name/rank). ccrbAllegationDisposition: 'Substantiated (...)' -> Substantiated, 'Miscellaneous - Subject ...' -> Miscellaneous, 'Unable to Determine' -> Unsubstantiated, 'Within NYPD Guidelines' -> Exonerated. ccrbAllegationDisposition: 'Unable to Determine' and 'Within NYPD Guidelines' are the CCRB's 2022 renames of Unsubstantiated and Exonerated (complaints closed from Feb 2023). Truncated closures (complainant/victim/witness uncooperative or unavailable, victim unidentified, closed pending litigation, SRAD and OMB PEG closures; about half of all allegations) map to the Truncated disposition (CCRB's term for investigations closed without a finding).",
    "sources": [
     {
      "dataset": "6xgr-kwjq",
@@ -57244,16 +57308,16 @@
         "Miscellaneous - Subject Deceased": "Miscellaneous",
         "Unable to Determine": "Unsubstantiated",
         "Within NYPD Guidelines": "Exonerated",
-        "Complainant Uncooperative": null,
-        "Complainant Unavailable": null,
-        "Alleged Victim Uncooperative": null,
-        "Alleged Victim Unavailable": null,
-        "Victim Unidentified": null,
-        "Witness Uncooperative": null,
-        "Witness Unavailable": null,
-        "Closed - Pending Litigation": null,
-        "SRAD Closure": null,
-        "OMB PEG Directive Closure": null
+        "Complainant Uncooperative": "Truncated",
+        "Complainant Unavailable": "Truncated",
+        "Alleged Victim Uncooperative": "Truncated",
+        "Alleged Victim Unavailable": "Truncated",
+        "Victim Unidentified": "Truncated",
+        "Witness Uncooperative": "Truncated",
+        "Witness Unavailable": "Truncated",
+        "Closed - Pending Litigation": "Truncated",
+        "SRAD Closure": "Truncated",
+        "OMB PEG Directive Closure": "Truncated"
        }
       },
       "nypdAllegationDisposition": "nypd_allegation_disposition",
@@ -57273,7 +57337,9 @@
      "filters": {
       "fadoType": "fado_type",
       "allegation": "allegation",
-      "ccrbAllegationDisposition": "ccrb_allegation_disposition",
+      "ccrbAllegationDisposition": {
+       "$field": "ccrbAllegationDisposition"
+      },
       "taxId": "tax_id",
       "complaintId": "complaint_id"
      },
@@ -57340,7 +57406,8 @@
        "Complaint Withdrawn",
        "Miscellaneous",
        "Mediated",
-       "Pending"
+       "Pending",
+       "Truncated"
       ]
      },
      "nypdAllegationDisposition": {
