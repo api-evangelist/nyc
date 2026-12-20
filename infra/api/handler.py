@@ -118,6 +118,7 @@ class Source:
         self.types = {c["field"]: c.get("type") or "text" for c in cur.get("columns", [])}
         self.missing = set()
         self.applied = set()
+        self.exact = set()  # params matched byte-for-byte, so Parquet row-group stats can skip data
 
     def col(self, name):
         """Typed expression for a source column (NULL if the mirror lacks it)."""
@@ -149,16 +150,21 @@ class Source:
         if isinstance(spec, dict) and "$value" in spec:
             return self_constant(spec["$value"])
         if isinstance(spec, dict) and "$column" in spec:
+            # {"$column": c, "$map": {exact: v}, "$match": [[regex, v], ...], "$default": v}
+            # exact values first, then case-insensitive regexes in order, then $default
+            # (absent: the raw value passes through).
             base = self.value(spec["$column"])
             mp = spec.get("$map") or {}
-            if not mp:
+            rules = spec.get("$match") or []
+            if not mp and not rules and "$default" not in spec:
                 return base
             raw = f"trim(CAST({self.raw(spec['$column'].split('+')[0]) if '+' not in spec['$column'] else base} AS VARCHAR))"
             def txt(v):
                 return "NULL" if v is None else lit(str(v).lower() if isinstance(v, bool) else v)
-            whens = " ".join(f"WHEN {lit(k)} THEN {txt(v)}" for k, v in mp.items())
+            whens = " ".join(f"WHEN {raw} = {lit(k)} THEN {txt(v)}" for k, v in mp.items())
+            whens += " " + " ".join(f"WHEN regexp_matches({raw}, {lit(rx)}, 'i') THEN {txt(v)}" for rx, v in rules)
             dflt = txt(spec["$default"]) if "$default" in spec else f"CAST({base} AS VARCHAR)"
-            return f"(CASE {raw} {whens} ELSE {dflt} END)"
+            return f"(CASE WHEN {raw} IS NULL THEN NULL {whens} ELSE {dflt} END)"
         if isinstance(spec, dict) and "$split" in spec:
             # {"$split": col, "$sep": ";", "$map": {raw: value}, "$as": "field" | {field: "$" | regex}}
             sep = spec.get("$sep", ";")
@@ -170,8 +176,13 @@ class Source:
                     vs = v if isinstance(v, list) else [] if v is None else [v]
                     return "CAST([" + ", ".join(lit(x) for x in vs) + "] AS VARCHAR[])"
                 whens = " ".join(f"WHEN {lit(k)} THEN {many(v)}" for k, v in mp.items())
-                dflt = "CAST([] AS VARCHAR[])" if spec.get("$strict") else "[x]"
-                items = f"list_distinct(flatten(list_transform({items}, x -> CASE x {whens} ELSE {dflt} END)))"
+                if "$default" in spec:  # value for an item the map does not name
+                    dflt = many(spec["$default"])
+                else:
+                    dflt = "CAST([] AS VARCHAR[])" if spec.get("$strict") else "[x]"
+                items = f"flatten(list_transform({items}, x -> CASE x {whens} ELSE {dflt} END))"
+                if not spec.get("$first"):  # keep source order for $first; dedupe lists
+                    items = f"list_distinct({items})"
             ws = spec.get("$as")
             if isinstance(ws, str):
                 ws = {ws: "$"}
@@ -180,6 +191,8 @@ class Source:
                     return "x" if rx == "$" else "NULLIF(regexp_extract(x, " + lit(rx) + ", 1), '')"
                 parts = ", ".join(f"{ident(k)} := {part(rx)}" for k, rx in ws.items())
                 items = f"list_transform({items}, x -> struct_pack({parts}))"
+            if spec.get("$first"):  # a single design value: the first mapped item
+                return f"{items}[1]"
             return items
         if isinstance(spec, dict) and "$list" in spec:
             # {"$list": [{field: spec, ...}, ...], "$require": "field"} -> array of objects, one per
@@ -226,7 +239,9 @@ class Source:
             return " AND ".join(f"TRY_CAST({self.raw(c)} AS BIGINT) = ?" for c in cols)
         conds = []
         for c in cols:
-            if param in ("from", "since", "start", "startDate"):
+            if param in self.exact:
+                conds.append(f"{self.raw(c)} = ?"); params.append(str(value))
+            elif param in ("from", "since", "start", "startDate"):
                 conds.append(f"{self.raw(c)} >= ?"); params.append(value)
             elif param in ("to", "until", "end", "endDate"):
                 conds.append(f"{self.raw(c)} <= ?"); params.append(value + ("T23:59:59.999" if len(value) == 10 else ""))
@@ -349,12 +364,22 @@ def run_route(route, args, path, path_params, query):
         except ValueError:
             raise Problem(400, "Bad page", "page must be an integer.")
 
-    params, ignored, applied = [], set(), set()
-    if join and len(sources) > 1:
-        base = join_sql(route, sources, names, args, params, ignored, applied)
-    else:
-        parts = [s.select(names, args, params, ignored, applied, as_json=len(sources) > 1) for s in sources]
-        base = parts[0] if len(parts) == 1 else " UNION ALL BY NAME ".join(f"({p})" for p in parts)
+    def build():
+        params, ignored, applied = [], set(), set()
+        for s in sources:
+            s.applied = set()
+        if join and len(sources) > 1:
+            base = join_sql(route, sources, names, args, params, ignored, applied)
+        else:
+            parts = [s.select(names, args, params, ignored, applied, as_json=len(sources) > 1) for s in sources]
+            base = parts[0] if len(parts) == 1 else " UNION ALL BY NAME ".join(f"({p})" for p in parts)
+        return base, params, ignored, applied
+
+    # A path-keyed lookup first matches its key exactly (Parquet min/max stats then skip most of
+    # the file); only if that finds nothing does it retry case- and space-insensitively.
+    for s in sources:
+        s.exact = set(path_params)
+    base, params, ignored, applied = build()
     if (item or path_params) and not applied:
         raise Problem(501, "Not supported yet",
                       "This lookup needs a filter the mirror cannot apply yet: " + ", ".join(sorted(ignored) or path_params) + ".")
@@ -362,6 +387,11 @@ def run_route(route, args, path, path_params, query):
     c = con().cursor()
     t0 = time.time()
     rows = c.execute(f"SELECT * FROM ({base}) LIMIT {limit + (0 if item else 1)} OFFSET {offset}", params).fetchall()
+    if path_params and not rows:
+        for s in sources:
+            s.exact = set()
+        base, params, ignored, applied = build()
+        rows = c.execute(f"SELECT * FROM ({base}) LIMIT {limit + (0 if item else 1)} OFFSET {offset}", params).fetchall()
     cols = [d[0] for d in c.description]
     if len(sources) > 1 and not join:  # union: fields arrive as JSON text
         rows = [tuple(json.loads(x) if isinstance(x, str) else x for x in r) for r in rows]
@@ -708,9 +738,11 @@ def sweep(items):
     return trimmed responses, for the contract test."""
     out = []
     for path, query in items:
+        t0 = time.time()
         r = handler({"rawPath": path, "queryStringParameters": query})
         body = json.loads(r["body"])
-        out.append({"path": path, "query": query, "status": r["statusCode"], "body": _trim(body)})
+        out.append({"path": path, "query": query, "status": r["statusCode"], "body": _trim(body),
+                    "ms": int((time.time() - t0) * 1000)})
     return out
 
 

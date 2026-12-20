@@ -13,6 +13,22 @@ for op in b["operations"]:
                                          "owner": s.get("owner"), "domains": set(), "operations": []})
         d["domains"].add(op["domain"])
         d["operations"].append(f'{op["domain"]}:{op.get("operationId")}')
+# sortBy: the column path-keyed operations look records up by. The sync writes the Parquet
+# file sorted on it, so an exact match reads one or two row groups instead of the whole file.
+import collections, re
+keys = collections.defaultdict(collections.Counter)
+for op in b["operations"]:
+    params = re.findall(r"\{(\w+)\}", op.get("path", ""))
+    for s in op.get("datasets") or ([op] if op.get("dataset") else []):
+        for p in params:
+            c = (s.get("filters") or {}).get(p)
+            if isinstance(c, str) and c and "+" not in c:
+                keys[s["dataset"]][c] += 1
+        if params:
+            break  # only the primary source answers for the path parameter
+for d in ds.values():
+    if keys[d["id"]]:
+        d["sortBy"] = keys[d["id"]].most_common(1)[0][0]
 out = [{**d, "domains": sorted(d["domains"])} for d in sorted(ds.values(), key=lambda d: d["id"])]
 json.dump({"generated": b.get("generated"), "count": len(out), "datasets": out},
           open("data/mirror-datasets.json", "w"), indent=1)

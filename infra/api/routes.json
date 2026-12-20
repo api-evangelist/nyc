@@ -6548,7 +6548,7 @@
     "type"
    ],
    "status": "partial",
-   "note": "Committees are derived as DISTINCT committee_id/committee from the membership roster. No committee type, description, jurisdiction or chair flag (appointment_type may carry Chair). The type filter has no column. Descriptions live on council.nyc.gov nycc_committee WordPress pages. type is derived from the committee name (Subcommittee/Caucus/Task Force/Commission prefixes, 'Committee on'/'Select Committee'/'Special Committee' -> Committee); 29 names that are not committees of any designed type (borough delegations, conferences, 'Press Conference', 'Former Council Members', legacy all-caps titles) pass through unmapped, and the map covers the names present on 2026-12-19 only. members: the roster is one row per member, and a per-row binding cannot aggregate rows into the designed array, so members is unbound until the engine supports a one-to-many roll-up of aabe-yfm9 on committee_id (the old list spec returned one member as an object).",
+   "note": "Committees are derived as DISTINCT committee_id/committee from the membership roster. No committee type, description, jurisdiction or chair flag (appointment_type may carry Chair). The type filter has no column. Descriptions live on council.nyc.gov nycc_committee WordPress pages. type is derived from the committee name (Subcommittee/Caucus/Task Force/Commission prefixes, 'Committee on'/'Select Committee'/'Special Committee' -> Committee); 29 names that are not committees of any designed type (borough delegations, conferences, 'Press Conference', 'Former Council Members', legacy all-caps titles) pass through unmapped, and the map covers the names present on 2026-12-19 only. members: the roster is one row per member, and a per-row binding cannot aggregate rows into the designed array, so members is unbound until the engine supports a one-to-many roll-up of aabe-yfm9 on committee_id (the old list spec returned one member as an object). type: read from the committee name (Subcommittee/Caucus/Task Force/Commission/Committee prefixes); bodies that are none of these (the full Council, borough delegations, party conferences, 'Former Council Members') are not committees and are left out.",
    "sources": [
     {
      "dataset": "aabe-yfm9",
@@ -6703,7 +6703,30 @@
         "Subcommittee on Juvenile Justice": "Subcommittee",
         "Subcommittee on COVID Recovery and Resiliency": "Subcommittee",
         "Subcommittee on Early Childhood Education": "Subcommittee"
-       }
+       },
+       "$match": [
+        [
+         "^subcommittee",
+         "Subcommittee"
+        ],
+        [
+         "^caucus",
+         "Caucus"
+        ],
+        [
+         "task force",
+         "Task Force"
+        ],
+        [
+         "commission",
+         "Commission"
+        ],
+        [
+         "^(select )?committee",
+         "Committee"
+        ]
+       ],
+       "$default": null
       },
       "description": null,
       "chair": null,
@@ -6712,7 +6735,7 @@
       "url": null
      },
      "filters": {},
-     "where": null,
+     "where": "regexp_matches(committee, '^(sub)?committee|^select committee|^caucus|task force|commission', 'i')",
      "latest": {
       "key": "committee_id",
       "order": "TRY_CAST(start_date AS TIMESTAMP)"
@@ -6829,7 +6852,7 @@
     "id"
    ],
    "status": "partial",
-   "note": "See listCommittees; members are the roster rows for the committee_id. type is derived from the committee name (Subcommittee/Caucus/Task Force/Commission prefixes, 'Committee on'/'Select Committee'/'Special Committee' -> Committee); 29 names that are not committees of any designed type (borough delegations, conferences, 'Press Conference', 'Former Council Members', legacy all-caps titles) pass through unmapped, and the map covers the names present on 2026-12-19 only. members: the roster is one row per member, and a per-row binding cannot aggregate rows into the designed array, so members is unbound until the engine supports a one-to-many roll-up of aabe-yfm9 on committee_id (the old list spec returned one member as an object).",
+   "note": "See listCommittees; members are the roster rows for the committee_id. type is derived from the committee name (Subcommittee/Caucus/Task Force/Commission prefixes, 'Committee on'/'Select Committee'/'Special Committee' -> Committee); 29 names that are not committees of any designed type (borough delegations, conferences, 'Press Conference', 'Former Council Members', legacy all-caps titles) pass through unmapped, and the map covers the names present on 2026-12-19 only. members: the roster is one row per member, and a per-row binding cannot aggregate rows into the designed array, so members is unbound until the engine supports a one-to-many roll-up of aabe-yfm9 on committee_id (the old list spec returned one member as an object). type: read from the committee name (Subcommittee/Caucus/Task Force/Commission/Committee prefixes); bodies that are none of these (the full Council, borough delegations, party conferences, 'Former Council Members') are not committees and are left out.",
    "sources": [
     {
      "dataset": "aabe-yfm9",
@@ -6984,7 +7007,30 @@
         "Subcommittee on Juvenile Justice": "Subcommittee",
         "Subcommittee on COVID Recovery and Resiliency": "Subcommittee",
         "Subcommittee on Early Childhood Education": "Subcommittee"
-       }
+       },
+       "$match": [
+        [
+         "^subcommittee",
+         "Subcommittee"
+        ],
+        [
+         "^caucus",
+         "Caucus"
+        ],
+        [
+         "task force",
+         "Task Force"
+        ],
+        [
+         "commission",
+         "Commission"
+        ],
+        [
+         "^(select )?committee",
+         "Committee"
+        ]
+       ],
+       "$default": null
       },
       "description": null,
       "chair": null,
@@ -6995,7 +7041,7 @@
      "filters": {
       "id": "committee_id"
      },
-     "where": null
+     "where": "regexp_matches(committee, '^(sub)?committee|^select committee|^caucus|task force|commission', 'i')"
     }
    ],
    "shape": {
@@ -33434,7 +33480,7 @@
     "perPage"
    ],
    "status": "bound",
-   "note": "Union of three per-license-class snapshots: FHV (8wbx-tsch), medallion (rhe8-mgbb), SHL (yhuu-4pt3). licenseType is a static discriminator per member for medallion/SHL. Medallion set has no active/wheelchair/base columns; FHV has no vehicleType/medallionType. licenseType is a per-dataset constant (8wbx-tsch license_type is always 'For Hire Vehicle'). In yhuu-4pt3 the column named license_type actually holds the permit expiration date, so it is bound to expirationDate.",
+   "note": "Union of three per-license-class snapshots: FHV (8wbx-tsch), medallion (rhe8-mgbb), SHL (yhuu-4pt3). licenseType is a static discriminator per member for medallion/SHL. Medallion set has no active/wheelchair/base columns; FHV has no vehicleType/medallionType. licenseType is a per-dataset constant (8wbx-tsch license_type is always 'For Hire Vehicle'). In yhuu-4pt3 the column named license_type actually holds the permit expiration date, so it is bound to expirationDate. wheelchairAccessible: 'WAV' is true; 'PILOT' (about 400 vehicles) and blank are null, since the column does not say what they mean.",
    "sources": [
     {
      "dataset": "8wbx-tsch",
@@ -33454,7 +33500,13 @@
       "vin": "vehicle_vin_number",
       "vehicleYear": "vehicle_year",
       "vehicleType": null,
-      "wheelchairAccessible": "wheelchair_accessible",
+      "wheelchairAccessible": {
+       "$column": "wheelchair_accessible",
+       "$map": {
+        "WAV": true,
+        "PILOT": null
+       }
+      },
       "base": {
        "baseNumber": "base_number"
       },
@@ -33468,7 +33520,13 @@
      "filters": {
       "licenseType": "license_type",
       "active": "active",
-      "wheelchairAccessible": "wheelchair_accessible",
+      "wheelchairAccessible": {
+       "$column": "wheelchair_accessible",
+       "$map": {
+        "WAV": true,
+        "PILOT": null
+       }
+      },
       "baseNumber": "base_number",
       "q": [
        "name",
@@ -33708,7 +33766,7 @@
     "licenseNumber"
    ],
    "status": "bound",
-   "note": "Union of three per-license-class snapshots: FHV (8wbx-tsch), medallion (rhe8-mgbb), SHL (yhuu-4pt3). licenseType is a static discriminator per member for medallion/SHL. Medallion set has no active/wheelchair/base columns; FHV has no vehicleType/medallionType. licenseType is a per-dataset constant (8wbx-tsch license_type is always 'For Hire Vehicle'). In yhuu-4pt3 the column named license_type actually holds the permit expiration date, so it is bound to expirationDate.",
+   "note": "Union of three per-license-class snapshots: FHV (8wbx-tsch), medallion (rhe8-mgbb), SHL (yhuu-4pt3). licenseType is a static discriminator per member for medallion/SHL. Medallion set has no active/wheelchair/base columns; FHV has no vehicleType/medallionType. licenseType is a per-dataset constant (8wbx-tsch license_type is always 'For Hire Vehicle'). In yhuu-4pt3 the column named license_type actually holds the permit expiration date, so it is bound to expirationDate. wheelchairAccessible: 'WAV' is true; 'PILOT' (about 400 vehicles) and blank are null, since the column does not say what they mean.",
    "sources": [
     {
      "dataset": "8wbx-tsch",
@@ -33728,7 +33786,13 @@
       "vin": "vehicle_vin_number",
       "vehicleYear": "vehicle_year",
       "vehicleType": null,
-      "wheelchairAccessible": "wheelchair_accessible",
+      "wheelchairAccessible": {
+       "$column": "wheelchair_accessible",
+       "$map": {
+        "WAV": true,
+        "PILOT": null
+       }
+      },
       "base": {
        "baseNumber": "base_number"
       },
@@ -33966,7 +34030,7 @@
     "perPage"
    ],
    "status": "bound",
-   "note": "Union of active-driver snapshots: medallion (jb3k-j3gp), FHV (xjfq-wh2d), SHL (5tub-eh45), plus medallion passenger-assistance-trained list (td5q-ry6d) joined on license_number. 'active' is implicit (all rows are active licensees); inactive drivers are not published.",
+   "note": "Union of active-driver snapshots: medallion (jb3k-j3gp), FHV (xjfq-wh2d), SHL (5tub-eh45), plus medallion passenger-assistance-trained list (td5q-ry6d) joined on license_number. 'active' is implicit (all rows are active licensees); inactive drivers are not published. wheelchairAccessible: 'WAV' is true; 'PILOT' (about 400 vehicles) and blank are null, since the column does not say what they mean.",
    "sources": [
     {
      "dataset": "jb3k-j3gp",
@@ -34139,7 +34203,7 @@
     "licenseNumber"
    ],
    "status": "bound",
-   "note": "Union of active-driver snapshots: medallion (jb3k-j3gp), FHV (xjfq-wh2d), SHL (5tub-eh45), plus medallion passenger-assistance-trained list (td5q-ry6d) joined on license_number. 'active' is implicit (all rows are active licensees); inactive drivers are not published.",
+   "note": "Union of active-driver snapshots: medallion (jb3k-j3gp), FHV (xjfq-wh2d), SHL (5tub-eh45), plus medallion passenger-assistance-trained list (td5q-ry6d) joined on license_number. 'active' is implicit (all rows are active licensees); inactive drivers are not published. wheelchairAccessible: 'WAV' is true; 'PILOT' (about 400 vehicles) and blank are null, since the column does not say what they mean.",
    "sources": [
     {
      "dataset": "jb3k-j3gp",
@@ -35115,7 +35179,7 @@
     "serviceZone"
    ],
    "status": "partial",
-   "note": "NYC Taxi Zones has locationid, zone, borough, geometry; service_zone (Yellow/Boro/Airports) is only in the taxi_zone_lookup.csv on the TLC site, so serviceZone and its filter are unresolved. Centroid can be computed from the_geom. the_geom (MULTIPOLYGON) has no place in the designed Geography spine and is not returned. Zone 1 (Newark Airport) has borough 'EWR', which is outside the designed Borough enum; left unmapped (it is in New Jersey).",
+   "note": "NYC Taxi Zones has locationid, zone, borough, geometry; service_zone (Yellow/Boro/Airports) is only in the taxi_zone_lookup.csv on the TLC site, so serviceZone and its filter are unresolved. Centroid can be computed from the_geom. the_geom (MULTIPOLYGON) has no place in the designed Geography spine and is not returned. Zone 1 (Newark Airport) has borough 'EWR', which is outside the designed Borough enum; left unmapped (it is in New Jersey). borough: zone 1 is EWR (Newark Airport, New Jersey), which is no NYC borough, so it is null.",
    "sources": [
     {
      "dataset": "8meu-9t5y",
@@ -35125,10 +35189,20 @@
      "fields": {
       "locationId": "locationid",
       "zone": "zone",
-      "borough": "borough",
+      "borough": {
+       "$column": "borough",
+       "$map": {
+        "EWR": null
+       }
+      },
       "serviceZone": null,
       "geography": {
-       "borough": "borough"
+       "borough": {
+        "$column": "borough",
+        "$map": {
+         "EWR": null
+        }
+       }
       },
       "centroid": null
      },
@@ -35431,7 +35505,7 @@
     "locationId"
    ],
    "status": "bound",
-   "note": "serviceZone is null (not in the dataset). the_geom (MULTIPOLYGON) has no place in the designed Geography spine and is not returned. Zone 1 (Newark Airport) has borough 'EWR', which is outside the designed Borough enum; left unmapped (it is in New Jersey).",
+   "note": "serviceZone is null (not in the dataset). the_geom (MULTIPOLYGON) has no place in the designed Geography spine and is not returned. Zone 1 (Newark Airport) has borough 'EWR', which is outside the designed Borough enum; left unmapped (it is in New Jersey). borough: zone 1 is EWR (Newark Airport, New Jersey), which is no NYC borough, so it is null.",
    "sources": [
     {
      "dataset": "8meu-9t5y",
@@ -35441,10 +35515,20 @@
      "fields": {
       "locationId": "locationid",
       "zone": "zone",
-      "borough": "borough",
+      "borough": {
+       "$column": "borough",
+       "$map": {
+        "EWR": null
+       }
+      },
       "serviceZone": null,
       "geography": {
-       "borough": "borough"
+       "borough": {
+        "$column": "borough",
+        "$map": {
+         "EWR": null
+        }
+       }
       },
       "centroid": null
      },
@@ -37858,7 +37942,7 @@
     "perPage"
    ],
    "status": "partial",
-   "note": "Join of ZAP Project Data (hgx4-8ukb) with ZAP BBL (2iga-a6mk) on project_id. ZAP keys on project_id; ulurp_numbers is a multi-valued text column, so lookup by ULURP number needs a contains match. dates also uses noticed_date, certified_referred, approval_date, completed_date. councilMatterId (Legistar) and the ZAP project url are not in either dataset. actions is a '; '-separated list of ZAP action codes: single codes ZM/ZR/ZS/PP/MM/PQ/PS map to their designed type, everything else (incl. multi-action rows) to Other. project_status 'Complete', 'Terminated', 'Active', 'On-Hold', 'Record Closed' have no designed status equivalent (Complete does not say approved vs disapproved); only Withdrawn-Other is mapped. communityDistrict: ZAP gives a label like 'M02', bound to name; borocd has no column. dates.cpcHearing and dates.councilVote: no column.",
+   "note": "Join of ZAP Project Data (hgx4-8ukb) with ZAP BBL (2iga-a6mk) on project_id. ZAP keys on project_id; ulurp_numbers is a multi-valued text column, so lookup by ULURP number needs a contains match. dates also uses noticed_date, certified_referred, approval_date, completed_date. councilMatterId (Legistar) and the ZAP project url are not in either dataset. actions is a '; '-separated list of ZAP action codes: single codes ZM/ZR/ZS/PP/MM/PQ/PS map to their designed type, everything else (incl. multi-action rows) to Other. project_status 'Complete', 'Terminated', 'Active', 'On-Hold', 'Record Closed' have no designed status equivalent (Complete does not say approved vs disapproved); they are null; status reads public_status with project_status: Filed, Noticed (pre-certification) and Withdrawn map. The design needs Completed and Terminated values. communityDistrict: ZAP gives a label like 'M02', bound to name; borocd has no column. dates.cpcHearing and dates.councilVote: no column.",
    "sources": [
     {
      "dataset": "hgx4-8ukb",
@@ -37882,10 +37966,22 @@
        "$default": "Other"
       },
       "status": {
-       "$column": "project_status",
-       "$map": {
-        "Withdrawn-Other": "Withdrawn"
-       }
+       "$column": "public_status+project_status",
+       "$match": [
+        [
+         "withdrawn",
+         "Withdrawn"
+        ],
+        [
+         "^filed",
+         "Filed"
+        ],
+        [
+         "^noticed",
+         "Pre-Certification"
+        ]
+       ],
+       "$default": null
       },
       "applicant": "primary_applicant",
       "borough": "borough",
@@ -38127,7 +38223,7 @@
     "ulurpNumber"
    ],
    "status": "partial",
-   "note": "Join of ZAP Project Data (hgx4-8ukb) with ZAP BBL (2iga-a6mk) on project_id. ZAP keys on project_id; ulurp_numbers is a multi-valued text column, so lookup by ULURP number needs a contains match. dates also uses noticed_date, certified_referred, approval_date, completed_date. councilMatterId (Legistar) and the ZAP project url are not in either dataset. actions is a '; '-separated list of ZAP action codes: single codes ZM/ZR/ZS/PP/MM/PQ/PS map to their designed type, everything else (incl. multi-action rows) to Other. project_status 'Complete', 'Terminated', 'Active', 'On-Hold', 'Record Closed' have no designed status equivalent (Complete does not say approved vs disapproved); only Withdrawn-Other is mapped. communityDistrict: ZAP gives a label like 'M02', bound to name; borocd has no column. dates.cpcHearing and dates.councilVote: no column.",
+   "note": "Join of ZAP Project Data (hgx4-8ukb) with ZAP BBL (2iga-a6mk) on project_id. ZAP keys on project_id; ulurp_numbers is a multi-valued text column, so lookup by ULURP number needs a contains match. dates also uses noticed_date, certified_referred, approval_date, completed_date. councilMatterId (Legistar) and the ZAP project url are not in either dataset. actions is a '; '-separated list of ZAP action codes: single codes ZM/ZR/ZS/PP/MM/PQ/PS map to their designed type, everything else (incl. multi-action rows) to Other. project_status 'Complete', 'Terminated', 'Active', 'On-Hold', 'Record Closed' have no designed status equivalent (Complete does not say approved vs disapproved); they are null; status reads public_status with project_status: Filed, Noticed (pre-certification) and Withdrawn map. The design needs Completed and Terminated values. communityDistrict: ZAP gives a label like 'M02', bound to name; borocd has no column. dates.cpcHearing and dates.councilVote: no column.",
    "sources": [
     {
      "dataset": "hgx4-8ukb",
@@ -38151,10 +38247,22 @@
        "$default": "Other"
       },
       "status": {
-       "$column": "project_status",
-       "$map": {
-        "Withdrawn-Other": "Withdrawn"
-       }
+       "$column": "public_status+project_status",
+       "$match": [
+        [
+         "withdrawn",
+         "Withdrawn"
+        ],
+        [
+         "^filed",
+         "Filed"
+        ],
+        [
+         "^noticed",
+         "Pre-Certification"
+        ]
+       ],
+       "$default": null
       },
       "applicant": "primary_applicant",
       "borough": "borough",
@@ -42226,7 +42334,7 @@
     "perPage"
    ],
    "status": "partial",
-   "note": "ACS's own provider directory, ACS Community Partners 9hyh-zkx9, is listed on Open Data but returns 'authentication_required' (private). Fallback is the DCP Facilities Database filtered to ACS-overseen facilities (36 rows observed), which lacks program codes, contact and hours; uid is the DCP facility id, not an ACS program code. serviceType: facsubgrp DETENTION AND CORRECTIONAL -> Youth & Family Justice; CITY GOVERNMENT OFFICES / STORAGE / CITY AGENCY PARKING have no ACS service-line equivalent (no catch-all in the enum) and pass through.",
+   "note": "ACS's own provider directory, ACS Community Partners 9hyh-zkx9, is listed on Open Data but returns 'authentication_required' (private). Fallback is the DCP Facilities Database filtered to ACS-overseen facilities (36 rows observed), which lacks program codes, contact and hours; uid is the DCP facility id, not an ACS program code. serviceType: facsubgrp DETENTION AND CORRECTIONAL -> Youth & Family Justice; CITY GOVERNMENT OFFICES / STORAGE / CITY AGENCY PARKING have no ACS service-line equivalent (no catch-all in the enum) and pass through. serviceType: ACS facilities in the Facilities Database are offices (plus detention, parking, storage); only detention maps (Youth & Family Justice), the rest are null.",
    "sources": [
     {
      "dataset": "ji82-xba5",
@@ -42243,7 +42351,8 @@
        "$column": "facsubgrp",
        "$map": {
         "DETENTION AND CORRECTIONAL": "Youth & Family Justice"
-       }
+       },
+       "$default": null
       },
       "active": null,
       "address": {
@@ -42818,7 +42927,7 @@
     "programCode"
    ],
    "status": "partial",
-   "note": "ACS's own provider directory, ACS Community Partners 9hyh-zkx9, is listed on Open Data but returns 'authentication_required' (private). Fallback is the DCP Facilities Database filtered to ACS-overseen facilities (36 rows observed), which lacks program codes, contact and hours; uid is the DCP facility id, not an ACS program code. serviceType: facsubgrp DETENTION AND CORRECTIONAL -> Youth & Family Justice; CITY GOVERNMENT OFFICES / STORAGE / CITY AGENCY PARKING have no ACS service-line equivalent (no catch-all in the enum) and pass through.",
+   "note": "ACS's own provider directory, ACS Community Partners 9hyh-zkx9, is listed on Open Data but returns 'authentication_required' (private). Fallback is the DCP Facilities Database filtered to ACS-overseen facilities (36 rows observed), which lacks program codes, contact and hours; uid is the DCP facility id, not an ACS program code. serviceType: facsubgrp DETENTION AND CORRECTIONAL -> Youth & Family Justice; CITY GOVERNMENT OFFICES / STORAGE / CITY AGENCY PARKING have no ACS service-line equivalent (no catch-all in the enum) and pass through. serviceType: ACS facilities in the Facilities Database are offices (plus detention, parking, storage); only detention maps (Youth & Family Justice), the rest are null.",
    "sources": [
     {
      "dataset": "ji82-xba5",
@@ -42835,7 +42944,8 @@
        "$column": "facsubgrp",
        "$map": {
         "DETENTION AND CORRECTIONAL": "Youth & Family Justice"
-       }
+       },
+       "$default": null
       },
       "active": null,
       "address": {
@@ -57049,7 +57159,7 @@
     "perPage"
    ],
    "status": "bound",
-   "note": "victim is assembled from victim_allegedvictim_age_range_at_incident, victim_allegedvictim_gender and victim_alleged_victim_race_ethnicity; officer is the tax_id (join to 2fir-qns4 for name/rank). ccrbAllegationDisposition: 'Substantiated (...)' -> Substantiated, 'Miscellaneous - Subject ...' -> Miscellaneous, 'Unable to Determine' -> Unsubstantiated, 'Within NYPD Guidelines' -> Exonerated. Closures (Closed - Pending Litigation, SRAD/OMB PEG, Alleged Victim/Witness Uncooperative/Unavailable, Victim Unidentified) have no designed value and no catch-all; they pass through.",
+   "note": "victim is assembled from victim_allegedvictim_age_range_at_incident, victim_allegedvictim_gender and victim_alleged_victim_race_ethnicity; officer is the tax_id (join to 2fir-qns4 for name/rank). ccrbAllegationDisposition: 'Substantiated (...)' -> Substantiated, 'Miscellaneous - Subject ...' -> Miscellaneous, 'Unable to Determine' -> Unsubstantiated, 'Within NYPD Guidelines' -> Exonerated. Closures (Closed - Pending Litigation, SRAD/OMB PEG, Alleged Victim/Witness Uncooperative/Unavailable, Victim Unidentified) have no designed value and no catch-all; they pass through. ccrbAllegationDisposition: 'Unable to Determine' and 'Within NYPD Guidelines' are the CCRB's 2022 renames of Unsubstantiated and Exonerated (complaints closed from Feb 2023). Truncated closures (complainant/victim/witness uncooperative or unavailable, victim unidentified, closed pending litigation, SRAD and OMB PEG closures; about half of all allegations) have no design value and are null: the design needs a 'Truncated' disposition.",
    "sources": [
     {
      "dataset": "6xgr-kwjq",
@@ -57079,7 +57189,17 @@
         "Miscellaneous - Subject Terminated": "Miscellaneous",
         "Miscellaneous - Subject Deceased": "Miscellaneous",
         "Unable to Determine": "Unsubstantiated",
-        "Within NYPD Guidelines": "Exonerated"
+        "Within NYPD Guidelines": "Exonerated",
+        "Complainant Uncooperative": null,
+        "Complainant Unavailable": null,
+        "Alleged Victim Uncooperative": null,
+        "Alleged Victim Unavailable": null,
+        "Victim Unidentified": null,
+        "Witness Uncooperative": null,
+        "Witness Unavailable": null,
+        "Closed - Pending Litigation": null,
+        "SRAD Closure": null,
+        "OMB PEG Directive Closure": null
        }
       },
       "nypdAllegationDisposition": "nypd_allegation_disposition",
@@ -96913,7 +97033,7 @@
     "perPage"
    ],
    "status": "partial",
-   "note": "Bound to DCAS City Record Online filtered to agency_name = 'Economic Development Corporation' and section_name = 'Procurement' (1,297 notices, verified via SODA). EDC's own RFP list on edc.nyc/rfps (status, neighborhood, related asset) is HTML only; status derivable from due_date. type: City Record carries only the notice kind (Solicitation/Award/...), not the instrument (RFP/RFEI/RFQ/RFI); all values -> Other.",
+   "note": "Bound to DCAS City Record Online filtered to agency_name = 'Economic Development Corporation' and section_name = 'Procurement' (1,297 notices, verified via SODA). EDC's own RFP list on edc.nyc/rfps (status, neighborhood, related asset) is HTML only; status derivable from due_date. type: City Record carries only the notice kind (Solicitation/Award/...), not the instrument (RFP/RFEI/RFQ/RFI); all values -> Other. type: the City Record notice kind (Award, Hearing, Solicitation...) is not the procurement method; rows are limited to Solicitation notices and the method is read from the title (RFP/RFEI/RFQ/RFI), else Other.",
    "sources": [
     {
      "dataset": "dg92-zbpx",
@@ -96924,8 +97044,25 @@
       "solicitationId": "request_id",
       "title": "short_title",
       "type": {
-       "$column": "type_of_notice_description",
-       "$map": {},
+       "$column": "short_title",
+       "$match": [
+        [
+         "\\bRFEI\\b",
+         "RFEI"
+        ],
+        [
+         "\\bRFQ\\b",
+         "RFQ"
+        ],
+        [
+         "\\bRFI\\b",
+         "RFI"
+        ],
+        [
+         "\\bRFP\\b|request for proposals",
+         "RFP"
+        ]
+       ],
        "$default": "Other"
       },
       "summary": "additional_description_1",
@@ -96947,7 +97084,7 @@
        "additional_description_1"
       ]
      },
-     "where": "agency_name = 'Economic Development Corporation' AND section_name = 'Procurement'"
+     "where": "agency_name = 'Economic Development Corporation' AND section_name = 'Procurement' AND type_of_notice_description = 'Solicitation'"
     }
    ],
    "shape": {
@@ -97264,7 +97401,7 @@
     "solicitationId"
    ],
    "status": "partial",
-   "note": "City Record request_id stands in for an EDC solicitation id. type: City Record carries only the notice kind, not the instrument; all values -> Other.",
+   "note": "City Record request_id stands in for an EDC solicitation id. type: City Record carries only the notice kind, not the instrument; all values -> Other. type: the City Record notice kind (Award, Hearing, Solicitation...) is not the procurement method; rows are limited to Solicitation notices and the method is read from the title (RFP/RFEI/RFQ/RFI), else Other.",
    "sources": [
     {
      "dataset": "dg92-zbpx",
@@ -97275,8 +97412,25 @@
       "solicitationId": "request_id",
       "title": "short_title",
       "type": {
-       "$column": "type_of_notice_description",
-       "$map": {},
+       "$column": "short_title",
+       "$match": [
+        [
+         "\\bRFEI\\b",
+         "RFEI"
+        ],
+        [
+         "\\bRFQ\\b",
+         "RFQ"
+        ],
+        [
+         "\\bRFI\\b",
+         "RFI"
+        ],
+        [
+         "\\bRFP\\b|request for proposals",
+         "RFP"
+        ]
+       ],
        "$default": "Other"
       },
       "summary": "additional_description_1",
@@ -97293,7 +97447,7 @@
      "filters": {
       "solicitationId": "request_id"
      },
-     "where": "agency_name = 'Economic Development Corporation' AND section_name = 'Procurement'"
+     "where": "agency_name = 'Economic Development Corporation' AND section_name = 'Procurement' AND type_of_notice_description = 'Solicitation'"
     }
    ],
    "shape": {
@@ -149157,7 +149311,7 @@
     "perPage"
    ],
    "status": "partial",
-   "note": "Bound to DCP's ZAP project data (owned by DCP) narrowed to Staten Island. ZAP gives the application, applicant, community district and status, but not the Borough President's recommendation, its date, conditions or the community board vote; those are recorded in ZAP's non-public recommendation records and published only as PDFs (ZAP project pages / the SIBP website). applicationType: hgx4-8ukb only says ULURP/Non-ULURP, not the action type, so all values -> Other. status: Complete/Withdrawn/Terminated/Record Closed -> Closed, Active -> Under Review; On-Hold has no designed equivalent and passes through. communityBoard R01-R03 -> boardNumber 1-3.",
+   "note": "Bound to DCP's ZAP project data (owned by DCP) narrowed to Staten Island. ZAP gives the application, applicant, community district and status, but not the Borough President's recommendation, its date, conditions or the community board vote; those are recorded in ZAP's non-public recommendation records and published only as PDFs (ZAP project pages / the SIBP website). applicationType: hgx4-8ukb only says ULURP/Non-ULURP, not the action type, so all values -> Other. status: Complete/Withdrawn/Terminated/Record Closed -> Closed, Active -> Under Review; On-Hold has no designed equivalent and passes through. communityBoard R01-R03 -> boardNumber 1-3. applicationType: from ZAP action codes (ZM, ZR, ZS, PP, PQ, PS, MM; HI/HK landmark designations), first recognised action; other recognised codes are Other and projects with no actions recorded are null.",
    "sources": [
     {
      "dataset": "hgx4-8ukb",
@@ -149168,8 +149322,19 @@
       "applicationId": "project_id",
       "title": "project_name",
       "applicationType": {
-       "$column": "ulurp_non",
-       "$map": {},
+       "$split": "actions",
+       "$map": {
+        "ZM": "Zoning Map Amendment",
+        "ZR": "Zoning Text Amendment",
+        "ZS": "Special Permit",
+        "PP": "Disposition of City Property",
+        "PQ": "Acquisition",
+        "PS": "Site Selection",
+        "MM": "City Map Change",
+        "HI": "Landmark",
+        "HK": "Landmark"
+       },
+       "$first": true,
        "$default": "Other"
       },
       "communityBoard": {
@@ -149631,7 +149796,7 @@
     "applicationId"
    ],
    "status": "partial",
-   "note": "Bound to DCP's ZAP project data (owned by DCP) narrowed to Staten Island. ZAP gives the application, applicant, community district and status, but not the Borough President's recommendation, its date, conditions or the community board vote; those are recorded in ZAP's non-public recommendation records and published only as PDFs (ZAP project pages / the SIBP website). applicationType: hgx4-8ukb only says ULURP/Non-ULURP, not the action type, so all values -> Other. status: Complete/Withdrawn/Terminated/Record Closed -> Closed, Active -> Under Review; On-Hold has no designed equivalent and passes through. communityBoard R01-R03 -> boardNumber 1-3.",
+   "note": "Bound to DCP's ZAP project data (owned by DCP) narrowed to Staten Island. ZAP gives the application, applicant, community district and status, but not the Borough President's recommendation, its date, conditions or the community board vote; those are recorded in ZAP's non-public recommendation records and published only as PDFs (ZAP project pages / the SIBP website). applicationType: hgx4-8ukb only says ULURP/Non-ULURP, not the action type, so all values -> Other. status: Complete/Withdrawn/Terminated/Record Closed -> Closed, Active -> Under Review; On-Hold has no designed equivalent and passes through. communityBoard R01-R03 -> boardNumber 1-3. applicationType: from ZAP action codes (ZM, ZR, ZS, PP, PQ, PS, MM; HI/HK landmark designations), first recognised action; other recognised codes are Other and projects with no actions recorded are null.",
    "sources": [
     {
      "dataset": "hgx4-8ukb",
@@ -149642,8 +149807,19 @@
       "applicationId": "project_id",
       "title": "project_name",
       "applicationType": {
-       "$column": "ulurp_non",
-       "$map": {},
+       "$split": "actions",
+       "$map": {
+        "ZM": "Zoning Map Amendment",
+        "ZR": "Zoning Text Amendment",
+        "ZS": "Special Permit",
+        "PP": "Disposition of City Property",
+        "PQ": "Acquisition",
+        "PS": "Site Selection",
+        "MM": "City Map Change",
+        "HI": "Landmark",
+        "HK": "Landmark"
+       },
+       "$first": true,
        "$default": "Other"
       },
       "communityBoard": {

@@ -143,7 +143,7 @@ def sync_one(d):
         upd = meta.get("rowsUpdatedAt")
         e["sourceUpdatedAt"] = dt.datetime.fromtimestamp(upd, dt.timezone.utc).isoformat() if upd else None
         cur = get_json(f"{ds}/current.json")
-        if cur and upd and cur.get("rowsUpdatedAt") == upd:
+        if cur and upd and cur.get("rowsUpdatedAt") == upd and cur.get("sortedBy") == d.get("sortBy"):
             e.update(status="unchanged", snapshot=cur["snapshot"], rowsWritten=cur["rows"], rowsSource=cur["rows"],
                      bytes=cur.get("bytes"))
             return e
@@ -158,10 +158,22 @@ def sync_one(d):
         lit = lambda x: "'" + str(x).replace("'", "''") + "'"
         con = duckdb.connect()
         con.execute(f"SET memory_limit='5GB'; SET temp_directory={lit(tmp)}")
-        con.execute(f"""COPY (SELECT * FROM read_csv({lit(raw)}, header=true, all_varchar=true,
+        src_sql = f"""SELECT * FROM read_csv({lit(raw)}, header=true, all_varchar=true,
                          names=[{", ".join(lit(n) for n in names)}], quote='"', escape='"',
-                         max_line_size=100000000, parallel=true))
-                        TO {lit(pq)} (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 250000)""")
+                         max_line_size=100000000, parallel=true)"""
+        out_opts = f"TO {lit(pq)} (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 250000)"
+        key = d.get("sortBy")
+        if key and key in names:
+            # sorted on the lookup key, the Parquet min/max stats let an exact match skip
+            # every row group but one or two; if the sort fails, write unsorted as before
+            try:
+                con.execute(f'COPY ({src_sql} ORDER BY "{key.replace(chr(34), chr(34) * 2)}" NULLS LAST) {out_opts}')
+                e["sortedBy"] = key
+            except duckdb.Error as err:
+                e["sortError"] = str(err)[:300]
+                con.execute(f"COPY ({src_sql}) {out_opts}")
+        else:
+            con.execute(f"COPY ({src_sql}) {out_opts}")
         e["rowsWritten"] = con.execute("SELECT count(*) FROM read_parquet(?)", [pq]).fetchone()[0]
         e["bytes"] = os.path.getsize(pq)
         con.close()
@@ -173,6 +185,7 @@ def sync_one(d):
             put_file(f"{ds}/{SNAP}/data.parquet", pq)
             current = {"dataset": ds, "name": e["name"], "snapshot": SNAP, "rows": got, "bytes": e["bytes"],
                        "rowsUpdatedAt": upd, "sourceUpdatedAt": e["sourceUpdatedAt"], "syncedAt": RUN,
+                       "sortedBy": e.get("sortedBy"),
                        "key": f"{ds}/{SNAP}/data.parquet",
                        "columns": [{"field": x, "type": next((c.get("dataTypeName") for c in cols if c["fieldName"] == x), "text")} for x in names]}
             put_bytes(f"{ds}/current.json", json.dumps(current, indent=1))
