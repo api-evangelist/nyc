@@ -6,6 +6,8 @@
 //   ECS     Fargate ARM task, stock python image; installs duckdb + boto3, pulls _code/sync.py, runs
 //   Events  weekly, Sunday 06:00 UTC (Kin: weekly, not nightly)
 //   Alarm   NycApi/Sync Problems >= 1 (a dataset held or failed)
+//   Lambda  nyc-api-query: DuckDB over the mirror (infra/api, bundled into infra/api-build by deploy.sh).
+//           Function URL with IAM auth: not public until Line + keys sit in front (phase 4).
 //
 // No NAT gateway: the task runs in a public subnet with a public IP (it only calls out).
 const cdk = require('aws-cdk-lib');
@@ -18,6 +20,7 @@ const logs = require('aws-cdk-lib/aws-logs');
 const events = require('aws-cdk-lib/aws-events');
 const targets = require('aws-cdk-lib/aws-events-targets');
 const cloudwatch = require('aws-cdk-lib/aws-cloudwatch');
+const lambda = require('aws-cdk-lib/aws-lambda');
 const path = require('path');
 
 class NycMirrorStack extends cdk.Stack {
@@ -117,6 +120,26 @@ class NycMirrorStack extends cdk.Stack {
       treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
     });
 
+    const query = new lambda.Function(this, 'Query', {
+      functionName: 'nyc-api-query',
+      runtime: lambda.Runtime.PYTHON_3_12,
+      architecture: lambda.Architecture.ARM_64,
+      handler: 'handler.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '..', 'api-build')),
+      memorySize: 3008,
+      timeout: cdk.Duration.seconds(30),
+      ephemeralStorageSize: cdk.Size.gibibytes(2),
+      environment: { BUCKET: bucket.bucketName, HOME: '/tmp' },
+      logGroup: new logs.LogGroup(this, 'QueryLogs', {
+        logGroupName: '/nyc-api/query', retention: logs.RetentionDays.THREE_MONTHS,
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
+      }),
+    });
+    bucket.grantRead(query);
+    const url = query.addFunctionUrl({ authType: lambda.FunctionUrlAuthType.AWS_IAM });
+
+    new cdk.CfnOutput(this, 'QueryFunction', { value: query.functionName });
+    new cdk.CfnOutput(this, 'QueryUrl', { value: url.url });
     new cdk.CfnOutput(this, 'Bucket', { value: bucket.bucketName });
     new cdk.CfnOutput(this, 'Table', { value: table.tableName });
     new cdk.CfnOutput(this, 'ClusterName', { value: cluster.clusterName });

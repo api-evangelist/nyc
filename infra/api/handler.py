@@ -1,0 +1,390 @@
+"""NYC aggregate API: serve the designed operations from the Parquet mirror.
+
+Routes come from routes.json (scripts/build-api-routes.py). Each request:
+  match /<domain><path> -> route; read each source dataset's current.json;
+  build one DuckDB query (projection from `fields`, conditions from `filters`
+  and `where`, UNION ALL BY NAME across sources); return
+  {data, meta, links}. Errors are RFC 9457 problem details.
+
+Env: BUCKET (S3 mirror) or LOCAL_MIRROR (a directory with the same layout).
+Free endpoints: / (index), /<domain> (its routes), /sync-log.
+"""
+import base64, json, os, re, time, traceback, urllib.parse
+
+import duckdb
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROUTES = json.load(open(os.path.join(HERE, "routes.json")))["routes"]
+for _r in ROUTES:
+    _r["rx"] = re.compile(_r["pattern"])
+DOMAINS = sorted({r["domain"] for r in ROUTES})
+BUCKET = os.environ.get("BUCKET")
+LOCAL = os.environ.get("LOCAL_MIRROR")
+BASE = os.environ.get("PUBLIC_BASE", "https://api.nyc.apievangelist.com")
+DEFAULT_LIMIT, MAX_LIMIT = 25, 1000
+GEOMETRY = {"point", "multipoint", "line", "multiline", "polygon", "multipolygon", "location"}
+PAGING = {"limit", "perPage", "per_page", "cursor", "page"}
+
+_con = None
+_s3 = None
+_meta_cache = {}  # dataset -> (fetched_at, current.json or None)
+
+
+class Problem(Exception):
+    def __init__(self, status, title, detail="", **extra):
+        super().__init__(detail)
+        self.status, self.title, self.detail, self.extra = status, title, detail, extra
+
+
+# ---------------------------------------------------------------- storage
+
+def s3():
+    global _s3
+    if _s3 is None:
+        import boto3
+        _s3 = boto3.client("s3")
+    return _s3
+
+
+def read_json(key):
+    try:
+        if LOCAL:
+            with open(os.path.join(LOCAL, key)) as f:
+                return json.load(f)
+        return json.loads(s3().get_object(Bucket=BUCKET, Key=key)["Body"].read())
+    except Exception as e:  # missing object or file
+        if LOCAL or "NoSuchKey" in repr(e) or "404" in repr(e):
+            return None
+        raise
+
+
+def current(ds):
+    hit = _meta_cache.get(ds)
+    if hit and time.time() - hit[0] < 300:
+        return hit[1]
+    cur = read_json(f"{ds}/current.json")
+    _meta_cache[ds] = (time.time(), cur)
+    return cur
+
+
+def parquet_uri(cur):
+    return os.path.join(LOCAL, cur["key"]) if LOCAL else f"s3://{BUCKET}/{cur['key']}"
+
+
+def con():
+    global _con
+    if _con is None:
+        _con = duckdb.connect()
+        _con.execute("SET preserve_insertion_order=true")
+        if not LOCAL:
+            _con.execute("SET home_directory='/tmp'")
+            _con.execute("SET extension_directory='/tmp/duckdb_ext'")
+            _con.execute("INSTALL httpfs; LOAD httpfs;")
+            sql = "CREATE OR REPLACE SECRET mirror (TYPE s3, REGION ?, KEY_ID ?, SECRET ?, SESSION_TOKEN ?)"
+            # parameters are not allowed in CREATE SECRET; quote literally
+            vals = [os.environ.get("AWS_REGION", "us-east-1"), os.environ["AWS_ACCESS_KEY_ID"],
+                    os.environ["AWS_SECRET_ACCESS_KEY"], os.environ.get("AWS_SESSION_TOKEN", "")]
+            for v in vals:
+                sql = sql.replace("?", lit(v), 1)
+            _con.execute(sql)
+    return _con
+
+
+# ---------------------------------------------------------------- SQL building
+
+def lit(v):
+    return "'" + str(v).replace("'", "''") + "'"
+
+
+def ident(name):
+    return '"' + str(name).replace('"', '""') + '"'
+
+
+class Source:
+    """One dataset of a route, with its column types from current.json."""
+
+    def __init__(self, spec, cur):
+        self.spec, self.cur = spec, cur
+        self.types = {c["field"]: c.get("type") or "text" for c in cur.get("columns", [])}
+        self.missing = set()
+
+    def col(self, name):
+        """Typed expression for a source column (NULL if the mirror lacks it)."""
+        if name not in self.types:
+            self.missing.add(name)
+            return "NULL"
+        c, t = ident(name), self.types[name]
+        if t in ("number", "money", "percent"):
+            return f"TRY_CAST(NULLIF({c}, '') AS DOUBLE)"
+        if t == "checkbox":
+            return f"TRY_CAST(NULLIF({c}, '') AS BOOLEAN)"
+        return f"NULLIF({c}, '')"
+
+    def raw(self, name):
+        if name not in self.types:
+            self.missing.add(name)
+            return "NULL"
+        return ident(name)
+
+    def value(self, spec):
+        """Projection for one API field: column, a+b, nested object or column list."""
+        if spec is None:
+            return "NULL"
+        if isinstance(spec, str):
+            parts = spec.split("+")
+            if len(parts) == 1:
+                return self.col(spec)
+            return "NULLIF(concat_ws(' ', " + ", ".join(f"NULLIF({self.raw(p)}, '')" for p in parts) + "), '')"
+        if isinstance(spec, dict):
+            if not spec:
+                return "NULL"
+            return "struct_pack(" + ", ".join(f"{ident(k)} := {self.value(v)}" for k, v in spec.items()) + ")"
+        if isinstance(spec, list):
+            if not spec:
+                return "NULL"
+            return "struct_pack(" + ", ".join(f"{ident(c)} := {self.value(c)}" for c in spec) + ")"
+        return "NULL"
+
+    def is_date(self, name):
+        return self.types.get(name) in ("calendar_date", "date", "floating_timestamp", "fixed_timestamp")
+
+    def condition(self, param, colspec, value, params):
+        """SQL condition for one request filter, or None if it cannot apply."""
+        cols = colspec if isinstance(colspec, list) else [colspec]
+        cols = [c for c in cols if c]
+        if not cols:
+            return None
+        if param == "q":
+            params.extend([f"%{value}%"] * len(cols))
+            return "(" + " OR ".join(f"{self.raw(c)} ILIKE ?" for c in cols) + ")"
+        if param in ("near", "lat", "lon", "lng") or any(self.types.get(c) in GEOMETRY for c in cols):
+            return None  # spatial lookups need the spatial extension (not yet)
+        if param == "bbl" and len(cols) == 3:
+            d = re.sub(r"\D", "", value)
+            if len(d) != 10:
+                raise Problem(400, "Bad filter", "bbl must be 10 digits: borough (1), block (5), lot (4).")
+            params.extend([int(d[0]), int(d[1:6]), int(d[6:])])
+            return " AND ".join(f"TRY_CAST({self.raw(c)} AS BIGINT) = ?" for c in cols)
+        conds = []
+        for c in cols:
+            if param in ("from", "since", "start", "startDate"):
+                conds.append(f"{self.raw(c)} >= ?"); params.append(value)
+            elif param in ("to", "until", "end", "endDate"):
+                conds.append(f"{self.raw(c)} <= ?"); params.append(value + ("T23:59:59.999" if len(value) == 10 else ""))
+            elif param in ("year", "fiscalYear") and self.is_date(c):
+                conds.append(f"substr({self.raw(c)}, 1, 4) = ?"); params.append(value[:4])
+            elif param == "month" and self.is_date(c):
+                conds.append(f"substr({self.raw(c)}, 1, 7) = ?"); params.append(value[:7])
+            elif self.types.get(c) in ("number", "money", "percent"):
+                try:
+                    num = float(value)
+                except ValueError:
+                    raise Problem(400, "Bad filter", f"{param} must be a number.")
+                conds.append(f"TRY_CAST({self.raw(c)} AS DOUBLE) = ?"); params.append(num)
+            else:
+                conds.append(f"upper(trim({self.raw(c)})) = upper(trim(?))"); params.append(value)
+        return "(" + " OR ".join(conds) + ")"
+
+    def select(self, field_names, args, params, ignored, applied):
+        sp = self.spec
+        fields = sp.get("fields") or {}
+        proj = ", ".join(f"{self.value(fields.get(n))} AS {ident(n)}" for n in field_names)
+        where = []
+        if sp.get("where"):
+            where.append(f"({sp['where']})")
+        filters = sp.get("filters") or {}
+        for k, v in args.items():
+            if k in PAGING:
+                continue
+            if k not in filters or filters[k] is None:
+                ignored.add(k)
+                continue
+            cond = self.condition(k, filters[k], v, params)
+            if cond is None:
+                ignored.add(k)
+            else:
+                where.append(cond)
+                applied.add(k)
+        sql = f"SELECT {proj} FROM read_parquet({lit(parquet_uri(self.cur))})"
+        if where:
+            sql += " WHERE " + " AND ".join(where)
+        return sql
+
+
+# ---------------------------------------------------------------- handlers
+
+def source_meta(s):
+    c = s.cur
+    return {"dataset": s.spec["dataset"], "name": c.get("name") or s.spec.get("datasetName"),
+            "owner": s.spec.get("owner"), "snapshot": c.get("snapshot"),
+            "sourceUpdatedAt": c.get("sourceUpdatedAt"), "lastSynced": c.get("syncedAt"),
+            "url": f"https://data.cityofnewyork.us/d/{s.spec['dataset']}"}
+
+
+def run_route(route, args, path, path_params, query):
+    sources, unsynced = [], []
+    for sp in route["sources"]:
+        # a source with no filter for a path parameter cannot answer for that item
+        if any(not (sp.get("filters") or {}).get(k) for k in path_params):
+            continue
+        cur = current(sp["dataset"])
+        (sources if cur else unsynced).append(Source(sp, cur) if cur else sp["dataset"])
+    if not sources and not unsynced:
+        raise Problem(501, "Not supported yet", "No mirrored dataset can filter on " + ", ".join(path_params) + ".")
+    if not sources:
+        raise Problem(503, "Not yet mirrored",
+                      "The data behind this operation has not been mirrored yet. See /sync-log.",
+                      datasets=unsynced)
+
+    names = []
+    for s in sources:
+        for n in (s.spec.get("fields") or {}):
+            if n not in names:
+                names.append(n)
+
+    item = route["kind"] == "item"
+    limit = 1 if item else args.get("limit") or args.get("perPage") or args.get("per_page") or DEFAULT_LIMIT
+    try:
+        limit = max(1, min(MAX_LIMIT, int(limit)))
+    except ValueError:
+        raise Problem(400, "Bad limit", f"limit must be an integer from 1 to {MAX_LIMIT}.")
+    offset = 0
+    if args.get("cursor"):
+        try:
+            offset = int(base64.urlsafe_b64decode(args["cursor"] + "==").decode())
+        except Exception:
+            raise Problem(400, "Bad cursor", "Use the links.next value from the previous page.")
+    elif args.get("page"):
+        try:
+            offset = (max(1, int(args["page"])) - 1) * limit
+        except ValueError:
+            raise Problem(400, "Bad page", "page must be an integer.")
+
+    params, ignored, applied = [], set(), set()
+    parts = [s.select(names, args, params, ignored, applied) for s in sources]
+    if (item or path_params) and not applied:
+        raise Problem(501, "Not supported yet",
+                      "This lookup needs a filter the mirror cannot apply yet: " + ", ".join(sorted(ignored) or path_params) + ".")
+    base = parts[0] if len(parts) == 1 else " UNION ALL BY NAME ".join(f"({p})" for p in parts)
+
+    c = con().cursor()
+    t0 = time.time()
+    rows = c.execute(f"SELECT * FROM ({base}) LIMIT {limit + (0 if item else 1)} OFFSET {offset}", params).fetchall()
+    cols = [d[0] for d in c.description]
+    data = [clean(dict(zip(cols, r))) for r in rows]
+
+    meta = {"operationId": route["operationId"], "sources": [source_meta(s) for s in sources]}
+    if route["status"] == "partial":
+        meta["partial"] = route["note"] or "Some fields of this operation have no public source."
+    if unsynced:
+        meta["notYetMirrored"] = unsynced
+    if ignored:
+        meta["ignoredParameters"] = sorted(ignored)
+    links = {"self": BASE + path + qs(query)}
+
+    if item:
+        if not data:
+            raise Problem(404, "Not found", f"No record matches {path}.")
+        meta["ms"] = int((time.time() - t0) * 1000)
+        return {"data": data[0], "meta": meta, "links": links}
+
+    more = len(data) > limit
+    data = data[:limit]
+    total = c.execute(f"SELECT count(*) FROM ({base})", params).fetchone()[0]
+    meta.update({"total": total, "limit": limit, "offset": offset, "ms": int((time.time() - t0) * 1000)})
+    if more:
+        nxt = dict(query)
+        nxt.pop("page", None)
+        nxt["cursor"] = base64.urlsafe_b64encode(str(offset + limit).encode()).decode().rstrip("=")
+        links["next"] = BASE + path + qs(nxt)
+    return {"data": data, "meta": meta, "links": links}
+
+
+def clean(v):
+    if isinstance(v, dict):
+        return {k: clean(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [clean(x) for x in v]
+    if isinstance(v, float) and v.is_integer() and abs(v) < 2 ** 53:
+        return int(v)
+    return v
+
+
+def qs(args):
+    return ("?" + urllib.parse.urlencode(args)) if args else ""
+
+
+def index():
+    by = {}
+    for r in ROUTES:
+        by.setdefault(r["domain"], []).append(r)
+    return {"data": [{"domain": d, "operations": len(by[d]), "href": f"{BASE}/{d}"} for d in DOMAINS],
+            "meta": {"domains": len(DOMAINS), "operations": len(ROUTES),
+                     "docs": "https://nyc.apievangelist.com/api/", "syncLog": f"{BASE}/sync-log"},
+            "links": {"self": BASE + "/"}}
+
+
+def domain_index(d):
+    rs = [r for r in ROUTES if r["domain"] == d]
+    return {"data": [{"operationId": r["operationId"], "method": "GET", "path": f"/{d}{r['path']}",
+                      "kind": r["kind"], "status": r["status"],
+                      "filters": sorted({k for s in r["sources"] for k, v in (s.get("filters") or {}).items() if v}),
+                      "datasets": [s["dataset"] for s in r["sources"]]} for r in rs],
+            "meta": {"domain": d, "operations": len(rs), "site": f"https://nyc.apievangelist.com/{d}/"},
+            "links": {"self": f"{BASE}/{d}", "up": BASE + "/"}}
+
+
+def sync_log(args):
+    latest = read_json("_log/latest.json") or {}
+    history = (read_json("_log/history.json") or {}).get("runs", [])
+    if args.get("dataset"):
+        ds = args["dataset"]
+        return {"data": current(ds), "meta": {"dataset": ds}, "links": {"self": f"{BASE}/sync-log?dataset={ds}"}}
+    summary = {k: latest.get(k) for k in ("runId", "startedAt", "finishedAt", "seconds", "datasets",
+                                          "status", "rows", "bytes", "problems")}
+    return {"data": {"latest": summary, "history": history},
+            "meta": {"runs": len(history), "schedule": "weekly, Sunday 06:00 UTC"},
+            "links": {"self": f"{BASE}/sync-log"}}
+
+
+def route(method, path, args):
+    path = "/" + path.strip("/") if path.strip("/") else "/"
+    if method not in ("GET", "HEAD"):
+        raise Problem(405, "Method not allowed", "This API is read-only.")
+    if path == "/":
+        return index()
+    if path == "/sync-log":
+        return sync_log(args)
+    if path.strip("/") in DOMAINS:
+        return domain_index(path.strip("/"))
+    for r in ROUTES:
+        m = r["rx"].match(path)
+        if m:
+            a = dict(args)
+            a.update({k: urllib.parse.unquote(v) for k, v in m.groupdict().items()})
+            return run_route(r, a, path, list(m.groupdict()), args)
+    raise Problem(404, "Not found", f"No operation at {path}. See {BASE}/ for the index.")
+
+
+def respond(status, body, ctype="application/json"):
+    return {"statusCode": status,
+            "headers": {"content-type": ctype, "access-control-allow-origin": "*",
+                        "cache-control": "public, max-age=300" if status == 200 else "no-store"},
+            "body": json.dumps(body, default=str, separators=(",", ":"))}
+
+
+def handler(event, context=None):
+    method = (event.get("requestContext", {}).get("http", {}).get("method") or event.get("httpMethod") or "GET").upper()
+    path = event.get("rawPath") or event.get("path") or "/"
+    args = {k: v for k, v in (event.get("queryStringParameters") or {}).items() if v not in (None, "")}
+    try:
+        return respond(200, route(method, path, args))
+    except Problem as p:
+        return respond(p.status, {"type": "about:blank", "title": p.title, "status": p.status,
+                                  "detail": p.detail, "instance": path, **p.extra},
+                       "application/problem+json")
+    except duckdb.Error as e:
+        traceback.print_exc()
+        return respond(500, {"type": "about:blank", "title": "Query failed", "status": 500,
+                             "detail": str(e).splitlines()[0][:300], "instance": path},
+                       "application/problem+json")
