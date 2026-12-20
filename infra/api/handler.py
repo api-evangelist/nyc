@@ -303,7 +303,7 @@ def run_route(route, args, path, path_params, query):
     t0 = time.time()
     rows = c.execute(f"SELECT * FROM ({base}) LIMIT {limit + (0 if item else 1)} OFFSET {offset}", params).fetchall()
     cols = [d[0] for d in c.description]
-    data = [clean(dict(zip(cols, r))) for r in rows]
+    data = [conform(clean(dict(zip(cols, r))), route.get("shape")) for r in rows]
 
     meta = {"operationId": route["operationId"], "sources": [source_meta(s) for s in sources]}
     if route["status"] == "partial":
@@ -383,6 +383,124 @@ def sel_for(name, sel):
     return f"NULL AS {ident(name)}"
 
 
+# ---------------------------------------------------------------- conform to the designed schema
+
+BOROUGHS = {"1": "Manhattan", "MN": "Manhattan", "MANHATTAN": "Manhattan", "NEW YORK": "Manhattan",
+            "2": "Bronx", "BX": "Bronx", "BRONX": "Bronx", "THE BRONX": "Bronx",
+            "3": "Brooklyn", "BK": "Brooklyn", "BKLYN": "Brooklyn", "BROOKLYN": "Brooklyn", "KINGS": "Brooklyn",
+            "4": "Queens", "QN": "Queens", "QUEENS": "Queens",
+            "5": "Staten Island", "SI": "Staten Island", "STATEN ISLAND": "Staten Island", "STATEN IS": "Staten Island",
+            "RICHMOND": "Staten Island", "RICHMOND / STATEN ISLAND": "Staten Island"}
+POINT_WKT = re.compile(r"POINT\s*\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s*\)", re.I)
+LOC_TEXT = re.compile(r"\((-?\d+\.\d+),\s*(-?\d+\.\d+)\)")
+
+
+def _norm(k):
+    return re.sub(r"[^a-z0-9]", "", str(k).lower())
+
+
+def expand(rec):
+    """{'a.b': 1} -> {'a': {'b': 1}}"""
+    out = {}
+    for k, v in rec.items():
+        if isinstance(k, str) and "." in k:
+            node = out
+            parts = k.split(".")
+            for part in parts[:-1]:
+                if not isinstance(node.get(part), dict):
+                    node[part] = {} if node.get(part) is None else {"value": node[part]}
+                node = node[part]
+            node[parts[-1]] = v
+        else:
+            if isinstance(out.get(k), dict) and isinstance(v, dict):
+                out[k].update(v)
+            elif k not in out or v is not None:
+                out[k] = v
+    return out
+
+
+def conform(v, sh):
+    """Coerce a value toward its compiled shape ({t, e, p, i}). Never invents data:
+    unknown keys are kept, unparseable values are left as they are."""
+    if v is None or not sh:
+        return v
+    types = sh.get("t") or []
+    if isinstance(v, dict):
+        v = expand(v)
+        props = sh.get("p")
+        if props:
+            idx = {_norm(k): k for k in props}
+            out = {}
+            for k, x in v.items():
+                if x is None or x == [] or x == {}:
+                    continue
+                key = k if k in props else idx.get(_norm(k), k)
+                x = conform(x, props.get(key))
+                if x is None:
+                    continue
+                if key in out and isinstance(out[key], dict) and isinstance(x, dict):
+                    out[key].update(x)
+                else:
+                    out[key] = x
+            return out
+        return {k: x for k, x in v.items() if x is not None}
+    if isinstance(v, list):
+        it = sh.get("i")
+        if "array" in types or not types:
+            return [y for y in (conform(x, it) for x in v) if y is not None]
+        return v
+    # scalars
+    if "object" in types and "string" not in types:
+        props = sh.get("p") or {}
+        if isinstance(v, str) and "latitude" in props and "longitude" in props:
+            m = POINT_WKT.search(v)
+            if m:
+                return {"longitude": float(m.group(1)), "latitude": float(m.group(2))}
+            m = LOC_TEXT.search(v)
+            if m:
+                return {"latitude": float(m.group(1)), "longitude": float(m.group(2))}
+        return v
+    if "array" in types and isinstance(v, str) and "string" not in types:
+        parts = [x.strip() for x in re.split(r";|\|", v) if x.strip()]
+        return [conform(x, sh.get("i")) for x in parts] if parts else None
+    enum = sh.get("e")
+    if enum:
+        if v in enum:
+            return v
+        sv = str(v).strip()
+        for e in enum:
+            if isinstance(e, str) and e.lower() == sv.lower():
+                return e
+        if "Manhattan" in enum and sv.upper().split(".")[0] in BOROUGHS:
+            return BOROUGHS[sv.upper().split(".")[0]]
+        return v
+    if "string" in types and isinstance(v, (int, float)) and not isinstance(v, bool):
+        return str(int(v)) if isinstance(v, float) and v.is_integer() else str(v)
+    if isinstance(v, str):
+        sv = v.strip()
+        if sv == "":
+            return None
+        if "integer" in types and "string" not in types:
+            try:
+                return int(float(sv.replace(",", "")))
+            except ValueError:
+                return v
+        if "number" in types and "string" not in types:
+            try:
+                return float(sv.replace(",", "").replace("$", ""))
+            except ValueError:
+                return v
+        if "boolean" in types and "string" not in types:
+            b = {"y": True, "yes": True, "true": True, "1": True, "t": True,
+                 "n": False, "no": False, "false": False, "0": False, "f": False}.get(sv.lower())
+            return v if b is None else b
+    if "boolean" in types and isinstance(v, (int, float)) and "number" not in types and "integer" not in types:
+        return bool(v)
+    if "integer" in types and isinstance(v, float) and v.is_integer():
+        return int(v)
+    return v
+
+
 def clean(v):
     if isinstance(v, dict):
         return {k: clean(x) for k, x in v.items()}
@@ -456,7 +574,34 @@ def respond(status, body, ctype="application/json"):
             "body": json.dumps(body, default=str, separators=(",", ":"))}
 
 
+def _trim(v):
+    if isinstance(v, str) and len(v) > 300:
+        return v[:300] + "…"
+    if isinstance(v, dict):
+        return {k: _trim(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_trim(x) for x in v[:5]]
+    return v
+
+
+def sweep(items):
+    """Direct-invoke only (never reachable from the Function URL): run [path, query] pairs and
+    return trimmed responses, for the contract test."""
+    out = []
+    for path, query in items:
+        r = handler({"rawPath": path, "queryStringParameters": query})
+        body = json.loads(r["body"])
+        out.append({"path": path, "query": query, "status": r["statusCode"], "body": _trim(body)})
+    return out
+
+
 def handler(event, context=None):
+    if "sweep" in event and "rawPath" not in event and "requestContext" not in event:
+        items = event["sweep"]
+        if items == "lists":  # every list route without path parameters, chunk `part` of `of`
+            lists = [r for r in ROUTES if r["kind"] == "list" and "{" not in r["path"]]
+            items = [[f"/{r['domain']}{r['path']}", {"limit": "3"}] for r in lists][event["part"]::event["of"]]
+        return sweep(items)
     method = (event.get("requestContext", {}).get("http", {}).get("method") or event.get("httpMethod") or "GET").upper()
     path = event.get("rawPath") or event.get("path") or "/"
     args = {k: v for k, v in (event.get("queryStringParameters") or {}).items() if v not in (None, "")}
