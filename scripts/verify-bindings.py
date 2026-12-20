@@ -59,11 +59,18 @@ def cols_named(b):
             elif "$list" in spec:
                 for e in spec["$list"]:
                     walk(e)
+            elif "$expr" in spec:
+                pass  # SQL over columns: checked by the query, not by name
+            elif "$slug" in spec or "$hash" in spec:
+                walk(spec.get("$slug") or spec.get("$hash"))
             elif "$value" not in spec:
                 for c in spec.values():
                     walk(c)
     for c in (b.get("fields") or {}).values():
         walk(c)
+    for r in b.get("rows") or []:
+        for c in r.values():
+            walk(c)
     for c in (b.get("filters") or {}).values():
         out += c if isinstance(c, list) else [c] if isinstance(c, str) else []
     return [p.strip() for c in out for p in c.split("+") if p.strip()]

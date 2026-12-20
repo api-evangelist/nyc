@@ -7945,15 +7945,42 @@
      "id": "boro_cd",
      "fields": {
       "borocd": "boro_cd",
-      "borough": null,
-      "districtNumber": null,
+      "borough": {
+       "$column": "boro_cd",
+       "$match": [
+        [
+         "^1",
+         "Manhattan"
+        ],
+        [
+         "^2",
+         "Bronx"
+        ],
+        [
+         "^3",
+         "Brooklyn"
+        ],
+        [
+         "^4",
+         "Queens"
+        ],
+        [
+         "^5",
+         "Staten Island"
+        ]
+       ],
+       "$default": null
+      },
+      "districtNumber": {
+       "$expr": "TRY_CAST(TRY_CAST(boro_cd AS DOUBLE) AS INT) % 100"
+      },
       "name": null,
       "cdtaName": null,
       "population": null,
       "communityBoardUrl": null
      },
      "filters": {},
-     "where": null
+     "where": "TRY_CAST(TRY_CAST(boro_cd AS DOUBLE) AS INT) % 100 BETWEEN 1 AND 18"
     },
     {
      "dataset": "xi7c-iiu2",
@@ -7974,7 +8001,7 @@
      "where": null
     }
    ],
-   "note": "Join, not union: geometry/key from Community Districts (5crt-au7u, boro_cd) joined to Population By Community Districts (xi7c-iiu2) on borough+cd_number. Population is the 2010 census (no 2020 column). cdtaName would need a crosswalk to CDTAs (xn3r-zk6y); communityBoardUrl is in NYC Community Boards (ruf7-3wgc, CAU) cb_website. Reordered: the engine serves the first dataset without the join, and only xi7c-iiu2 carries the required borough and districtNumber, so it is now first (borocd then has no source in the served records).",
+   "note": "Join, not union: geometry/key from Community Districts (5crt-au7u, boro_cd) joined to Population By Community Districts (xi7c-iiu2) on borough+cd_number. Population is the 2010 census (no 2020 column). cdtaName would need a crosswalk to CDTAs (xn3r-zk6y); communityBoardUrl is in NYC Community Boards (ruf7-3wgc, CAU) cb_website. Reordered: the engine serves the first dataset without the join, and only xi7c-iiu2 carries the required borough and districtNumber, so it is now first (borocd then has no source in the served records). borough and districtNumber come from boro_cd (borough digit, then district); boro_cd values with a district above 18 are joint interest areas (large parks, airports), not community districts, and are left out.",
    "domain": "dcp"
   },
   {
@@ -7991,8 +8018,35 @@
      "id": "boro_cd",
      "fields": {
       "borocd": "boro_cd",
-      "borough": null,
-      "districtNumber": null,
+      "borough": {
+       "$column": "boro_cd",
+       "$match": [
+        [
+         "^1",
+         "Manhattan"
+        ],
+        [
+         "^2",
+         "Bronx"
+        ],
+        [
+         "^3",
+         "Brooklyn"
+        ],
+        [
+         "^4",
+         "Queens"
+        ],
+        [
+         "^5",
+         "Staten Island"
+        ]
+       ],
+       "$default": null
+      },
+      "districtNumber": {
+       "$expr": "TRY_CAST(TRY_CAST(boro_cd AS DOUBLE) AS INT) % 100"
+      },
       "name": null,
       "cdtaName": null,
       "population": null,
@@ -8001,7 +8055,7 @@
      "filters": {
       "borocd": "boro_cd"
      },
-     "where": null
+     "where": "TRY_CAST(TRY_CAST(boro_cd AS DOUBLE) AS INT) % 100 BETWEEN 1 AND 18"
     },
     {
      "dataset": "xi7c-iiu2",
@@ -8022,7 +8076,7 @@
      "where": null
     }
    ],
-   "note": "Join, not union: geometry/key from Community Districts (5crt-au7u, boro_cd) joined to Population By Community Districts (xi7c-iiu2) on borough+cd_number. Population is the 2010 census (no 2020 column). cdtaName would need a crosswalk to CDTAs (xn3r-zk6y); communityBoardUrl is in NYC Community Boards (ruf7-3wgc, CAU) cb_website. Kept 5crt-au7u first because the path key borocd only exists there; until the engine joins on borough+cd_number: required borough: no source, required districtNumber: no source (in 5crt-au7u).",
+   "note": "Join, not union: geometry/key from Community Districts (5crt-au7u, boro_cd) joined to Population By Community Districts (xi7c-iiu2) on borough+cd_number. Population is the 2010 census (no 2020 column). cdtaName would need a crosswalk to CDTAs (xn3r-zk6y); communityBoardUrl is in NYC Community Boards (ruf7-3wgc, CAU) cb_website. Kept 5crt-au7u first because the path key borocd only exists there; until the engine joins on borough+cd_number: required borough: no source, required districtNumber: no source (in 5crt-au7u). borough and districtNumber come from boro_cd (borough digit, then district); boro_cd values with a district above 18 are joint interest areas (large parks, airports), not community districts, and are left out.",
    "domain": "dcp"
   },
   {
@@ -19152,7 +19206,9 @@
    "rowsUpdatedAt": "2017-09-16",
    "id": null,
    "fields": {
-    "programId": null,
+    "programId": {
+     "$hash": "organization_name+site_address"
+    },
     "program": {
      "$value": "Arches"
     },
@@ -19182,7 +19238,7 @@
     "borough": "borough"
    },
    "where": null,
-   "note": "Only the Arches mentoring program has a dataset (jign-uhe6; program = 'Arches'), stale since 2017-09-16. Next STEPS, NeON Arts/Nutrition/Works and other DOP community programs are listed only on nyc.gov/probation pages. No id column. required programId: no source (dataset has no id column).",
+   "note": "Only the Arches mentoring program has a dataset (jign-uhe6; program = 'Arches'), stale since 2017-09-16. Next STEPS, NeON Arts/Nutrition/Works and other DOP community programs are listed only on nyc.gov/probation pages. No id column. required programId: no source (dataset has no id column). programId: the dataset has no identifier; programId is derived here (first 12 hex of md5 of organization name and site address), stable across syncs while those two do not change. It is not a DOP number.",
    "domain": "dop"
   },
   {
@@ -19196,7 +19252,9 @@
    "rowsUpdatedAt": "2017-09-16",
    "id": null,
    "fields": {
-    "programId": null,
+    "programId": {
+     "$hash": "organization_name+site_address"
+    },
     "program": null,
     "name": "organization_name",
     "operator": "organization_name",
@@ -19222,7 +19280,7 @@
    },
    "filters": {},
    "where": null,
-   "note": "Only the Arches mentoring program has a dataset (jign-uhe6; program = 'Arches'), stale since 2017-09-16. Next STEPS, NeON Arts/Nutrition/Works and other DOP community programs are listed only on nyc.gov/probation pages. No id column.",
+   "note": "Only the Arches mentoring program has a dataset (jign-uhe6; program = 'Arches'), stale since 2017-09-16. Next STEPS, NeON Arts/Nutrition/Works and other DOP community programs are listed only on nyc.gov/probation pages. No id column. programId: the dataset has no identifier; programId is derived here (first 12 hex of md5 of organization name and site address), stable across syncs while those two do not change. It is not a DOP number.",
    "domain": "dop"
   },
   {
@@ -23945,9 +24003,267 @@
       "measure": null
      },
      "filters": {
-      "lineItem": "revenue_and_expenditure_summary_in_millions"
+      "lineItem": "revenue_and_expenditure_summary_in_millions",
+      "fiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "fromFiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "toFiscalYear": {
+       "$field": "fiscalYear"
+      }
      },
-     "where": null
+     "where": null,
+     "rows": [
+      {
+       "fiscalYear": {
+        "$value": 2020
+       },
+       "value": "fy_2020"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2019
+       },
+       "value": "fy_2019"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2018
+       },
+       "value": "fy_2018"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2017
+       },
+       "value": "fy_2017"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2016
+       },
+       "value": "fy_2016"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2015
+       },
+       "value": "fy_2015"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2014
+       },
+       "value": "fy_2014"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2013
+       },
+       "value": "fy_2013"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2012
+       },
+       "value": "fy_2012"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2011
+       },
+       "value": "fy_2011"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2010
+       },
+       "value": "fy_2010"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2009
+       },
+       "value": "fy_2009"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2008
+       },
+       "value": "fy_2008"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2007
+       },
+       "value": "fy_2007"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2006
+       },
+       "value": "fy_2006"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2005
+       },
+       "value": "fy_2005"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2004
+       },
+       "value": "fy_2004"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2003
+       },
+       "value": "fy_2003"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2002
+       },
+       "value": "fy_2002"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2001
+       },
+       "value": "fy_2001"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2000
+       },
+       "value": "fy_2000"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1999
+       },
+       "value": "fy_1999"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1998
+       },
+       "value": "fy_1998"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1997
+       },
+       "value": "fy_1997"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1996
+       },
+       "value": "fy_1996"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1995
+       },
+       "value": "fy_1995"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1994
+       },
+       "value": "fy_1994"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1993
+       },
+       "value": "fy_1993"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1992
+       },
+       "value": "fy_1992"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1991
+       },
+       "value": "fy_1991"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1990
+       },
+       "value": "fy_1990"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1989
+       },
+       "value": "fy_1989"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1988
+       },
+       "value": "fy_1988"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1987
+       },
+       "value": "fy_1987"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1986
+       },
+       "value": "fy_1986"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1985
+       },
+       "value": "fy_1985"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1984
+       },
+       "value": "fy_1984"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1983
+       },
+       "value": "fy_1983"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1982
+       },
+       "value": "fy_1982"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1981
+       },
+       "value": "fy_1981"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1980
+       },
+       "value": "fy_1980"
+      }
+     ],
+     "rowsRequire": "value"
     },
     {
      "dataset": "cwjy-rrh3",
@@ -23968,9 +24284,255 @@
      },
      "filters": {
       "lineItem": "agency_expenditures",
-      "agency": "agency_expenditures"
+      "agency": "agency_expenditures",
+      "fiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "fromFiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "toFiscalYear": {
+       "$field": "fiscalYear"
+      }
      },
-     "where": null
+     "where": null,
+     "rows": [
+      {
+       "fiscalYear": {
+        "$value": 2018
+       },
+       "value": "fy2018"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2017
+       },
+       "value": "fy2017"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2016
+       },
+       "value": "fy2016"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2015
+       },
+       "value": "fy2015"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2014
+       },
+       "value": "fy2014"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2013
+       },
+       "value": "fy_2013"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2012
+       },
+       "value": "fy_2012"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2011
+       },
+       "value": "fy_2011"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2010
+       },
+       "value": "fy_2010"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2009
+       },
+       "value": "fy_2009"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2008
+       },
+       "value": "fy_2008"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2007
+       },
+       "value": "fy_2007"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2006
+       },
+       "value": "fy_2006"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2005
+       },
+       "value": "fy_2005"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2004
+       },
+       "value": "fy_2004"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2003
+       },
+       "value": "fy_2003"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2002
+       },
+       "value": "fy_2002"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2001
+       },
+       "value": "fy_2001"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2000
+       },
+       "value": "fy_2000"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1999
+       },
+       "value": "fy_1999"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1998
+       },
+       "value": "fy_1998"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1997
+       },
+       "value": "fy_1997"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1996
+       },
+       "value": "fy_1996"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1995
+       },
+       "value": "fy_1995"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1994
+       },
+       "value": "fy_1994"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1993
+       },
+       "value": "fy_1993"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1992
+       },
+       "value": "fy_1992"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1991
+       },
+       "value": "fy_1991"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1990
+       },
+       "value": "fy_1990"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1989
+       },
+       "value": "fy_1989"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1988
+       },
+       "value": "fy_1988"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1987
+       },
+       "value": "fy_1987"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1986
+       },
+       "value": "fy_1986"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1985
+       },
+       "value": "fy_1985"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1984
+       },
+       "value": "fy_1984"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1983
+       },
+       "value": "fy_1983"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1982
+       },
+       "value": "fy_1982"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1981
+       },
+       "value": "fy_1981"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1980
+       },
+       "value": "fy_1980"
+      }
+     ],
+     "rowsRequire": "value"
     },
     {
      "dataset": "ypbd-r4kg",
@@ -23990,9 +24552,267 @@
       "measure": null
      },
      "filters": {
-      "lineItem": "non_tax_revenue"
+      "lineItem": "non_tax_revenue",
+      "fiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "fromFiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "toFiscalYear": {
+       "$field": "fiscalYear"
+      }
      },
-     "where": null
+     "where": null,
+     "rows": [
+      {
+       "fiscalYear": {
+        "$value": 2018
+       },
+       "value": "fy_2018"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2017
+       },
+       "value": "fy_2017"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2016
+       },
+       "value": "fy_2016"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2015
+       },
+       "value": "fy_2015"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2014
+       },
+       "value": "fy_2014"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2013
+       },
+       "value": "fy_2013"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2012
+       },
+       "value": "fy_2012"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2011
+       },
+       "value": "fy_2011"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2010
+       },
+       "value": "fy_2010"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2009
+       },
+       "value": "fy_2009"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2008
+       },
+       "value": "fy_2008"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2007
+       },
+       "value": "fy_2007"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2006
+       },
+       "value": "fy_2006"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2005
+       },
+       "value": "fy_2005"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2004
+       },
+       "value": "fy_2004"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2003
+       },
+       "value": "fy_2003"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2002
+       },
+       "value": "fy_2002"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2001
+       },
+       "value": "fy_2001"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2000
+       },
+       "value": "fy_2000"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1999
+       },
+       "value": "fy_1999"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1998
+       },
+       "value": "fy_1998"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1997
+       },
+       "value": "fy_1997"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1996
+       },
+       "value": "fy_1996"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1995
+       },
+       "value": "fy_1995"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1994
+       },
+       "value": "fy_1994"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1993
+       },
+       "value": "fy_1993"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1992
+       },
+       "value": "fy_1992"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1991
+       },
+       "value": "fy_1991"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1990
+       },
+       "value": "fy_1990"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1989
+       },
+       "value": "fy_1989"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1988
+       },
+       "value": "fy_1988"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1987
+       },
+       "value": "fy_1987"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1986
+       },
+       "value": "fy_1986"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1985
+       },
+       "value": "fy_1985"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1984
+       },
+       "value": "fy_1984"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1983
+       },
+       "value": "fy_1983"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1982
+       },
+       "value": "fy_1982"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1981
+       },
+       "value": "fy_1981"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1980
+       },
+       "value": "fy_1980"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2019
+       },
+       "value": "fy_2019"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2020
+       },
+       "value": "fy_2020"
+      }
+     ],
+     "rowsRequire": "value"
     },
     {
      "dataset": "fu34-wamz",
@@ -24012,9 +24832,267 @@
       "measure": null
      },
      "filters": {
-      "lineItem": "state_and_federal_categorical_aid"
+      "lineItem": "state_and_federal_categorical_aid",
+      "fiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "fromFiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "toFiscalYear": {
+       "$field": "fiscalYear"
+      }
      },
-     "where": null
+     "where": null,
+     "rows": [
+      {
+       "fiscalYear": {
+        "$value": 2020
+       },
+       "value": "fy_2020"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2019
+       },
+       "value": "fy_2019"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2018
+       },
+       "value": "fy_2018"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2017
+       },
+       "value": "fy_2017"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2016
+       },
+       "value": "fy_2016"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2015
+       },
+       "value": "fy_2015"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2014
+       },
+       "value": "fy_2014"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2013
+       },
+       "value": "fy_2013"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2012
+       },
+       "value": "fy_2012"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2011
+       },
+       "value": "fy_2011"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2010
+       },
+       "value": "fy_2010"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2009
+       },
+       "value": "fy_2009"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2008
+       },
+       "value": "fy_2008"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2007
+       },
+       "value": "fy_2007"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2006
+       },
+       "value": "fy_2006"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2005
+       },
+       "value": "fy_2005"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2004
+       },
+       "value": "fy_2004"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2003
+       },
+       "value": "fy_2003"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2002
+       },
+       "value": "fy_2002"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2001
+       },
+       "value": "fy_2001"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2000
+       },
+       "value": "fy_2000"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1999
+       },
+       "value": "fy_1999"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1998
+       },
+       "value": "fy_1998"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1997
+       },
+       "value": "fy_1997"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1996
+       },
+       "value": "fy_1996"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1995
+       },
+       "value": "fy_1995"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1994
+       },
+       "value": "fy_1994"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1993
+       },
+       "value": "fy_1993"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1992
+       },
+       "value": "fy_1992"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1991
+       },
+       "value": "fy_1991"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1990
+       },
+       "value": "fy_1990"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1989
+       },
+       "value": "fy_1989"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1988
+       },
+       "value": "fy_1988"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1987
+       },
+       "value": "fy_1987"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1986
+       },
+       "value": "fy_1986"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1985
+       },
+       "value": "fy_1985"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1984
+       },
+       "value": "fy_1984"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1983
+       },
+       "value": "fy_1983"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1982
+       },
+       "value": "fy_1982"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1981
+       },
+       "value": "fy_1981"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1980
+       },
+       "value": "fy_1980"
+      }
+     ],
+     "rowsRequire": "value"
     },
     {
      "dataset": "uaj7-9szf",
@@ -24035,9 +25113,267 @@
      },
      "filters": {
       "lineItem": "actual_full_time_positions_by_city_agency",
-      "agency": "actual_full_time_positions_by_city_agency"
+      "agency": "actual_full_time_positions_by_city_agency",
+      "fiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "fromFiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "toFiscalYear": {
+       "$field": "fiscalYear"
+      }
      },
-     "where": null
+     "where": null,
+     "rows": [
+      {
+       "fiscalYear": {
+        "$value": 2020
+       },
+       "value": "fy_2020"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2019
+       },
+       "value": "fy_2019"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2018
+       },
+       "value": "fy_2018"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2017
+       },
+       "value": "fy_2017"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2016
+       },
+       "value": "fy_2016"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2015
+       },
+       "value": "fy_2015"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2014
+       },
+       "value": "fy_2014"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2013
+       },
+       "value": "fy_2013"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2012
+       },
+       "value": "fy_2012"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2011
+       },
+       "value": "fy_2011"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2010
+       },
+       "value": "fy_2010"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2009
+       },
+       "value": "fy_2009"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2008
+       },
+       "value": "fy_2008"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2007
+       },
+       "value": "fy_2007"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2006
+       },
+       "value": "fy_2006"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2005
+       },
+       "value": "fy_2005"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2004
+       },
+       "value": "fy_2004"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2003
+       },
+       "value": "fy_2003"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2002
+       },
+       "value": "fy_2002"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2001
+       },
+       "value": "fy_2001"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2000
+       },
+       "value": "fy_2000"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1999
+       },
+       "value": "fy_1999"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1998
+       },
+       "value": "fy_1998"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1997
+       },
+       "value": "fy_1997"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1996
+       },
+       "value": "fy_1996"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1995
+       },
+       "value": "fy_1995"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1994
+       },
+       "value": "fy_1994"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1993
+       },
+       "value": "fy_1993"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1992
+       },
+       "value": "fy_1992"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1991
+       },
+       "value": "fy_1991"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1990
+       },
+       "value": "fy_1990"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1989
+       },
+       "value": "fy_1989"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1988
+       },
+       "value": "fy_1988"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1987
+       },
+       "value": "fy_1987"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1986
+       },
+       "value": "fy_1986"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1985
+       },
+       "value": "fy_1985"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1984
+       },
+       "value": "fy_1984"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1983
+       },
+       "value": "fy_1983"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1982
+       },
+       "value": "fy_1982"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1981
+       },
+       "value": "fy_1981"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1980
+       },
+       "value": "fy_1980"
+      }
+     ],
+     "rowsRequire": "value"
     },
     {
      "dataset": "hukm-snmq",
@@ -24058,9 +25394,237 @@
      },
      "filters": {
       "lineItem": "agency_capital_expenditures_by_purpose",
-      "agency": "agency_capital_expenditures_by_purpose"
+      "agency": "agency_capital_expenditures_by_purpose",
+      "fiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "fromFiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "toFiscalYear": {
+       "$field": "fiscalYear"
+      }
      },
-     "where": null
+     "where": null,
+     "rows": [
+      {
+       "fiscalYear": {
+        "$value": 2020
+       },
+       "value": "fy_2020"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2019
+       },
+       "value": "fy_2019"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2018
+       },
+       "value": "fy_2018"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2017
+       },
+       "value": "fy_2017"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2016
+       },
+       "value": "fy_2016"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2015
+       },
+       "value": "fy_2015"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2014
+       },
+       "value": "fy_2014"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2013
+       },
+       "value": "fy_2013"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2012
+       },
+       "value": "fy_2012"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2011
+       },
+       "value": "fy_2011"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2010
+       },
+       "value": "fy_2010"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2009
+       },
+       "value": "fy_2009"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2008
+       },
+       "value": "fy_2008"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2007
+       },
+       "value": "fy_2007"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2006
+       },
+       "value": "fy_2006"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2005
+       },
+       "value": "fy_2005"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2004
+       },
+       "value": "fy_2004"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2003
+       },
+       "value": "fy_2003"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2002
+       },
+       "value": "fy_2002"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2001
+       },
+       "value": "fy_2001"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2000
+       },
+       "value": "fy_2000"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1999
+       },
+       "value": "fy_1999"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1998
+       },
+       "value": "fy_1998"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1997
+       },
+       "value": "fy_1997"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1996
+       },
+       "value": "fy_1996"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1995
+       },
+       "value": "fy_1995"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1994
+       },
+       "value": "fy_1994"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1993
+       },
+       "value": "fy_1993"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1992
+       },
+       "value": "fy_1992"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1991
+       },
+       "value": "fy_1991"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1990
+       },
+       "value": "fy_1990"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1989
+       },
+       "value": "fy_1989"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1988
+       },
+       "value": "fy_1988"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1987
+       },
+       "value": "fy_1987"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1986
+       },
+       "value": "fy_1986"
+      },
+      {
+       "fiscalYear": {
+        "$value": 1985
+       },
+       "value": "fy_1985"
+      }
+     ],
+     "rowsRequire": "value"
     },
     {
      "dataset": "5i9t-mvdt",
@@ -24080,9 +25644,147 @@
       "measure": null
      },
      "filters": {
-      "lineItem": "new_york_city_debt_outstanding_dollars_in_millions"
+      "lineItem": "new_york_city_debt_outstanding_dollars_in_millions",
+      "fiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "fromFiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "toFiscalYear": {
+       "$field": "fiscalYear"
+      }
      },
-     "where": null
+     "where": null,
+     "rows": [
+      {
+       "fiscalYear": {
+        "$value": 2020
+       },
+       "value": "fy_2020"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2019
+       },
+       "value": "fy_2019"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2018
+       },
+       "value": "fy_18"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2017
+       },
+       "value": "fy_17"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2016
+       },
+       "value": "fy_16"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2015
+       },
+       "value": "fy_2015"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2014
+       },
+       "value": "fy_2014"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2013
+       },
+       "value": "fy_2013"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2012
+       },
+       "value": "fy_2012"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2011
+       },
+       "value": "fy_2011"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2010
+       },
+       "value": "fy_2010"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2009
+       },
+       "value": "fy_2009"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2008
+       },
+       "value": "fy_2008"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2007
+       },
+       "value": "fy_2007"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2006
+       },
+       "value": "fy_2006"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2005
+       },
+       "value": "fy_2005"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2004
+       },
+       "value": "fy_2004"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2003
+       },
+       "value": "fy_2003"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2002
+       },
+       "value": "fy_2002"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2001
+       },
+       "value": "fy_2001"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2000
+       },
+       "value": "fy_2000"
+      }
+     ],
+     "rowsRequire": "value"
     },
     {
      "dataset": "6ggx-itps",
@@ -24102,9 +25804,147 @@
       "measure": null
      },
      "filters": {
-      "lineItem": "new_york_city_annual_debt_service_expense_dollars_in_millions"
+      "lineItem": "new_york_city_annual_debt_service_expense_dollars_in_millions",
+      "fiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "fromFiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "toFiscalYear": {
+       "$field": "fiscalYear"
+      }
      },
-     "where": null
+     "where": null,
+     "rows": [
+      {
+       "fiscalYear": {
+        "$value": 2020
+       },
+       "value": "fy_2020"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2019
+       },
+       "value": "fy_2019"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2018
+       },
+       "value": "fy_2018"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2017
+       },
+       "value": "fy_2017"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2016
+       },
+       "value": "fy_2016"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2015
+       },
+       "value": "fy_2015"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2014
+       },
+       "value": "fy_2014"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2013
+       },
+       "value": "fy_2013"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2012
+       },
+       "value": "fy_2012"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2011
+       },
+       "value": "fy_2011"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2010
+       },
+       "value": "fy_2010"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2009
+       },
+       "value": "fy_2009"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2008
+       },
+       "value": "fy_2008"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2007
+       },
+       "value": "fy_2007"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2006
+       },
+       "value": "fy_2006"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2005
+       },
+       "value": "fy_2005"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2004
+       },
+       "value": "fy_2004"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2003
+       },
+       "value": "fy_2003"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2002
+       },
+       "value": "fy_2002"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2001
+       },
+       "value": "fy_2001"
+      },
+      {
+       "fiscalYear": {
+        "$value": 2000
+       },
+       "value": "fy_2000"
+      }
+     ],
+     "rowsRequire": "value"
     },
     {
      "dataset": "hdnu-nbrh",
@@ -24113,7 +25953,9 @@
      "rowsUpdatedAt": "2021-06-28",
      "id": null,
      "fields": {
-      "series": null,
+      "series": {
+       "$value": "NYC Independent Budget Office (IBO) Tax Revenue FY 1980 - FY 2020"
+      },
       "lineItem": null,
       "agency": null,
       "fiscalYear": "year",
@@ -24122,15 +25964,105 @@
       "measure": null
      },
      "filters": {
-      "fiscalYear": "year",
-      "fromFiscalYear": "year",
-      "toFiscalYear": "year"
+      "fiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "fromFiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "toFiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "lineItem": {
+       "$field": "lineItem"
+      }
      },
-     "where": null
+     "where": null,
+     "rows": [
+      {
+       "lineItem": {
+        "$value": "Property"
+       },
+       "value": "property"
+      },
+      {
+       "lineItem": {
+        "$value": "Personal income total"
+       },
+       "value": "personal_income_total"
+      },
+      {
+       "lineItem": {
+        "$value": "Less transfers to debt service funds and adjustments"
+       },
+       "value": "less_transfers_to_debt_service_funds_and_adjustments"
+      },
+      {
+       "lineItem": {
+        "$value": "Personal income general fund revenue"
+       },
+       "value": "personal_income_general_fund_revenue"
+      },
+      {
+       "lineItem": {
+        "$value": "General sales"
+       },
+       "value": "general_sales"
+      },
+      {
+       "lineItem": {
+        "$value": "General corporation"
+       },
+       "value": "general_corporation"
+      },
+      {
+       "lineItem": {
+        "$value": "Financial corporation"
+       },
+       "value": "financial_corporation"
+      },
+      {
+       "lineItem": {
+        "$value": "Unincorporated business income"
+       },
+       "value": "unincorporated_business_income"
+      },
+      {
+       "lineItem": {
+        "$value": "Mortgage recording"
+       },
+       "value": "mortgage_recording"
+      },
+      {
+       "lineItem": {
+        "$value": "Commercial rent"
+       },
+       "value": "commercial_rent"
+      },
+      {
+       "lineItem": {
+        "$value": "Conveyance of real property"
+       },
+       "value": "conveyance_of_real_property"
+      },
+      {
+       "lineItem": {
+        "$value": "Other taxes"
+       },
+       "value": "other_taxes"
+      },
+      {
+       "lineItem": {
+        "$value": "Total taxes"
+       },
+       "value": "total_taxes"
+      }
+     ],
+     "rowsRequire": "value"
     }
    ],
    "id": null,
-   "note": "Union of nine IBO wide historical tables; series = member dataset. Each has one row per line item and one column per fiscal year (fy_2020 ... fy_1980, naming varies: fy2018, fy_18), so fiscalYear/value come from unpivoting the fy_* columns (fiscalYear filters apply after unpivot). Tax revenue (hdnu-nbrh) is the transpose (one row per year). All stale: last updated mid-2021 (FY2020 data); IBO now publishes updates only as XLSX on ibo.nyc.gov. series is now the per-dataset constant; Tax Revenue (hdnu-nbrh) has no designed series value and stays null. required fiscalYear: no source for the eight wide tables (years are column names; needs UNPIVOT). required lineItem: no source for hdnu-nbrh (line items are column names).",
+   "note": "Union of nine IBO wide historical tables; series = member dataset. Each has one row per line item and one column per fiscal year (fy_2020 ... fy_1980, naming varies: fy2018, fy_18), so fiscalYear/value come from unpivoting the fy_* columns (fiscalYear filters apply after unpivot). Tax revenue (hdnu-nbrh) is the transpose (one row per year). All stale: last updated mid-2021 (FY2020 data); IBO now publishes updates only as XLSX on ibo.nyc.gov. series is now the per-dataset constant; Tax Revenue (hdnu-nbrh) has no designed series value and stays null. required fiscalYear: no source for the eight wide tables (years are column names; needs UNPIVOT). required lineItem: no source for hdnu-nbrh (line items are column names). 7zhs-43jt: one row per line item and fiscal year (its fy_YYYY columns; fy_18-style columns read as 2018). cwjy-rrh3: one row per line item and fiscal year (its fy_YYYY columns; fy_18-style columns read as 2018). ypbd-r4kg: one row per line item and fiscal year (its fy_YYYY columns; fy_18-style columns read as 2018). fu34-wamz: one row per line item and fiscal year (its fy_YYYY columns; fy_18-style columns read as 2018). uaj7-9szf: one row per line item and fiscal year (its fy_YYYY columns; fy_18-style columns read as 2018). hukm-snmq: one row per line item and fiscal year (its fy_YYYY columns; fy_18-style columns read as 2018). 5i9t-mvdt: one row per line item and fiscal year (its fy_YYYY columns; fy_18-style columns read as 2018). 6ggx-itps: one row per line item and fiscal year (its fy_YYYY columns; fy_18-style columns read as 2018). hdnu-nbrh: one row per year and tax (its columns are taxes; line item names come from the column names).",
    "domain": "ibo"
   },
   {
@@ -26310,10 +28242,198 @@
       "pctChangeSinceBase": "_2005_2024_change_tco2e"
      },
      "filters": {
-      "scope": "inventory_type",
-      "sector": "sectors_sector"
+      "scope": {
+       "$field": "scope"
+      },
+      "sector": "sectors_sector",
+      "year": {
+       "$field": "year"
+      }
      },
-     "where": null
+     "where": null,
+     "rows": [
+      {
+       "year": {
+        "$value": 2005
+       },
+       "consumed": "cy_2005_consumed",
+       "sourceMMBtu": "cy_2005_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2005_tco2e_100_yr_gwp",
+       "tCO2e20yrGwp": "cy_2005_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2006
+       },
+       "consumed": "cy_2006_consumed",
+       "sourceMMBtu": "cy_2006_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2006_tco2e_100_yr_gwp",
+       "tCO2e20yrGwp": "cy_2006_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2007
+       },
+       "consumed": "cy_2007_consumed",
+       "sourceMMBtu": "cy_2007_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2007_tco2e_100_yr_gwp",
+       "tCO2e20yrGwp": "cy_2007_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2008
+       },
+       "consumed": "cy_2008_consumed",
+       "sourceMMBtu": "cy_2008_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2008_tco2e_100_yr_gwp",
+       "tCO2e20yrGwp": "cy_2008_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2009
+       },
+       "consumed": "cy_2009_consumed",
+       "sourceMMBtu": "cy_2009_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2009_tco2e_100_yr_gwp",
+       "tCO2e20yrGwp": "cy_2009_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2010
+       },
+       "consumed": "cy_2010_consumed",
+       "sourceMMBtu": "cy_2010_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2010_tco2e",
+       "tCO2e20yrGwp": "cy_2010_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2011
+       },
+       "consumed": "cy_2011_consumed",
+       "sourceMMBtu": "cy_2011_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2011_tco2e",
+       "tCO2e20yrGwp": "cy_2011_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2012
+       },
+       "consumed": "cy_2012_consumed",
+       "sourceMMBtu": "cy_2012_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2012_tco2e",
+       "tCO2e20yrGwp": "cy_2012_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2013
+       },
+       "consumed": "cy_2013_consumed",
+       "sourceMMBtu": "cy_2013_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2013_tco2e",
+       "tCO2e20yrGwp": "cy_2013_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2014
+       },
+       "consumed": "cy_2014_consumed",
+       "sourceMMBtu": "cy_2014_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2014_tco2e",
+       "tCO2e20yrGwp": "cy_2014_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2015
+       },
+       "consumed": "cy_2015_consumed",
+       "sourceMMBtu": "cy_2015_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2015_tco2e",
+       "tCO2e20yrGwp": "cy_2015_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2016
+       },
+       "consumed": "cy_2016_consumed",
+       "sourceMMBtu": "cy_2016_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2016_tco2e",
+       "tCO2e20yrGwp": "cy_2016_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2017
+       },
+       "consumed": "cy_2017_consumed",
+       "sourceMMBtu": "cy_2017_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2017_tco2e",
+       "tCO2e20yrGwp": "cy_2017_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2018
+       },
+       "consumed": "cy_2018_consumed",
+       "sourceMMBtu": "cy_2018_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2018_tco2e",
+       "tCO2e20yrGwp": "cy_2018_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2019
+       },
+       "consumed": "cy_2019_consumed",
+       "sourceMMBtu": "cy_2019_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2019_tco2e",
+       "tCO2e20yrGwp": "cy_2019_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2020
+       },
+       "consumed": "cy_2020_consumed",
+       "sourceMMBtu": "cy_2020_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2020_tco2e",
+       "tCO2e20yrGwp": "cy_2020_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2021
+       },
+       "consumed": "cy_2021_consumed",
+       "sourceMMBtu": "cy_2021_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2021_tco2e",
+       "tCO2e20yrGwp": "cy_2021_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2022
+       },
+       "consumed": "cy_2022_consumed",
+       "sourceMMBtu": "cy_2022_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2022_tco2e",
+       "tCO2e20yrGwp": "cy_2022_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2023
+       },
+       "consumed": "cy_2023_consumed",
+       "sourceMMBtu": "cy_2023_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2023_tco2e",
+       "tCO2e20yrGwp": "cy_2023_tco2e_20_yr_gwp"
+      },
+      {
+       "year": {
+        "$value": 2024
+       },
+       "consumed": "cy_2024_consumed",
+       "sourceMMBtu": "cy_2024_source_mmbtu",
+       "tCO2e100yrGwp": "cy_2024_tco2e",
+       "tCO2e20yrGwp": "cy_2024_tco2e_20_yr_gwp"
+      }
+     ],
+     "rowsRequire": "tCO2e100yrGwp"
     },
     {
      "dataset": "b7aj-ck5a",
@@ -26337,12 +28457,173 @@
       "pctChangeSinceBase": "_2006_2024_change_tco2e"
      },
      "filters": {
-      "sector": "main_sector"
+      "sector": "main_sector",
+      "year": {
+       "$field": "year"
+      },
+      "scope": {
+       "$field": "scope"
+      }
      },
-     "where": null
+     "where": null,
+     "rows": [
+      {
+       "year": {
+        "$value": 2006
+       },
+       "consumed": "fy_2006_consumed",
+       "sourceMMBtu": "fy_2006_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2006_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2007
+       },
+       "consumed": "fy_2007_consumed",
+       "sourceMMBtu": "fy_2007_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2007_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2008
+       },
+       "consumed": "fy_2008_consumed",
+       "sourceMMBtu": "fy_2008_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2008_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2009
+       },
+       "consumed": "fy_2009_consumed",
+       "sourceMMBtu": "fy_2009_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2009_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2010
+       },
+       "consumed": "fy_2010_consumed",
+       "sourceMMBtu": "fy_2010_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2010_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2011
+       },
+       "consumed": "fy_2011_consumed",
+       "sourceMMBtu": "fy_2011_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2011_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2012
+       },
+       "consumed": "fy_2012_consumed",
+       "sourceMMBtu": "fy_2012_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2012_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2013
+       },
+       "consumed": "fy_2013_consumed",
+       "sourceMMBtu": "fy_2013_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2013_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2014
+       },
+       "consumed": "fy_2014_consumed",
+       "sourceMMBtu": "fy_2014_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2014_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2015
+       },
+       "consumed": "fy_2015_consumed",
+       "sourceMMBtu": "fy_2015_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2015_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2016
+       },
+       "consumed": "fy_2016_consumed",
+       "sourceMMBtu": "fy_2016_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2016_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2017
+       },
+       "consumed": "fy_2017_consumed",
+       "sourceMMBtu": "fy_2017_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2017_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2018
+       },
+       "consumed": "fy_2018_consumed",
+       "sourceMMBtu": "fy_2018_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2018_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2019
+       },
+       "consumed": "fy_2019_consumed",
+       "sourceMMBtu": "fy_2019_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2019_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2020
+       },
+       "consumed": "fy_2020_consumed",
+       "sourceMMBtu": "fy_2020_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2020_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2021
+       },
+       "consumed": "fy_2021_consumed",
+       "sourceMMBtu": "fy_2021_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2021_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2022
+       },
+       "consumed": "fy_2022_consumed",
+       "sourceMMBtu": "fy_2022_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2022_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2023
+       },
+       "consumed": "fy_2023_consumed",
+       "sourceMMBtu": "fy_2023_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2023_tco2e"
+      },
+      {
+       "year": {
+        "$value": 2024
+       },
+       "consumed": "fy_2024_consumed",
+       "sourceMMBtu": "fy_2024_source_mmbtu",
+       "tCO2e100yrGwp": "fy_2024_tco2e"
+      }
+     ],
+     "rowsRequire": "tCO2e100yrGwp"
     }
    ],
-   "note": "Both datasets are WIDE (one column set per year: cy_YYYY_consumed / _tco2e[_100_yr_gwp] / _source_mmbtu / _tco2e_20_yr_gwp; municipal uses fy_YYYY_*). Must be UNPIVOTed in DuckDB to yield year/consumed/sourceMMBtu/tCO2e rows; scope='municipal' maps to b7aj-ck5a (no 20-yr GWP there). scope is now the per-dataset constant (Citywide for wq7q-htne, Municipal for b7aj-ck5a); inventory_type (GPC / CLCPA Addition) is not the designed scope. required year: no source (years are column names; needs UNPIVOT).",
+   "note": "Both datasets are WIDE (one column set per year: cy_YYYY_consumed / _tco2e[_100_yr_gwp] / _source_mmbtu / _tco2e_20_yr_gwp; municipal uses fy_YYYY_*). Unpivoted per year (rows); scope='municipal' maps to b7aj-ck5a (no 20-yr GWP there). scope is now the per-dataset constant (Citywide for wq7q-htne, Municipal for b7aj-ck5a); inventory_type (GPC / CLCPA Addition) is not the designed scope. required year: no source (years are column names; needs UNPIVOT). Citywide inventory unpivoted: one row per sector/source and calendar year 2005-2024 (cy_YYYY_* columns); from 2010 the dataset's unlabelled cy_YYYY_tco2e is the 100-year-GWP figure (its 20-year GWP is a separate column). Municipal inventory unpivoted: one row per source and fiscal year 2006-2024 (year is the fiscal year); its fy_YYYY_tco2e is read as the 100-year-GWP figure like the citywide inventory, the dataset does not state the basis.",
    "domain": "mocej"
   },
   {
@@ -26358,16 +28639,76 @@
      "rowsUpdatedAt": "2024-03-26",
      "id": null,
      "fields": {
-      "period": "year",
+      "period": "year+month_period",
       "range": null,
       "indicator": null,
       "value": null,
       "unit": null
      },
      "filters": {
-      "period": "year"
+      "period": "year",
+      "indicator": {
+       "$field": "indicator"
+      }
      },
-     "where": null
+     "where": null,
+     "rows": [
+      {
+       "indicator": {
+        "$value": "Mean temperature"
+       },
+       "unit": {
+        "$value": "\u00b0F"
+       },
+       "value": "mean_temperature"
+      },
+      {
+       "indicator": {
+        "$value": "Mean precipitation"
+       },
+       "unit": {
+        "$value": "in"
+       },
+       "value": "mean_precipitation"
+      },
+      {
+       "indicator": {
+        "$value": "Ensemble average mean change in annual temperature, SSP2-4.5"
+       },
+       "unit": {
+        "$value": null
+       },
+       "value": "ensemble_average_mean_changes"
+      },
+      {
+       "indicator": {
+        "$value": "Ensemble average mean change in annual temperature, SSP5-8.5"
+       },
+       "unit": {
+        "$value": null
+       },
+       "value": "ensemble_average_mean_changes_1"
+      },
+      {
+       "indicator": {
+        "$value": "Ensemble average mean change in annual precipitation, SSP2-4.5"
+       },
+       "unit": {
+        "$value": null
+       },
+       "value": "ensemble_average_mean_changes_2"
+      },
+      {
+       "indicator": {
+        "$value": "Ensemble average mean change in annual precipitation, SSP5-8.5"
+       },
+       "unit": {
+        "$value": null
+       },
+       "value": "ensemble_average_mean_changes_3"
+      }
+     ],
+     "rowsRequire": "value"
     },
     {
      "dataset": "38ps-fnsg",
@@ -26376,19 +28717,164 @@
      "rowsUpdatedAt": "2024-02-22",
      "id": null,
      "fields": {
-      "period": "period",
-      "range": null,
+      "period": {
+       "$expr": "trim(regexp_replace(period, '\\s*\\(.*\\)\\s*$', ''))"
+      },
+      "range": {
+       "$expr": "NULLIF(regexp_extract(period, '\\((.*)\\)', 1), '')"
+      },
       "indicator": null,
       "value": null,
       "unit": null
      },
      "filters": {
-      "period": "period"
+      "period": "period",
+      "indicator": {
+       "$field": "indicator"
+      }
      },
-     "where": null
+     "where": null,
+     "rows": [
+      {
+       "indicator": {
+        "$value": "Sea level rise"
+       },
+       "unit": {
+        "$value": "in"
+       },
+       "value": "sea_lelel_rise"
+      },
+      {
+       "indicator": {
+        "$value": "Days/year with maximum temperature at or above 82\u00b0F"
+       },
+       "unit": {
+        "$value": "days"
+       },
+       "value": "number_of_days_year_with"
+      },
+      {
+       "indicator": {
+        "$value": "Days/year with maximum temperature at or above 90\u00b0F"
+       },
+       "unit": {
+        "$value": "days"
+       },
+       "value": "number_of_days_year_with_1"
+      },
+      {
+       "indicator": {
+        "$value": "Days/year with maximum temperature at or above 95\u00b0F"
+       },
+       "unit": {
+        "$value": "days"
+       },
+       "value": "number_of_days_year_with_2"
+      },
+      {
+       "indicator": {
+        "$value": "Days/year with minimum temperature at or above 80\u00b0F"
+       },
+       "unit": {
+        "$value": "days"
+       },
+       "value": "number_of_days_year_with_3"
+      },
+      {
+       "indicator": {
+        "$value": "Heat waves/year"
+       },
+       "unit": {
+        "$value": "count"
+       },
+       "value": "number_of_heatwaves_year"
+      },
+      {
+       "indicator": {
+        "$value": "Average length of heat waves"
+       },
+       "unit": {
+        "$value": "days"
+       },
+       "value": "average_lenth_of_heat_waves"
+      },
+      {
+       "indicator": {
+        "$value": "Days/year with heat index at or above 85\u00b0F"
+       },
+       "unit": {
+        "$value": "days"
+       },
+       "value": "number_of_days_year_with_4"
+      },
+      {
+       "indicator": {
+        "$value": "Days/year with heat index at or above 95\u00b0F"
+       },
+       "unit": {
+        "$value": "days"
+       },
+       "value": "number_of_days_year_with_5"
+      },
+      {
+       "indicator": {
+        "$value": "Cooling degree days"
+       },
+       "unit": {
+        "$value": "degree days"
+       },
+       "value": "cooling_degree_days"
+      },
+      {
+       "indicator": {
+        "$value": "Days/year with minimum temperature at or below 32\u00b0F"
+       },
+       "unit": {
+        "$value": "days"
+       },
+       "value": "number_of_days_year_with_6"
+      },
+      {
+       "indicator": {
+        "$value": "Heating degree days"
+       },
+       "unit": {
+        "$value": "degree days"
+       },
+       "value": "heating_degree_days"
+      },
+      {
+       "indicator": {
+        "$value": "Days/year with rainfall exceeding 1 inch"
+       },
+       "unit": {
+        "$value": "days"
+       },
+       "value": "number_of_days_year_with_7"
+      },
+      {
+       "indicator": {
+        "$value": "Days/year with rainfall exceeding 2 inches"
+       },
+       "unit": {
+        "$value": "days"
+       },
+       "value": "number_of_days_year_with_8"
+      },
+      {
+       "indicator": {
+        "$value": "Days/year with rainfall exceeding 4 inches"
+       },
+       "unit": {
+        "$value": "days"
+       },
+       "value": "number_of_days_year_with_9"
+      }
+     ],
+     "rowsRequire": "value"
     }
    ],
-   "note": "NPCC projections are wide (one column per indicator, e.g. mean_temperature, sea_lelel_rise, number_of_heatwaves_year); indicator/value require UNPIVOT, unit is not in the data, and range (low/middle/high percentile) is encoded in rows/text. Updated 2024. required indicator: no source (indicators are column names; needs UNPIVOT).",
+   "note": "NPCC projections are wide (one column per indicator, e.g. mean_temperature, sea_lelel_rise, number_of_heatwaves_year); indicator/value require UNPIVOT, unit is not in the data, and range (low/middle/high percentile) is encoded in rows/text. Updated 2024. required indicator: no source (indicators are column names; needs UNPIVOT). Extreme events unpivoted: one row per period and indicator, indicator names from the dataset's own column titles; the percentile in parentheses is the range; 'n/a' cells are left out. Temperature and precipitation unpivoted: one row per period (year and month/period) and indicator; ensemble-change units are not stated in the dataset, so unit is null for them.",
    "domain": "mocej"
   },
   {
@@ -28685,7 +31171,9 @@
    "rowsUpdatedAt": "2026-07-16",
    "id": "uid",
    "fields": {
-    "slug": null,
+    "slug": {
+     "$slug": "facname"
+    },
     "name": "facname",
     "locationType": {
      "$column": "factype",
@@ -28735,7 +31223,7 @@
     "borough": "boro"
    },
    "where": "opname = 'New York Public Library' AND factype = 'PUBLIC LIBRARY'",
-   "note": "Bound to the DCP Facilities Database (current, owner DCP) filtered to NYPL branches; coordinates = latitude/longitude. No slug (uid is DCP's facility id), hours, amenities, phone, manager, accessibility or alerts \u2014 those are on nypl.org/locations (Refinery/Drupal). NYPL's own LIBRARY dataset feuq-due4 has the same points but was last updated 2016-06-22. openNow filter needs hours, which are not published. required slug: no source.",
+   "note": "Bound to the DCP Facilities Database (current, owner DCP) filtered to NYPL branches; coordinates = latitude/longitude. No slug (uid is DCP's facility id), hours, amenities, phone, manager, accessibility or alerts \u2014 those are on nypl.org/locations (Refinery/Drupal). NYPL's own LIBRARY dataset feuq-due4 has the same points but was last updated 2016-06-22. openNow filter needs hours, which are not published. required slug: no source. slug: derived from the facility name (lowercase, hyphenated); it is our identifier and may differ from nypl.org's own location slugs.",
    "domain": "nypl"
   },
   {
@@ -28749,7 +31237,9 @@
    "rowsUpdatedAt": "2026-07-16",
    "id": "uid",
    "fields": {
-    "slug": null,
+    "slug": {
+     "$slug": "facname"
+    },
     "name": "facname",
     "locationType": {
      "$column": "factype",
@@ -28799,7 +31289,7 @@
     "slug": "uid"
    },
    "where": "opname = 'New York Public Library' AND factype = 'PUBLIC LIBRARY'",
-   "note": "Path key is an nypl.org slug; the only stable key in the Facilities Database is uid, so slug must be crosswalked. Hours/amenities/alerts are not published (nypl.org only). required slug: no source.",
+   "note": "Path key is an nypl.org slug; the only stable key in the Facilities Database is uid, so slug must be crosswalked. Hours/amenities/alerts are not published (nypl.org only). required slug: no source. slug: derived from the facility name (lowercase, hyphenated); it is our identifier and may differ from nypl.org's own location slugs.",
    "domain": "nypl"
   },
   {
@@ -33080,8 +35570,8 @@
     "from": "event_date",
     "to": "event_date"
    },
-   "where": null,
-   "note": "Stale: last updated 2020-03-16; current Workforce1 recruitment events are listed only on nyc.gov/workforce1 HTML pages. Contract test returned empty records although event_title is populated at source; check the mirror for kf2b-aeh5 (binding columns verified).",
+   "where": "NULLIF(trim(event_title), '') IS NOT NULL",
+   "note": "Stale: last updated 2020-03-16; current Workforce1 recruitment events are listed only on nyc.gov/workforce1 HTML pages. 22,673 of the dataset's 23,694 rows are blank; only the 1,021 with an event title are served.",
    "domain": "sbs"
   },
   {
@@ -34183,7 +36673,7 @@
      },
      "$default": "Other"
     },
-    "description": null,
+    "description": "request_type",
     "address": null,
     "geography": null,
     "coordinates": null,
@@ -34196,11 +36686,34 @@
    },
    "filters": {
     "requestType": "request_type",
-    "fiscalYear": null,
+    "fiscalYear": {
+     "$field": "fiscalYear"
+    },
     "aggregate": null
    },
    "where": null,
-   "note": "Only the aggregate form is served: counts per request type in three wide columns (FY18, FY19, FY20), which must be unpivoted into fiscalYear/fiscalYearCount. Stale: last updated 2020-10-02. Individual BP Assist requests are in SIBP's internal case system. requestType mapped from BP Assist request_type categories (unmatched -> Other). required description: no source (3fes-huds is an aggregate count table).",
+   "note": "Only the aggregate form is served: counts per request type in three wide columns (FY18, FY19, FY20), which must be unpivoted into fiscalYear/fiscalYearCount. Stale: last updated 2020-10-02. Individual BP Assist requests are in SIBP's internal case system. requestType mapped from BP Assist request_type categories (unmatched -> Other). required description: no source (3fes-huds is an aggregate count table). The dataset is counts by request type for FY2018-FY2020, not individual requests: one row per type and fiscal year, description is the borough president's own request-type label.",
+   "rows": [
+    {
+     "fiscalYear": {
+      "$value": "FY2018"
+     },
+     "fiscalYearCount": "number_of_complaints_fy_18"
+    },
+    {
+     "fiscalYear": {
+      "$value": "FY2019"
+     },
+     "fiscalYearCount": "number_of_complaints_fy_19"
+    },
+    {
+     "fiscalYear": {
+      "$value": "FY2020"
+     },
+     "fiscalYearCount": "number_of_complaints_fy_20_7_1_2019_6_30_2020"
+    }
+   ],
+   "rowsRequire": "fiscalYearCount",
    "domain": "statenislandbp"
   },
   {

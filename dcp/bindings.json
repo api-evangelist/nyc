@@ -165,15 +165,42 @@
           "id": "boro_cd",
           "fields": {
             "borocd": "boro_cd",
-            "borough": null,
-            "districtNumber": null,
+            "borough": {
+              "$column": "boro_cd",
+              "$match": [
+                [
+                  "^1",
+                  "Manhattan"
+                ],
+                [
+                  "^2",
+                  "Bronx"
+                ],
+                [
+                  "^3",
+                  "Brooklyn"
+                ],
+                [
+                  "^4",
+                  "Queens"
+                ],
+                [
+                  "^5",
+                  "Staten Island"
+                ]
+              ],
+              "$default": null
+            },
+            "districtNumber": {
+              "$expr": "TRY_CAST(TRY_CAST(boro_cd AS DOUBLE) AS INT) % 100"
+            },
             "name": null,
             "cdtaName": null,
             "population": null,
             "communityBoardUrl": null
           },
           "filters": {},
-          "where": null
+          "where": "TRY_CAST(TRY_CAST(boro_cd AS DOUBLE) AS INT) % 100 BETWEEN 1 AND 18"
         },
         {
           "dataset": "xi7c-iiu2",
@@ -194,7 +221,7 @@
           "where": null
         }
       ],
-      "note": "Join, not union: geometry/key from Community Districts (5crt-au7u, boro_cd) joined to Population By Community Districts (xi7c-iiu2) on borough+cd_number. Population is the 2010 census (no 2020 column). cdtaName would need a crosswalk to CDTAs (xn3r-zk6y); communityBoardUrl is in NYC Community Boards (ruf7-3wgc, CAU) cb_website. Reordered: the engine serves the first dataset without the join, and only xi7c-iiu2 carries the required borough and districtNumber, so it is now first (borocd then has no source in the served records)."
+      "note": "Join, not union: geometry/key from Community Districts (5crt-au7u, boro_cd) joined to Population By Community Districts (xi7c-iiu2) on borough+cd_number. Population is the 2010 census (no 2020 column). cdtaName would need a crosswalk to CDTAs (xn3r-zk6y); communityBoardUrl is in NYC Community Boards (ruf7-3wgc, CAU) cb_website. Reordered: the engine serves the first dataset without the join, and only xi7c-iiu2 carries the required borough and districtNumber, so it is now first (borocd then has no source in the served records). borough and districtNumber come from boro_cd (borough digit, then district); boro_cd values with a district above 18 are joint interest areas (large parks, airports), not community districts, and are left out."
     },
     {
       "operationId": "getCommunityDistrict",
@@ -210,8 +237,35 @@
           "id": "boro_cd",
           "fields": {
             "borocd": "boro_cd",
-            "borough": null,
-            "districtNumber": null,
+            "borough": {
+              "$column": "boro_cd",
+              "$match": [
+                [
+                  "^1",
+                  "Manhattan"
+                ],
+                [
+                  "^2",
+                  "Bronx"
+                ],
+                [
+                  "^3",
+                  "Brooklyn"
+                ],
+                [
+                  "^4",
+                  "Queens"
+                ],
+                [
+                  "^5",
+                  "Staten Island"
+                ]
+              ],
+              "$default": null
+            },
+            "districtNumber": {
+              "$expr": "TRY_CAST(TRY_CAST(boro_cd AS DOUBLE) AS INT) % 100"
+            },
             "name": null,
             "cdtaName": null,
             "population": null,
@@ -220,7 +274,7 @@
           "filters": {
             "borocd": "boro_cd"
           },
-          "where": null
+          "where": "TRY_CAST(TRY_CAST(boro_cd AS DOUBLE) AS INT) % 100 BETWEEN 1 AND 18"
         },
         {
           "dataset": "xi7c-iiu2",
@@ -241,7 +295,7 @@
           "where": null
         }
       ],
-      "note": "Join, not union: geometry/key from Community Districts (5crt-au7u, boro_cd) joined to Population By Community Districts (xi7c-iiu2) on borough+cd_number. Population is the 2010 census (no 2020 column). cdtaName would need a crosswalk to CDTAs (xn3r-zk6y); communityBoardUrl is in NYC Community Boards (ruf7-3wgc, CAU) cb_website. Kept 5crt-au7u first because the path key borocd only exists there; until the engine joins on borough+cd_number: required borough: no source, required districtNumber: no source (in 5crt-au7u)."
+      "note": "Join, not union: geometry/key from Community Districts (5crt-au7u, boro_cd) joined to Population By Community Districts (xi7c-iiu2) on borough+cd_number. Population is the 2010 census (no 2020 column). cdtaName would need a crosswalk to CDTAs (xn3r-zk6y); communityBoardUrl is in NYC Community Boards (ruf7-3wgc, CAU) cb_website. Kept 5crt-au7u first because the path key borocd only exists there; until the engine joins on borough+cd_number: required borough: no source, required districtNumber: no source (in 5crt-au7u). borough and districtNumber come from boro_cd (borough digit, then district); boro_cd values with a district above 18 are joint interest areas (large parks, airports), not community districts, and are left out."
     },
     {
       "operationId": "listNtas",

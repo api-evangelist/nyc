@@ -286,7 +286,7 @@ def main():
             cache[dom] = load_openapi(dom)
         spec = cache[dom].get(("GET", o["path"]), {"params": [], "kind": "list"})
         srcs = o.get("datasets") or [o]
-        sources = [{k: s.get(k) for k in ("dataset", "datasetName", "owner", "id", "fields", "filters", "where")}
+        sources = [{k: s.get(k) for k in ("dataset", "datasetName", "owner", "id", "fields", "filters", "where", "rows", "rowsRequire") if k in s or k in ("dataset", "fields", "filters", "where")}
                    for s in srcs if s.get("dataset")]
         for src in sources:
             normalize_where(src, sources)

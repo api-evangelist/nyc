@@ -149,6 +149,15 @@ class Source:
             return "NULLIF(concat_ws(' ', " + ", ".join(f"NULLIF({self.raw(p)}, '')" for p in parts) + "), '')"
         if isinstance(spec, dict) and "$value" in spec:
             return self_constant(spec["$value"])
+        if isinstance(spec, dict) and "$expr" in spec:  # SQL over source columns (our own binding files only)
+            for c in re.findall(r"\b[a-z_][a-z0-9_]*\b", spec["$expr"]):
+                if c in self.types:
+                    self.raw(c)
+            return f"({spec['$expr']})"
+        if isinstance(spec, dict) and "$slug" in spec:  # an identifier derived from a name: "53rd Street Library" -> "53rd-street-library"
+            return f"NULLIF(trim(regexp_replace(lower(CAST({self.value(spec['$slug'])} AS VARCHAR)), '[^a-z0-9]+', '-', 'g'), '-'), '')"
+        if isinstance(spec, dict) and "$hash" in spec:  # a stable identifier derived from columns that have none
+            return f"substr(md5(CAST({self.value(spec['$hash'])} AS VARCHAR)), 1, 12)"
         if isinstance(spec, dict) and "$column" in spec:
             # {"$column": c, "$map": {exact: v}, "$match": [[regex, v], ...], "$default": v}
             # exact values first, then case-insensitive regexes in order, then $default
@@ -272,8 +281,20 @@ class Source:
         sp = self.spec
         fields = sp.get("fields") or {}
         consts = sp.get("constants") or {}
+        # "rows": [{field: spec}, ...] unpivots a wide table: each source row becomes one output
+        # row per entry, the entry's fields overriding the base ones (the table is read once and
+        # crossed with a counter __i; a varying field is the __i-th of its per-entry values).
+        rows = sp.get("rows") or []
+        varying = [] if not rows else list(dict.fromkeys(k for r in rows for k in r))
+        def field_expr(n):
+            if n in consts:
+                return self.constant(consts[n])
+            if n in varying:
+                vals = ", ".join(f"CAST({self.value(r.get(n, fields.get(n)))} AS VARCHAR)" for r in rows)
+                return f"([{vals}])[__i]"
+            return self.value(fields.get(n))
         def col(n):
-            e = self.constant(consts[n]) if n in consts else self.value(fields.get(n))
+            e = field_expr(n)
             return f"CAST(to_json({e}) AS VARCHAR)" if as_json else e
         proj = ", ".join(f"{col(n)} AS {ident(n)}" for n in field_names)
         for i, k in enumerate(keys):
@@ -285,13 +306,34 @@ class Source:
         if lt:
             part = ", ".join(lt["key"]) if isinstance(lt["key"], list) else lt["key"]
             inner += f" QUALIFY row_number() OVER (PARTITION BY {part} ORDER BY {lt['order']} DESC NULLS LAST) = 1"
-        where = []
+        if rows:
+            inner = f"SELECT * FROM ({inner}) CROSS JOIN range(1, {len(rows) + 1}) AS __r(__i)"
+        where, outer, outer_params = [], [], []
+        if rows:  # an entry whose measured value is empty is no observation: drop it
+            need = sp.get("rowsRequire") or next((k for k in varying if not all(
+                isinstance(r.get(k), dict) and "$value" in r[k] for r in rows if k in r)), None)
+            if need:
+                where.append(f"lower(trim({field_expr(need)})) NOT IN ('', 'n/a', 'na', '-', '*')")
         filters = sp.get("filters") or {}
         for k, v in args.items():
             if k in PAGING:
                 continue
             if k not in filters or filters[k] is None:
                 ignored.add(k)
+                continue
+            fs = filters[k]
+            if isinstance(fs, dict) and "$field" in fs:  # filter on an output field (e.g. an unpivoted year)
+                f = fs["$field"]
+                val = f"trim(CAST({ident(f)} AS VARCHAR), '\" ')"  # plain or JSON text (unions)
+                if k in ("from", "fromFiscalYear", "since", "start"):
+                    outer.append(f"{val} >= ?")
+                elif k in ("to", "toFiscalYear", "until", "end"):
+                    outer.append(f"{val} <= ?")
+                else:
+                    outer.append(f"upper({val}) = upper(trim(?))")
+                outer_params.append(str(v))
+                applied.add(k)
+                self.applied.add(k)
                 continue
             cond = self.condition(k, filters[k], v, params)
             if cond is None:
@@ -303,11 +345,14 @@ class Source:
         sql = f"SELECT {proj} FROM ({inner})"
         if where:
             sql += " WHERE " + " AND ".join(where)
+        if outer:
+            sql = f"SELECT * FROM ({sql}) WHERE " + " AND ".join(outer)
+            params.extend(outer_params)
         return sql
 
     @property
     def narrowed(self):
-        return bool(self.spec.get("where") or self.spec.get("latest") or self.applied)
+        return bool(self.spec.get("where") or self.spec.get("latest") or self.spec.get("rows") or self.applied)
 
 
 # ---------------------------------------------------------------- handlers
@@ -545,7 +590,8 @@ NUMERIC = re.compile(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?")
 def number(sv):
     """'16.97%', '$1,200', '* 140,000.00' -> float; None unless the whole text is one number
     with only currency, percent, thousands separators or a footnote star around it."""
-    t = re.sub(r"[\s,$%*]", "", str(sv))
+    t = re.sub(r"(°\s*[FC]|\bin\.?|\binches)$", "", str(sv).strip(), flags=re.I)  # a trailing unit
+    t = re.sub(r"[\s,$%*]", "", t)
     if not NUMERIC.fullmatch(t):
         return None
     return float(t)
@@ -570,7 +616,7 @@ def conform(v, sh):
                 if key not in props and sh.get("c"):
                     continue  # the design closes this object: an undeclared key is not part of the contract
                 x = conform(x, props.get(key) or sh.get("a"))
-                if x is None:
+                if x is None or x == {} or x == []:
                     continue
                 if key in out and isinstance(out[key], dict) and isinstance(x, dict):
                     out[key].update(x)
