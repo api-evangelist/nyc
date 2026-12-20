@@ -16046,12 +16046,12 @@
     "perPage"
    ],
    "status": "bound",
-   "note": "BIS-era certificate of occupancy file (bs8b-p36w); DOB NOW CofOs (pkdm-hqz6) carry a different column set and are not unioned. Per-BIN lookup returns the latest row by c_o_issue_date.",
+   "note": "Union of the BIS-era certificate file (bs8b-p36w, 143k) and DOB NOW certificates (pkdm-hqz6, 86k, issued since about 2021), newest issueDate first; a building lookup returns its latest certificate from either. DOB NOW: issueType Final -> Final, Initial and Renewal With/Without Change -> Temporary (DOB NOW issues TCOs as initial + renewals); issueDate parsed from its 'MM/DD/YY hh:mm:ss AM' text; its number_of_dwelling_units is the certificate's count, not existing units, so existingDwellingUnits is null; itemNumber is BIS-only.",
    "sources": [
     {
      "dataset": "bs8b-p36w",
      "datasetName": "DOB Certificate Of Occupancy",
-     "owner": "",
+     "owner": "DOB",
      "id": "bin",
      "fields": {
       "binNumber": "bin_number",
@@ -16074,7 +16074,52 @@
       "borough": "borough",
       "bin": "bin_number",
       "jobNumber": "job_number",
-      "issueType": "issue_type"
+      "issueType": {
+       "$field": "issueType"
+      }
+     },
+     "where": null
+    },
+    {
+     "dataset": "pkdm-hqz6",
+     "datasetName": "DOB NOW: Certificate of Occupancy",
+     "owner": "DOB",
+     "id": "bin",
+     "fields": {
+      "binNumber": "bin",
+      "jobNumber": "job_filing_name",
+      "itemNumber": null,
+      "applicationStatus": "c_of_o_status",
+      "issueType": {
+       "$column": "c_of_o_filing_type",
+       "$map": {
+        "Final": "Final",
+        "Initial": "Temporary",
+        "Renewal With Change": "Temporary",
+        "Renewal Without Change": "Temporary"
+       },
+       "$default": null
+      },
+      "existingDwellingUnits": null,
+      "borough": "borough",
+      "streetName": "street_name",
+      "censusTract": "censustract2010",
+      "nta": "ntaname",
+      "coordinates": {
+       "latitude": "latitude",
+       "longitude": "longitude"
+      },
+      "issueDate": {
+       "$expr": "strftime(try_strptime(c_of_o_issuance_date, '%m/%d/%y %I:%M:%S %p'), '%Y-%m-%d')"
+      }
+     },
+     "filters": {
+      "borough": "borough",
+      "bin": "bin",
+      "jobNumber": "job_filing_name",
+      "issueType": {
+       "$field": "issueType"
+      }
      },
      "where": null
     }
@@ -16195,7 +16240,8 @@
      }
     },
     "c": true
-   }
+   },
+   "order": "issueDate"
   },
   {
    "domain": "dob",
@@ -16207,12 +16253,12 @@
     "bin"
    ],
    "status": "bound",
-   "note": "BIS-era certificate of occupancy file (bs8b-p36w); DOB NOW CofOs (pkdm-hqz6) carry a different column set and are not unioned. Per-BIN lookup returns the latest row by c_o_issue_date.",
+   "note": "Union of the BIS-era certificate file (bs8b-p36w, 143k) and DOB NOW certificates (pkdm-hqz6, 86k, issued since about 2021), newest issueDate first; a building lookup returns its latest certificate from either. DOB NOW: issueType Final -> Final, Initial and Renewal With/Without Change -> Temporary (DOB NOW issues TCOs as initial + renewals); issueDate parsed from its 'MM/DD/YY hh:mm:ss AM' text; its number_of_dwelling_units is the certificate's count, not existing units, so existingDwellingUnits is null; itemNumber is BIS-only.",
    "sources": [
     {
      "dataset": "bs8b-p36w",
      "datasetName": "DOB Certificate Of Occupancy",
-     "owner": "",
+     "owner": "DOB",
      "id": "bin",
      "fields": {
       "binNumber": "bin_number",
@@ -16239,6 +16285,44 @@
       "key": "bin_number",
       "order": "TRY_CAST(c_o_issue_date AS TIMESTAMP)"
      }
+    },
+    {
+     "dataset": "pkdm-hqz6",
+     "datasetName": "DOB NOW: Certificate of Occupancy",
+     "owner": "DOB",
+     "id": "bin",
+     "fields": {
+      "binNumber": "bin",
+      "jobNumber": "job_filing_name",
+      "itemNumber": null,
+      "applicationStatus": "c_of_o_status",
+      "issueType": {
+       "$column": "c_of_o_filing_type",
+       "$map": {
+        "Final": "Final",
+        "Initial": "Temporary",
+        "Renewal With Change": "Temporary",
+        "Renewal Without Change": "Temporary"
+       },
+       "$default": null
+      },
+      "existingDwellingUnits": null,
+      "borough": "borough",
+      "streetName": "street_name",
+      "censusTract": "censustract2010",
+      "nta": "ntaname",
+      "coordinates": {
+       "latitude": "latitude",
+       "longitude": "longitude"
+      },
+      "issueDate": {
+       "$expr": "strftime(try_strptime(c_of_o_issuance_date, '%m/%d/%y %I:%M:%S %p'), '%Y-%m-%d')"
+      }
+     },
+     "filters": {
+      "bin": "bin"
+     },
+     "where": null
     }
    ],
    "shape": {
@@ -16357,7 +16441,8 @@
      }
     },
     "c": true
-   }
+   },
+   "order": "issueDate"
   },
   {
    "domain": "hpd",
@@ -28862,7 +28947,8 @@
       "notes": null
      },
      "filters": {
-      "district": "dsny_district"
+      "district": "dsny_district",
+      "siteId": "objectid"
      },
      "where": null
     },
@@ -28901,7 +28987,8 @@
       "notes": "notes"
      },
      "filters": {
-      "district": "dsny_district"
+      "district": "dsny_district",
+      "siteId": "object_id"
      },
      "where": null
     },
@@ -28931,7 +29018,8 @@
       "notes": null
      },
      "filters": {
-      "materialType": "type"
+      "materialType": "type",
+      "siteId": "fid"
      },
      "where": null
     }
@@ -29297,7 +29385,8 @@
       "notes": null
      },
      "filters": {
-      "district": "dsny_district"
+      "district": "dsny_district",
+      "siteId": "objectid"
      },
      "where": null
     },
@@ -29336,7 +29425,8 @@
       "notes": "notes"
      },
      "filters": {
-      "district": "dsny_district"
+      "district": "dsny_district",
+      "siteId": "object_id"
      },
      "where": null
     },
@@ -29366,7 +29456,8 @@
       "notes": null
      },
      "filters": {
-      "materialType": "type"
+      "materialType": "type",
+      "siteId": "fid"
      },
      "where": null
     }

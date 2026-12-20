@@ -424,6 +424,8 @@ def run_route(route, args, path, path_params, query):
         else:
             parts = [s.select(names, args, params, ignored, applied, as_json=len(sources) > 1) for s in sources]
             base = parts[0] if len(parts) == 1 else " UNION ALL BY NAME ".join(f"({p})" for p in parts)
+        if route.get("order"):  # e.g. a building's latest certificate across two datasets
+            base = f"SELECT * FROM ({base}) ORDER BY {ident(route['order'])} DESC NULLS LAST"
         return base, params, ignored, applied
 
     # A path-keyed lookup first matches its key exactly (Parquet min/max stats then skip most of

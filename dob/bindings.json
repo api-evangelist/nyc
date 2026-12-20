@@ -1194,69 +1194,164 @@
       "method": "GET",
       "path": "/certificates-of-occupancy",
       "status": "bound",
-      "dataset": "bs8b-p36w",
-      "datasetName": "DOB Certificate Of Occupancy",
-      "owner": "",
-      "rowsUpdatedAt": "2026-12-18",
-      "id": "bin",
-      "fields": {
-        "binNumber": "bin_number",
-        "jobNumber": "job_number",
-        "itemNumber": "item_number",
-        "applicationStatus": "application_status_raw",
-        "issueType": "issue_type",
-        "existingDwellingUnits": "ex_dwelling_unit",
-        "borough": "borough",
-        "streetName": "street_name",
-        "censusTract": "census_tract",
-        "nta": "nta",
-        "coordinates": {
-          "latitude": "latitude",
-          "longitude": "longitude"
+      "datasets": [
+        {
+          "dataset": "bs8b-p36w",
+          "datasetName": "DOB Certificate Of Occupancy",
+          "owner": "DOB",
+          "rowsUpdatedAt": "2026-12-18",
+          "id": "bin",
+          "fields": {
+            "binNumber": "bin_number",
+            "jobNumber": "job_number",
+            "itemNumber": "item_number",
+            "applicationStatus": "application_status_raw",
+            "issueType": "issue_type",
+            "existingDwellingUnits": "ex_dwelling_unit",
+            "borough": "borough",
+            "streetName": "street_name",
+            "censusTract": "census_tract",
+            "nta": "nta",
+            "coordinates": {
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "issueDate": "c_o_issue_date"
+          },
+          "filters": {
+            "borough": "borough",
+            "bin": "bin_number",
+            "jobNumber": "job_number",
+            "issueType": {
+              "$field": "issueType"
+            }
+          },
+          "where": null
         },
-        "issueDate": "c_o_issue_date"
-      },
-      "filters": {
-        "borough": "borough",
-        "bin": "bin_number",
-        "jobNumber": "job_number",
-        "issueType": "issue_type"
-      },
-      "where": null,
-      "note": "BIS-era certificate of occupancy file (bs8b-p36w); DOB NOW CofOs (pkdm-hqz6) carry a different column set and are not unioned. Per-BIN lookup returns the latest row by c_o_issue_date."
+        {
+          "dataset": "pkdm-hqz6",
+          "datasetName": "DOB NOW: Certificate of Occupancy",
+          "owner": "DOB",
+          "rowsUpdatedAt": "2026-12-19",
+          "id": "bin",
+          "fields": {
+            "binNumber": "bin",
+            "jobNumber": "job_filing_name",
+            "itemNumber": null,
+            "applicationStatus": "c_of_o_status",
+            "issueType": {
+              "$column": "c_of_o_filing_type",
+              "$map": {
+                "Final": "Final",
+                "Initial": "Temporary",
+                "Renewal With Change": "Temporary",
+                "Renewal Without Change": "Temporary"
+              },
+              "$default": null
+            },
+            "existingDwellingUnits": null,
+            "borough": "borough",
+            "streetName": "street_name",
+            "censusTract": "censustract2010",
+            "nta": "ntaname",
+            "coordinates": {
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "issueDate": {
+              "$expr": "strftime(try_strptime(c_of_o_issuance_date, '%m/%d/%y %I:%M:%S %p'), '%Y-%m-%d')"
+            }
+          },
+          "filters": {
+            "borough": "borough",
+            "bin": "bin",
+            "jobNumber": "job_filing_name",
+            "issueType": {
+              "$field": "issueType"
+            }
+          },
+          "where": null
+        }
+      ],
+      "order": "issueDate",
+      "note": "Union of the BIS-era certificate file (bs8b-p36w, 143k) and DOB NOW certificates (pkdm-hqz6, 86k, issued since about 2021), newest issueDate first; a building lookup returns its latest certificate from either. DOB NOW: issueType Final -> Final, Initial and Renewal With/Without Change -> Temporary (DOB NOW issues TCOs as initial + renewals); issueDate parsed from its 'MM/DD/YY hh:mm:ss AM' text; its number_of_dwelling_units is the certificate's count, not existing units, so existingDwellingUnits is null; itemNumber is BIS-only."
     },
     {
       "operationId": "getCertificateOfOccupancy",
       "method": "GET",
       "path": "/buildings/{bin}/certificate-of-occupancy",
       "status": "bound",
-      "dataset": "bs8b-p36w",
-      "datasetName": "DOB Certificate Of Occupancy",
-      "owner": "",
-      "rowsUpdatedAt": "2026-12-18",
-      "id": "bin",
-      "fields": {
-        "binNumber": "bin_number",
-        "jobNumber": "job_number",
-        "itemNumber": "item_number",
-        "applicationStatus": "application_status_raw",
-        "issueType": "issue_type",
-        "existingDwellingUnits": "ex_dwelling_unit",
-        "borough": "borough",
-        "streetName": "street_name",
-        "censusTract": "census_tract",
-        "nta": "nta",
-        "coordinates": {
-          "latitude": "latitude",
-          "longitude": "longitude"
+      "datasets": [
+        {
+          "dataset": "bs8b-p36w",
+          "datasetName": "DOB Certificate Of Occupancy",
+          "owner": "DOB",
+          "rowsUpdatedAt": "2026-12-18",
+          "id": "bin",
+          "fields": {
+            "binNumber": "bin_number",
+            "jobNumber": "job_number",
+            "itemNumber": "item_number",
+            "applicationStatus": "application_status_raw",
+            "issueType": "issue_type",
+            "existingDwellingUnits": "ex_dwelling_unit",
+            "borough": "borough",
+            "streetName": "street_name",
+            "censusTract": "census_tract",
+            "nta": "nta",
+            "coordinates": {
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "issueDate": "c_o_issue_date"
+          },
+          "filters": {
+            "bin": "bin_number"
+          },
+          "where": null
         },
-        "issueDate": "c_o_issue_date"
-      },
-      "filters": {
-        "bin": "bin_number"
-      },
-      "where": null,
-      "note": "BIS-era certificate of occupancy file (bs8b-p36w); DOB NOW CofOs (pkdm-hqz6) carry a different column set and are not unioned. Per-BIN lookup returns the latest row by c_o_issue_date."
+        {
+          "dataset": "pkdm-hqz6",
+          "datasetName": "DOB NOW: Certificate of Occupancy",
+          "owner": "DOB",
+          "rowsUpdatedAt": "2026-12-19",
+          "id": "bin",
+          "fields": {
+            "binNumber": "bin",
+            "jobNumber": "job_filing_name",
+            "itemNumber": null,
+            "applicationStatus": "c_of_o_status",
+            "issueType": {
+              "$column": "c_of_o_filing_type",
+              "$map": {
+                "Final": "Final",
+                "Initial": "Temporary",
+                "Renewal With Change": "Temporary",
+                "Renewal Without Change": "Temporary"
+              },
+              "$default": null
+            },
+            "existingDwellingUnits": null,
+            "borough": "borough",
+            "streetName": "street_name",
+            "censusTract": "censustract2010",
+            "nta": "ntaname",
+            "coordinates": {
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "issueDate": {
+              "$expr": "strftime(try_strptime(c_of_o_issuance_date, '%m/%d/%y %I:%M:%S %p'), '%Y-%m-%d')"
+            }
+          },
+          "filters": {
+            "bin": "bin"
+          },
+          "where": null
+        }
+      ],
+      "order": "issueDate",
+      "note": "Union of the BIS-era certificate file (bs8b-p36w, 143k) and DOB NOW certificates (pkdm-hqz6, 86k, issued since about 2021), newest issueDate first; a building lookup returns its latest certificate from either. DOB NOW: issueType Final -> Final, Initial and Renewal With/Without Change -> Temporary (DOB NOW issues TCOs as initial + renewals); issueDate parsed from its 'MM/DD/YY hh:mm:ss AM' text; its number_of_dwelling_units is the certificate's count, not existing units, so existingDwellingUnits is null; itemNumber is BIS-only."
     },
     {
       "operationId": "listPermitApplications",

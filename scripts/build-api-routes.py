@@ -304,6 +304,7 @@ def main():
             "kind": spec["kind"], "params": spec["params"], "status": o["status"],
             "note": o.get("note") or "", "sources": sources, "shape": spec.get("shape"),
             **({"join": shape["join"]} if shape.get("join") else {}),
+            **({"order": o["order"]} if o.get("order") else {}),  # newest first on an output field
         })
         used.add(f"{dom} {o['path']}")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
