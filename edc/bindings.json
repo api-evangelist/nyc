@@ -447,7 +447,9 @@
             "certificationClass": "certification_class",
             "ispCount": null,
             "isps": "isps_1",
-            "carrierCount": "of_carriers",
+            "carrierCount": {
+              "$expr": "TRY_CAST(regexp_extract(of_carriers, '^\\s*([0-9]+)', 1) AS INTEGER)"
+            },
             "fiberConnection": "fiber_connection",
             "fiberDistribution": "fiber_distribution",
             "coaxCableConnections": "coax_cable_connections",
@@ -463,7 +465,10 @@
             "agreements": "agreements",
             "bble": "bble",
             "geography": null,
-            "coordinates": "latitude"
+            "coordinates": "latitude",
+            "carrierCountTopCoded": {
+              "$expr": "CASE WHEN of_carriers IS NULL THEN NULL ELSE of_carriers ILIKE '%or more%' END"
+            }
           },
           "filters": {
             "borough": "borough",
@@ -490,7 +495,9 @@
             "certificationClass": "certification_class",
             "ispCount": null,
             "isps": "isps_1",
-            "carrierCount": "of_carriers",
+            "carrierCount": {
+              "$expr": "TRY_CAST(regexp_extract(of_carriers, '^\\s*([0-9]+)', 1) AS INTEGER)"
+            },
             "fiberConnection": "fiber_connection",
             "fiberDistribution": "fiber_distribution",
             "coaxCableConnections": "coax_cable_connections",
@@ -506,7 +513,10 @@
             "agreements": "agreements",
             "bble": "bble",
             "geography": null,
-            "coordinates": "latitude"
+            "coordinates": "latitude",
+            "carrierCountTopCoded": {
+              "$expr": "CASE WHEN of_carriers IS NULL THEN NULL ELSE of_carriers ILIKE '%or more%' END"
+            }
           },
           "filters": {
             "borough": "borough",
@@ -521,7 +531,7 @@
         }
       ],
       "id": null,
-      "note": "Union of WiredNYC Certified (37it-gmcp) and Participating (cfzn-4iza) buildings; cohort is the member (certified/participating). Stale: last updated September 2017. isps also has isps_2; ispCount not published. carrierCount: of_carriers holds banded text ('5 or more'), not an integer; source cannot satisfy the integer type for those rows."
+      "note": "Union of WiredNYC Certified (37it-gmcp) and Participating (cfzn-4iza) buildings; cohort is the member (certified/participating). Stale: last updated September 2017. isps also has isps_2; ispCount not published. carrierCount: of_carriers holds banded text ('5 or more'), not an integer; source cannot satisfy the integer type for those rows. carrierCount: EDC top-codes at '5 or more' (about half of all buildings): carrierCount is 5 and carrierCountTopCoded true for those."
     }
   ]
 }

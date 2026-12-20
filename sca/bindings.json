@@ -179,7 +179,17 @@
             "status": "upcoming_project_status_",
             "designNumber": "upcoming_project_design_number",
             "designCompletionDate": "upcoming_project_design_completion_date",
-            "budgetRange": "upcoming_project_budget_range",
+            "budgetRange": {
+              "min": {
+                "$expr": "CASE WHEN regexp_full_match(trim(upcoming_project_budget_range), '\\$\\s*[0-9.]+\\s*[KkMm]?\\s*(-\\s*\\$\\s*[0-9.]+\\s*[KkMm]?|\\s*OVER)', 'i') THEN TRY_CAST(regexp_extract(upcoming_project_budget_range, '^\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)', 1) AS DOUBLE) * CASE upper(regexp_extract(upcoming_project_budget_range, '^\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)', 2)) WHEN 'K' THEN 1000 WHEN 'M' THEN 1000000 ELSE 1 END END"
+              },
+              "max": {
+                "$expr": "CASE WHEN regexp_full_match(trim(upcoming_project_budget_range), '\\$\\s*[0-9.]+\\s*[KkMm]?\\s*(-\\s*\\$\\s*[0-9.]+\\s*[KkMm]?|\\s*OVER)', 'i') THEN TRY_CAST(regexp_extract(upcoming_project_budget_range, '-\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)\\s*$', 1) AS DOUBLE) * CASE upper(regexp_extract(upcoming_project_budget_range, '-\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)\\s*$', 2)) WHEN 'K' THEN 1000 WHEN 'M' THEN 1000000 ELSE 1 END END"
+              },
+              "label": {
+                "$expr": "CASE WHEN regexp_full_match(trim(upcoming_project_budget_range), '\\$\\s*[0-9.]+\\s*[KkMm]?\\s*(-\\s*\\$\\s*[0-9.]+\\s*[KkMm]?|\\s*OVER)', 'i') THEN trim(upcoming_project_budget_range) END"
+              }
+            },
             "seatCount": null,
             "squareFootage": null,
             "borough": "upcoming_project_borough_",
@@ -212,7 +222,17 @@
             "status": "upcoming_project_status_",
             "designNumber": null,
             "designCompletionDate": "upcoming_project_design_completion_date",
-            "budgetRange": "upcoming_project_budget_range",
+            "budgetRange": {
+              "min": {
+                "$expr": "CASE WHEN regexp_full_match(trim(upcoming_project_budget_range), '\\$\\s*[0-9.]+\\s*[KkMm]?\\s*(-\\s*\\$\\s*[0-9.]+\\s*[KkMm]?|\\s*OVER)', 'i') THEN TRY_CAST(regexp_extract(upcoming_project_budget_range, '^\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)', 1) AS DOUBLE) * CASE upper(regexp_extract(upcoming_project_budget_range, '^\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)', 2)) WHEN 'K' THEN 1000 WHEN 'M' THEN 1000000 ELSE 1 END END"
+              },
+              "max": {
+                "$expr": "CASE WHEN regexp_full_match(trim(upcoming_project_budget_range), '\\$\\s*[0-9.]+\\s*[KkMm]?\\s*(-\\s*\\$\\s*[0-9.]+\\s*[KkMm]?|\\s*OVER)', 'i') THEN TRY_CAST(regexp_extract(upcoming_project_budget_range, '-\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)\\s*$', 1) AS DOUBLE) * CASE upper(regexp_extract(upcoming_project_budget_range, '-\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)\\s*$', 2)) WHEN 'K' THEN 1000 WHEN 'M' THEN 1000000 ELSE 1 END END"
+              },
+              "label": {
+                "$expr": "CASE WHEN regexp_full_match(trim(upcoming_project_budget_range), '\\$\\s*[0-9.]+\\s*[KkMm]?\\s*(-\\s*\\$\\s*[0-9.]+\\s*[KkMm]?|\\s*OVER)', 'i') THEN trim(upcoming_project_budget_range) END"
+              }
+            },
             "seatCount": "upcoming_project_seat_count",
             "squareFootage": "upcoming_project_square_footage",
             "borough": "upcoming_project_borough_",
@@ -233,7 +253,7 @@
         }
       ],
       "id": null,
-      "note": "Union of CIP (tsak-vtv3) and CAP (6m3u-8rbh) upcoming contracts; program = member. changeOrder data is a separate report (gzvm-na49) not joined. budgetRange: source publishes banded text ('$4M OVER', '$1M - $4M'), not a dollar amount; cannot satisfy the MoneyUSD number type."
+      "note": "Union of CIP (tsak-vtv3) and CAP (6m3u-8rbh) upcoming contracts; program = member. changeOrder data is a separate report (gzvm-na49) not joined. budgetRange: source publishes banded text ('$4M OVER', '$1M - $4M'), not a dollar amount; cannot satisfy the MoneyUSD number type. budgetRange: SCA's dollar band parsed to min/max (max null for '$4M OVER'); a handful of rows carry a project name or a bare number in that column instead of a band, and get no budgetRange."
     },
     {
       "operationId": "listSolicitations",

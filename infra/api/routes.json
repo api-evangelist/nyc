@@ -98375,7 +98375,7 @@
     "perPage"
    ],
    "status": "partial",
-   "note": "Union of WiredNYC Certified (37it-gmcp) and Participating (cfzn-4iza) buildings; cohort is the member (certified/participating). Stale: last updated September 2017. isps also has isps_2; ispCount not published. carrierCount: of_carriers holds banded text ('5 or more'), not an integer; source cannot satisfy the integer type for those rows.",
+   "note": "Union of WiredNYC Certified (37it-gmcp) and Participating (cfzn-4iza) buildings; cohort is the member (certified/participating). Stale: last updated September 2017. isps also has isps_2; ispCount not published. carrierCount: of_carriers holds banded text ('5 or more'), not an integer; source cannot satisfy the integer type for those rows. carrierCount: EDC top-codes at '5 or more' (about half of all buildings): carrierCount is 5 and carrierCountTopCoded true for those.",
    "sources": [
     {
      "dataset": "37it-gmcp",
@@ -98390,7 +98390,9 @@
       "certificationClass": "certification_class",
       "ispCount": null,
       "isps": "isps_1",
-      "carrierCount": "of_carriers",
+      "carrierCount": {
+       "$expr": "TRY_CAST(regexp_extract(of_carriers, '^\\s*([0-9]+)', 1) AS INTEGER)"
+      },
       "fiberConnection": "fiber_connection",
       "fiberDistribution": "fiber_distribution",
       "coaxCableConnections": "coax_cable_connections",
@@ -98409,6 +98411,9 @@
       "coordinates": {
        "latitude": "latitude",
        "longitude": "longitude"
+      },
+      "carrierCountTopCoded": {
+       "$expr": "CASE WHEN of_carriers IS NULL THEN NULL ELSE of_carriers ILIKE '%or more%' END"
       }
      },
      "filters": {
@@ -98435,7 +98440,9 @@
       "certificationClass": "certification_class",
       "ispCount": null,
       "isps": "isps_1",
-      "carrierCount": "of_carriers",
+      "carrierCount": {
+       "$expr": "TRY_CAST(regexp_extract(of_carriers, '^\\s*([0-9]+)', 1) AS INTEGER)"
+      },
       "fiberConnection": "fiber_connection",
       "fiberDistribution": "fiber_distribution",
       "coaxCableConnections": "coax_cable_connections",
@@ -98454,6 +98461,9 @@
       "coordinates": {
        "latitude": "latitude",
        "longitude": "longitude"
+      },
+      "carrierCountTopCoded": {
+       "$expr": "CASE WHEN of_carriers IS NULL THEN NULL ELSE of_carriers ILIKE '%or more%' END"
       }
      },
      "filters": {
@@ -98523,6 +98533,12 @@
      "carrierCount": {
       "t": [
        "integer",
+       "null"
+      ]
+     },
+     "carrierCountTopCoded": {
+      "t": [
+       "boolean",
        "null"
       ]
      },
@@ -120279,7 +120295,7 @@
     "perPage"
    ],
    "status": "partial",
-   "note": "Solicitations come from City Record Online (DCAS-owned; DCAS also publishes filtered view 3khw-qi8f \"Current Solicitations\" on it). PASSPort RFx ids (rfpId/bpmId), program, main commodity and status are not published; status filter can only be approximated from due_date. The full RFx list is shipped only as dataJs/rfxData.js on PASSPort Public (a0333-passportpublic.nyc.gov).",
+   "note": "Solicitations come from City Record Online (DCAS-owned; DCAS also publishes filtered view 3khw-qi8f \"Current Solicitations\" on it). PASSPort RFx ids (rfpId/bpmId), program, main commodity and status are not published; status filter can only be approximated from due_date. The full RFx list is shipped only as dataJs/rfxData.js on PASSPort Public (a0333-passportpublic.nyc.gov). epin: some 2004-2005 award notices carry placeholder text in the PIN column ('ID Numbers Listed', 'See Number 17'); those have no epin.",
    "sources": [
     {
      "dataset": "dg92-zbpx",
@@ -120289,7 +120305,9 @@
      "fields": {
       "rfpId": null,
       "bpmId": null,
-      "epin": "pin",
+      "epin": {
+       "$expr": "CASE WHEN regexp_full_match(trim(pin), '[0-9A-Z]{6,}') THEN trim(pin) END"
+      },
       "name": "short_title",
       "agency": {
        "name": "agency_name"
@@ -120439,7 +120457,7 @@
     "epin"
    ],
    "status": "partial",
-   "note": "See listSolicitations. One EPIN can have several notices (amendments); take the latest request_id.",
+   "note": "See listSolicitations. One EPIN can have several notices (amendments); take the latest request_id. epin: some 2004-2005 award notices carry placeholder text in the PIN column ('ID Numbers Listed', 'See Number 17'); those have no epin.",
    "sources": [
     {
      "dataset": "dg92-zbpx",
@@ -120449,7 +120467,9 @@
      "fields": {
       "rfpId": null,
       "bpmId": null,
-      "epin": "pin",
+      "epin": {
+       "$expr": "CASE WHEN regexp_full_match(trim(pin), '[0-9A-Z]{6,}') THEN trim(pin) END"
+      },
       "name": "short_title",
       "agency": {
        "name": "agency_name"
@@ -121082,7 +121102,7 @@
     "perPage"
    ],
    "status": "partial",
-   "note": "Awards as noticed in City Record (DCAS; filtered view qyyg-4tf5 \"Recent Contract Awards\" is on this dataset). No contract id, registration status or Checkbook link; supplierId can only match vendor_name. Registered contract records live in Checkbook NYC (Comptroller) and PASSPort Public contractData.js. vendor_address has no designed vendor sub-property and is not bound. epin: some pin values are free text (e.g. 'Number,') and fail the EPIN pattern; source data issue.",
+   "note": "Awards as noticed in City Record (DCAS; filtered view qyyg-4tf5 \"Recent Contract Awards\" is on this dataset). No contract id, registration status or Checkbook link; supplierId can only match vendor_name. Registered contract records live in Checkbook NYC (Comptroller) and PASSPort Public contractData.js. vendor_address has no designed vendor sub-property and is not bound. epin: some pin values are free text (e.g. 'Number,') and fail the EPIN pattern; source data issue. epin: some 2004-2005 award notices carry placeholder text in the PIN column ('ID Numbers Listed', 'See Number 17'); those have no epin.",
    "sources": [
     {
      "dataset": "dg92-zbpx",
@@ -121091,7 +121111,9 @@
      "id": "request_id",
      "fields": {
       "contractId": "request_id",
-      "epin": "pin",
+      "epin": {
+       "$expr": "CASE WHEN regexp_full_match(trim(pin), '[0-9A-Z]{6,}') THEN trim(pin) END"
+      },
       "purpose": "short_title",
       "agency": {
        "name": "agency_name"
@@ -121278,7 +121300,7 @@
     "contractId"
    ],
    "status": "partial",
-   "note": "City Record request_id stands in for a contract id; see listContracts. vendor_address has no designed vendor sub-property and is not bound. epin: some pin values are free text (e.g. 'Number,') and fail the EPIN pattern; source data issue.",
+   "note": "City Record request_id stands in for a contract id; see listContracts. vendor_address has no designed vendor sub-property and is not bound. epin: some pin values are free text (e.g. 'Number,') and fail the EPIN pattern; source data issue. epin: some 2004-2005 award notices carry placeholder text in the PIN column ('ID Numbers Listed', 'See Number 17'); those have no epin.",
    "sources": [
     {
      "dataset": "dg92-zbpx",
@@ -121287,7 +121309,9 @@
      "id": "request_id",
      "fields": {
       "contractId": "request_id",
-      "epin": "pin",
+      "epin": {
+       "$expr": "CASE WHEN regexp_full_match(trim(pin), '[0-9A-Z]{6,}') THEN trim(pin) END"
+      },
       "purpose": "short_title",
       "agency": {
        "name": "agency_name"
@@ -121755,7 +121779,7 @@
     "perPage"
    ],
    "status": "bound",
-   "note": "City Record Online is DCAS-owned (MOCS was the scoping agency).",
+   "note": "City Record Online is DCAS-owned (MOCS was the scoping agency). epin: some 2004-2005 award notices carry placeholder text in the PIN column ('ID Numbers Listed', 'See Number 17'); those have no epin.",
    "sources": [
     {
      "dataset": "dg92-zbpx",
@@ -121764,7 +121788,9 @@
      "id": "request_id",
      "fields": {
       "requestId": "request_id",
-      "epin": "pin",
+      "epin": {
+       "$expr": "CASE WHEN regexp_full_match(trim(pin), '[0-9A-Z]{6,}') THEN trim(pin) END"
+      },
       "agency": {
        "name": "agency_name"
       },
@@ -121899,7 +121925,7 @@
     "perPage"
    ],
    "status": "bound",
-   "note": "bbl: rows covering several lots carry a comma-separated BBL list in one cell, which fails the single-BBL pattern; not split. oer_program combines several programs per row (e.g. 'VCP (Enrolled), E/RD (Review)'): mapped to the enrolled program (VCP if enrolled, else E-Designation for E/RD-only rows), others to Other. phase 'Site Management' has no designed equivalent -> Other.",
+   "note": "bbl: rows covering several lots carry a comma-separated BBL list in one cell, which fails the single-BBL pattern; not split. oer_program combines several programs per row (e.g. 'VCP (Enrolled), E/RD (Review)'): mapped to the enrolled program (VCP if enrolled, else E-Designation for E/RD-only rows), others to Other. phase 'Site Management' has no designed equivalent -> Other. bbl: OER lists several tax lots for about half its projects (1,109 of 2,319); bbl is the first and bbls carries them all.",
    "sources": [
     {
      "dataset": "3279-pp7v",
@@ -121944,7 +121970,11 @@
       "streetName": "street_name",
       "postcode": "zip_code",
       "borough": "borough",
-      "bbl": "bbl",
+      "bbl": {
+       "$split": "bbl",
+       "$sep": ",",
+       "$first": true
+      },
       "bin": "building_identification_number",
       "geography.communityDistrict": "community_district",
       "geography.councilDistrict": "city_council_district",
@@ -121952,7 +121982,11 @@
       "geography.nta": "nta_name",
       "coordinates.latitude": "latitude",
       "coordinates.longitude": "longitude",
-      "documentRepositoryUrl": "project_specific_document"
+      "documentRepositoryUrl": "project_specific_document",
+      "bbls": {
+       "$split": "bbl",
+       "$sep": ","
+      }
      },
      "filters": {
       "borough": "borough",
@@ -122069,6 +122103,19 @@
        "null"
       ],
       "x": "^[1-5][0-9]{9}$"
+     },
+     "bbls": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string",
+        "null"
+       ],
+       "x": "^[1-5][0-9]{9}$"
+      }
      },
      "bin": {
       "t": [
@@ -122342,7 +122389,7 @@
     "oerProjectNumber"
    ],
    "status": "bound",
-   "note": "oer_project_numbers can hold more than one number per row; match with contains. bbl: rows covering several lots carry a comma-separated BBL list in one cell, which fails the single-BBL pattern; not split. oer_program combines several programs per row (e.g. 'VCP (Enrolled), E/RD (Review)'): mapped to the enrolled program (VCP if enrolled, else E-Designation for E/RD-only rows), others to Other. phase 'Site Management' has no designed equivalent -> Other.",
+   "note": "oer_project_numbers can hold more than one number per row; match with contains. bbl: rows covering several lots carry a comma-separated BBL list in one cell, which fails the single-BBL pattern; not split. oer_program combines several programs per row (e.g. 'VCP (Enrolled), E/RD (Review)'): mapped to the enrolled program (VCP if enrolled, else E-Designation for E/RD-only rows), others to Other. phase 'Site Management' has no designed equivalent -> Other. bbl: OER lists several tax lots for about half its projects (1,109 of 2,319); bbl is the first and bbls carries them all.",
    "sources": [
     {
      "dataset": "3279-pp7v",
@@ -122387,7 +122434,11 @@
       "streetName": "street_name",
       "postcode": "zip_code",
       "borough": "borough",
-      "bbl": "bbl",
+      "bbl": {
+       "$split": "bbl",
+       "$sep": ",",
+       "$first": true
+      },
       "bin": "building_identification_number",
       "geography.communityDistrict": "community_district",
       "geography.councilDistrict": "city_council_district",
@@ -122395,7 +122446,11 @@
       "geography.nta": "nta_name",
       "coordinates.latitude": "latitude",
       "coordinates.longitude": "longitude",
-      "documentRepositoryUrl": "project_specific_document"
+      "documentRepositoryUrl": "project_specific_document",
+      "bbls": {
+       "$split": "bbl",
+       "$sep": ","
+      }
      },
      "filters": {
       "oerProjectNumber": "oer_project_numbers"
@@ -122505,6 +122560,19 @@
        "null"
       ],
       "x": "^[1-5][0-9]{9}$"
+     },
+     "bbls": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string",
+        "null"
+       ],
+       "x": "^[1-5][0-9]{9}$"
+      }
      },
      "bin": {
       "t": [
@@ -123510,7 +123578,7 @@
     "perPage"
    ],
    "status": "partial",
-   "note": "Project rows come from OER Cleanup Sites 3279-pp7v (daily). Enrollment date, consultant, volunteer status, E-number link and notice issuance dates are only in the EPIC portal (a002-epic.nyc.gov, login) and the per-project document repository. bbl: rows covering several lots carry a comma-separated BBL list in one cell, which fails the single-BBL pattern; not split. oer_program combines several programs per row (e.g. 'VCP (Enrolled), E/RD (Review)'): mapped to the enrolled program (VCP if enrolled, else E-Designation for E/RD-only rows), others to Other. phase 'Site Management' has no designed equivalent -> Other.",
+   "note": "Project rows come from OER Cleanup Sites 3279-pp7v (daily). Enrollment date, consultant, volunteer status, E-number link and notice issuance dates are only in the EPIC portal (a002-epic.nyc.gov, login) and the per-project document repository. bbl: rows covering several lots carry a comma-separated BBL list in one cell, which fails the single-BBL pattern; not split. oer_program combines several programs per row (e.g. 'VCP (Enrolled), E/RD (Review)'): mapped to the enrolled program (VCP if enrolled, else E-Designation for E/RD-only rows), others to Other. phase 'Site Management' has no designed equivalent -> Other. bbl: OER lists several tax lots for about half its projects (1,109 of 2,319); bbl is the first and bbls carries them all.",
    "sources": [
     {
      "dataset": "3279-pp7v",
@@ -123560,9 +123628,17 @@
       "documentRepositoryUrl": "project_specific_document",
       "site": {
        "oerProjectNumber": "oer_project_numbers",
-       "bbl": "bbl",
+       "bbl": {
+        "$split": "bbl",
+        "$sep": ",",
+        "$first": true
+       },
        "projectName": "project_name",
        "address": "street_number+street_name"
+      },
+      "bbls": {
+       "$split": "bbl",
+       "$sep": ","
       }
      },
      "filters": {
@@ -123607,6 +123683,19 @@
        "string",
        "null"
       ]
+     },
+     "bbls": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string",
+        "null"
+       ],
+       "x": "^[1-5][0-9]{9}$"
+      }
      },
      "site": {
       "t": [
@@ -123813,7 +123902,7 @@
     "oerProjectNumber"
    ],
    "status": "partial",
-   "note": "Project rows come from OER Cleanup Sites 3279-pp7v (daily). Enrollment date, consultant, volunteer status, E-number link and notice issuance dates are only in the EPIC portal (a002-epic.nyc.gov, login) and the per-project document repository. bbl: rows covering several lots carry a comma-separated BBL list in one cell, which fails the single-BBL pattern; not split. oer_program combines several programs per row (e.g. 'VCP (Enrolled), E/RD (Review)'): mapped to the enrolled program (VCP if enrolled, else E-Designation for E/RD-only rows), others to Other. phase 'Site Management' has no designed equivalent -> Other.",
+   "note": "Project rows come from OER Cleanup Sites 3279-pp7v (daily). Enrollment date, consultant, volunteer status, E-number link and notice issuance dates are only in the EPIC portal (a002-epic.nyc.gov, login) and the per-project document repository. bbl: rows covering several lots carry a comma-separated BBL list in one cell, which fails the single-BBL pattern; not split. oer_program combines several programs per row (e.g. 'VCP (Enrolled), E/RD (Review)'): mapped to the enrolled program (VCP if enrolled, else E-Designation for E/RD-only rows), others to Other. phase 'Site Management' has no designed equivalent -> Other. bbl: OER lists several tax lots for about half its projects (1,109 of 2,319); bbl is the first and bbls carries them all.",
    "sources": [
     {
      "dataset": "3279-pp7v",
@@ -123863,9 +123952,17 @@
       "documentRepositoryUrl": "project_specific_document",
       "site": {
        "oerProjectNumber": "oer_project_numbers",
-       "bbl": "bbl",
+       "bbl": {
+        "$split": "bbl",
+        "$sep": ",",
+        "$first": true
+       },
        "projectName": "project_name",
        "address": "street_number+street_name"
+      },
+      "bbls": {
+       "$split": "bbl",
+       "$sep": ","
       }
      },
      "filters": {
@@ -123904,6 +124001,19 @@
        "string",
        "null"
       ]
+     },
+     "bbls": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string",
+        "null"
+       ],
+       "x": "^[1-5][0-9]{9}$"
+      }
      },
      "site": {
       "t": [
@@ -124110,7 +124220,7 @@
     "oerProjectNumber"
    ],
    "status": "partial",
-   "note": "Current phase/class only; milestone dates and next steps are in EPIC, not published. bbl: rows covering several lots carry a comma-separated BBL list in one cell, which fails the single-BBL pattern; not split. oer_program combines several programs per row (e.g. 'VCP (Enrolled), E/RD (Review)'): mapped to the enrolled program (VCP if enrolled, else E-Designation for E/RD-only rows), others to Other. phase 'Site Management' has no designed equivalent -> Other.",
+   "note": "Current phase/class only; milestone dates and next steps are in EPIC, not published. bbl: rows covering several lots carry a comma-separated BBL list in one cell, which fails the single-BBL pattern; not split. oer_program combines several programs per row (e.g. 'VCP (Enrolled), E/RD (Review)'): mapped to the enrolled program (VCP if enrolled, else E-Designation for E/RD-only rows), others to Other. phase 'Site Management' has no designed equivalent -> Other. bbl: OER lists several tax lots for about half its projects (1,109 of 2,319); bbl is the first and bbls carries them all.",
    "sources": [
     {
      "dataset": "3279-pp7v",
@@ -124142,7 +124252,11 @@
       },
       "site": {
        "oerProjectNumber": "oer_project_numbers",
-       "bbl": "bbl",
+       "bbl": {
+        "$split": "bbl",
+        "$sep": ",",
+        "$first": true
+       },
        "projectName": "project_name",
        "address": "street_number+street_name"
       },
@@ -124155,6 +124269,10 @@
         "Approved Remedial Plan": "Remedial Action Work Plan"
        },
        "$default": "Other"
+      },
+      "bbls": {
+       "$split": "bbl",
+       "$sep": ","
       }
      },
      "filters": {
@@ -150896,7 +151014,7 @@
     "perPage"
    ],
    "status": "bound",
-   "note": "Union of CIP (tsak-vtv3) and CAP (6m3u-8rbh) upcoming contracts; program = member. changeOrder data is a separate report (gzvm-na49) not joined. budgetRange: source publishes banded text ('$4M OVER', '$1M - $4M'), not a dollar amount; cannot satisfy the MoneyUSD number type.",
+   "note": "Union of CIP (tsak-vtv3) and CAP (6m3u-8rbh) upcoming contracts; program = member. changeOrder data is a separate report (gzvm-na49) not joined. budgetRange: source publishes banded text ('$4M OVER', '$1M - $4M'), not a dollar amount; cannot satisfy the MoneyUSD number type. budgetRange: SCA's dollar band parsed to min/max (max null for '$4M OVER'); a handful of rows carry a project name or a bare number in that column instead of a band, and get no budgetRange.",
    "sources": [
     {
      "dataset": "tsak-vtv3",
@@ -150911,7 +151029,17 @@
       "status": "upcoming_project_status_",
       "designNumber": "upcoming_project_design_number",
       "designCompletionDate": "upcoming_project_design_completion_date",
-      "budgetRange": "upcoming_project_budget_range",
+      "budgetRange": {
+       "min": {
+        "$expr": "CASE WHEN regexp_full_match(trim(upcoming_project_budget_range), '\\$\\s*[0-9.]+\\s*[KkMm]?\\s*(-\\s*\\$\\s*[0-9.]+\\s*[KkMm]?|\\s*OVER)', 'i') THEN TRY_CAST(regexp_extract(upcoming_project_budget_range, '^\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)', 1) AS DOUBLE) * CASE upper(regexp_extract(upcoming_project_budget_range, '^\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)', 2)) WHEN 'K' THEN 1000 WHEN 'M' THEN 1000000 ELSE 1 END END"
+       },
+       "max": {
+        "$expr": "CASE WHEN regexp_full_match(trim(upcoming_project_budget_range), '\\$\\s*[0-9.]+\\s*[KkMm]?\\s*(-\\s*\\$\\s*[0-9.]+\\s*[KkMm]?|\\s*OVER)', 'i') THEN TRY_CAST(regexp_extract(upcoming_project_budget_range, '-\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)\\s*$', 1) AS DOUBLE) * CASE upper(regexp_extract(upcoming_project_budget_range, '-\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)\\s*$', 2)) WHEN 'K' THEN 1000 WHEN 'M' THEN 1000000 ELSE 1 END END"
+       },
+       "label": {
+        "$expr": "CASE WHEN regexp_full_match(trim(upcoming_project_budget_range), '\\$\\s*[0-9.]+\\s*[KkMm]?\\s*(-\\s*\\$\\s*[0-9.]+\\s*[KkMm]?|\\s*OVER)', 'i') THEN trim(upcoming_project_budget_range) END"
+       }
+      },
       "seatCount": null,
       "squareFootage": null,
       "borough": "upcoming_project_borough_",
@@ -150943,7 +151071,17 @@
       "status": "upcoming_project_status_",
       "designNumber": null,
       "designCompletionDate": "upcoming_project_design_completion_date",
-      "budgetRange": "upcoming_project_budget_range",
+      "budgetRange": {
+       "min": {
+        "$expr": "CASE WHEN regexp_full_match(trim(upcoming_project_budget_range), '\\$\\s*[0-9.]+\\s*[KkMm]?\\s*(-\\s*\\$\\s*[0-9.]+\\s*[KkMm]?|\\s*OVER)', 'i') THEN TRY_CAST(regexp_extract(upcoming_project_budget_range, '^\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)', 1) AS DOUBLE) * CASE upper(regexp_extract(upcoming_project_budget_range, '^\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)', 2)) WHEN 'K' THEN 1000 WHEN 'M' THEN 1000000 ELSE 1 END END"
+       },
+       "max": {
+        "$expr": "CASE WHEN regexp_full_match(trim(upcoming_project_budget_range), '\\$\\s*[0-9.]+\\s*[KkMm]?\\s*(-\\s*\\$\\s*[0-9.]+\\s*[KkMm]?|\\s*OVER)', 'i') THEN TRY_CAST(regexp_extract(upcoming_project_budget_range, '-\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)\\s*$', 1) AS DOUBLE) * CASE upper(regexp_extract(upcoming_project_budget_range, '-\\s*\\$\\s*([0-9.]+)\\s*([KkMm]?)\\s*$', 2)) WHEN 'K' THEN 1000 WHEN 'M' THEN 1000000 ELSE 1 END END"
+       },
+       "label": {
+        "$expr": "CASE WHEN regexp_full_match(trim(upcoming_project_budget_range), '\\$\\s*[0-9.]+\\s*[KkMm]?\\s*(-\\s*\\$\\s*[0-9.]+\\s*[KkMm]?|\\s*OVER)', 'i') THEN trim(upcoming_project_budget_range) END"
+       }
+      },
       "seatCount": "upcoming_project_seat_count",
       "squareFootage": "upcoming_project_square_footage",
       "borough": "upcoming_project_borough_",
@@ -151016,9 +151154,30 @@
      },
      "budgetRange": {
       "t": [
-       "number",
+       "object",
        "null"
-      ]
+      ],
+      "p": {
+       "min": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "label": {
+        "t": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "c": true
      },
      "seatCount": {
       "t": [
