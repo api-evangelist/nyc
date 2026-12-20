@@ -605,9 +605,28 @@ def number(sv):
     return float(t)
 
 
+MOJIBAKE = re.compile("[Â-ô][\u0080-¿]+")
+
+
+def _unmojibake(m):
+    try:
+        return m.group(0).encode("latin-1").decode("utf-8")
+    except UnicodeError:
+        return m.group(0)
+
+
+def demojibake(s):
+    """Repair UTF-8 text the source decoded as Latin-1 ('â\\x80\\x99' -> '’'; 658,661 of
+    311's resolution descriptions arrive that way). Only byte runs that decode as valid
+    UTF-8 change; correct text never contains a lead byte followed by C1 controls."""
+    return MOJIBAKE.sub(_unmojibake, s) if "\u0080" <= max(s, default="") else s
+
+
 def conform(v, sh):
     """Coerce a value toward its compiled shape ({t, e, p, i}). Never invents data:
     unknown keys are kept, unparseable values are left as they are."""
+    if isinstance(v, str):
+        v = demojibake(v)
     if v is None or not sh:
         return v
     types = sh.get("t") or []
