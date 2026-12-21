@@ -8,6 +8,7 @@ A single, readable REST API across all 79 assessed agencies at **https://api.nyc
 | --- | --- |
 | Data | **Mirror into our own store.** Not a live proxy. |
 | Sync | **Weekly.** Not nightly. |
+| Foundation (Kin, 2026-12-21) | **The data comes first.** The mirror reflects all of NYC Open Data, synced weekly, as a cache any kind of application can use; the designed operations are one view over it. **The low-hanging fruit counts too:** every table an agency publishes outside Open Data (spreadsheets, HTML tables) with more than 10 rows becomes its own dataset, synced weekly from its source. |
 | Scope | **All 79 agencies' designed APIs**: the 852 operations in `*/openapi/*.yaml`. |
 | Pricing | Free: ~1,000 calls/day, 1 req/s, key required. **Pay as you go: $1 per 1,000 calls.** |
 | Hosting | `api.nyc.apievangelist.com`, its own stack in the API Evangelist AWS account. Every resource is tagged `project=nyc-api`, and that tag is activated as a cost-allocation tag. The API is tenant `nyc` on hub.apievangelist.com. |
@@ -62,3 +63,13 @@ At $1 per 1,000 calls, about 45k paid calls a month covers the baseline. A paid 
 6. **Site `/api/`**, domain "Live API" tabs, changelog, and a launch story.
 
 Phases 4 and 5 publish prices and take money. Each goes live on Kin's word.
+
+## Phases 7–8: the data first (Kin, 2026-12-21)
+
+Measured 2026-12-21:
+
+- **Open Data:** data.cityofnewyork.us lists **2,427** datasets; 2,411 answered a row count. Together they hold **5.23 billion rows**: 111 have 10 rows or fewer, 1,581 under 10k, 544 under 1M, 97 under 10M and 78 over 10M (TLC trip records and PlowNYC dominate). The mirror holds **418** today, only the ones the bindings use. 1,584 have not changed since June 2026, so after the first load most weeks skip them.
+- **Low-hanging fruit:** the fruit indexes list 933 items. 578 are tables, spreadsheets, listings or directories; 294 of those are already Open Data, leaving **284** published only on agency sites. A first fetch parsed **179** with more than 10 rows (176 Excel workbooks, 2 HTML tables, 1 CSV). 95 failed to fetch and need triage (moved links, or nyc.gov refusing the client); the rest are PDFs or have 10 rows or fewer.
+
+7. **Mirror the whole catalog.** `data/mirror-datasets.json` becomes every Open Data dataset, not just the bound ones. The sync keeps its unchanged check (`data_updated_at`), so the weekly run touches only what moved. The first load is spread over several runs, largest last. Every dataset is served generically: `GET /datasets` (the catalog: id, name, agency, rows, columns, last synced), `GET /datasets/{id}` (rows, column filters, paging) and `GET /datasets/{id}/schema` (a JSON Schema generated from the columns). The designed operations stay as they are, a view over the same store.
+8. **Fruit tables as datasets.** `data/fruit-datasets.json` lists every fruit table with more than 10 rows: one dataset per sheet, with id `fruit.<domain>.<slug>`, source URL and sheet. The sync fetches each source weekly, skips it when the content hash has not changed, and writes Parquet beside the Open Data mirror with provenance (source URL, fetched at, sheet, header row). The same `/datasets` routes serve them, and each one gets a generated JSON Schema. Domain pages list them next to their Open Data. Fetch failures are reported, not dropped: they are findings.
