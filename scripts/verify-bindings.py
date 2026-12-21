@@ -59,7 +59,7 @@ def cols_named(b):
             elif "$list" in spec:
                 for e in spec["$list"]:
                     walk(e)
-            elif "$expr" in spec or "$field" in spec:
+            elif "$expr" in spec or "$field" in spec or "$any" in spec:
                 pass  # SQL over columns: checked by the query, not by name
             elif "$slug" in spec or "$hash" in spec:
                 walk(spec.get("$slug") or spec.get("$hash"))

@@ -322,6 +322,16 @@ class Source:
                 ignored.add(k)
                 continue
             fs = filters[k]
+            if isinstance(fs, dict) and "$any" in fs:
+                # match any element of a delimited column (raw SQL), ignoring spaces and case:
+                # a DCP project lists every ULURP number it carries in one field
+                norm = "upper(regexp_replace(trim(x), '\\s+', '', 'g'))"
+                where.append(f"list_contains(list_transform(string_split(CAST(({fs['$any']}) AS VARCHAR), "
+                             f"{lit(fs.get('$sep', ','))}), x -> {norm}), upper(regexp_replace(trim(?), '\\s+', '', 'g')))")
+                params.append(str(v))
+                applied.add(k)
+                self.applied.add(k)
+                continue
             if isinstance(fs, dict) and "$field" not in fs:
                 # a mapped filter ($column/$map...) filters on the field it produces
                 if k not in (self.spec.get("fields") or {}):
@@ -425,7 +435,12 @@ def run_route(route, args, path, path_params, query):
             parts = [s.select(names, args, params, ignored, applied, as_json=len(sources) > 1) for s in sources]
             base = parts[0] if len(parts) == 1 else " UNION ALL BY NAME ".join(f"({p})" for p in parts)
         if route.get("order"):  # e.g. a building's latest certificate across two datasets
-            base = f"SELECT * FROM ({base}) ORDER BY {ident(route['order'])} DESC NULLS LAST"
+            keys = route["order"] if isinstance(route["order"], list) else [route["order"]]
+            by = []
+            for k in keys:  # "field" or "field asc|desc"; newest first by default
+                f, _, d = k.partition(" ")
+                by.append(f"{ident(f)} {'ASC' if d.lower() == 'asc' else 'DESC'} NULLS LAST")
+            base = f"SELECT * FROM ({base}) ORDER BY {', '.join(by)}"
         return base, params, ignored, applied
 
     # A path-keyed lookup first matches its key exactly (Parquet min/max stats then skip most of
@@ -629,7 +644,13 @@ def conform(v, sh):
     unknown keys are kept, unparseable values are left as they are."""
     if isinstance(v, str):
         v = demojibake(v)
-    if v is None or not sh:
+    if v is None:
+        return v
+    if not sh:  # unshaped nested values still get the text repair
+        if isinstance(v, dict):
+            return {k: conform(x, None) for k, x in v.items()}
+        if isinstance(v, list):
+            return [conform(x, None) for x in v]
         return v
     types = sh.get("t") or []
     if isinstance(v, dict):
