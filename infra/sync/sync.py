@@ -183,6 +183,11 @@ def sync_one(d):
             e.update(status="unchanged", snapshot=cur["snapshot"], rowsWritten=cur["rows"], rowsSource=cur["rows"],
                      bytes=cur.get("bytes"))
             return e
+        if cur and upd and cur.get("rowsUpdatedAt") == upd and cur.get("narrowed") == narrow \
+                and d.get("sortBy") and cur.get("sortedBy") != d.get("sortBy") and cur.get("key") and not LOCAL:
+            # unchanged data, new sort key: sort the Parquet already mirrored instead of
+            # downloading it all again (parking violations: 155.6M rows)
+            return resort(ds, d["sortBy"], cur, e)
         cols = [c for c in meta.get("columns", []) if c.get("fieldName") and not c["fieldName"].startswith(":")]
         # narrowing (data/bindings.json source "mirror"): "latest": col keeps only the rows
         # carrying the newest value of col (DOF's balances re-publish every quarterly extract);
@@ -217,21 +222,7 @@ def sync_one(d):
         con.execute(f"COPY ({src_sql}) {out_opts}")
         key = d.get("sortBy")
         if key and key in names:
-            # sorted on the lookup key, the Parquet min/max stats let an exact match skip
-            # every row group but one or two. Sorting straight from the CSV ran out of memory
-            # on ACRIS (17M rows); sort from the unsorted Parquet, lean, and keep it on failure.
-            srt = pq + ".sorted"
-            try:
-                con.execute("SET preserve_insertion_order=false; SET threads=2")
-                con.execute(f'COPY (SELECT * FROM read_parquet({lit(pq)}) '
-                            f'ORDER BY "{key.replace(chr(34), chr(34) * 2)}" NULLS LAST) '
-                            f'TO {lit(srt)} (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 250000)')
-                os.replace(srt, pq)
-                e["sortedBy"] = key
-            except duckdb.Error as err:
-                e["sortError"] = str(err)[:300]
-                if os.path.exists(srt):
-                    os.remove(srt)
+            sort_parquet(con, pq, key, e)
         e["rowsWritten"] = con.execute("SELECT count(*) FROM read_parquet(?)", [pq]).fetchone()[0]
         e["bytes"] = os.path.getsize(pq)
         con.close()
@@ -256,6 +247,51 @@ def sync_one(d):
         traceback.print_exc()
         shutil.rmtree(os.path.join(WORK, ds), ignore_errors=True)
     return e
+
+
+def sort_parquet(con, pq, key, e):
+    """Rewrite pq ordered by key so an exact lookup reads one or two row groups. Lean: the
+    external sort spills to the work disk; on failure the unsorted file stays."""
+    lit = lambda x: "'" + str(x).replace("'", "''") + "'"
+    srt = pq + ".sorted"
+    try:
+        con.execute("SET preserve_insertion_order=false; SET threads=2")
+        con.execute(f'COPY (SELECT * FROM read_parquet({lit(pq)}) '
+                    f'ORDER BY "{key.replace(chr(34), chr(34) * 2)}" NULLS LAST) '
+                    f'TO {lit(srt)} (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 250000)')
+        os.replace(srt, pq)
+        e["sortedBy"] = key
+    except duckdb.Error as err:
+        e["sortError"] = str(err)[:300]
+        if os.path.exists(srt):
+            os.remove(srt)
+
+
+def resort(ds, key, cur, e):
+    tmp = os.path.join(WORK, ds); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    try:
+        pq = os.path.join(tmp, "data.parquet")
+        s3.download_file(BUCKET, cur["key"], pq)
+        con = duckdb.connect()
+        con.execute(f"SET memory_limit='6GB'; SET temp_directory='{tmp}'")
+        sort_parquet(con, pq, key, e)
+        if not e.get("sortedBy"):
+            e.update(status="failed", error="sort failed: " + str(e.get("sortError")))
+            return e
+        got = con.execute("SELECT count(*) FROM read_parquet(?)", [pq]).fetchone()[0]
+        con.close()
+        if got != cur["rows"]:
+            e.update(status="held", error=f"sorted {got:,} rows vs {cur['rows']:,}; previous snapshot stays live")
+            return e
+        put_file(f"{ds}/{SNAP}/data.parquet", pq)
+        new = dict(cur, snapshot=SNAP, syncedAt=RUN, sortedBy=key, key=f"{ds}/{SNAP}/data.parquet",
+                   bytes=os.path.getsize(pq))
+        put_bytes(f"{ds}/current.json", json.dumps(new, indent=1))
+        prune(ds, {SNAP, cur.get("snapshot")})
+        e.update(status="resorted", snapshot=SNAP, rowsWritten=got, rowsSource=cur["rows"], bytes=new["bytes"])
+        return e
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def log_entry(e):

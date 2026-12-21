@@ -468,8 +468,9 @@ def run_route(route, args, path, path_params, query):
     c = con().cursor()
     t0 = time.time()
     rows = c.execute(f"SELECT * FROM ({base}) LIMIT {limit + (0 if item else 1)} OFFSET {offset}", params).fetchall()
-    # the loose retry scans every row: only where that is cheap (sorted by the key, or small)
-    if path_params and not rows and all(s.cur.get("sortedBy") or (s.cur.get("rows") or 0) < 5_000_000 for s in sources):
+    # the loose (case- and space-insensitive) retry cannot use row-group stats, so it reads
+    # every row: only on small mirrors (a miss on 155M parking rows would time out)
+    if path_params and not rows and all((s.cur.get("rows") or 0) < 5_000_000 for s in sources):
         for s in sources:
             s.exact = set()
         base, params, ignored, applied = build()
