@@ -59,7 +59,7 @@ def get(url, timeout=120, tries=4):
 PAGE = 50000
 
 
-def page_csv(ds, path, where=None):
+def page_csv(ds, path, where=None, host=None):
     """Pull every row through SODA (/resource/<id>.csv), keyset-paged on the row id :id so deep
     pages stay fast. Headers are Socrata fieldNames. Returns (bytes written, column names).
     where (SoQL) narrows what is pulled, e.g. only the latest extract."""
@@ -71,7 +71,7 @@ def page_csv(ds, path, where=None):
             conds = [c for c in (f"({where})" if where else None, f":id > '{last}'" if last else None) if c]
             if conds:
                 q["$where"] = " AND ".join(conds)
-            body = get(f"{HOST}/resource/{ds}.csv?" + urllib.parse.urlencode(q), timeout=300).decode("utf-8")
+            body = get(f"{host or HOST}/resource/{ds}.csv?" + urllib.parse.urlencode(q), timeout=300).decode("utf-8")
             rows = list(csv.reader(body.splitlines(keepends=True)))
             if not rows:
                 break
@@ -90,7 +90,7 @@ def page_csv(ds, path, where=None):
     return os.path.getsize(path), names
 
 
-def page_aggregate(ds, path, spec):
+def page_aggregate(ds, path, spec, host=None):
     """Totals Socrata computes server-side ($select/$group), one window (a SoQL where) at a
     time and offset-paged within it, for a dataset too large to mirror row by row."""
     names, total = None, 0
@@ -104,7 +104,7 @@ def page_aggregate(ds, path, spec):
                 conds = [c for c in (spec.get("where"), win) if c]
                 if conds:
                     q["$where"] = " AND ".join(f"({c})" for c in conds)
-                body = get(f"{HOST}/resource/{ds}.csv?" + urllib.parse.urlencode(q), timeout=600).decode("utf-8")
+                body = get(f"{host or HOST}/resource/{ds}.csv?" + urllib.parse.urlencode(q), timeout=600).decode("utf-8")
                 rows = list(csv.reader(body.splitlines(keepends=True)))
                 if not rows:
                     break
@@ -175,10 +175,11 @@ def prune(ds, keep):
 
 def sync_one(d):
     ds = d["id"]
+    host = d.get("host") or HOST  # most datasets are NYC Open Data; CUNY's are on data.ny.gov
     e = {"runId": RUN, "dataset": ds, "name": d.get("name"), "owner": d.get("owner"),
          "domains": d.get("domains", []), "startedAt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
     try:
-        meta = json.loads(get(f"{HOST}/api/views/{ds}.json"))
+        meta = json.loads(get(f"{host}/api/views/{ds}.json"))
         e["name"] = meta.get("name") or e["name"]
         upd = meta.get("rowsUpdatedAt")
         e["sourceUpdatedAt"] = dt.datetime.fromtimestamp(upd, dt.timezone.utc).isoformat() if upd else None
@@ -201,22 +202,22 @@ def sync_one(d):
         where = None
         if narrow and narrow.get("latest"):
             col = narrow["latest"]
-            mx = json.loads(get(f"{HOST}/resource/{ds}.json?" + urllib.parse.urlencode({"$select": f"max({col}) as m"})))
+            mx = json.loads(get(f"{host}/resource/{ds}.json?" + urllib.parse.urlencode({"$select": f"max({col}) as m"})))
             where = f"{col} = '{mx[0]['m']}'"
             e["narrowedTo"] = where
         cq = {"$select": "count(*) as n"}
         if where:
             cq["$where"] = where
-        n = json.loads(get(f"{HOST}/resource/{ds}.json?" + urllib.parse.urlencode(cq)))
+        n = json.loads(get(f"{host}/resource/{ds}.json?" + urllib.parse.urlencode(cq)))
         e["rowsSource"] = int(n[0]["n"])
 
         tmp = os.path.join(WORK, ds); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
         raw = os.path.join(tmp, "rows.csv")
         if narrow and narrow.get("aggregate"):
-            e["bytesDownloaded"], names = page_aggregate(ds, raw, narrow["aggregate"])
+            e["bytesDownloaded"], names = page_aggregate(ds, raw, narrow["aggregate"], host)
             e["rowsSource"] = None  # totals, not rows: there is no source count to check against
         else:
-            e["bytesDownloaded"], names = page_csv(ds, raw, where)
+            e["bytesDownloaded"], names = page_csv(ds, raw, where, host)
         pq = os.path.join(tmp, "data.parquet")
         lit = lambda x: "'" + str(x).replace("'", "''") + "'"
         con = duckdb.connect()
@@ -238,7 +239,7 @@ def sync_one(d):
             e["error"] = f"row count {got:,} vs source {src:,}; previous snapshot stays live"
         else:
             put_file(f"{ds}/{SNAP}/data.parquet", pq)
-            current = {"dataset": ds, "name": e["name"], "snapshot": SNAP, "rows": got, "bytes": e["bytes"],
+            current = {"dataset": ds, "host": host, "name": e["name"], "snapshot": SNAP, "rows": got, "bytes": e["bytes"],
                        "rowsUpdatedAt": upd, "sourceUpdatedAt": e["sourceUpdatedAt"], "syncedAt": RUN,
                        "sortedBy": e.get("sortedBy"), "narrowed": narrow, "narrowedTo": e.get("narrowedTo"),
                        "key": f"{ds}/{SNAP}/data.parquet",

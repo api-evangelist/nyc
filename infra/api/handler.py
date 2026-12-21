@@ -388,7 +388,7 @@ def source_meta(s):
     return {"dataset": s.spec["dataset"], "name": c.get("name") or s.spec.get("datasetName"),
             "owner": s.spec.get("owner"), "snapshot": c.get("snapshot"),
             "sourceUpdatedAt": c.get("sourceUpdatedAt"), "lastSynced": c.get("syncedAt"),
-            "url": f"https://data.cityofnewyork.us/d/{s.spec['dataset']}"}
+            "url": f"{s.spec.get('host') or c.get('host') or 'https://data.cityofnewyork.us'}/d/{s.spec['dataset']}"}
 
 
 def run_route(route, args, path, path_params, query):
@@ -458,7 +458,8 @@ def run_route(route, args, path, path_params, query):
     for s in sources:
         s.exact = set(path_params)
     base, params, ignored, applied = build()
-    if (item or path_params) and not applied:
+    # an item route bound to one record by a fixed source where (CUNY: /colleges/<slug>) needs no request filter
+    if (item or path_params) and not applied and not (item and not path_params and all(x.spec.get("where") for x in sources)):
         raise Problem(501, "Not supported yet",
                       ("This lookup needs a filter the mirror cannot apply yet: " + ", ".join(sorted(ignored) or path_params) + "."
                        if ignored or path_params else

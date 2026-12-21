@@ -280,6 +280,8 @@ def kind_of(op):
 
 def main():
     ops = json.load(open(os.path.join(ROOT, "data", "bindings.json")))["operations"]
+    for f in sorted(glob.glob(os.path.join(ROOT, "data", "bindings-*.json"))):  # sister sites (CUNY)
+        ops += json.load(open(f))["operations"]
     routes, skipped = [], {}
     shapes = {k: v for k, v in json.load(open(SHAPES)).items() if not k.startswith("_")} if os.path.exists(SHAPES) else {}
     used = set()
@@ -294,7 +296,7 @@ def main():
             cache[dom] = load_openapi(dom)
         spec = cache[dom].get(("GET", o["path"]), {"params": [], "kind": "list"})
         srcs = o.get("datasets") or [o]
-        sources = [{k: s.get(k) for k in ("dataset", "datasetName", "owner", "id", "fields", "filters", "where", "rows", "rowsRequire") if k in s or k in ("dataset", "fields", "filters", "where")}
+        sources = [{k: s.get(k) for k in ("dataset", "datasetName", "owner", "host", "id", "fields", "filters", "where", "rows", "rowsRequire") if k in s or k in ("dataset", "fields", "filters", "where")}
                    for s in srcs if s.get("dataset")]
         for src in sources:
             normalize_where(src, sources)

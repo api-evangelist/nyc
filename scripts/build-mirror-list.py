@@ -5,12 +5,23 @@ import json, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-b = json.load(open("data/bindings.json"))
+def load_bindings():
+    """data/bindings.json plus any data/bindings-*.json a sister site exports (CUNY: data/bindings-cuny.json)."""
+    import glob as _g
+    b = json.load(open("data/bindings.json"))
+    for f in sorted(_g.glob("data/bindings-*.json")):
+        b["operations"] += json.load(open(f))["operations"]
+    return b
+
+
+b = load_bindings()
 ds = {}
 for op in b["operations"]:
     for s in op.get("datasets") or ([op] if op.get("dataset") else []):
         d = ds.setdefault(s["dataset"], {"id": s["dataset"], "name": s.get("datasetName"),
                                          "owner": s.get("owner"), "domains": set(), "operations": []})
+        if s.get("host"):
+            d["host"] = s["host"]  # a dataset on another Socrata portal (CUNY: data.ny.gov)
         if s.get("mirror") and not d.get("mirror"):
             d["mirror"] = s["mirror"]  # narrowing the sync applies (see infra/sync/sync.py)
         d["domains"].add(op["domain"])
@@ -48,7 +59,7 @@ print(f"{len(out)} datasets to mirror")
 
 # infra/api/datasets.json: the /datasets index the query Lambda serves (Open Data + fruit).
 idx = [{"id": d["id"], "name": d.get("name"), "kind": "opendata", "agency": d.get("agency"), "domains": d["domains"],
-        "rows": d.get("rows"), "source": f"https://data.cityofnewyork.us/d/{d['id']}"} for d in out]
+        "rows": d.get("rows"), "source": f"{d.get('host') or 'https://data.cityofnewyork.us'}/d/{d['id']}"} for d in out]
 fp = "data/fruit-datasets.json"
 if os.path.exists(fp):
     idx += [{"id": d["id"], "name": d["name"], "kind": "fruit", "agency": None, "domains": [d["domain"]],
