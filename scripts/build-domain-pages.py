@@ -223,8 +223,11 @@ def page(d, ids):
         (c["schemas"], "JSON Schemas"), (c["openapiOps"], "API operations"), (c["mcpTools"], "MCP tools")])
 
     # overview
+    sister = ('<div class="callout" style="margin-bottom:1.4em"><b>Sister site: <a href="https://cuny.apievangelist.com/">CUNY Exploration</a>.</b> '
+              'A design-first API for each of CUNY\'s 26 colleges and schools plus the Central Office, bound to the NY State open data portal, '
+              'Academic Works and college WordPress APIs, with shared schemas and Agent Skills.</div>') if did == "cuny" else ""
     overview = (
-        "<h3>Headline findings</h3><ol>" +
+        sister + "<h3>Headline findings</h3><ol>" +
         "".join(f'<li style="margin:.4em 0">{e(f)}</li>' for f in d.get("findings", [])) + "</ol>"
         '<h3 style="margin-top:1.4em">Entities → schemas</h3>'
         f'<p class="muted small">The reverse-engineered object model. Net-new write resource: <span class="badge write">{e(d.get("netnew"))}</span></p><p>' +

@@ -1,5 +1,7 @@
 # cuny — Low-Hanging Fruit Assessment
 
+> **CUNY now has its own sister site: [CUNY Exploration](https://cuny.apievangelist.com/).** It goes one level down, with a design-first API for each of CUNY's 26 colleges and schools plus the Central Office. 194 of its 296 operations are bound to public sources, mostly the **NY State** open data portal (data.ny.gov), Academic Works OAI-PMH and college WordPress APIs. That corrects the finding below: CUNY's corpus is empty on *NYC* Open Data because it publishes to the State portal instead.
+
 Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) of the **City University of New York (CUNY)**, through the full design-first method: assessment → tech/vendor inventory → APIs-observed → Open Data crosswalk → JSON Schemas → OpenAPI → MCP artifact.
 
 ## Files

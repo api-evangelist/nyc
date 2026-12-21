@@ -105,6 +105,7 @@ function navBar(active){
     <a class="link" href="/api/">API</a>
     <a class="link" href="/blog.html">Blog</a>
     <span class="spacer"></span>
+    <a class="link ghost" href="https://cuny.apievangelist.com/">CUNY ↗</a>
     <a class="link ghost" href="https://github.com/api-evangelist/nyc">GitHub</a>
   </div></div>`;
 }
@@ -113,5 +114,6 @@ function footer(){
     Part of <a href="https://apievangelist.com">API Evangelist</a>. Source &amp; data:
     <a href="https://github.com/api-evangelist/nyc">github.com/api-evangelist/nyc</a>.
     A design-first modernization study. The MCP servers here are design artifacts; the designed read APIs are <a href="/api/">live</a>.
+    Sister site: <a href="https://cuny.apievangelist.com/">CUNY Exploration</a>, an API for every CUNY college.
   </div></footer>`;
 }
