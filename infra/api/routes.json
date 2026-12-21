@@ -33382,7 +33382,7 @@
     "perPage"
    ],
    "status": "partial",
-   "note": "Union of the 2023 yearly Socrata snapshots (yellow 4b4i-vvec, green peyi-gg4n, FHV ywip-y6qr, HVFHV u253-aew4); serviceType is a static discriminator per member. Earlier years exist as separate per-year datasets. Snapshots stopped in mid-2024; the monthly trip record parquet files on d37ci6vzurychx.cloudfront.net/trip-data are the live source and are not on Socrata. pickupZone/dropoffZone names require a join to 8meu-9t5y.",
+   "note": "Union of the 2023 yearly Socrata snapshots (yellow 4b4i-vvec, green peyi-gg4n, FHV ywip-y6qr); serviceType is a static discriminator per member. Earlier years exist as separate per-year datasets. Snapshots stopped in mid-2024; the monthly trip record parquet files on d37ci6vzurychx.cloudfront.net/trip-data are the live source and are not on Socrata. pickupZone/dropoffZone names require a join to 8meu-9t5y. High-volume FHV (u253-aew4, 232.5M trips) is served as daily totals at /trip-records/daily-totals, not trip by trip, so serviceType fhvhv returns nothing here.",
    "sources": [
     {
      "dataset": "4b4i-vvec",
@@ -33497,47 +33497,6 @@
       "improvementSurcharge": null,
       "congestionSurcharge": null,
       "airportFee": null,
-      "totalAmount": null
-     },
-     "filters": {
-      "pickupZone": "pulocationid",
-      "dropoffZone": "dolocationid",
-      "from": "pickup_datetime",
-      "to": "pickup_datetime"
-     },
-     "where": null
-    },
-    {
-     "dataset": "u253-aew4",
-     "datasetName": "2023 High Volume FHV Trip Data",
-     "owner": "TLC",
-     "id": null,
-     "fields": {
-      "serviceType": {
-       "$value": "fhvhv"
-      },
-      "vendorId": null,
-      "pickupDatetime": "pickup_datetime",
-      "dropoffDatetime": "dropoff_datetime",
-      "passengerCount": null,
-      "tripDistance": "trip_miles",
-      "rateCodeId": null,
-      "storeAndFwdFlag": null,
-      "pickupLocationId": "pulocationid",
-      "dropoffLocationId": "dolocationid",
-      "pickupZone": null,
-      "dropoffZone": null,
-      "paymentType": null,
-      "tripType": null,
-      "fareAmount": "base_passenger_fare",
-      "extra": null,
-      "mtaTax": null,
-      "tipAmount": "tips",
-      "tollsAmount": "tolls",
-      "ehailFee": null,
-      "improvementSurcharge": null,
-      "congestionSurcharge": "congestion_surcharge",
-      "airportFee": "airport_fee",
       "totalAmount": null
      },
      "filters": {
@@ -33751,6 +33710,174 @@
       ]
      },
      "totalAmount": {
+      "t": [
+       "number",
+       "null"
+      ]
+     }
+    },
+    "c": true
+   }
+  },
+  {
+   "domain": "tlc",
+   "operationId": "listTripDailyTotals",
+   "path": "/trip-records/daily-totals",
+   "pattern": "^/tlc/trip\\-records/daily\\-totals$",
+   "kind": "list",
+   "params": [
+    "pickupZone",
+    "company",
+    "from",
+    "to",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "Socrata totals the 2023 High Volume FHV Trip Data server-side, one month at a time, per pickup day, license and pickup zone; the mirror keeps those totals (about 390k rows) instead of 232.5M trips. Pickups outside 2023 are left out. company is mapped from the TLC license number.",
+   "sources": [
+    {
+     "dataset": "u253-aew4",
+     "datasetName": "2023 High Volume FHV Trip Data",
+     "owner": "TLC",
+     "id": null,
+     "fields": {
+      "date": {
+       "$expr": "substr(CAST(day AS VARCHAR), 1, 10)"
+      },
+      "serviceType": {
+       "$value": "fhvhv"
+      },
+      "licenseNumber": "hvfhs_license_num",
+      "company": {
+       "$column": "hvfhs_license_num",
+       "$map": {
+        "HV0002": "Juno",
+        "HV0003": "Uber",
+        "HV0004": "Via",
+        "HV0005": "Lyft"
+       },
+       "$default": null
+      },
+      "pickupLocationId": "pulocationid",
+      "trips": "trips",
+      "tripMiles": "trip_miles",
+      "tripSeconds": "trip_seconds",
+      "baseFare": "base_fare",
+      "tips": "tips",
+      "tolls": "tolls",
+      "congestionSurcharge": "congestion_surcharge",
+      "airportFee": "airport_fee",
+      "driverPay": "driver_pay"
+     },
+     "filters": {
+      "pickupZone": "pulocationid",
+      "company": {
+       "$field": "company"
+      },
+      "from": {
+       "$field": "date"
+      },
+      "to": {
+       "$field": "date"
+      }
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "date": {
+      "t": [
+       "string"
+      ]
+     },
+     "serviceType": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "yellow",
+       "green",
+       "fhv",
+       "fhvhv"
+      ]
+     },
+     "licenseNumber": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "company": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Juno",
+       "Uber",
+       "Via",
+       "Lyft"
+      ]
+     },
+     "pickupLocationId": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "trips": {
+      "t": [
+       "integer"
+      ]
+     },
+     "tripMiles": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "tripSeconds": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "baseFare": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "tips": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "tolls": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "congestionSurcharge": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "airportFee": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "driverPay": {
       "t": [
        "number",
        "null"
@@ -86456,7 +86583,7 @@
     "perPage"
    ],
    "status": "bound",
-   "note": "Charge-level balances by account; the property tax bill PDF itself (Notice of Property Value / quarterly statements) is only on the DOF Property Tax System portal.",
+   "note": "Charge-level balances by account; the property tax bill PDF itself (Notice of Property Value / quarterly statements) is only on the DOF Property Tax System portal. The source re-publishes every quarterly extract (143.7M rows across them); the mirror keeps only the latest extract (about 6.8M rows), so balances are as of extractDate.",
    "sources": [
     {
      "dataset": "scjx-j6np",
@@ -86686,7 +86813,7 @@
     "taxYear"
    ],
    "status": "bound",
-   "note": "Charge-level balances by account; the property tax bill PDF itself (Notice of Property Value / quarterly statements) is only on the DOF Property Tax System portal.",
+   "note": "Charge-level balances by account; the property tax bill PDF itself (Notice of Property Value / quarterly statements) is only on the DOF Property Tax System portal. The source re-publishes every quarterly extract (143.7M rows across them); the mirror keeps only the latest extract (about 6.8M rows), so balances are as of extractDate.",
    "sources": [
     {
      "dataset": "scjx-j6np",

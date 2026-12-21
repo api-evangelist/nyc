@@ -11,6 +11,8 @@ for op in b["operations"]:
     for s in op.get("datasets") or ([op] if op.get("dataset") else []):
         d = ds.setdefault(s["dataset"], {"id": s["dataset"], "name": s.get("datasetName"),
                                          "owner": s.get("owner"), "domains": set(), "operations": []})
+        if s.get("mirror") and not d.get("mirror"):
+            d["mirror"] = s["mirror"]  # narrowing the sync applies (see infra/sync/sync.py)
         d["domains"].add(op["domain"])
         d["operations"].append(f'{op["domain"]}:{op.get("operationId")}')
 # sortBy: the column path-keyed operations look records up by. The sync writes the Parquet

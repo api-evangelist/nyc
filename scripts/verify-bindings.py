@@ -9,7 +9,7 @@ Metadata is cached in data/_views-cache/ so reruns don't hit Socrata again.
 Writes data/bindings.json (the merged registry the query Lambda reads) and prints a
 report. Exits 1 if any binding names a dataset or column that does not exist.
 """
-import json, os, sys, time, urllib.request, glob
+import re, json, os, sys, time, urllib.request, glob
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -108,7 +108,9 @@ def main():
                     errors.append(f"{tag}: dataset fetch {v['_error']}"); continue
                 if v.get("viewType") != "tabular" or v.get("displayType") in ("map", "chart"):
                     errors.append(f"{tag}: not mirrorable ({v.get('viewType')}/{v.get('displayType')})")
-                bad = [c for c in cols_named(s) if c not in v["columns"]]
+                agg = ((s.get("mirror") or {}).get("aggregate") or {}).get("select", "")
+                aliases = set(re.findall(r"\bAS\s+(\w+)", agg, re.I)) | set(re.findall(r"(?:^|,)\s*(\w+)\s*(?=,|$)", agg))
+                bad = [c for c in cols_named(s) if c not in (aliases if agg else v["columns"])]
                 if bad:
                     errors.append(f"{tag}: unknown columns {bad[:5]}")
             x["domain"] = did

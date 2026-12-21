@@ -53,16 +53,18 @@ def get(url, timeout=120, tries=4):
 PAGE = 50000
 
 
-def page_csv(ds, path):
+def page_csv(ds, path, where=None):
     """Pull every row through SODA (/resource/<id>.csv), keyset-paged on the row id :id so deep
-    pages stay fast. Headers are Socrata fieldNames. Returns (bytes written, column names)."""
+    pages stay fast. Headers are Socrata fieldNames. Returns (bytes written, column names).
+    where (SoQL) narrows what is pulled, e.g. only the latest extract."""
     names, last, total = None, None, 0
     with open(path, "w", newline="", encoding="utf-8") as out:
         w = csv.writer(out)
         while True:
             q = {"$select": "*,:id", "$order": ":id", "$limit": PAGE}
-            if last:
-                q["$where"] = f":id > '{last}'"
+            conds = [c for c in (f"({where})" if where else None, f":id > '{last}'" if last else None) if c]
+            if conds:
+                q["$where"] = " AND ".join(conds)
             body = get(f"{HOST}/resource/{ds}.csv?" + urllib.parse.urlencode(q), timeout=300).decode("utf-8")
             rows = list(csv.reader(body.splitlines(keepends=True)))
             if not rows:
@@ -79,6 +81,38 @@ def page_csv(ds, path):
             if len(data) < PAGE:
                 break
             last = data[-1][-1]
+    return os.path.getsize(path), names
+
+
+def page_aggregate(ds, path, spec):
+    """Totals Socrata computes server-side ($select/$group), one window (a SoQL where) at a
+    time and offset-paged within it, for a dataset too large to mirror row by row."""
+    names, total = None, 0
+    with open(path, "w", newline="", encoding="utf-8") as out:
+        w = csv.writer(out)
+        for win in spec.get("windows") or [None]:
+            off = 0
+            while True:
+                q = {"$select": spec["select"], "$group": spec["group"], "$order": spec.get("order") or spec["group"],
+                     "$limit": PAGE, "$offset": off}
+                conds = [c for c in (spec.get("where"), win) if c]
+                if conds:
+                    q["$where"] = " AND ".join(f"({c})" for c in conds)
+                body = get(f"{HOST}/resource/{ds}.csv?" + urllib.parse.urlencode(q), timeout=600).decode("utf-8")
+                rows = list(csv.reader(body.splitlines(keepends=True)))
+                if not rows:
+                    break
+                head, data = rows[0], rows[1:]
+                if names is None:
+                    names = head
+                    w.writerow(names)
+                elif head != names:
+                    raise ValueError("columns changed between windows")
+                w.writerows(data)
+                total += len(data)
+                if len(data) < PAGE:
+                    break
+                off += PAGE
     return os.path.getsize(path), names
 
 
@@ -143,17 +177,35 @@ def sync_one(d):
         upd = meta.get("rowsUpdatedAt")
         e["sourceUpdatedAt"] = dt.datetime.fromtimestamp(upd, dt.timezone.utc).isoformat() if upd else None
         cur = get_json(f"{ds}/current.json")
-        if cur and upd and cur.get("rowsUpdatedAt") == upd and cur.get("sortedBy") == d.get("sortBy"):
+        narrow = d.get("mirror") or None
+        if cur and upd and cur.get("rowsUpdatedAt") == upd and cur.get("sortedBy") == d.get("sortBy") \
+                and cur.get("narrowed") == narrow:
             e.update(status="unchanged", snapshot=cur["snapshot"], rowsWritten=cur["rows"], rowsSource=cur["rows"],
                      bytes=cur.get("bytes"))
             return e
         cols = [c for c in meta.get("columns", []) if c.get("fieldName") and not c["fieldName"].startswith(":")]
-        n = json.loads(get(f"{HOST}/resource/{ds}.json?" + urllib.parse.urlencode({"$select": "count(*) as n"})))
+        # narrowing (data/bindings.json source "mirror"): "latest": col keeps only the rows
+        # carrying the newest value of col (DOF's balances re-publish every quarterly extract);
+        # "aggregate" stores server-side totals instead of rows (2023 HVFHV: 232M trips)
+        where = None
+        if narrow and narrow.get("latest"):
+            col = narrow["latest"]
+            mx = json.loads(get(f"{HOST}/resource/{ds}.json?" + urllib.parse.urlencode({"$select": f"max({col}) as m"})))
+            where = f"{col} = '{mx[0]['m']}'"
+            e["narrowedTo"] = where
+        cq = {"$select": "count(*) as n"}
+        if where:
+            cq["$where"] = where
+        n = json.loads(get(f"{HOST}/resource/{ds}.json?" + urllib.parse.urlencode(cq)))
         e["rowsSource"] = int(n[0]["n"])
 
         tmp = os.path.join(WORK, ds); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
         raw = os.path.join(tmp, "rows.csv")
-        e["bytesDownloaded"], names = page_csv(ds, raw)
+        if narrow and narrow.get("aggregate"):
+            e["bytesDownloaded"], names = page_aggregate(ds, raw, narrow["aggregate"])
+            e["rowsSource"] = None  # totals, not rows: there is no source count to check against
+        else:
+            e["bytesDownloaded"], names = page_csv(ds, raw, where)
         pq = os.path.join(tmp, "data.parquet")
         lit = lambda x: "'" + str(x).replace("'", "''") + "'"
         con = duckdb.connect()
@@ -191,7 +243,7 @@ def sync_one(d):
             put_file(f"{ds}/{SNAP}/data.parquet", pq)
             current = {"dataset": ds, "name": e["name"], "snapshot": SNAP, "rows": got, "bytes": e["bytes"],
                        "rowsUpdatedAt": upd, "sourceUpdatedAt": e["sourceUpdatedAt"], "syncedAt": RUN,
-                       "sortedBy": e.get("sortedBy"),
+                       "sortedBy": e.get("sortedBy"), "narrowed": narrow, "narrowedTo": e.get("narrowedTo"),
                        "key": f"{ds}/{SNAP}/data.parquet",
                        "columns": [{"field": x, "type": next((c.get("dataTypeName") for c in cols if c["fieldName"] == x), "text")} for x in names]}
             put_bytes(f"{ds}/current.json", json.dumps(current, indent=1))

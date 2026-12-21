@@ -7213,52 +7213,85 @@
       "to": "pickup_datetime"
      },
      "where": null
-    },
-    {
-     "dataset": "u253-aew4",
-     "datasetName": "2023 High Volume FHV Trip Data",
-     "owner": "TLC",
-     "rowsUpdatedAt": "2024-07-15",
-     "id": null,
-     "fields": {
-      "serviceType": {
-       "$value": "fhvhv"
-      },
-      "vendorId": null,
-      "pickupDatetime": "pickup_datetime",
-      "dropoffDatetime": "dropoff_datetime",
-      "passengerCount": null,
-      "tripDistance": "trip_miles",
-      "rateCodeId": null,
-      "storeAndFwdFlag": null,
-      "pickupLocationId": "pulocationid",
-      "dropoffLocationId": "dolocationid",
-      "pickupZone": null,
-      "dropoffZone": null,
-      "paymentType": null,
-      "tripType": null,
-      "fareAmount": "base_passenger_fare",
-      "extra": null,
-      "mtaTax": null,
-      "tipAmount": "tips",
-      "tollsAmount": "tolls",
-      "ehailFee": null,
-      "improvementSurcharge": null,
-      "congestionSurcharge": "congestion_surcharge",
-      "airportFee": "airport_fee",
-      "totalAmount": null
-     },
-     "filters": {
-      "pickupZone": "pulocationid",
-      "dropoffZone": "dolocationid",
-      "from": "pickup_datetime",
-      "to": "pickup_datetime"
-     },
-     "where": null
     }
    ],
    "id": null,
-   "note": "Union of the 2023 yearly Socrata snapshots (yellow 4b4i-vvec, green peyi-gg4n, FHV ywip-y6qr, HVFHV u253-aew4); serviceType is a static discriminator per member. Earlier years exist as separate per-year datasets. Snapshots stopped in mid-2024; the monthly trip record parquet files on d37ci6vzurychx.cloudfront.net/trip-data are the live source and are not on Socrata. pickupZone/dropoffZone names require a join to 8meu-9t5y.",
+   "note": "Union of the 2023 yearly Socrata snapshots (yellow 4b4i-vvec, green peyi-gg4n, FHV ywip-y6qr); serviceType is a static discriminator per member. Earlier years exist as separate per-year datasets. Snapshots stopped in mid-2024; the monthly trip record parquet files on d37ci6vzurychx.cloudfront.net/trip-data are the live source and are not on Socrata. pickupZone/dropoffZone names require a join to 8meu-9t5y. High-volume FHV (u253-aew4, 232.5M trips) is served as daily totals at /trip-records/daily-totals, not trip by trip, so serviceType fhvhv returns nothing here.",
+   "domain": "tlc"
+  },
+  {
+   "operationId": "listTripDailyTotals",
+   "method": "GET",
+   "path": "/trip-records/daily-totals",
+   "status": "bound",
+   "dataset": "u253-aew4",
+   "datasetName": "2023 High Volume FHV Trip Data",
+   "owner": "TLC",
+   "rowsUpdatedAt": "2024-07-15",
+   "id": null,
+   "mirror": {
+    "aggregate": {
+     "select": "date_trunc_ymd(pickup_datetime) AS day, hvfhs_license_num, pulocationid, count(*) AS trips, sum(trip_miles) AS trip_miles, sum(trip_time) AS trip_seconds, sum(base_passenger_fare) AS base_fare, sum(tips) AS tips, sum(tolls) AS tolls, sum(congestion_surcharge) AS congestion_surcharge, sum(airport_fee) AS airport_fee, sum(driver_pay) AS driver_pay",
+     "group": "day, hvfhs_license_num, pulocationid",
+     "windows": [
+      "pickup_datetime >= '2023-01-01T00:00:00' AND pickup_datetime < '2023-02-01T00:00:00'",
+      "pickup_datetime >= '2023-02-01T00:00:00' AND pickup_datetime < '2023-03-01T00:00:00'",
+      "pickup_datetime >= '2023-03-01T00:00:00' AND pickup_datetime < '2023-04-01T00:00:00'",
+      "pickup_datetime >= '2023-04-01T00:00:00' AND pickup_datetime < '2023-05-01T00:00:00'",
+      "pickup_datetime >= '2023-05-01T00:00:00' AND pickup_datetime < '2023-06-01T00:00:00'",
+      "pickup_datetime >= '2023-06-01T00:00:00' AND pickup_datetime < '2023-07-01T00:00:00'",
+      "pickup_datetime >= '2023-07-01T00:00:00' AND pickup_datetime < '2023-08-01T00:00:00'",
+      "pickup_datetime >= '2023-08-01T00:00:00' AND pickup_datetime < '2023-09-01T00:00:00'",
+      "pickup_datetime >= '2023-09-01T00:00:00' AND pickup_datetime < '2023-10-01T00:00:00'",
+      "pickup_datetime >= '2023-10-01T00:00:00' AND pickup_datetime < '2023-11-01T00:00:00'",
+      "pickup_datetime >= '2023-11-01T00:00:00' AND pickup_datetime < '2023-12-01T00:00:00'",
+      "pickup_datetime >= '2023-12-01T00:00:00' AND pickup_datetime < '2024-01-01T00:00:00'"
+     ]
+    }
+   },
+   "fields": {
+    "date": {
+     "$expr": "substr(CAST(day AS VARCHAR), 1, 10)"
+    },
+    "serviceType": {
+     "$value": "fhvhv"
+    },
+    "licenseNumber": "hvfhs_license_num",
+    "company": {
+     "$column": "hvfhs_license_num",
+     "$map": {
+      "HV0002": "Juno",
+      "HV0003": "Uber",
+      "HV0004": "Via",
+      "HV0005": "Lyft"
+     },
+     "$default": null
+    },
+    "pickupLocationId": "pulocationid",
+    "trips": "trips",
+    "tripMiles": "trip_miles",
+    "tripSeconds": "trip_seconds",
+    "baseFare": "base_fare",
+    "tips": "tips",
+    "tolls": "tolls",
+    "congestionSurcharge": "congestion_surcharge",
+    "airportFee": "airport_fee",
+    "driverPay": "driver_pay"
+   },
+   "filters": {
+    "pickupZone": "pulocationid",
+    "company": {
+     "$field": "company"
+    },
+    "from": {
+     "$field": "date"
+    },
+    "to": {
+     "$field": "date"
+    }
+   },
+   "where": null,
+   "note": "Socrata totals the 2023 High Volume FHV Trip Data server-side, one month at a time, per pickup day, license and pickup zone; the mirror keeps those totals (about 390k rows) instead of 232.5M trips. Pickups outside 2023 are left out. company is mapped from the TLC license number.",
    "domain": "tlc"
   },
   {
@@ -18963,7 +18996,10 @@
     "accountType": "type_acct"
    },
    "where": null,
-   "note": "Charge-level balances by account; the property tax bill PDF itself (Notice of Property Value / quarterly statements) is only on the DOF Property Tax System portal.",
+   "note": "Charge-level balances by account; the property tax bill PDF itself (Notice of Property Value / quarterly statements) is only on the DOF Property Tax System portal. The source re-publishes every quarterly extract (143.7M rows across them); the mirror keeps only the latest extract (about 6.8M rows), so balances are as of extractDate.",
+   "mirror": {
+    "latest": "extractdt"
+   },
    "domain": "dof"
   },
   {
@@ -19005,7 +19041,10 @@
     "taxYear": "taxyear"
    },
    "where": null,
-   "note": "Charge-level balances by account; the property tax bill PDF itself (Notice of Property Value / quarterly statements) is only on the DOF Property Tax System portal.",
+   "note": "Charge-level balances by account; the property tax bill PDF itself (Notice of Property Value / quarterly statements) is only on the DOF Property Tax System portal. The source re-publishes every quarterly extract (143.7M rows across them); the mirror keeps only the latest extract (about 6.8M rows), so balances are as of extractDate.",
+   "mirror": {
+    "latest": "extractdt"
+   },
    "domain": "dof"
   },
   {
