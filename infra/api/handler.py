@@ -254,7 +254,11 @@ class Source:
             return " AND ".join(f"TRY_CAST({self.raw(c)} AS BIGINT) = ?" for c in cols)
         conds = []
         for c in cols:
-            if param in self.exact:
+            if (param not in ("from", "since", "start", "startDate", "to", "until", "end", "endDate")
+                    and self.is_date(c) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(value))):
+                # a day against a timestamp column ("2021-03-01" vs "2021-03-01T00:00:00.000")
+                conds.append(f"substr(CAST({self.raw(c)} AS VARCHAR), 1, 10) = ?"); params.append(value)
+            elif param in self.exact:
                 conds.append(f"{self.raw(c)} = ?"); params.append(str(value))
             elif param in ("from", "since", "start", "startDate"):
                 conds.append(f"{self.raw(c)} >= ?"); params.append(value)
@@ -456,12 +460,16 @@ def run_route(route, args, path, path_params, query):
     base, params, ignored, applied = build()
     if (item or path_params) and not applied:
         raise Problem(501, "Not supported yet",
-                      "This lookup needs a filter the mirror cannot apply yet: " + ", ".join(sorted(ignored) or path_params) + ".")
+                      ("This lookup needs a filter the mirror cannot apply yet: " + ", ".join(sorted(ignored) or path_params) + "."
+                       if ignored or path_params else
+                       "This lookup needs one of these query parameters: "
+                       + ", ".join(p for p in route.get("params") or [] if p not in PAGING) + "."))
 
     c = con().cursor()
     t0 = time.time()
     rows = c.execute(f"SELECT * FROM ({base}) LIMIT {limit + (0 if item else 1)} OFFSET {offset}", params).fetchall()
-    if path_params and not rows:
+    # the loose retry scans every row: only where that is cheap (sorted by the key, or small)
+    if path_params and not rows and all(s.cur.get("sortedBy") or (s.cur.get("rows") or 0) < 5_000_000 for s in sources):
         for s in sources:
             s.exact = set()
         base, params, ignored, applied = build()

@@ -100,7 +100,7 @@
         "lon": "the_geom"
       },
       "where": null,
-      "note": "Point-in-polygon on DCP Community Districts geometry (DuckDB spatial), then join ruf7-3wgc for board details. address/bbl need geocoding (Geosupport) \u2014 not in the mirror."
+      "note": "Point-in-polygon on DCP Community Districts geometry (DuckDB spatial), then join ruf7-3wgc for board details. address/bbl need geocoding (Geosupport) — not in the mirror."
     },
     {
       "operationId": "listBoardMeetings",
@@ -227,18 +227,19 @@
       "rowsUpdatedAt": "2024-11-12",
       "id": null,
       "fields": {
-        "boroCD": "cd_number",
+        "boroCD": {
+          "$expr": "CAST((CASE upper(trim(borough)) WHEN 'MANHATTAN' THEN 1 WHEN 'BRONX' THEN 2 WHEN 'BROOKLYN' THEN 3 WHEN 'QUEENS' THEN 4 WHEN 'STATEN ISLAND' THEN 5 END) * 100 + TRY_CAST(cd_number AS INTEGER) AS VARCHAR)"
+        },
         "communityDistrict": "cd_name",
         "population": "_2010_population"
       },
       "filters": {
-        "boroCD": [
-          "borough",
-          "cd_number"
-        ]
+        "boroCD": {
+          "$field": "boroCD"
+        }
       },
       "where": null,
-      "note": "DCP population only (1970-2010 census). needsStatements (Statements of Community District Needs, PDFs), landArea and indicators come from DCP Community District Profiles site (communityprofiles.planning.nyc.gov), not tabular here."
+      "note": "DCP population only (1970-2010 census). needsStatements (Statements of Community District Needs, PDFs), landArea and indicators come from DCP Community District Profiles site (communityprofiles.planning.nyc.gov), not tabular here. boroCD is computed: borough code x 100 + cd_number (101 = Manhattan CD 1)."
     },
     {
       "operationId": "listMyBoardMembershipApplications",
