@@ -49,6 +49,131 @@ def load(path):
         return None
 
 
+API = "https://api.nyc.apievangelist.com"
+_ROUTES = (load("infra/api/routes.json") or {}).get("routes") or []
+# a concrete path the contract test called and validated, per operation
+_TESTED = {}
+for _r in (load("data/contract-report.json") or {}).get("routes") or []:
+    if _r.get("result") == "pass" and _r.get("operationId"):
+        _TESTED.setdefault((_r["path"].split("/")[1], _r["operationId"]), _r["path"])
+
+
+def live_api(did):
+    rs = [r for r in _ROUTES if r["domain"] == did]
+    if not rs:
+        return ('<p class="muted">None of this domain\'s designed operations are served yet: no public '
+                'source binds to them. <a href="/api/">About the live API →</a></p>')
+    rows = []
+    for r in rs:
+        ex = _TESTED.get((did, r["operationId"]))
+        if ex and r["kind"] == "list":
+            ex += "?limit=3"
+        srcs = ", ".join(f'<a href="https://data.cityofnewyork.us/d/{e(s["dataset"])}">{e(s.get("datasetName") or s["dataset"])}</a>'
+                         for s in r.get("sources") or [] if s.get("dataset"))
+        rows.append(
+            f'<tr><td><code>GET /{e(did)}{e(r["path"])}</code><br><span class="muted small">{e(r["operationId"])}</span></td>'
+            f'<td>{"<span class=\"badge ok\">bound</span>" if r["status"] == "bound" else "<span class=\"badge partial\">partial</span>"}'
+            f'{" <span class=\"badge neutral\">tested</span>" if ex else ""}</td>'
+            f'<td class="small">{srcs}</td>'
+            f'<td class="small">{f"<code>curl -H &quot;x-api-key: $KEY&quot; {e(API + ex)}</code>" if ex else "<span class=\"muted\">—</span>"}</td></tr>')
+    nb = sum(r["status"] == "bound" for r in rs)
+    return (f'<p>{len(rs)} of this domain\'s operations answer live at <code>{API}/{e(did)}</code>: {nb} fully bound to Open Data, '
+            f'{len(rs) - nb} partly (some designed fields have no public source and come back null). Read-only, '
+            f'from a weekly mirror of NYC Open Data. Calls need a free key: <a href="/api/">get one and read the docs →</a></p>'
+            '<p class="muted small"><b>bound</b>: every designed field has a source. <b>partial</b>: some fields are null. '
+            '<b>tested</b>: the example was called and its response validated against this domain\'s OpenAPI schema.</p>'
+            '<div class="tablewrap"><table><thead><tr><th>Route</th><th>Status</th><th>Source</th><th>Example</th></tr></thead><tbody>'
+            + "".join(rows) + "</tbody></table></div>")
+
+
+def api_page(doms):
+    by = {}
+    for r in _ROUTES:
+        by.setdefault(r["domain"], []).append(r)
+    nb = sum(r["status"] == "bound" for r in _ROUTES)
+    tested = len(_TESTED)
+    rows = "".join(
+        f'<tr><td><a href="/{e(d["id"])}/#live">{e(d["short"])}</a></td><td><code>/{e(d["id"])}</code></td>'
+        f'<td>{len(by[d["id"]])}</td><td>{sum(r["status"] == "bound" for r in by[d["id"]])}</td></tr>'
+        for d in sorted(doms, key=lambda d: -len(by.get(d["id"], []))) if by.get(d["id"]))
+    title = f"The NYC API: {len(_ROUTES)} read operations across {len(by)} city agencies"
+    desc = (f"{len(_ROUTES)} read operations across {len(by)} New York City agencies, designed first and served "
+            "from a weekly mirror of NYC Open Data. Free key, 1,000 calls a day.")
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="canonical" href="{SITE}/api/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NYC — Digital Modernization">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{SITE}/api/">
+<meta property="og:image" content="{IMG}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{IMG}">
+<style>pre{{background:var(--bg-soft);padding:1em;overflow:auto;border-radius:6px}} .wrap h2{{margin-top:1.6em}}</style>
+</head>
+<body>
+<div id="nav"></div>
+<div class="dhead"><div class="wrap">
+  <h1>The NYC API</h1>
+  <p class="muted" style="max-width:72ch">{e(desc)}</p>
+  <div class="stats" style="margin-top:18px">
+    <div class="stat"><b>{len(_ROUTES)}</b><span>live operations</span></div>
+    <div class="stat"><b>{len(by)}</b><span>agencies</span></div>
+    <div class="stat"><b>{nb}</b><span>fully bound</span></div>
+    <div class="stat"><b>{tested}</b><span>contract-tested</span></div>
+  </div>
+  <p style="margin-top:1.2em"><a class="btn" href="{API}/keys">Get a free key</a></p>
+</div></div>
+<div class="wrap">
+<h2>What it is</h2>
+<p>Every domain on this site has a designed OpenAPI: the API the agency would publish if it designed one around the
+things people ask it about. This is those designs, served. Each operation is bound to the NYC Open Data datasets
+that hold its data and answers in the designed shape: the same field names, the same JSON Schemas, and the shared
+<code>borough</code> / <code>bbl</code> / <code>bin</code> keys across agencies. It is read-only and unofficial, built by
+API Evangelist, not by the City.</p>
+<p>Operations marked <b>partial</b> have designed fields that no public dataset holds. Those fields come back
+<code>null</code> rather than invented. The data is a weekly mirror, and every response says which snapshot it came from.</p>
+
+<h2>Get a key</h2>
+<p><a href="{API}/keys">Sign in with GitHub</a> and you get a free key, shown once. Signing in again replaces it.
+Send it on every call in the <code>x-api-key</code> header.</p>
+<div class="tablewrap"><table><thead><tr><th>Access</th><th>Rate</th><th>Daily</th><th>Reaches</th></tr></thead><tbody>
+<tr><td>No key</td><td>2 a second</td><td>200 per address</td><td>The index, each agency's route list, the sync log</td></tr>
+<tr><td>Free key</td><td>1 a second</td><td>1,000</td><td>Every operation</td></tr>
+</tbody></table></div>
+<p class="muted small">Every response carries <code>RateLimit</code> and <code>RateLimit-Policy</code> headers.</p>
+
+<h2>First call</h2>
+<pre>curl -H "x-api-key: $KEY" "{API}/tlc/trip-records/daily-totals?company=Lyft&amp;pickupZone=132&amp;limit=3"</pre>
+<ul>
+<li><b>Shape:</b> <code>{{"data": [...], "meta": {{"source", "snapshot", "total", "limit", "offset"}}, "links": {{"self", "next"}}}}</code>. Single-record routes return one object in <code>data</code>.</li>
+<li><b>Paging:</b> <code>limit</code> (1 to 1,000, default 25), then follow <code>links.next</code>.</li>
+<li><b>Discovery:</b> <code>GET {API}/</code> lists the agencies and <code>GET {API}/&lt;agency&gt;</code> lists its routes. Neither needs a key.</li>
+<li><b>Errors:</b> RFC 9457 problem details. With no key, data calls answer 401 with the sign-up link.</li>
+<li><b>Freshness:</b> <a href="{API}/sync-log">/sync-log</a> shows when each dataset was last mirrored. Two very large datasets are narrowed: DOF property tax bills keep only the latest quarterly extract, and high-volume for-hire trips (Uber, Lyft, Via, Juno) are served as daily totals by company and pickup zone.</li>
+</ul>
+
+<h2>Agencies</h2>
+<p class="muted small">Each agency page has a <b>Live API</b> tab listing every route, its source datasets and a tested example.</p>
+<div class="tablewrap"><table><thead><tr><th>Agency</th><th>Base path</th><th>Operations</th><th>Fully bound</th></tr></thead><tbody>{rows}</tbody></table></div>
+</div>
+<div id="footer"></div>
+<script src="/assets/app.js"></script>
+<script>document.getElementById("nav").innerHTML=navBar();document.getElementById("footer").innerHTML=footer();</script>
+</body>
+</html>
+"""
+
+
 def page(d, ids):
     did, c = d["id"], d["counts"]
     title = f"{d['short']} — NYC Modernization"
@@ -134,6 +259,9 @@ def page(d, ids):
                 f'<td><code>{e(o["path"])}</code></td><td class="small">{e(o.get("op"))}</td><td class="muted small">{e(o.get("summary"))}</td></tr>'
                 for o in ops) + "</tbody></table></div>")
 
+    # live API: the routes the query Lambda serves for this domain, with a tested example each
+    live = live_api(did)
+
     # mcp
     tools = d.get("mcpTools") or []
     mf = d["files"].get("mcp") or ""
@@ -153,6 +281,7 @@ def page(d, ids):
 
     tabs = [("overview", "Overview", overview), ("fruit", "Fruit index", fruit_html), ("apis", "APIs &amp; tech", apis),
             ("opendata", "Open Data", od_html), ("schemas", "Schemas", schemas), ("api", "OpenAPI", api),
+            ("live", "Live API", live),
             ("mcp", "MCP tools", mcp), ("docs", "Documents", docs)]
     # every pane is in the HTML; without JS they all show, one after another, each under its heading
     panes = "".join(f'<section class="tabpane{" active" if i == 0 else ""}" id="{k}"><h2 class="pane-h">{lbl}</h2>{body}</section>'
@@ -247,9 +376,13 @@ def main():
         with open(os.path.join(d["id"], "index.html"), "w") as f:
             f.write(page(d, ids))
 
+    os.makedirs("api", exist_ok=True)
+    with open("api/index.html", "w") as f:
+        f.write(api_page(doms))
+
     # sitemap: root pages + every domain page
     roots = sorted(f for f in os.listdir(".") if f.endswith(".html") and f != "domain.html")
-    urls = [f"{SITE}/" if f == "index.html" else f"{SITE}/{f}" for f in roots] + [f"{SITE}/{i}/" for i in ids]
+    urls = [f"{SITE}/" if f == "index.html" else f"{SITE}/{f}" for f in roots] + [f"{SITE}/api/"] + [f"{SITE}/{i}/" for i in ids]
     blog = (load("data/blog.json") or {}).get("posts")
     if isinstance(blog, list):
         urls += [f"{SITE}/blog/{p['slug']}.html" for p in blog if isinstance(p, dict) and p.get("slug")]

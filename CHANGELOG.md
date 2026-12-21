@@ -4,6 +4,17 @@ All notable work on the NYC — API & Agent Modernization project. Newest first.
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-21 — The NYC API goes live
+
+### Added
+- **api.nyc.apievangelist.com**: 487 read operations across 73 agencies, served from a weekly Parquet mirror of NYC Open Data through the API Commons line. 284 fully bound, 203 partial (unbound fields return null). Free key via GitHub sign-in at `/keys`, 1 call a second and 1,000 a day; without a key only the index, route lists and sync log answer.
+- `/api/`: the API's page on this site: getting a key, limits, response shape, paging, errors, and every agency's route count.
+- **Live API tab** on every domain page: each route, bound or partial, its source datasets, and a contract-tested example call where one exists.
+
+### Changed
+- High-volume for-hire trips (`u253-aew4`, 232.5M rows) are mirrored as daily totals by company and pickup zone (188,335 rows) at `/tlc/trip-records/daily-totals`. DOF property tax bills (`scjx-j6np`) keep only the latest quarterly extract (2026-11-15, 6.8M rows).
+- The footer no longer says the APIs are artifacts only. The MCP servers still are.
+
 ## 2026-12-18 — December refresh + nine new domains (70 → 79)
 
 ### Added — Refresh and coverage

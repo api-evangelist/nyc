@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The NYC API: 487 read operations across 73 city agencies</title>
+<meta name="description" content="487 read operations across 73 New York City agencies, designed first and served from a weekly mirror of NYC Open Data. Free key, 1,000 calls a day.">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="canonical" href="https://nyc.apievangelist.com/api/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NYC — Digital Modernization">
+<meta property="og:title" content="The NYC API: 487 read operations across 73 city agencies">
+<meta property="og:description" content="487 read operations across 73 New York City agencies, designed first and served from a weekly mirror of NYC Open Data. Free key, 1,000 calls a day.">
+<meta property="og:url" content="https://nyc.apievangelist.com/api/">
+<meta property="og:image" content="https://nyc.apievangelist.com/assets/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The NYC API: 487 read operations across 73 city agencies">
+<meta name="twitter:description" content="487 read operations across 73 New York City agencies, designed first and served from a weekly mirror of NYC Open Data. Free key, 1,000 calls a day.">
+<meta name="twitter:image" content="https://nyc.apievangelist.com/assets/social.png">
+<style>pre{background:var(--bg-soft);padding:1em;overflow:auto;border-radius:6px} .wrap h2{margin-top:1.6em}</style>
+</head>
+<body>
+<div id="nav"></div>
+<div class="dhead"><div class="wrap">
+  <h1>The NYC API</h1>
+  <p class="muted" style="max-width:72ch">487 read operations across 73 New York City agencies, designed first and served from a weekly mirror of NYC Open Data. Free key, 1,000 calls a day.</p>
+  <div class="stats" style="margin-top:18px">
+    <div class="stat"><b>487</b><span>live operations</span></div>
+    <div class="stat"><b>73</b><span>agencies</span></div>
+    <div class="stat"><b>284</b><span>fully bound</span></div>
+    <div class="stat"><b>332</b><span>contract-tested</span></div>
+  </div>
+  <p style="margin-top:1.2em"><a class="btn" href="https://api.nyc.apievangelist.com/keys">Get a free key</a></p>
+</div></div>
+<div class="wrap">
+<h2>What it is</h2>
+<p>Every domain on this site has a designed OpenAPI: the API the agency would publish if it designed one around the
+things people ask it about. This is those designs, served. Each operation is bound to the NYC Open Data datasets
+that hold its data and answers in the designed shape: the same field names, the same JSON Schemas, and the shared
+<code>borough</code> / <code>bbl</code> / <code>bin</code> keys across agencies. It is read-only and unofficial, built by
+API Evangelist, not by the City.</p>
+<p>Operations marked <b>partial</b> have designed fields that no public dataset holds. Those fields come back
+<code>null</code> rather than invented. The data is a weekly mirror, and every response says which snapshot it came from.</p>
+
+<h2>Get a key</h2>
+<p><a href="https://api.nyc.apievangelist.com/keys">Sign in with GitHub</a> and you get a free key, shown once. Signing in again replaces it.
+Send it on every call in the <code>x-api-key</code> header.</p>
+<div class="tablewrap"><table><thead><tr><th>Access</th><th>Rate</th><th>Daily</th><th>Reaches</th></tr></thead><tbody>
+<tr><td>No key</td><td>2 a second</td><td>200 per address</td><td>The index, each agency's route list, the sync log</td></tr>
+<tr><td>Free key</td><td>1 a second</td><td>1,000</td><td>Every operation</td></tr>
+</tbody></table></div>
+<p class="muted small">Every response carries <code>RateLimit</code> and <code>RateLimit-Policy</code> headers.</p>
+
+<h2>First call</h2>
+<pre>curl -H "x-api-key: $KEY" "https://api.nyc.apievangelist.com/tlc/trip-records/daily-totals?company=Lyft&amp;pickupZone=132&amp;limit=3"</pre>
+<ul>
+<li><b>Shape:</b> <code>{"data": [...], "meta": {"source", "snapshot", "total", "limit", "offset"}, "links": {"self", "next"}}</code>. Single-record routes return one object in <code>data</code>.</li>
+<li><b>Paging:</b> <code>limit</code> (1 to 1,000, default 25), then follow <code>links.next</code>.</li>
+<li><b>Discovery:</b> <code>GET https://api.nyc.apievangelist.com/</code> lists the agencies and <code>GET https://api.nyc.apievangelist.com/&lt;agency&gt;</code> lists its routes. Neither needs a key.</li>
+<li><b>Errors:</b> RFC 9457 problem details. With no key, data calls answer 401 with the sign-up link.</li>
+<li><b>Freshness:</b> <a href="https://api.nyc.apievangelist.com/sync-log">/sync-log</a> shows when each dataset was last mirrored. Two very large datasets are narrowed: DOF property tax bills keep only the latest quarterly extract, and high-volume for-hire trips (Uber, Lyft, Via, Juno) are served as daily totals by company and pickup zone.</li>
+</ul>
+
+<h2>Agencies</h2>
+<p class="muted small">Each agency page has a <b>Live API</b> tab listing every route, its source datasets and a tested example.</p>
+<div class="tablewrap"><table><thead><tr><th>Agency</th><th>Base path</th><th>Operations</th><th>Fully bound</th></tr></thead><tbody><tr><td><a href="/hpd/#live">NYC Housing (HPD)</a></td><td><code>/hpd</code></td><td>14</td><td>12</td></tr><tr><td><a href="/nycgovparks.org/#live">NYC Parks &amp; Recreation</a></td><td><code>/nycgovparks.org</code></td><td>13</td><td>8</td></tr><tr><td><a href="/dob/#live">NYC Buildings (DOB)</a></td><td><code>/dob</code></td><td>13</td><td>11</td></tr><tr><td><a href="/tlc/#live">NYC Taxi &amp; Limousine (TLC)</a></td><td><code>/tlc</code></td><td>13</td><td>9</td></tr><tr><td><a href="/council.nyc.gov/#live">NYC Council</a></td><td><code>/council.nyc.gov</code></td><td>12</td><td>0</td></tr><tr><td><a href="/dot/#live">NYC Transportation (DOT)</a></td><td><code>/dot</code></td><td>12</td><td>10</td></tr><tr><td><a href="/dcp/#live">NYC City Planning (DCP)</a></td><td><code>/dcp</code></td><td>12</td><td>5</td></tr><tr><td><a href="/nypd/#live">NYPD</a></td><td><code>/nypd</code></td><td>10</td><td>4</td></tr><tr><td><a href="/bic/#live">NYC Business Integrity Commission (BIC)</a></td><td><code>/bic</code></td><td>10</td><td>8</td></tr><tr><td><a href="/dep/#live">NYC Environmental Protection (DEP)</a></td><td><code>/dep</code></td><td>10</td><td>5</td></tr><tr><td><a href="/dof/#live">NYC Finance (DOF)</a></td><td><code>/dof</code></td><td>10</td><td>6</td></tr><tr><td><a href="/doris/#live">NYC Records (DORIS)</a></td><td><code>/doris</code></td><td>10</td><td>6</td></tr><tr><td><a href="/dohmh/#live">NYC Health (DOHMH)</a></td><td><code>/dohmh</code></td><td>9</td><td>5</td></tr><tr><td><a href="/dcas/#live">NYC Citywide Admin Services (DCAS)</a></td><td><code>/dcas</code></td><td>9</td><td>7</td></tr><tr><td><a href="/dcwp/#live">NYC Consumer &amp; Worker Protection (DCWP)</a></td><td><code>/dcwp</code></td><td>9</td><td>8</td></tr><tr><td><a href="/dhs/#live">NYC Homeless Services (DHS)</a></td><td><code>/dhs</code></td><td>9</td><td>4</td></tr><tr><td><a href="/mocs/#live">NYC Contract Services (MOCS)</a></td><td><code>/mocs</code></td><td>9</td><td>2</td></tr><tr><td><a href="/oti/#live">NYC Technology &amp; Innovation (OTI)</a></td><td><code>/oti</code></td><td>9</td><td>5</td></tr><tr><td><a href="/dsny/#live">NYC Sanitation (DSNY)</a></td><td><code>/dsny</code></td><td>8</td><td>3</td></tr><tr><td><a href="/dycd/#live">NYC Youth &amp; Community Dev (DYCD)</a></td><td><code>/dycd</code></td><td>8</td><td>5</td></tr><tr><td><a href="/lpc/#live">NYC Landmarks (LPC)</a></td><td><code>/lpc</code></td><td>8</td><td>6</td></tr><tr><td><a href="/ops/#live">NYC Mayor&#x27;s Office of Operations (OPS)</a></td><td><code>/ops</code></td><td>8</td><td>8</td></tr><tr><td><a href="/sbs/#live">NYC Small Business Services (SBS)</a></td><td><code>/sbs</code></td><td>8</td><td>7</td></tr><tr><td><a href="/nycha/#live">NYC Housing Authority (NYCHA)</a></td><td><code>/nycha</code></td><td>7</td><td>5</td></tr><tr><td><a href="/brooklynbp/#live">Brooklyn Borough President</a></td><td><code>/brooklynbp</code></td><td>7</td><td>4</td></tr><tr><td><a href="/ccrb/#live">NYC Civilian Complaint Review (CCRB)</a></td><td><code>/ccrb</code></td><td>7</td><td>7</td></tr><tr><td><a href="/dcla/#live">NYC Cultural Affairs (DCLA)</a></td><td><code>/dcla</code></td><td>7</td><td>4</td></tr><tr><td><a href="/ddc/#live">NYC Design &amp; Construction (DDC)</a></td><td><code>/ddc</code></td><td>7</td><td>0</td></tr><tr><td><a href="/dop/#live">NYC Probation (DOP)</a></td><td><code>/dop</code></td><td>7</td><td>3</td></tr><tr><td><a href="/edc/#live">NYC Economic Development (EDC)</a></td><td><code>/edc</code></td><td>7</td><td>2</td></tr><tr><td><a href="/endgbv/#live">NYC End Domestic &amp; Gender-Based Violence (ENDGBV)</a></td><td><code>/endgbv</code></td><td>7</td><td>3</td></tr><tr><td><a href="/fdny/#live">NYC Fire (FDNY)</a></td><td><code>/fdny</code></td><td>7</td><td>4</td></tr><tr><td><a href="/manhattanbp/#live">Manhattan Borough President</a></td><td><code>/manhattanbp</code></td><td>7</td><td>6</td></tr><tr><td><a href="/moer/#live">NYC Environmental Remediation (OER)</a></td><td><code>/moer</code></td><td>7</td><td>2</td></tr><tr><td><a href="/nycem/#live">NYC Emergency Management (NYCEM)</a></td><td><code>/nycem</code></td><td>7</td><td>5</td></tr><tr><td><a href="/nycopportunity/#live">NYC Opportunity (Economic Opportunity)</a></td><td><code>/nycopportunity</code></td><td>7</td><td>6</td></tr><tr><td><a href="/omb/#live">NYC Management &amp; Budget (OMB)</a></td><td><code>/omb</code></td><td>7</td><td>4</td></tr><tr><td><a href="/sca/#live">NYC School Construction Authority (SCA)</a></td><td><code>/sca</code></td><td>7</td><td>7</td></tr><tr><td><a href="/schools.nyc.gov/#live">NYC Public Schools (DOE)</a></td><td><code>/schools.nyc.gov</code></td><td>6</td><td>4</td></tr><tr><td><a href="/bsa/#live">NYC Standards &amp; Appeals (BSA)</a></td><td><code>/bsa</code></td><td>6</td><td>3</td></tr><tr><td><a href="/cfb/#live">NYC Campaign Finance Board (CFB)</a></td><td><code>/cfb</code></td><td>6</td><td>3</td></tr><tr><td><a href="/communityboards/#live">NYC Community Boards</a></td><td><code>/communityboards</code></td><td>6</td><td>3</td></tr><tr><td><a href="/dfta/#live">NYC Aging (DFTA)</a></td><td><code>/dfta</code></td><td>6</td><td>5</td></tr><tr><td><a href="/dvs/#live">NYC Veterans&#x27; Services (DVS)</a></td><td><code>/dvs</code></td><td>6</td><td>5</td></tr><tr><td><a href="/hra/#live">NYC Social Services (HRA)</a></td><td><code>/hra</code></td><td>6</td><td>3</td></tr><tr><td><a href="/law/#live">NYC Law Department</a></td><td><code>/law</code></td><td>6</td><td>5</td></tr><tr><td><a href="/mocej/#live">NYC Climate &amp; Environmental Justice (MOCEJ)</a></td><td><code>/mocej</code></td><td>6</td><td>4</td></tr><tr><td><a href="/oath/#live">NYC Admin Trials &amp; Hearings (OATH)</a></td><td><code>/oath</code></td><td>6</td><td>6</td></tr><tr><td><a href="/pdc/#live">NYC Public Design Commission (PDC)</a></td><td><code>/pdc</code></td><td>6</td><td>4</td></tr><tr><td><a href="/queensbp/#live">Queens Borough President</a></td><td><code>/queensbp</code></td><td>6</td><td>2</td></tr><tr><td><a href="/taxcommission/#live">NYC Tax Commission</a></td><td><code>/taxcommission</code></td><td>6</td><td>5</td></tr><tr><td><a href="/acs/#live">NYC Children&#x27;s Services (ACS)</a></td><td><code>/acs</code></td><td>5</td><td>0</td></tr><tr><td><a href="/coib/#live">NYC Conflicts of Interest Board (COIB)</a></td><td><code>/coib</code></td><td>5</td><td>5</td></tr><tr><td><a href="/mome/#live">NYC Media &amp; Entertainment (MOME)</a></td><td><code>/mome</code></td><td>5</td><td>3</td></tr><tr><td><a href="/ocs/#live">NYC Community Safety (OCS)</a></td><td><code>/ocs</code></td><td>5</td><td>0</td></tr><tr><td><a href="/nyc311/#live">NYC311</a></td><td><code>/nyc311</code></td><td>4</td><td>3</td></tr><tr><td><a href="/comptroller.nyc.gov/#live">NYC Comptroller</a></td><td><code>/comptroller.nyc.gov</code></td><td>4</td><td>4</td></tr><tr><td><a href="/bronxbp/#live">Bronx Borough President</a></td><td><code>/bronxbp</code></td><td>4</td><td>2</td></tr><tr><td><a href="/cityclerk/#live">NYC City Clerk</a></td><td><code>/cityclerk</code></td><td>4</td><td>4</td></tr><tr><td><a href="/doc/#live">NYC Correction (DOC)</a></td><td><code>/doc</code></td><td>4</td><td>0</td></tr><tr><td><a href="/doi/#live">NYC Investigation (DOI)</a></td><td><code>/doi</code></td><td>4</td><td>2</td></tr><tr><td><a href="/vote.nyc/#live">NYC Board of Elections</a></td><td><code>/vote.nyc</code></td><td>3</td><td>0</td></tr><tr><td><a href="/hdc/#live">NYC Housing Development Corp (HDC)</a></td><td><code>/hdc</code></td><td>3</td><td>0</td></tr><tr><td><a href="/ibo/#live">NYC Independent Budget Office (IBO)</a></td><td><code>/ibo</code></td><td>3</td><td>0</td></tr><tr><td><a href="/statenislandbp/#live">Staten Island Borough President</a></td><td><code>/statenislandbp</code></td><td>3</td><td>0</td></tr><tr><td><a href="/bklynlibrary/#live">Brooklyn Public Library (BPL)</a></td><td><code>/bklynlibrary</code></td><td>2</td><td>0</td></tr><tr><td><a href="/cchr/#live">NYC Human Rights (CCHR)</a></td><td><code>/cchr</code></td><td>2</td><td>1</td></tr><tr><td><a href="/cuny/#live">City University of New York (CUNY)</a></td><td><code>/cuny</code></td><td>2</td><td>0</td></tr><tr><td><a href="/hhc/#live">NYC Health + Hospitals</a></td><td><code>/hhc</code></td><td>2</td><td>0</td></tr><tr><td><a href="/mocj/#live">NYC Criminal Justice (MOCJ)</a></td><td><code>/mocj</code></td><td>2</td><td>1</td></tr><tr><td><a href="/nypl/#live">New York Public Library (NYPL)</a></td><td><code>/nypl</code></td><td>2</td><td>0</td></tr><tr><td><a href="/queenslibrary/#live">Queens Public Library (QPL)</a></td><td><code>/queenslibrary</code></td><td>2</td><td>0</td></tr><tr><td><a href="/ocme/#live">NYC Medical Examiner (OCME)</a></td><td><code>/ocme</code></td><td>1</td><td>1</td></tr></tbody></table></div>
+</div>
+<div id="footer"></div>
+<script src="/assets/app.js"></script>
+<script>document.getElementById("nav").innerHTML=navBar();document.getElementById("footer").innerHTML=footer();</script>
+</body>
+</html>

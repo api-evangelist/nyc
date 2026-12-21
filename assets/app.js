@@ -102,6 +102,7 @@ function navBar(active){
     <a class="link" href="/entities.html">Entities</a>
     <a class="link" href="/technology.html">Technology</a>
     <a class="link" href="/docs.html?f=ROADMAP.md">Roadmap</a>
+    <a class="link" href="/api/">API</a>
     <a class="link" href="/blog.html">Blog</a>
     <span class="spacer"></span>
     <a class="link ghost" href="https://github.com/api-evangelist/nyc">GitHub</a>
@@ -111,6 +112,6 @@ function footer(){
   return `<footer><div class="wrap">
     Part of <a href="https://apievangelist.com">API Evangelist</a>. Source &amp; data:
     <a href="https://github.com/api-evangelist/nyc">github.com/api-evangelist/nyc</a>.
-    A design-first modernization study — the APIs and MCP servers here are artifacts, not deployments.
+    A design-first modernization study. The MCP servers here are design artifacts; the designed read APIs are <a href="/api/">live</a>.
   </div></footer>`;
 }
