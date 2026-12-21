@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `job-posting` · `civil-service-title` · `eligible-list` · `exam-schedule` · `city-building` · `fleet-vehicle` · `exam-registration` (+ shared `_common`).
 - [openapi/dcas.yaml](openapi/dcas.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/dcas-mcp.json](mcp/dcas-mcp.json) — design-first MCP server definition (11 agent tools; artifact, not a deployment).
+- Live API: 9 read operations at https://api.nyc.apievangelist.com/dcas — try them on the [Live API tab](https://nyc.apievangelist.com/dcas/#live).
 
 ## What was found — the fifth distinct pattern
 

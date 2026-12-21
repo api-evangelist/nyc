@@ -58,4 +58,4 @@ The join keys that let one agency's records link to another's, ranked by how man
 | Council Member ID | identity | 1 | — |
 
 ---
-*Part of the [NYC Exploration](README.md) study. Design-first artifacts, not deployments.*
+*Part of the [NYC Exploration](README.md) study. The shared keys the [live API](https://nyc.apievangelist.com/api/) uses across agencies.*

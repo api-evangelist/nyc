@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `facility` · `service` · `provider` · `financial-assistance` · `pharmacy` · `appointment` · `appointment-request` (+ shared `_common`), FHIR-aligned where natural.
 - [openapi/hhc.yaml](openapi/hhc.yaml) — OpenAPI 3.1 contract `$ref`ing each object; ≥1 WRITE path (`POST /appointment-requests`).
 - [mcp/hhc-mcp.json](mcp/hhc-mcp.json) — design-first MCP server definition (9 agent tools; artifact, not a deployment).
+- Live API: 2 read operations at https://api.nyc.apievangelist.com/hhc — try them on the [Live API tab](https://nyc.apievangelist.com/hhc/#live).
 
 ## What was found — the fifth distinct pattern
 

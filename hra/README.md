@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `program` · `center` · `caseload-statistic` · `case-action` · `benefits-eligibility` · `benefits-application` (+ shared `_common`).
 - [openapi/hra.yaml](openapi/hra.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/hra-mcp.json](mcp/hra-mcp.json) — design-first MCP server definition (9 agent tools; artifact, not a deployment).
+- Live API: 6 read operations at https://api.nyc.apievangelist.com/hra — try them on the [Live API tab](https://nyc.apievangelist.com/hra/#live).
 
 ## What was found — the fifth distinct pattern
 

@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `development` · `residential-address` · `community-facility` · `utility-consumption` · `resident-statistics` · `work-order` (+ shared `_common`).
 - [openapi/nycha.yaml](openapi/nycha.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/nycha-mcp.json](mcp/nycha-mcp.json) — design-first MCP server definition (9 agent tools; artifact, not a deployment).
+- Live API: 7 read operations at https://api.nyc.apievangelist.com/nycha — try them on the [Live API tab](https://nyc.apievangelist.com/nycha/#live).
 
 ## What was found — the fourth distinct pattern
 

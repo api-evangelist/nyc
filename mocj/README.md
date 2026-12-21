@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `program` · `supervised-release-docket` · `jail-population-metric` · `data-report` · `solicitation` · `program-referral` (+ shared `_common`).
 - [openapi/mocj.yaml](openapi/mocj.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/mocj-mcp.json](mcp/mocj-mcp.json) — design-first MCP server definition (9 agent tools; artifact, not a deployment).
+- Live API: 2 read operations at https://api.nyc.apievangelist.com/mocj — try them on the [Live API tab](https://nyc.apievangelist.com/mocj/#live).
 
 ## What was found — the fifth distinct pattern
 

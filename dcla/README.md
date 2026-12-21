@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `cultural-organization` · `program-funding` · `capital-funding` · `cultural-institution` · `public-artwork` · `materials-for-the-arts` · `grant-application` (+ shared `_common`).
 - [openapi/dcla.yaml](openapi/dcla.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/dcla-mcp.json](mcp/dcla-mcp.json) — design-first MCP server definition (9 agent tools; artifact, not a deployment).
+- Live API: 7 read operations at https://api.nyc.apievangelist.com/dcla — try them on the [Live API tab](https://nyc.apievangelist.com/dcla/#live).
 
 ## What was found — the grantmaker pattern
 

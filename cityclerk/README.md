@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `marriage-license` · `marriage-license-application` · `ceremony` · `lobbyist-registration` · `lobbyist-filing` · `fundraising-report` (+ shared `_common`).
 - [openapi/cityclerk.yaml](openapi/cityclerk.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/cityclerk-mcp.json](mcp/cityclerk-mcp.json) — design-first MCP server definition (8 agent tools; artifact, not a deployment).
+- Live API: 4 read operations at https://api.nyc.apievangelist.com/cityclerk — try them on the [Live API tab](https://nyc.apievangelist.com/cityclerk/#live).
 
 ## What was found — the sixth distinct pattern
 

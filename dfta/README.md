@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `service-provider` · `older-adult-center` · `program-activity` · `service-unit` · `participation` · `service-referral` (+ shared `_common`).
 - [openapi/dfta.yaml](openapi/dfta.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/dfta-mcp.json](mcp/dfta-mcp.json) — design-first MCP server definition (8 agent tools; artifact, not a deployment).
+- Live API: 6 read operations at https://api.nyc.apievangelist.com/dfta — try them on the [Live API tab](https://nyc.apievangelist.com/dfta/#live).
 
 ## What was found — the fifth distinct pattern
 

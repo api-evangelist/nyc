@@ -37,7 +37,7 @@ Everything flows on the parcel's **BBL**. This is precisely what "link the permi
 ## Why this compounds
 
 - **Vendor-independent by default.** Every proprietary tool in the City's housing stack has a [named open-source alternative](https://nyc.apievangelist.com/technology.html) in this study — so this can be built as a durable public good, not a new lock-in.
-- **Agent-native, not just API-native.** The same contracts are exposed as an [installable MCP server](EXPERIENCE.md), so an AI assistant acting for a builder — "what permits does my project still need, and which queue is it stuck in?" — is a first-class consumer from day one.
+- **Agent-native, not just API-native.** The same contracts are served as a [live API](https://nyc.apievangelist.com/api/) with [Agent Skills](EXPERIENCE.md) that call it, so an AI assistant acting for a builder — "what permits does my project still need, and which queue is it stuck in?" — is a first-class consumer from day one.
 - **Repeatable and forkable.** The method that produced the housing chain is the same [seven-step method](README.md) that covers all 79 agencies; the next cross-agency journey (open a restaurant, open a business) is the same pattern.
 
 ## What to do first

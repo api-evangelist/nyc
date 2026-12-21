@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `certified-business` · `business-improvement-district` · `service-location` · `workforce-event` · `job-listing` · `business-incentive` · `mwbe-certification-application` (+ shared `_common`).
 - [openapi/sbs.yaml](openapi/sbs.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/sbs-mcp.json](mcp/sbs-mcp.json) — design-first MCP server definition (10 agent tools; artifact, not a deployment).
+- Live API: 8 read operations at https://api.nyc.apievangelist.com/sbs — try them on the [Live API tab](https://nyc.apievangelist.com/sbs/#live).
 
 ## What was found — the fifth distinct pattern
 

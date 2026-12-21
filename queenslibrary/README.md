@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `branch` · `catalog-item` · `event` · `digital-collection` · `library-card` · `book-hold` (+ shared `_common`).
 - [openapi/queenslibrary.yaml](openapi/queenslibrary.yaml) — OpenAPI 3.1 contract `$ref`ing each object, with the net-new `POST /holds` and `POST /library-cards`.
 - [mcp/queenslibrary-mcp.json](mcp/queenslibrary-mcp.json) — design-first MCP server definition (9 agent tools; artifact, not a deployment).
+- Live API: 2 read operations at https://api.nyc.apievangelist.com/queenslibrary — try them on the [Live API tab](https://nyc.apievangelist.com/queenslibrary/#live).
 
 ## What was found — the fifth distinct pattern
 

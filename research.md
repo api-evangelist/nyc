@@ -43,7 +43,7 @@ Each maps to agencies already assessed here, a modeled net-new **write** workflo
 
 ### Consumer & worker protection (the first PIT Crew, "Click to Cancel")
 - **Everyday problem:** filing a complaint against a company that traps you in a subscription — exactly [crew #1's DCWP portal](https://donmoynihan.substack.com/p/mamdani-invests-in-tech-capacity).
-- **In our data:** [DCWP](https://nyc.apievangelist.com/dcwp/) is already assessed; the complaint is a modeled net-new write; the **report-a-problem** skill + reference API + MCP already exist.
+- **In our data:** [DCWP](https://nyc.apievangelist.com/dcwp/) is already assessed; the complaint is a modeled net-new write; the **report-a-problem** skill exists, and DCWP's read operations already answer on the [live API](https://nyc.apievangelist.com/dcwp/#live).
 - **Idea — fork the DCWP complaint contract** as crew #1's starting point (see the [strategy](https://nyc.apievangelist.com/strategy.html)); the *Report* skill turns "which agency, which form?" into one sentence.
 
 ### 311 & potholes (the "nuts and bolts" the Mayor is spending capital on)

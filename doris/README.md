@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `archival-collection` · `digital-item` · `historical-vital-record` · `government-publication` · `honorary-street-name` · `records-request` (+ shared `_common`).
 - [openapi/doris.yaml](openapi/doris.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/doris-mcp.json](mcp/doris-mcp.json) — design-first MCP server definition (9 agent tools; artifact, not a deployment).
+- Live API: 10 read operations at https://api.nyc.apievangelist.com/doris — try them on the [Live API tab](https://nyc.apievangelist.com/doris/#live).
 
 ## What was found — the fifth distinct pattern
 

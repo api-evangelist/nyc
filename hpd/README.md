@@ -14,6 +14,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — one JSON Schema per object: `building` · `violation` · `complaint` · `registration` · `litigation` · `affordable-housing-project` · `housing-lottery-application` (+ shared `_common`).
 - [openapi/hpd.yaml](openapi/hpd.yaml) — OpenAPI 3.1 contract `$ref`ing each object (incl. the net-new lottery + complaint writes).
 - [mcp/hpd-mcp.json](mcp/hpd-mcp.json) — design-first MCP server definition (11 agent tools; artifact, not a deployment).
+- Live API: 14 read operations at https://api.nyc.apievangelist.com/hpd — try them on the [Live API tab](https://nyc.apievangelist.com/hpd/#live).
 
 ## What was found — the fourth distinct pattern
 

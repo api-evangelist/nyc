@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `branch` · `event` · `catalog-item` · `digital-collection` · `electronic-resource` · `library-card` · `book-hold` (+ shared `_common`).
 - [openapi/bklynlibrary.yaml](openapi/bklynlibrary.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/bklynlibrary-mcp.json](mcp/bklynlibrary-mcp.json) — design-first MCP server definition (13 agent tools; artifact, not a deployment).
+- Live API: 2 read operations at https://api.nyc.apievangelist.com/bklynlibrary — try them on the [Live API tab](https://nyc.apievangelist.com/bklynlibrary/#live).
 
 ## What was found — the fifth distinct pattern
 

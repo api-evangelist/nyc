@@ -4,6 +4,10 @@ Mapping the digital surface of New York City government — every public table, 
 
 This is the working project. It grew out of an [API Evangelist low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) — the same outside-in method used for the [University of Oklahoma](https://apievangelist.com/2014/10/12/an-outsidein-approach-to-jumpstarting-an-api-effort-at-the-university-of-oklahoma/) and the [Department of Veterans Affairs](https://skylight-hq.github.io/va-api-landscape/report/).
 
+## The live API
+
+The designed read operations are served at **https://api.nyc.apievangelist.com** — 487 operations across 73 agencies, from a weekly mirror of NYC Open Data, in the shape the OpenAPI contracts describe. Get a free key and read the docs at [nyc.apievangelist.com/api/](https://nyc.apievangelist.com/api/); every domain page has a **Live API** tab. The [Agent Skills](https://nyc.apievangelist.com/experience.html) call this API directly — no MCP server to install.
+
 ## Why this is *not* another data-liberation project
 
 From roughly **2010 to 2018**, the open-data movement — led by **Socrata** (now Tyler), the Obama-era open-government directives, and NYC's own Open Data law — pushed cities to publish their data. NYC did: `data.cityofnewyork.us` hosts tens of thousands of datasets, and NYC Parks alone publishes **237 assets** there today.
@@ -17,11 +21,11 @@ From roughly **2010 to 2018**, the open-data movement — led by **Socrata** (no
 
 **This project is the next version.** Not "publish more CSVs." Instead:
 
-> **Unify** what already exists behind coherent, resource-oriented APIs → **productize** with one JSON Schema per object and an OpenAPI contract → **complete** the missing write workflows (permits) → **expose** all of it through **MCP** so agents are first-class consumers.
+> **Unify** what already exists behind coherent, resource-oriented APIs → **productize** with one JSON Schema per object and an OpenAPI contract → **complete** the missing write workflows (permits) → **serve** it live, with **Agent Skills** that call it, so agents are first-class consumers.
 
 Data liberation was step one, and it half-happened. This is step two: **making the city programmable.**
 
-All **70 agencies** have been assessed this way, and the design-first artifacts are assembled into a full stack: a cross-domain **synthesis**, an **opportunity** ranking, the **`nyc-commons`** shared schema set, a **QA** verification pass, **standards** conformance, and **the Programmable City** — the REST → MCP → Agent-Skill chain across every agency, with a callable reference API and an installable MCP server. On top of it all sits a **strategy** aimed at New York's new [Public Interest Technology (PIT) Crew](https://nyc.apievangelist.com/strategy.html).
+All **79 agencies** have been assessed this way, and the design-first artifacts are assembled into a full stack: a cross-domain **synthesis**, an **opportunity** ranking, the **`nyc-commons`** shared schema set, a **QA** verification pass, **standards** conformance, and **the Programmable City** — the live NYC API (487 read operations across 73 agencies) and the Agent Skills that call it. On top of it all sits a **strategy** aimed at New York's new [Public Interest Technology (PIT) Crew](https://nyc.apievangelist.com/strategy.html).
 
 ## Explore the site
 
@@ -32,7 +36,7 @@ This repo doubles as an explorable, data-driven website (**[nyc.apievangelist.co
 - `strategy.html` · `references.html` — **the strategic case** for why this work matters, aimed at NYC's [Public Interest Technology (PIT) Crew](https://www.nyc.gov/content/pitcrew/pages/), plus a growing library of references (`data/references.json`).
 - `synthesis.html` — the **cross-domain synthesis**: the five verb families, the thirteen cross-cutting findings, and the aggregate maturity scorecard (the "two flat columns" — no write API, no agent surface).
 - `opportunity.html` · `linkage.html` · `transactions.html` — the assessment layer: priority ranking (demand×gap×feasibility), the cross-domain join-key graph, and the citizen-transaction taxonomy.
-- `experience.html` — **the Programmable City**: the REST operation → MCP tool → Agent Skill chain across all 70 agencies, organized by ten common government processes, with per-agency + cross-agency MCP prompts and resources. It's **runnable** — a GET-callable static **reference API** (`experience/api/`, example data off Pages) and an installable **MCP server** ([`@api-common/nyc-mcp`](experience/mcp-server/), one-click via [install.apicommons.org](https://install.apicommons.org)). Machine artifacts under `experience/` (unified OpenAPI with `x-` extensions, NYC-wide MCP, [APIs.json](https://apisjson.org) descriptor, Skills).
+- `experience.html` — **the Programmable City**: the live NYC API and the ten Agent Skills that call it, organized by common government processes. Each operation shows whether it is live, a write design, or has no public source; MCP prompts and resources remain design artifacts.
 - `commons.html` — the **[`nyc-commons`](nyc-commons/README.md)** shared schema set: 21 canonical definitions (borough, BBL, address, place, party, dollar), the per-definition adoption report (all 69 consumer domains migrated), and the cross-agency key registry.
 - `standards.html` · `qa.html` — the standards NYC agencies should adopt (and the standards this project is built on), and the verification pass (69/70 high confidence).
 - `entities.html` · `technology.html` — master cross-domain inventories (344 entities; 79 technologies tagged commercial/open-source with an OSS alternative for each proprietary tool).
@@ -53,11 +57,11 @@ See the **[CHANGELOG](CHANGELOG.md)** for the full project history, and the **[c
 4. **Open Data crosswalk** — match each resource to any existing `data.cityofnewyork.us` dataset; separate real gaps from already-published-but-disconnected data.
 5. **JSON Schema per object** — one canonical schema file per entity, reconciling the website's columns with the Open Data column schemas.
 6. **OpenAPI** — a resource-oriented contract that `$ref`s each object schema; reads over unified data, writes for the missing transactional workflows.
-7. **MCP** — expose the same resources as agent tools (design artifact, not a deployment).
+7. **Serve + skills** — bind each read operation to its Open Data source, serve it live in the designed shape, and write Agent Skills that call it. The MCP definition stays a design artifact.
 
 ## Contents
 
-> **All 70 assessed domains are browsable at [nyc.apievangelist.com](https://nyc.apievangelist.com)** — this Contents list highlights the first five deep-dives; every other agency folder follows the identical structure.
+> **All 79 assessed domains are browsable at [nyc.apievangelist.com](https://nyc.apievangelist.com)** — this Contents list highlights the first five deep-dives; every other agency folder follows the identical structure.
 
 - [domains.md](domains.md) — master inventory of NYC government domains (umbrella `nyc.gov`, distinct-domain agencies, `aNNN-*.nyc.gov` app hosts, public authorities, adjacent state/regional).
 - [nycgovparks.org/](nycgovparks.org/) — **first domain, taken through the full method:**
@@ -98,7 +102,7 @@ See the **[CHANGELOG](CHANGELOG.md)** for the full project history, and the **[c
 
 ## Status
 
-**All 70 domains assessed** — the full NYC government surface: **2,681 Open Data assets** mapped, **439 JSON Schemas**, **752 API operations**, **653 MCP tools**. The assessment is verified ([69/70 high confidence](https://nyc.apievangelist.com/qa.html)). One flat truth across the entire city: open data is broad, but **68 of 70 agencies have no transactional write API and all 70 have no agent surface.** The ~40 modernization verbs collapse into five families — Digitize · Expose · Unify/Federate · Transact · Standardize.
+**All 79 domains assessed** — the full NYC government surface: **2,681 Open Data assets** mapped, **439 JSON Schemas**, **752 API operations**, **653 MCP tools**. The assessment is verified ([69/70 high confidence](https://nyc.apievangelist.com/qa.html)). One flat truth across the entire city: open data is broad, but **68 of 70 agencies have no transactional write API and all 70 have no agent surface.** The ~40 modernization verbs collapse into five families — Digitize · Expose · Unify/Federate · Transact · Standardize.
 
 Five of the domains, illustrating five distinct verbs:
 
@@ -117,7 +121,7 @@ Five of the domains, illustrating five distinct verbs:
 - **[`nyc-commons`](nyc-commons/README.md)** — a versioned shared schema set (geography · identifiers · address · place · party · money), factored from City Planning; **all 69 consumer domains migrated** to `$ref` it.
 - **QA** — every claim re-verified; **Standards** — the sector standards NYC should adopt (Open311, FHIR, …) and the standards this project is built on.
 - **Inventories** — 344 entities and 79 technologies, each tagged commercial / open-source with a named OSS alternative for every proprietary tool.
-- **[The Programmable City](https://nyc.apievangelist.com/experience.html)** — the REST → MCP → Agent-Skill chain across all 70 agencies, ten common government-process skills, per- and cross-agency MCP prompts/resources, a **callable reference API**, and an **installable MCP server** ([`@api-common/nyc-mcp`](experience/mcp-server/)).
+- **[The Programmable City](https://nyc.apievangelist.com/experience.html)** — the live NYC API and the ten government-process Agent Skills that call it.
 - **[Strategy](STRATEGY.md) + [References](REFERENCES.md)** — the case for the work, aimed at NYC's Public Interest Technology (PIT) Crew.
 - **[Cross-agency workflows](experience/workflows/)** — multi-agency journeys as open [Arazzo](https://spec.openapis.org/arazzo/latest.html) documents, starting with **[Build Affordable Housing in NYC](experience/workflows/build-affordable-housing.arazzo.yaml)** — the ~40-permit chain across twelve agencies as one BBL-keyed thread — and the **[housing brief](HOUSING.md)** on making affordable-housing permitting programmable.
 - **[Interface localization](experience/overlays/)** — [OpenAPI Overlays](https://spec.openapis.org/overlay/latest.html) that translate the API/agent **interface** (not the data) into the **ten citywide languages of Local Law 30**, from one base contract — yielding a localized OpenAPI *and* MCP server per language. Worked example: the HPD Housing Connect lottery in all ten languages.

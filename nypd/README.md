@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `complaint` · `arrest` · `shooting-incident` · `precinct` · `officer` · `police-report-request` (+ shared `_common`).
 - [openapi/nypd.yaml](openapi/nypd.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/nypd-mcp.json](mcp/nypd-mcp.json) — design-first MCP server definition (9 agent tools; artifact, not a deployment).
+- Live API: 10 read operations at https://api.nyc.apievangelist.com/nypd — try them on the [Live API tab](https://nyc.apievangelist.com/nypd/#live).
 
 ## What was found — the fourth distinct pattern
 

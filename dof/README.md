@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `property-valuation` · `property-exemption` · `property-tax-bill` · `acris-document` · `parking-violation` · `parking-ticket-payment` (+ shared `_common`).
 - [openapi/dof.yaml](openapi/dof.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/dof-mcp.json](mcp/dof-mcp.json) — design-first MCP server definition (9 agent tools; artifact, not a deployment).
+- Live API: 10 read operations at https://api.nyc.apievangelist.com/dof — try them on the [Live API tab](https://nyc.apievangelist.com/dof/#live).
 
 ## What was found — the fifth distinct pattern
 

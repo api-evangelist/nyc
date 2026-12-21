@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project — an outside-in [low-han
 - [schemas/](schemas/) — JSON Schema per object: `tax-lot` (PLUTO/BBL) · `zoning-district` · `community-district` · `nta` · `census-geography` · `land-use-application` (+ the authoritative `_common` geography spine).
 - [openapi/dcp.yaml](openapi/dcp.yaml) — OpenAPI 3.1 contract `$ref`ing each object (read-mostly; includes `GET /lots/{bbl}` and `GET /geocode`).
 - [mcp/dcp-mcp.json](mcp/dcp-mcp.json) — design-first MCP server definition (10 read-only agent tools; artifact, not a deployment).
+- Live API: 12 read operations at https://api.nyc.apievangelist.com/dcp — try them on the [Live API tab](https://nyc.apievangelist.com/dcp/#live).
 
 ## What was found — DCP is the geography backbone
 

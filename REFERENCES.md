@@ -40,8 +40,8 @@ A growing library of the sources behind the NYC Exploration strategy — **16 re
 
 - [nyc-commons — the shared schema set](https://nyc.apievangelist.com/commons.html) — NYC Exploration
   - One canonical borough / BBL / address / place / party / dollar for all of NYC government.
-- [The Programmable City — APIs · MCP · Skills](https://nyc.apievangelist.com/experience.html) — NYC Exploration
-  - The REST → MCP → Agent-Skill chain across 67 agencies, with a callable reference API and installable MCP.
+- [The Programmable City — the NYC API and Agent Skills](https://nyc.apievangelist.com/experience.html) — NYC Exploration
+  - The live NYC API (487 read operations across 73 agencies) and the ten Agent Skills that call it.
 - [APIs.json specification](https://apisjson.org) — apisjson.org
   - The discovery format for cataloging the civic API surface.
 - [Open311 (GeoReport v2)](https://www.open311.org/) — Open311

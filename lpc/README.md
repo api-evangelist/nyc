@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `landmark` · `designated-building` · `historic-district` · `permit-application` · `designation-report` · `violation-order` · `landmark-permit-application` (net-new) (+ shared `_common`).
 - [openapi/lpc.yaml](openapi/lpc.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/lpc-mcp.json](mcp/lpc-mcp.json) — design-first MCP server definition (10 agent tools; artifact, not a deployment).
+- Live API: 8 read operations at https://api.nyc.apievangelist.com/lpc — try them on the [Live API tab](https://nyc.apievangelist.com/lpc/#live).
 
 ## What was found — the fifth distinct pattern
 

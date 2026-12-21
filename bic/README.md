@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `licensee` · `registrant` · `market-business` · `vehicle` · `violation` · `complaint` · `trade-waste-license-application` (+ shared `_common`).
 - [openapi/bic.yaml](openapi/bic.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/bic-mcp.json](mcp/bic-mcp.json) — design-first MCP server definition (10 agent tools; artifact, not a deployment).
+- Live API: 10 read operations at https://api.nyc.apievangelist.com/bic — try them on the [Live API tab](https://nyc.apievangelist.com/bic/#live).
 
 ## What was found — the fifth distinct pattern
 

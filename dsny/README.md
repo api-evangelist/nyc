@@ -12,6 +12,7 @@ Fourth domain in the [NYC Exploration](../README.md) project. An outside-in [low
 - [schemas/](schemas/) — individual JSON Schema per object: `sanitation-district` · `collection-schedule` · `drop-off-site` · `litter-basket` · `tonnage` · `bulk-pickup-request` (+ shared `_common`).
 - [openapi/dsny.yaml](openapi/dsny.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/dsny-mcp.json](mcp/dsny-mcp.json) — design-first MCP server definition (7 agent tools; artifact, not a deployment).
+- Live API: 8 read operations at https://api.nyc.apievangelist.com/dsny — try them on the [Live API tab](https://nyc.apievangelist.com/dsny/#live).
 
 ## What was found — the fourth distinct pattern
 

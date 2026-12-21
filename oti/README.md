@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `open-dataset` · `api-gateway-service` · `linknyc-kiosk` · `broadband-asset` · `wifi-hotspot` · `service-request` (+ shared `_common`).
 - [openapi/oti.yaml](openapi/oti.yaml) — OpenAPI 3.1 contract `$ref`ing each object (read catalog + gateway + geocode; write register-dataset + request-key).
 - [mcp/oti-mcp.json](mcp/oti-mcp.json) — design-first MCP server definition (11 agent tools; artifact, not a deployment).
+- Live API: 9 read operations at https://api.nyc.apievangelist.com/oti — try them on the [Live API tab](https://nyc.apievangelist.com/oti/#live).
 
 ## What was found — the fifth distinct pattern
 

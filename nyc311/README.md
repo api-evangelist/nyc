@@ -12,6 +12,7 @@ Fifth domain in the [NYC Exploration](../README.md) project. An outside-in [low-
 - [schemas/](schemas/) — Open311-aligned JSON Schema per object: `service-request` · `service-type` · `service-definition` · `agency` (+ shared `_common`).
 - [openapi/nyc-311.yaml](openapi/nyc-311.yaml) — OpenAPI 3.1 reviving **Open311 GeoReport v2** (services, definitions, requests) on the existing api.nyc.gov gateway.
 - [mcp/nyc-311-mcp.json](mcp/nyc-311-mcp.json) — design-first MCP server definition (6 agent tools; artifact, not a deployment).
+- Live API: 4 read operations at https://api.nyc.apievangelist.com/nyc311 — try them on the [Live API tab](https://nyc.apievangelist.com/nyc311/#live).
 
 ## What was found — the fifth (and cleanest) pattern
 

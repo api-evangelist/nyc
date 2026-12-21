@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `film-permit` · `screen-activity` · `march-inspection` · `media-program` · `production-company` · `film-permit-application` (+ shared `_common`).
 - [openapi/mome.yaml](openapi/mome.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/mome-mcp.json](mcp/mome-mcp.json) — design-first MCP server definition (8 agent tools; artifact, not a deployment).
+- Live API: 5 read operations at https://api.nyc.apievangelist.com/mome — try them on the [Live API tab](https://nyc.apievangelist.com/mome/#live).
 
 ## What was found — the fifth distinct pattern
 

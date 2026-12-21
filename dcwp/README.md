@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `business-license` · `license-application` · `inspection` · `charge` · `consumer-complaint` · `worker-protection-case` (+ shared `_common`).
 - [openapi/dcwp.yaml](openapi/dcwp.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/dcwp-mcp.json](mcp/dcwp-mcp.json) — design-first MCP server definition (10 agent tools; artifact, not a deployment).
+- Live API: 9 read operations at https://api.nyc.apievangelist.com/dcwp — try them on the [Live API tab](https://nyc.apievangelist.com/dcwp/#live).
 
 ## What was found — the fifth distinct pattern
 

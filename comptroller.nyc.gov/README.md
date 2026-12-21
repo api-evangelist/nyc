@@ -12,6 +12,7 @@ A domain in the [NYC Exploration](../README.md) project. An outside-in [low-hang
 - [schemas/](schemas/) — individual JSON Schema per object: `spending-transaction` · `contract` · `audit` · `claim` · `pension-holding` · `claim-filing` (+ shared `_common`).
 - [openapi/comptroller.yaml](openapi/comptroller.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/comptroller-mcp.json](mcp/comptroller-mcp.json) — design-first MCP server definition (9 agent tools; artifact, not a deployment).
+- Live API: 4 read operations at https://api.nyc.apievangelist.com/comptroller.nyc.gov — try them on the [Live API tab](https://nyc.apievangelist.com/comptroller.nyc.gov/#live).
 
 ## What was found — an XML-era public API that isn't agent-native
 

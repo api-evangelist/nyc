@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `development-project` · `property-asset` · `solicitation` · `mapped-company` · `ferry-ridership` · `wired-building` · `rfp-response` (+ shared `_common`).
 - [openapi/edc.yaml](openapi/edc.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/edc-mcp.json](mcp/edc-mcp.json) — design-first MCP server definition (11 agent tools; artifact, not a deployment).
+- Live API: 7 read operations at https://api.nyc.apievangelist.com/edc — try them on the [Live API tab](https://nyc.apievangelist.com/edc/#live).
 
 ## What was found — the fifth distinct pattern
 

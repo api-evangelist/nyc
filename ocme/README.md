@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `monthly-indicator` · `case-statistics` · `forensic-service` · `family-services-center` · `missing-person` · `death-record-request` (+ shared `_common`).
 - [openapi/ocme.yaml](openapi/ocme.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/ocme-mcp.json](mcp/ocme-mcp.json) — design-first MCP server definition (8 agent tools; artifact, not a deployment).
+- Live API: 1 read operation at https://api.nyc.apievangelist.com/ocme — try them on the [Live API tab](https://nyc.apievangelist.com/ocme/#live).
 
 ## What was found — the fifth distinct pattern
 

@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `veteran-resource` · `veteran-owned-business` · `assistance-request` · `case` · `client-statistics` · `service-referral` (+ shared `_common`).
 - [openapi/dvs.yaml](openapi/dvs.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/dvs-mcp.json](mcp/dvs-mcp.json) — design-first MCP server definition (8 agent tools; artifact, not a deployment).
+- Live API: 6 read operations at https://api.nyc.apievangelist.com/dvs — try them on the [Live API tab](https://nyc.apievangelist.com/dvs/#live).
 
 ## What was found — a connective agency with a vendor service layer
 

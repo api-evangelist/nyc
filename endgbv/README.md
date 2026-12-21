@@ -14,6 +14,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — one JSON Schema per object: `service-provider` · `family-justice-center` · `program` · `indicator` · `funding-grant-summary` · `participant-demographic-summary` · `provider-listing-submission` (net-new write) (+ shared `_common`, which `$ref`s [nyc-commons](../nyc-commons/) and defines `CrisisContacts`).
 - [openapi/endgbv.yaml](openapi/endgbv.yaml) — OpenAPI 3.1 contract `$ref`ing each object (12 operations), with the net-new `submitProviderListing`.
 - [mcp/endgbv-mcp.json](mcp/endgbv-mcp.json) — design-first MCP server definition (11 agent tools + explicit survivor-safety rules; artifact, not a deployment).
+- Live API: 7 read operations at https://api.nyc.apievangelist.com/endgbv — try them on the [Live API tab](https://nyc.apievangelist.com/endgbv/#live).
 
 ## What was found
 

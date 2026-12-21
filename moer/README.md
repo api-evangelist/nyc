@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `environmental-site` · `e-designation` · `cleanup-project` (VCP) · `notice-to-proceed` · `remediation-status` · `notice-to-proceed-request` (net-new write) (+ shared `_common`). BBL/geography `$ref`'d from [nyc-commons](../nyc-commons/).
 - [openapi/moer.yaml](openapi/moer.yaml) — OpenAPI 3.1 contract `$ref`ing each object, with `getRemediationStatus` and the net-new `requestNoticeToProceed`.
 - [mcp/moer-mcp.json](mcp/moer-mcp.json) — design-first MCP server definition (10 agent tools; artifact, not a deployment).
+- Live API: 7 read operations at https://api.nyc.apievangelist.com/moer — try them on the [Live API tab](https://nyc.apievangelist.com/moer/#live).
 
 ## What was found
 

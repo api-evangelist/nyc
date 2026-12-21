@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — `solicitation` · `vendor` · `contract` · `doing-business-entity` · `discretionary-award` · `city-record-notice` · `proposal-submission` (net-new write) (+ shared `_common`, which `$ref`s [nyc-commons](../nyc-commons/) for money, address, agency and borough).
 - [openapi/mocs.yaml](openapi/mocs.yaml) — OpenAPI 3.1 contract (12 operations) `$ref`ing each object, with the net-new `submitProposal`.
 - [mcp/mocs-mcp.json](mcp/mocs-mcp.json) — design-first MCP server definition (12 agent tools; artifact, not a deployment).
+- Live API: 9 read operations at https://api.nyc.apievangelist.com/mocs — try them on the [Live API tab](https://nyc.apievangelist.com/mocs/#live).
 
 ## What was found
 

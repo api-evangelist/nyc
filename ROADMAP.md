@@ -6,7 +6,7 @@ Where the NYC — API & Agent Exploration project is headed. Derived from the [c
 
 ### 🟡 Public Interest Technology (PIT) Crew engagement (strategic)
 NYC launched the [PIT Crew](https://www.nyc.gov/content/pitcrew/pages/) (2026-07-13) to [rapidly build digital solutions to public problems](https://www.nyc.gov/mayors-office/news/2026/07/mayor-mamdani-launches--public-interest-technology--pit--crew--t). This project is the substrate. See the [strategy](https://nyc.apievangelist.com/strategy.html) and [references](https://nyc.apievangelist.com/references.html). Concrete next work:
-- ⚪ **DCWP “Click to Cancel” worked example** — build crew #1's complaint API + MCP + the *report-a-problem* skill end-to-end against the reference data, as a fork-ready starting point (DCWP is already assessed).
+- ⚪ **DCWP “Click to Cancel” worked example** — build crew #1's complaint write API + the *report-a-problem* skill end-to-end on top of DCWP's live read operations, as a fork-ready starting point (DCWP is already assessed).
 - ⚪ **Civic API kit (city-in-a-box)** — package the seven-step method + generators + nyc-commons + skills so any city forks the repo and runs its own assessment (make the repo a GitHub template).
 - ⚪ **OSS-alternative migration playbooks** — turn the [technology](https://nyc.apievangelist.com/technology.html) commercial→open-source pairings into per-agency migration guides (Socrata→CKAN, Esri→QGIS/PostGIS, …).
 - ⚪ **“Standards NYC publishes” positioning** — package nyc-commons + APIs.json catalog + the ten government-process skills as the standards other cities adopt.
@@ -14,8 +14,8 @@ NYC launched the [PIT Crew](https://www.nyc.gov/content/pitcrew/pages/) (2026-07
 - 🟢 **Excel / spreadsheet backfill sweep — done.** The initial assessments under-captured downloadable `.xlsx`/`.xls` files (only 3 items / 2 domains). A full 67-agency re-scan (parallel subagents, every URL re-verified) added **214 verified spreadsheet fruit items across 34 agencies** — DOB covered-buildings lists, NYPD CompStat, DCP ACS tables, DOF assessment rolls, DOHMH vital statistics, DSNY tonnage, IBO/Comptroller budgets, OTI website inventories, MOCJ jail data, and more. Socrata-native/PDF-only agencies correctly yielded none. `source:excel-sweep`; regenerated via `scripts/integrate-excel-sweep.py`. **Next:** fold the highest-value recurring series (DOB LL155 watchlist, MOCJ system data, DHS LL34) into per-domain schemas/OpenAPI as real resources.
 
 
-### 🟢 The Programmable City — API · MCP · Skills experience layer — **shipped**
-The design-first payoff, assembled: the **REST operation → MCP tool → Agent Skill** chain across all 70 agencies in one place ([experience.html](https://nyc.apievangelist.com/experience.html)), built on the [API Experience](https://experience.apicommons.org) model. **752 operations, 653 MCP tools**, mapped to **ten common government processes** (Apply, Report, Request-records, Schedule, Register, Dispute, Pay + look-up-a-place, check-status, search-data), plus **7 cross-agency MCP prompts** and **7 resources** anchored on nyc-commons. Machine artifacts (`experience/`): one unified OpenAPI with `x-mcp-tool`/`x-agent-skill` on every operation, a NYC-wide MCP definition, an APIs.json descriptor (opens in experience.apicommons.org), and the ten Agent Skills. `scripts/build-experience.py` regenerates it all. **Shipped since:** per-agency MCP prompts + resources (175 prompts / 217 resources); a **static reference API** with GET-callable example data (`experience/api/`, `scripts/build-gateway.py`); and a **working, installable MCP server** [`@api-common/nyc-mcp`](experience/mcp-server/) with an [install.apicommons.org](https://install.apicommons.org) button on the page. **Next:** publish `@api-common/nyc-mcp` to npm to activate one-click install; optional AWS deploy for live writes.
+### 🟢 The Programmable City — the live API and Agent Skills — **shipped**
+The designed read operations are live at [api.nyc.apievangelist.com](https://nyc.apievangelist.com/api/) — 487 operations across 73 agencies, served from a weekly S3 Parquet mirror of NYC Open Data, with free keys, per-operation metering and a contract test (475 passing). The ten government-process [Agent Skills](https://nyc.apievangelist.com/experience.html) call the API directly; the MCP definitions remain design artifacts, since a skill plus a REST API proved the better fit.
 
 ### 🟢 `nyc-commons` — the shared schema set (HIGH priority) — **shipped v0.1.0**
 The synthesis's clearest structural finding: writing one `_common.json` per domain surfaced the **same fields in every domain** — `Borough` (all 70), `Coordinates` (all 70), a geography spine (59), `Address` (16), `Money` (15). Parks facilities, DOE schools, Council funding, and BOE poll sites all carry them.
@@ -48,12 +48,12 @@ Where an open standard exists, measure against it and align the schema/OpenAPI �
 ### ⚪ APIs.json registry
 Catalog every domain's schemas, OpenAPI, and MCP in a discoverable [APIs.json](https://apisjson.org) index so the citywide surface is navigable by humans and agents — the connective tissue open data never had.
 
-### ⚪ Reference implementation
+### 🟢 Reference implementation — **shipped Dec 21, 2026** (487 live read operations)
 Stand up one read endpoint backed by the existing SODA/Open Data source (e.g. `GET /parks/{gisPropNum}` → Parks Properties) to prove the design-first contracts are buildable, not just aspirational.
 
 ## Later
 
-- ⚪ **Agent-native by default** — ensure every domain ships a consistent MCP surface; add a shared auth/consent pattern for the write tools.
+- ⚪ **Agent-native by default** — ensure every live domain ships a consistent Agent Skill over the API; add a shared auth/consent pattern for the write tools.
 - ⚪ **Connect data to the front door** — demonstrate a public page consuming its own API instead of parallel HTML.
 - ⚪ **Enumerate the `aNNN-*.nyc.gov` app layer** — the un-catalogued legacy application surface (open item from [domains.md](domains.md)).
 - ⚪ **Own vendor-held records** — pattern for fronting vendor APIs (e.g. Legistar) with a city-owned contract.
@@ -64,5 +64,7 @@ Stand up one read endpoint backed by the existing SODA/Open Data source (e.g. `G
 - 🟢 `domains.md` inventory (~85 domains).
 - 🟢 Four domain assessments through the full 7-step method.
 - 🟢 Design-first artifact chain (JSON Schema → OpenAPI → MCP) per domain.
+- 🟢 Live API: 487 read operations, free keys, CORS, per-operation usage, weekly sync (Dec 21, 2026).
+- 🟢 Agent Skills rewritten to call the live API instead of MCP (Dec 21, 2026).
 - 🟢 Explorable GitHub Pages site (nyc.apievangelist.com) + `CHANGELOG.md`.
 - 🟢 Cross-domain [SYNTHESIS.md](SYNTHESIS.md) + maturity scorecard.

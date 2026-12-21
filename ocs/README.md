@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — `community-partner` · `service-location` · `crisis-response` · `safety-indicator` · `community-grant` · `support-request` (net-new write) (+ shared `_common`, geography/party/money `$ref`'d from [nyc-commons](../nyc-commons/)).
 - [openapi/ocs.yaml](openapi/ocs.yaml) — OpenAPI 3.1 contract (10 paths, 11 operations) with the net-new `requestSupport`.
 - [mcp/ocs-mcp.json](mcp/ocs-mcp.json) — design-first MCP server definition (11 agent tools; artifact, not a deployment).
+- Live API: 5 read operations at https://api.nyc.apievangelist.com/ocs — try them on the [Live API tab](https://nyc.apievangelist.com/ocs/#live).
 
 ## What was found
 

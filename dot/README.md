@@ -12,6 +12,7 @@ A domain in the [NYC Exploration](../README.md) project. An outside-in [low-hang
 - [schemas/](schemas/) — individual JSON Schema per object: `bike-route` · `traffic-signal` · `parking-regulation` · `speed-hump` · `pedestrian-plaza` · `bridge` · `street-work-permit` (+ shared `_common` with the LION segment spine).
 - [openapi/dot.yaml](openapi/dot.yaml) — OpenAPI 3.1 contract `$ref`ing each object (+ the net-new permit write path).
 - [mcp/dot-mcp.json](mcp/dot-mcp.json) — design-first MCP server definition (10 agent tools; artifact, not a deployment).
+- Live API: 12 read operations at https://api.nyc.apievangelist.com/dot — try them on the [Live API tab](https://nyc.apievangelist.com/dot/#live).
 
 ## What was found — a distinct pattern: UNIFY
 

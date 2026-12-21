@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — `performance-indicator` · `agency-service-goal` · `agency-resource` · `capital-project` · `facility-inspection` · `customer-service-feedback` (net-new write) (+ shared `_common`, which `$ref`s [nyc-commons](../nyc-commons/)).
 - [openapi/ops.yaml](openapi/ops.yaml) — OpenAPI 3.1 contract `$ref`ing each object (10 operations), with the net-new `submitCustomerServiceFeedback`.
 - [mcp/ops-mcp.json](mcp/ops-mcp.json) — design-first MCP server definition (10 agent tools; artifact, not a deployment).
+- Live API: 8 read operations at https://api.nyc.apievangelist.com/ops — try them on the [Live API tab](https://nyc.apievangelist.com/ops/#live).
 
 ## What was found
 

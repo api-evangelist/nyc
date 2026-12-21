@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `reservoir-level` · `water-consumption` · `water-quality` · `green-infrastructure` · `hydrant` · `permit` · `water-service-request` (+ shared `_common`).
 - [openapi/dep.yaml](openapi/dep.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/dep-mcp.json](mcp/dep-mcp.json) — design-first MCP server definition (11 agent tools; artifact, not a deployment).
+- Live API: 10 read operations at https://api.nyc.apievangelist.com/dep — try them on the [Live API tab](https://nyc.apievangelist.com/dep/#live).
 
 ## What was found — the fifth distinct pattern
 

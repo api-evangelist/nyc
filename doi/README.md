@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `public-report` · `policy-recommendation` · `eviction` · `marshal-revenue` · `performance-indicator` · `corruption-complaint` (+ shared `_common`).
 - [openapi/doi.yaml](openapi/doi.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/doi-mcp.json](mcp/doi-mcp.json) — design-first MCP server definition (8 agent tools; artifact, not a deployment).
+- Live API: 4 read operations at https://api.nyc.apievangelist.com/doi — try them on the [Live API tab](https://nyc.apievangelist.com/doi/#live).
 
 ## What was found — digitize the outputs and the intake
 

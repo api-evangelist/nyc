@@ -12,6 +12,7 @@ A domain in the [NYC Exploration](../README.md) project. This is an outside-in [
 - [schemas/](schemas/) — `community-board` · `board-meeting` · `budget-request` · `land-use-recommendation` · `community-district-profile` · `board-membership-application` (net-new write), plus a shared `_common` that `$ref`s nyc-commons `CommunityDistrict`.
 - [openapi/communityboards.yaml](openapi/communityboards.yaml) — the OpenAPI 3.1 contract, 12 operations.
 - [mcp/communityboards-mcp.json](mcp/communityboards-mcp.json) — a design-first MCP definition with 12 tools.
+- Live API: 6 read operations at https://api.nyc.apievangelist.com/communityboards — try them on the [Live API tab](https://nyc.apievangelist.com/communityboards/#live).
 
 ## What was found
 

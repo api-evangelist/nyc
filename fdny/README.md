@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `firehouse` · `incident-dispatch` · `inspection` · `violation` · `certificate-of-fitness` · `fire-permit-application` (+ shared `_common`).
 - [openapi/fdny.yaml](openapi/fdny.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/fdny-mcp.json](mcp/fdny-mcp.json) — design-first MCP server definition (10 agent tools; artifact, not a deployment).
+- Live API: 7 read operations at https://api.nyc.apievangelist.com/fdny — try them on the [Live API tab](https://nyc.apievangelist.com/fdny/#live).
 
 ## What was found — the fifth distinct pattern
 

@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — one JSON Schema per object: `budget-publication` · `expense-budget-line` · `financial-plan-line` · `revenue-budget-line` · `capital-budget-line` · `community-board-budget-request` (register + net-new write) (+ shared `_common`). Money, fiscal year, geography and BBL `$ref`'d from [nyc-commons](../nyc-commons/).
 - [openapi/omb.yaml](openapi/omb.yaml) — OpenAPI 3.1 contract `$ref`ing each object, with the net-new `submitCommunityBoardBudgetRequest`.
 - [mcp/omb-mcp.json](mcp/omb-mcp.json) — design-first MCP server definition (10 agent tools; artifact, not a deployment).
+- Live API: 7 read operations at https://api.nyc.apievangelist.com/omb — try them on the [Live API tab](https://nyc.apievangelist.com/omb/#live).
 
 ## What was found
 

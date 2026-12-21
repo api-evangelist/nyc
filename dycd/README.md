@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `program` · `program-site` · `provider` · `contract` · `service-area` · `participant-demographics` · `program-application` (+ shared `_common`).
 - [openapi/dycd.yaml](openapi/dycd.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/dycd-mcp.json](mcp/dycd-mcp.json) — design-first MCP server definition (10 agent tools; artifact, not a deployment).
+- Live API: 8 read operations at https://api.nyc.apievangelist.com/dycd — try them on the [Live API tab](https://nyc.apievangelist.com/dycd/#live).
 
 ## What was found — the fifth distinct pattern
 

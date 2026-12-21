@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `enforcement-disposition` · `agency-donation` · `policymaker` · `legal-defense-trust-transaction` · `advisory-opinion` · `financial-disclosure-filing` (+ shared `_common`).
 - [openapi/coib.yaml](openapi/coib.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/coib-mcp.json](mcp/coib-mcp.json) — design-first MCP server definition (8 agent tools; artifact, not a deployment).
+- Live API: 5 read operations at https://api.nyc.apievangelist.com/coib — try them on the [Live API tab](https://nyc.apievangelist.com/coib/#live).
 
 ## What was found — the fifth distinct pattern
 

@@ -13,6 +13,7 @@ An outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/1
 - [schemas/](schemas/) — individual JSON Schema per object (`park` · `facility` · `capital-project` · `event` · `monument` · `tree` · `permit-application` + shared `_common`), reconciling website columns with Open Data column schemas.
 - [openapi/nyc-parks.yaml](openapi/nyc-parks.yaml) — OpenAPI 3.1 contract that `$ref`s each object schema; reads over unified Open Data + the net-new permit-application write API.
 - [mcp/nyc-parks-mcp.json](mcp/nyc-parks-mcp.json) — design-first MCP server definition: 15 agent tools whose input/output `$ref` the object schemas and map to the OpenAPI operations. See [mcp/README.md](mcp/README.md). (Artifact, not a deployment.)
+- Live API: 13 read operations at https://api.nyc.apievangelist.com/nycgovparks.org — try them on the [Live API tab](https://nyc.apievangelist.com/nycgovparks.org/#live).
 
 ## What was found
 

@@ -43,8 +43,8 @@ The service layer, not the data, is the universal gap — the same finding, now 
 
 | PIT Crew objective (their words) | What this project already provides |
 |---|---|
-| **"Rapidly build" / "months, not years"** | A design-first contract per agency: JSON Schema → OpenAPI → MCP → Agent Skill. The Crew forks the contract and implements against it. |
-| **First crew: DCWP "Click to Cancel" complaint portal** | [DCWP is already assessed](https://nyc.apievangelist.com/domain.html?d=dcwp); the complaint is a modeled **net-new write workflow**; the **"report-a-problem-or-file-a-complaint"** government-process skill, plus a reference API and installable MCP, already exist. A worked head start for crew #1. |
+| **"Rapidly build" / "months, not years"** | A contract per agency: JSON Schema → OpenAPI → live API → Agent Skill, already served for every read NYC Open Data supports. The Crew forks the contract and implements the rest. |
+| **First crew: DCWP "Click to Cancel" complaint portal** | [DCWP is already assessed](https://nyc.apievangelist.com/domain.html?d=dcwp); the complaint is a modeled **net-new write workflow**; the **"report-a-problem-or-file-a-complaint"** government-process skill, exists, and DCWP's read operations already answer on the [live API](https://nyc.apievangelist.com/api/). A worked head start for crew #1. |
 | **"Digital public goods… in-house"** | Everything is open-source and **vendor-independent**, with a named OSS alternative for every proprietary incumbent. |
 | **"Dignified and delightful for every New Yorker"** | One shared **[nyc-commons](https://nyc.apievangelist.com/commons.html)** geography/identity spine plus agent-native surfaces, so services compose around the *resident* — not the org chart. |
 | **Five crews, many agencies** | A repeatable **seven-step method** and open generators — not five bespoke starts from scratch. |
@@ -53,8 +53,8 @@ The service layer, not the data, is the universal gap — the same finding, now 
 
 NYC can author the pattern every other city forks. Publish three things:
 
-1. **Standards** — [`nyc-commons`](https://nyc.apievangelist.com/commons.html) (the shared geography/identity spine), an [APIs.json](https://apisjson.org) catalog of the civic surface, the [ten common government-process skills](https://nyc.apievangelist.com/experience.html), and the design-first chain.
-2. **Tooling** — the [experience layer](https://nyc.apievangelist.com/experience.html), the callable reference API, the installable MCP (`@api-common/nyc-mcp`), and the open generators.
+1. **Standards** — [`nyc-commons`](https://nyc.apievangelist.com/commons.html) (the shared geography/identity spine), an [APIs.json](https://apisjson.org) catalog of the civic surface, the [ten common government-process skills](https://nyc.apievangelist.com/experience.html), and the designed-then-served chain.
+2. **Tooling** — the [experience layer](https://nyc.apievangelist.com/experience.html), the [live NYC API](https://nyc.apievangelist.com/api/) (487 read operations across 73 agencies, free keys), the Agent Skills that call it, and the open generators.
 3. **Processes** — the outside-in assessment method and the whole repository, forkable as a **civic API kit**. Watertown, Philadelphia, any city clones it and runs its own assessment.
 
 The open-data era *did* have a standard — but it was a **vendor's** (Socrata/SODA). This time the standard is **open, forkable, and agent-native**, and New York authors it. That is the difference between publishing data and leading a movement.

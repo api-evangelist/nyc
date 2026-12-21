@@ -83,4 +83,4 @@ Seventy domains, ~20 platforms, dozens of vendors, ~40 verbs — and one flat tr
 The goal was never more datasets. It's a city you can **program**.
 
 ---
-*70 domains assessed 2026 · [nyc.apievangelist.com](https://nyc.apievangelist.com) · [api-evangelist/nyc](https://github.com/api-evangelist/nyc). All APIs and MCP servers referenced are design-first artifacts, not deployments.*
+*70 domains assessed 2026 · [nyc.apievangelist.com](https://nyc.apievangelist.com) · [api-evangelist/nyc](https://github.com/api-evangelist/nyc). The designed read APIs are live at [api.nyc.apievangelist.com](https://nyc.apievangelist.com/api/); write operations and MCP servers remain design artifacts.*

@@ -12,6 +12,7 @@ Fourth domain in the [NYC Exploration](../README.md) project. An outside-in [low
 - [schemas/](schemas/) — JSON Schema per object: `poll-site` · `election-district` · `election` · `contest` · `candidate` · `election-result` · `ballot-request` (+ shared `_common`).
 - [openapi/nyc-elections.yaml](openapi/nyc-elections.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/nyc-elections-mcp.json](mcp/nyc-elections-mcp.json) — design-first MCP server definition (7 agent tools; artifact, not a deployment).
+- Live API: 3 read operations at https://api.nyc.apievangelist.com/vote.nyc — try them on the [Live API tab](https://nyc.apievangelist.com/vote.nyc/#live).
 
 ## What was found — the fourth (and starkest) pattern
 

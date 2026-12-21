@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `provider` · `child-welfare-indicator` · `prevention-service` · `foster-care-statistics` · `juvenile-justice-statistics` · `child-care-complaint` (+ shared `_common`).
 - [openapi/acs.yaml](openapi/acs.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/acs-mcp.json](mcp/acs-mcp.json) — design-first MCP server definition (9 agent tools; artifact, not a deployment).
+- Live API: 5 read operations at https://api.nyc.apievangelist.com/acs — try them on the [Live API tab](https://nyc.apievangelist.com/acs/#live).
 
 ## What was found — the fifth distinct pattern
 

@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `digital-item` · `collection` · `branch` · `event` · `catalog-item` · `hold` (+ shared `_common`).
 - [openapi/nypl.yaml](openapi/nypl.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/nypl-mcp.json](mcp/nypl-mcp.json) — design-first MCP server definition (11 agent tools; artifact, not a deployment).
+- Live API: 2 read operations at https://api.nyc.apievangelist.com/nypl — try them on the [Live API tab](https://nyc.apievangelist.com/nypl/#live).
 
 ## What was found — the counter-example
 

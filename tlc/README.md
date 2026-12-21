@@ -12,6 +12,7 @@ A domain in the [NYC Exploration](../README.md) project. An outside-in [low-hang
 - [schemas/](schemas/) — individual JSON Schema per object: `trip-record` · `taxi-zone` · `vehicle` · `driver-license` · `base` · `inspection` · `license-application` (+ shared `_common`).
 - [openapi/tlc.yaml](openapi/tlc.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/tlc-mcp.json](mcp/tlc-mcp.json) — design-first MCP server definition (10 agent tools; artifact, not a deployment).
+- Live API: 13 read operations at https://api.nyc.apievangelist.com/tlc — try them on the [Live API tab](https://nyc.apievangelist.com/tlc/#live).
 
 ## What was found — a new distinct pattern
 

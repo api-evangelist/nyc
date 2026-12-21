@@ -14,6 +14,7 @@ HDC is the City's affordable-housing **bond financier** — a public benefit cor
 - [schemas/](schemas/) — individual JSON Schema per object: `development` · `financing-program` · `bond-issue` · `borrower` · `financing-application` (the net-new write) (+ shared `_common`).
 - [openapi/hdc.yaml](openapi/hdc.yaml) — OpenAPI 3.1 contract `$ref`ing each object; includes `applyForFinancing` (POST) and `getFinancingStatus` (GET).
 - [mcp/hdc-mcp.json](mcp/hdc-mcp.json) — design-first MCP server definition (9 agent tools; artifact, not a deployment).
+- Live API: 3 read operations at https://api.nyc.apievangelist.com/hdc — try them on the [Live API tab](https://nyc.apievangelist.com/hdc/#live).
 
 ## What was found — a new distinct pattern
 

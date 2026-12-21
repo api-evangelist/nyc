@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `benefits-program` · `screening-request` · `screening-result` · `poverty-measure-record` · `equity-indicator` · `workforce-metric` · `social-service-site` · `screening-referral` (net-new write) (+ shared `_common`, geography `$ref`'d from [nyc-commons](../nyc-commons/)).
 - [openapi/nycopportunity.yaml](openapi/nycopportunity.yaml) — OpenAPI 3.1 contract `$ref`ing each object, with `screenBenefits` and the net-new `createScreeningReferral`.
 - [mcp/nycopportunity-mcp.json](mcp/nycopportunity-mcp.json) — design-first MCP server definition (12 agent tools; artifact, not a deployment).
+- Live API: 7 read operations at https://api.nyc.apievangelist.com/nycopportunity — try them on the [Live API tab](https://nyc.apievangelist.com/nycopportunity/#live).
 
 ## What was found
 

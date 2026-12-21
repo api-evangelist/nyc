@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `capital-project` · `awarded-contract` · `vendor` · `division` · `solicitation` · `vendor-prequalification` (+ shared `_common`).
 - [openapi/ddc.yaml](openapi/ddc.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/ddc-mcp.json](mcp/ddc-mcp.json) — design-first MCP server definition (10 agent tools; artifact, not a deployment).
+- Live API: 7 read operations at https://api.nyc.apievangelist.com/ddc — try them on the [Live API tab](https://nyc.apievangelist.com/ddc/#live).
 
 ## What was found — the sixth distinct pattern
 

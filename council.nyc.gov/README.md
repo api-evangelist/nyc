@@ -12,6 +12,7 @@ Third domain in the [NYC Exploration](../README.md) project. An outside-in [low-
 - [schemas/](schemas/) — individual JSON Schema per object: `council-member` · `district` · `committee` · `legislation` · `meeting` · `discretionary-funding` · `testimony-registration` (+ shared `_common`).
 - [openapi/nyc-council.yaml](openapi/nyc-council.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/nyc-council-mcp.json](mcp/nyc-council-mcp.json) — design-first MCP server definition (10 agent tools; artifact, not a deployment).
+- Live API: 12 read operations at https://api.nyc.apievangelist.com/council.nyc.gov — try them on the [Live API tab](https://nyc.apievangelist.com/council.nyc.gov/#live).
 
 ## What was found — the third distinct pattern
 

@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `legal-case` · `legal-division` · `publication` · `mwbe-statistic` · `public-service-program` · `law-internship-application` (+ shared `_common`).
 - [openapi/law.yaml](openapi/law.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/law-mcp.json](mcp/law-mcp.json) — design-first MCP server definition (8 agent tools; artifact, not a deployment).
+- Live API: 6 read operations at https://api.nyc.apievangelist.com/law — try them on the [Live API tab](https://nyc.apievangelist.com/law/#live).
 
 ## What was found — the fifth distinct pattern
 

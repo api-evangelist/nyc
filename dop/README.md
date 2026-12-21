@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — `probation-office` · `community-program` · `supervision-metric` · `rearrest-rate` · `annual-case-summary` · `neon-volunteer-offer` (net-new write) (+ shared `_common`, which `$ref`s nyc-commons).
 - [openapi/dop.yaml](openapi/dop.yaml) — OpenAPI 3.1, 10 operations, each object `$ref`'d.
 - [mcp/dop-mcp.json](mcp/dop-mcp.json) — design-first MCP server definition (10 tools; artifact, not a deployment).
+- Live API: 7 read operations at https://api.nyc.apievangelist.com/dop — try them on the [Live API tab](https://nyc.apievangelist.com/dop/#live).
 
 ## What was found
 

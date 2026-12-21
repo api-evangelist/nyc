@@ -12,6 +12,7 @@ Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hangin
 - [schemas/](schemas/) — individual JSON Schema per object: `community-board` · `community-board-appointment` · `land-use-recommendation` · `discretionary-funding-award` · `event` · `press-release` · `community-board-application` (+ shared `_common`).
 - [openapi/queensbp.yaml](openapi/queensbp.yaml) — OpenAPI 3.1 contract `$ref`ing each object.
 - [mcp/queensbp-mcp.json](mcp/queensbp-mcp.json) — design-first MCP server definition (11 agent tools; artifact, not a deployment).
+- Live API: 6 read operations at https://api.nyc.apievangelist.com/queensbp — try them on the [Live API tab](https://nyc.apievangelist.com/queensbp/#live).
 
 ## What was found — the fifth distinct pattern
 

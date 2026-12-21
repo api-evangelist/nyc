@@ -4,6 +4,10 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-21 — The site catches up with the live API
+
+The home page, strategy, README, roadmap, references and the housing, research, commons and synthesis pages now describe what runs today: 487 read operations served live across 73 agencies, with Agent Skills that call them. The MCP definitions are labelled as designs. Every live domain's README links its Live API tab, the method's last step is now "Serve + skills", and the agency count reads 79 throughout.
+
 ## 2026-12-21 — The NYC API goes live
 
 ### Added
