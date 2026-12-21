@@ -18,6 +18,8 @@ b = load_bindings()
 ds = {}
 for op in b["operations"]:
     for s in op.get("datasets") or ([op] if op.get("dataset") else []):
+        if s["dataset"].startswith("fruit."):
+            continue  # synced from data/fruit-datasets.json, not from a Socrata portal
         d = ds.setdefault(s["dataset"], {"id": s["dataset"], "name": s.get("datasetName"),
                                          "owner": s.get("owner"), "domains": set(), "operations": []})
         if s.get("host"):

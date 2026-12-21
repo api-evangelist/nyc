@@ -388,7 +388,8 @@ def source_meta(s):
     return {"dataset": s.spec["dataset"], "name": c.get("name") or s.spec.get("datasetName"),
             "owner": s.spec.get("owner"), "snapshot": c.get("snapshot"),
             "sourceUpdatedAt": c.get("sourceUpdatedAt"), "lastSynced": c.get("syncedAt"),
-            "url": f"{s.spec.get('host') or c.get('host') or 'https://data.cityofnewyork.us'}/d/{s.spec['dataset']}"}
+            "url": (c.get("source") or {}).get("url") if (c.get("source") or {}).get("kind") == "fruit"
+            else f"{s.spec.get('host') or c.get('host') or 'https://data.cityofnewyork.us'}/d/{s.spec['dataset']}"}
 
 
 def run_route(route, args, path, path_params, query):
