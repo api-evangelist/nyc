@@ -17,15 +17,32 @@
         "locationCode": "location_code",
         "name": "location_name",
         "schoolType": "location_category_description",
-        "gradesServed": "grades_final_text",
+        "gradesServed": {
+          "$split": "grades_final_text",
+          "$sep": ",",
+          "$strict": true,
+          "$map": {
+            "3K": "3K",
+            "PK": "PK",
+            "0K": "K",
+            "01": "1",
+            "02": "2",
+            "03": "3",
+            "04": "4",
+            "05": "5",
+            "06": "6",
+            "07": "7",
+            "08": "8",
+            "09": "9",
+            "10": "10",
+            "11": "11",
+            "12": "12"
+          }
+        },
         "district": "geographical_district_code",
         "borough": null,
         "superintendent": "community_school_sup_name",
-        "principal": {
-          "name": "principal_name",
-          "title": "principal_title",
-          "phone": "principal_phone_number"
-        },
+        "principal": "principal_name",
         "address": "primary_address_line_1",
         "zipCode": null,
         "phone": "principal_phone_number",
@@ -57,7 +74,7 @@
         ]
       },
       "where": null,
-      "note": "School directory bound to 2019-2020 School Locations (wg9x-4ke6), the newest school-location dataset on the portal; DOE stopped publishing yearly LCGMS location files after 2019. Borough is derivable from the DBN's third character. Enrollment, programs, admissions methods, email and website are not in any current tabular dataset; they live in the MySchools directory (myschools.nyc) and the DOE school pages. Stale: rows last updated 2019-09-11."
+      "note": "School directory bound to 2019-2020 School Locations (wg9x-4ke6), the newest school-location dataset on the portal; DOE stopped publishing yearly LCGMS location files after 2019. Borough is derivable from the DBN's third character. Enrollment, programs, admissions methods, email and website are not in any current tabular dataset; they live in the MySchools directory (myschools.nyc) and the DOE school pages. Stale: rows last updated 2019-09-11. gradesServed splits grades_final_text ('PK,0K,01,...'; 0K -> K, 01 -> 1; codes like SE are dropped); principal is the name (the design's principal is a string; title and phone have no designed home)."
     },
     {
       "operationId": "getSchool",

@@ -14,13 +14,29 @@
       "id": "community_board_1",
       "fields": {
         "boroCD": "community_board_1",
-        "communityDistrict": "community_board",
+        "communityDistrict": {
+          "borocd": {
+            "$expr": "(CASE borough WHEN 'Manhattan' THEN 1 WHEN 'Bronx' THEN 2 WHEN 'Brooklyn' THEN 3 WHEN 'Queens' THEN 4 WHEN 'Staten Island' THEN 5 END) * 100 + TRY_CAST(regexp_extract(CAST(community_board AS VARCHAR), '(\\d+)', 1) AS INT)"
+          },
+          "borough": "borough",
+          "name": "community_board"
+        },
         "name": "community_board",
         "borough": "borough",
         "neighborhoods": "neighborhoods",
         "contact": "cb_office_phone",
-        "chair": "cb_chair",
-        "districtManager": "cb_district_manager",
+        "chair": {
+          "name": "cb_chair",
+          "role": {
+            "$value": "Chair"
+          }
+        },
+        "districtManager": {
+          "name": "cb_district_manager",
+          "role": {
+            "$value": "District Manager"
+          }
+        },
         "boardMeetingSchedule": "cb_board_meeting",
         "cabinetMeetingSchedule": "cb_cabinet_meeting",
         "policePrecincts": "cb_precinct_s",
@@ -31,7 +47,7 @@
       },
       "filters": {},
       "where": null,
-      "note": "community_board_1 holds the boro_cd code (e.g. 409). webPlatform/eventsApi are project-derived (fingerprinting), not in the dataset. webPlatform filter unserved."
+      "note": "community_board_1 holds the boro_cd code (e.g. 409). webPlatform/eventsApi are project-derived (fingerprinting), not in the dataset. webPlatform filter unserved. communityDistrict.borocd = borough code x 100 + the board number in 'Community Board N'."
     },
     {
       "operationId": "getCommunityBoard",
@@ -129,7 +145,9 @@
       "fields": {
         "trackingCode": "tracking_code",
         "publication": "publication",
-        "boroCD": null,
+        "boroCD": {
+          "$expr": "TRY_CAST(boro AS INT) * 100 + TRY_CAST(board AS INT)"
+        },
         "boro": "boro",
         "board": "board",
         "priority": "priority",
@@ -148,7 +166,7 @@
         "responsibleAgency": "responsible_agency"
       },
       "where": null,
-      "note": "OMB dataset. No boroCD column (derive from boro + board) and no request type (capital/expense) column, so boroCD/requestType filters need derivation; requestType may be inferable from tracking_code prefix."
+      "note": "OMB dataset. No boroCD column (derive from boro + board) and no request type (capital/expense) column, so boroCD/requestType filters need derivation; requestType may be inferable from tracking_code prefix. boroCD = boro x 100 + board."
     },
     {
       "operationId": "getBudgetRequest",

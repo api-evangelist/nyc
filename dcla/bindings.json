@@ -14,7 +14,27 @@
       "id": "organization_name",
       "fields": {
         "organizationName": "organization_name",
-        "discipline": "discipline",
+        "discipline": {
+          "$column": "discipline",
+          "$map": {
+            "Theater": "Theater",
+            "Music": "Music",
+            "Dance": "Dance",
+            "Visual Arts": "Visual Arts",
+            "Photography": "Visual Arts",
+            "Crafts": "Visual Arts",
+            "Multi-Discipline, Performing": "Multi-Discipline / Performing Arts",
+            "Multi-Discipl, Perf & Non-Perf": "Multi-Discipline / Performing Arts",
+            "Film/Video/Audio": "Media Arts",
+            "New Media": "Media Arts",
+            "Museum": "Museums",
+            "Literature": "Literary Arts",
+            "Folk Arts": "Folk Arts",
+            "Botanical": "Botanical / Zoological",
+            "Zoo": "Botanical / Zoological"
+          },
+          "$default": "Other"
+        },
         "area": null,
         "description": null,
         "website": null,
@@ -23,15 +43,17 @@
         "city": "city",
         "state": "state",
         "postcode": "postcode",
-        "geography": [
-          "borough",
-          "council_district",
-          "community_board",
-          "census_tract",
-          "nta",
-          "bin",
-          "bbl"
-        ],
+        "geography": {
+          "borough": "borough",
+          "councilDistrict": {
+            "$expr": "TRY_CAST(regexp_extract(CAST(council_district AS VARCHAR), '#(\\d+)', 1) AS INT)"
+          },
+          "communityBoard": "community_board",
+          "censusTract": "census_tract",
+          "nta": "nta",
+          "bin": "bin",
+          "bbl": "bbl"
+        },
         "coordinates": [
           "latitude",
           "longitude"
@@ -46,7 +68,7 @@
         ]
       },
       "where": null,
-      "note": "No organization id is published; organization_name is the only key. area/description/website exist only in DCLA Cultural Organization Resources rb2h-bgai (STALE, 2018-06-21), joinable on organization."
+      "note": "No organization id is published; organization_name is the only key. area/description/website exist only in DCLA Cultural Organization Resources rb2h-bgai (STALE, 2018-06-21), joinable on organization. councilDistrict is the number in 'Manhattan Council District #2'. discipline: Photography and Crafts -> Visual Arts, Film/Video/Audio and New Media -> Media Arts, Museum -> Museums, Literature -> Literary Arts, both performing multi-discipline labels -> Multi-Discipline / Performing Arts, Botanical and Zoo -> Botanical / Zoological; Multi-Discipline Non-Perform, Humanities, Architecture/Design, Science -> Other."
     },
     {
       "operationId": "getCulturalOrganization",

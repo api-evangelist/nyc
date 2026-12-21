@@ -15,11 +15,17 @@
       "fields": {
         "reservoir": "reservoir",
         "observationTime": "datetime",
-        "storageVolume": "value",
-        "elevation": "value",
-        "capacityPercent": "value",
-        "conservationRelease": "value",
-        "directRelease": "value",
+        "storageVolume": {
+          "$expr": "CASE WHEN parameter = 'Storage_derived' THEN TRY_CAST(value AS DOUBLE) END"
+        },
+        "elevation": {
+          "$expr": "CASE WHEN parameter = 'Elevation' THEN TRY_CAST(value AS DOUBLE) END"
+        },
+        "capacityPercent": null,
+        "conservationRelease": {
+          "$expr": "CASE WHEN parameter = 'Release' THEN TRY_CAST(value AS DOUBLE) END"
+        },
+        "directRelease": null,
         "system": null
       },
       "filters": {
@@ -28,7 +34,7 @@
         "to": "datetime"
       },
       "where": null,
-      "note": "Reservoir Operations is long-format (reservoir, parameter, value, units, datetime): each schema metric is one parameter value and must be pivoted on `parameter`. No system (Catskill/Delaware/Croton) column; map reservoir->system statically."
+      "note": "Reservoir Operations is long-format (reservoir, parameter, value, units, datetime): each schema metric is one parameter value and must be pivoted on `parameter`. No system (Catskill/Delaware/Croton) column; map reservoir->system statically. zkky-n5j3 is long-format (one parameter per row: Elevation ft, Release/Diversion/Spill/Flow/Storage_derived in M US Gal/d): each designed measure takes value only on its own parameter's rows. capacityPercent and directRelease are not published."
     },
     {
       "operationId": "listWaterConsumption",

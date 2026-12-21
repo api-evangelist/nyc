@@ -237,9 +237,36 @@
       "fields": {
         "trackingCode": "tracking_code",
         "publication": "publication",
-        "communityBoard": "board",
+        "communityBoard": {
+          "borocd": {
+            "$expr": "TRY_CAST(boro AS INT) * 100 + TRY_CAST(board AS INT)"
+          },
+          "borough": {
+            "$column": "boro",
+            "$map": {
+              "1": "Manhattan",
+              "2": "Bronx",
+              "3": "Brooklyn",
+              "4": "Queens",
+              "5": "Staten Island"
+            }
+          }
+        },
         "borough": "boro",
-        "requestType": null,
+        "requestType": {
+          "$column": "tracking_code",
+          "$match": [
+            [
+              "C$",
+              "Capital"
+            ],
+            [
+              "E$",
+              "Expense"
+            ]
+          ],
+          "$default": null
+        },
         "priority": "priority",
         "request": "request",
         "explanation": "explanation",
@@ -257,7 +284,7 @@
         "bbl": "bbl"
       },
       "where": null,
-      "note": "requestType (capital vs expense) and status are not separate columns; site also uses cross_street_1/2, block, lot, bbl, latitude/longitude; supportedBy also support_by_2. submitter is not published."
+      "note": "requestType (capital vs expense) and status are not separate columns; site also uses cross_street_1/2, block, lot, bbl, latitude/longitude; supportedBy also support_by_2. submitter is not published. communityBoard.borocd = boro x 100 + board; requestType from the tracking code's last letter (C capital, E expense)."
     },
     {
       "operationId": "submitCommunityBoardBudgetRequest",
@@ -336,9 +363,36 @@
       "fields": {
         "trackingCode": "tracking_code",
         "publication": "publication",
-        "communityBoard": "board",
+        "communityBoard": {
+          "borocd": {
+            "$expr": "TRY_CAST(boro AS INT) * 100 + TRY_CAST(board AS INT)"
+          },
+          "borough": {
+            "$column": "boro",
+            "$map": {
+              "1": "Manhattan",
+              "2": "Bronx",
+              "3": "Brooklyn",
+              "4": "Queens",
+              "5": "Staten Island"
+            }
+          }
+        },
         "borough": "boro",
-        "requestType": null,
+        "requestType": {
+          "$column": "tracking_code",
+          "$match": [
+            [
+              "C$",
+              "Capital"
+            ],
+            [
+              "E$",
+              "Expense"
+            ]
+          ],
+          "$default": null
+        },
         "priority": "priority",
         "request": "request",
         "explanation": "explanation",
@@ -352,7 +406,7 @@
       },
       "filters": {},
       "where": null,
-      "note": "The per-user (per-board) view depends on the authenticated submitter, which is not published; the mirror can only scope by board. requestType (capital vs expense) and status are not separate columns; site also uses cross_street_1/2, block, lot, bbl, latitude/longitude; supportedBy also support_by_2. submitter is not published."
+      "note": "The per-user (per-board) view depends on the authenticated submitter, which is not published; the mirror can only scope by board. requestType (capital vs expense) and status are not separate columns; site also uses cross_street_1/2, block, lot, bbl, latitude/longitude; supportedBy also support_by_2. submitter is not published. communityBoard.borocd = boro x 100 + board; requestType from the tracking code's last letter (C capital, E expense)."
     }
   ]
 }

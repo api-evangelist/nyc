@@ -158,6 +158,9 @@ ALIASES = {
     "congdist": ["usCongressionalDistrict", "congressionalDistrict"], "nystateassemblydistrict": ["stateAssemblyDistrict"],
     "policeprct": ["policePrecinct"], "firecomp": ["fireCompany"], "schooldist": ["schoolDistrict"],
     "healtharea": ["healthArea"], "sanitboro": ["sanitationBorough"], "latitude": ["latitude"], "longitude": ["longitude"],
+    "binnumber": ["bin"], "bct2020": ["censusTract", "censusTract2020"], "nta2020": ["nta"], "ntaname": ["nta", "neighborhood"],
+    "communitycouncil": ["councilDistrict"], "lotnumber": ["lot"], "propertyaddress": ["address", "full", "line1"],
+    "listtitledesc": ["titleDescription", "name"], "listagencydesc": ["name"], "wkt": ["geometry"],
 }
 
 
@@ -204,17 +207,22 @@ def lift(sources, shape, stats):
             subs = sh.get("p") or {}
             if not isinstance(spec, str) or not subs or "string" in (sh.get("t") or []):
                 continue
-            used, out = set(), {}
-            for col in spec.split("+"):
+            used, out, dropped = set(), {}, []
+            cols_in = spec.split("+")
+            for col in cols_in:
                 sub = match_sub(col, subs, used)
                 if not sub:
-                    out = None
-                    break
+                    dropped.append(col)
+                    continue
                 used.add(sub)
                 out[sub] = col
-            if not out:
+            # partial lift: a column with no designed home is left out of the object (and logged)
+            # rather than the whole object arriving as one space-joined string
+            if not out or len(out) * 2 < len(cols_in):
                 stats["unlifted"] += 1
                 continue
+            if dropped:
+                stats.setdefault("droppedColumns", []).append(f"{src['dataset']} {name}: {'+'.join(dropped)}")
             cols = dataset_cols(src["dataset"])
             for a, b in (("latitude", "longitude"), ("longitude", "latitude")):
                 if out.get(a) and b in subs and b not in out:
@@ -315,7 +323,10 @@ def main():
     unknown = set(shapes) - used
     if unknown:
         sys.exit(f"shapes.json names routes that do not exist: {sorted(unknown)}")
+    dropped = stats.pop("droppedColumns", [])
     print(f"{len(used & set(shapes))} routes shaped by shapes.json; object fields lifted from columns: {stats}")
+    json.dump(sorted(set(dropped)), open(os.path.join(ROOT, "data", "lift-dropped-columns.json"), "w"), indent=1)
+    print(f"{len(set(dropped))} partial lifts left columns out -> data/lift-dropped-columns.json")
 
 
 if __name__ == "__main__":
