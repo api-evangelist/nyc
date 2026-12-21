@@ -1,6 +1,8 @@
 # I Designed an API for New York City. Now 487 of Its Operations Answer.
 
-*By Kin Lane ([API Evangelist](https://apievangelist.com)) · DRAFT, not published*
+![street line drawing of New York City](blog/images/the-nyc-api-is-live.svg)
+
+*By Kin Lane ([API Evangelist](https://apievangelist.com)) · December 21, 2026*
 
 For most of this year I have been designing the APIs New York City would publish if each agency designed one around the things people actually ask it about. Every domain on this site has one: an OpenAPI, a set of JSON Schemas, and an MCP server design. Across 79 domains that adds up to 853 operations. Until this week they were artifacts. You could read them, argue with them, and lint them, but you couldn't call them.
 
@@ -15,3 +17,6 @@ Two datasets were too big to mirror as they are, and how I handled them says som
 This isn't the City's API, and it isn't trying to be. It's a working argument. The designs were the claim that New York could be operated through a coherent set of APIs, and that agents could use them safely. Serving them is the test of that claim against the data the city actually publishes. Where the designs hold, there is now an API anyone can call. Where they don't, the nulls show exactly what's missing.
 
 [Get a key](https://api.nyc.apievangelist.com/keys) and tell me what breaks.
+
+---
+*Part of the [NYC — Digital Modernization](https://nyc.apievangelist.com) project. Counts from the API's route table and contract test on December 21, 2026; the mirror is the weekly NYC Open Data snapshot of that date (high-volume FHV trips `u253-aew4`, 2023; DOF property tax bills `scjx-j6np`, 2026-11-15 extract). See [the API page](https://nyc.apievangelist.com/api/).*
