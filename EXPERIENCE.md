@@ -1,6 +1,6 @@
 # NYC — Programmable City (the experience layer)
 
-*Every NYC government API, MCP server, and Agent Skill in one place — the API → MCP → Agent-Skill chain across all 79 agencies.*
+*Every NYC agency API, live, and the Agent Skills that call it: 487 of 853 designed operations answer at https://api.nyc.apievangelist.com across 73 agencies. A skill and an HTTP call are enough; the MCP artifacts below are designs, not deployed.*
 
 Interactive: **[nyc.apievangelist.com/experience.html](https://nyc.apievangelist.com/experience.html)**. Machine artifacts: [unified OpenAPI](experience/nyc-openapi.json) · [NYC-wide MCP](experience/nyc-mcp.json) · [APIs.json descriptor](experience/nyc.apis.json) · [Skills](experience/skills/).
 
@@ -10,6 +10,7 @@ Interactive: **[nyc.apievangelist.com/experience.html](https://nyc.apievangelist
 |---|---|
 | Agency APIs | 79 |
 | REST operations | 853 |
+| — live at https://api.nyc.apievangelist.com | 487 |
 | — of which net-new write operations | 91 |
 | MCP tools | 750 |
 | MCP prompts (cross-agency + per-agency) | 7 + 194 = **201** |
@@ -33,11 +34,11 @@ Built on the [API Experience](https://experience.apicommons.org) chain — **RES
 | [Check application or case status](experience/skills/check-application-or-case-status.md) | Know | 32 | 33 |
 | [Search city data and records](experience/skills/search-city-data-and-records.md) | Know | 79 | 623 |
 
-## Cross-agency MCP prompts & resources
+## Cross-agency MCP prompts & resources (design, not deployed)
 
 **Prompts** — whole-task entry points: `who_represents_this_address`, `everything_about_this_place`, `how_do_i_apply_for`, `report_a_problem_at`, `whats_the_status_of_my`, `what_agency_handles`, `find_a_service_near_me`.
 
 **Resources** — shared context: `nyc://catalog`, `nyc://commons/geography`, `nyc://transactions`, `nyc://linkage`, `nyc://skills`, `nyc://place/{bbl}`, `nyc://agency/{slug}`.
 
 ---
-*Design-first artifacts, not deployments. Part of the [NYC Modernization](README.md) study.*
+*The API is live ([docs](https://nyc.apievangelist.com/api/)); the MCP server, prompts and resources are design artifacts. Part of the [NYC Modernization](README.md) study.*

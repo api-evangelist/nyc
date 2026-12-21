@@ -24,6 +24,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 RAW = "https://raw.githubusercontent.com/api-evangelist/nyc/main"
 SITE = "https://nyc.apievangelist.com"
+# the live API (api.nyc.apievangelist.com): which designed operations answer, and a tested call each
+API = "https://api.nyc.apievangelist.com"
+_live = {(r["domain"], r["operationId"]): r for r in json.load(open("infra/api/routes.json"))["routes"]}
+_tested = {}
+for _r in json.load(open("data/contract-report.json"))["routes"]:
+    if _r.get("result") == "pass" and _r.get("operationId"):
+        _tested.setdefault((_r["path"].split("/")[1], _r["operationId"]), _r["path"])
+
+
 
 manifest = json.load(open("data/manifest.json"))
 DOMAINS = manifest["domains"]
@@ -142,7 +151,11 @@ for d in DOMAINS:
         write = o["method"] in ("post", "put", "patch", "delete")
         skill = classify(o["method"], o["operationId"], o["path"], o["summary"], o["tags"])
         tool = op2tool.get(o["operationId"])
-        op_rows.append({**o, "write": write, "mcpTool": tool, "skill": skill})
+        lr = _live.get((did, o["operationId"]))
+        ex = _tested.get((did, o["operationId"]))
+        op_rows.append({**o, "write": write, "mcpTool": tool, "skill": skill,
+                        "live": f"/{did}{lr['path']}" if lr else None, "binding": lr["status"] if lr else None,
+                        "example": (API + ex + ("?limit=3" if lr["kind"] == "list" else "")) if lr and ex else None})
         skill_index[skill]["operations"] += 1
         skill_index[skill]["domains"].add(did)
         if tool:
@@ -162,7 +175,7 @@ for d in DOMAINS:
         "summary": info.get("summary", "") or (info.get("description", "") or "")[:240],
         "openapi": f"{RAW}/{oa['file']}" if oa else None,
         "mcp": f"{RAW}/{mcp_path}" if mcp else None,
-        "operationCount": len(op_rows), "toolCount": len(tools), "writeCount": sum(1 for r in op_rows if r["write"]),
+        "operationCount": len(op_rows), "liveCount": sum(1 for r in op_rows if r["live"]), "toolCount": len(tools), "writeCount": sum(1 for r in op_rows if r["write"]),
         "skills": dom_skills,
         "operations": op_rows, "tools": tools,
     })
@@ -280,7 +293,8 @@ skills_out = []
 for s in SKILLS:
     idx = skill_index.get(s["id"], {"operations": 0, "domains": set(), "tools": set()})
     doms = sorted(idx["domains"])
-    skills_out.append({**s, "operationCount": idx["operations"], "domainCount": len(doms),
+    nlive = sum(1 for db in domain_blocks for r in db["operations"] if r["skill"] == s["id"] and r["live"])
+    skills_out.append({**s, "operationCount": idx["operations"], "liveOperationCount": nlive, "domainCount": len(doms),
                        "toolCount": len(idx["tools"]),
                        "domains": [{"id": x, "short": short[x]} for x in doms],
                        "spec": f"{SITE}/experience/skills/{s['id']}.md"})
@@ -288,6 +302,8 @@ for s in SKILLS:
 dom_prompts = sum(len(db["prompts"]) for db in domain_blocks)
 dom_resources = sum(len(db["resources"]) for db in domain_blocks)
 totals = {"apis": len(domain_blocks), "operations": tot_ops, "writeOperations": tot_write,
+          "liveOperations": sum(db["liveCount"] for db in domain_blocks),
+          "liveAgencies": sum(1 for db in domain_blocks if db["liveCount"]), "api": API,
           "tools": tot_tools, "prompts": len(PROMPTS), "resources": len(RESOURCES), "skills": len(SKILLS),
           "domainPrompts": dom_prompts, "domainResources": dom_resources,
           "allPrompts": len(PROMPTS) + dom_prompts, "allResources": len(RESOURCES) + dom_resources}
@@ -296,7 +312,7 @@ totals = {"apis": len(domain_blocks), "operations": tot_ops, "writeOperations": 
 experience = {
  "generated_from": "openapi/*.yaml + mcp/*.json + manifest across all domains",
  "totals": totals,
- "chain": ["REST operation", "MCP tool", "Agent Skill"],
+ "chain": ["Agent Skill", "REST operation", "NYC Open Data"],
  "skills": skills_out,
  "prompts": PROMPTS,
  "resources": RESOURCES,
@@ -396,15 +412,6 @@ json.dump(apis_json, open("experience/nyc.apis.json", "w"), indent=1)
 skills_index = {"version": "0.1.0", "count": len(SKILLS),
                 "description": "The ten common government-process Agent Skills across NYC. Each calls the live NYC API (https://api.nyc.apievangelist.com) across one or more agencies to complete a citizen task.",
                 "skills": []}
-# the live API (api.nyc.apievangelist.com): which designed operations answer, and a tested call each
-API = "https://api.nyc.apievangelist.com"
-_live = {(r["domain"], r["operationId"]): r for r in json.load(open("infra/api/routes.json"))["routes"]}
-_tested = {}
-for _r in json.load(open("data/contract-report.json"))["routes"]:
-    if _r.get("result") == "pass" and _r.get("operationId"):
-        _tested.setdefault((_r["path"].split("/")[1], _r["operationId"]), _r["path"])
-
-
 def live_section(sid):
     rows, writes, unbound = [], 0, 0
     for blk in domain_blocks:
@@ -466,12 +473,13 @@ json.dump(skills_index, open("experience/skills/index.json", "w"), indent=1)
 
 # ---------------- EXPERIENCE.md ----------------
 M = [f"# NYC — Programmable City (the experience layer)\n",
- f"*Every NYC government API, MCP server, and Agent Skill in one place — the API → MCP → Agent-Skill chain across all {totals['apis']} agencies.*\n",
+ f"*Every NYC agency API, live, and the Agent Skills that call it: {totals['liveOperations']} of {totals['operations']} designed operations answer at {API} across {totals['liveAgencies']} agencies. A skill and an HTTP call are enough; the MCP artifacts below are designs, not deployed.*\n",
  f"Interactive: **[{SITE.split('//')[1]}/experience.html]({SITE}/experience.html)**. Machine artifacts: [unified OpenAPI](experience/nyc-openapi.json) · [NYC-wide MCP](experience/nyc-mcp.json) · [APIs.json descriptor](experience/nyc.apis.json) · [Skills](experience/skills/).\n",
  "## The opportunity in one number set\n",
  f"| Surface | Count |", "|---|---|",
  f"| Agency APIs | {totals['apis']} |",
  f"| REST operations | {totals['operations']} |",
+ f"| — live at {API} | {totals['liveOperations']} |",
  f"| — of which net-new write operations | {totals['writeOperations']} |",
  f"| MCP tools | {totals['tools']} |",
  f"| MCP prompts (cross-agency + per-agency) | {totals['prompts']} + {totals['domainPrompts']} = **{totals['allPrompts']}** |",
@@ -482,10 +490,10 @@ M = [f"# NYC — Programmable City (the experience layer)\n",
  "| Skill | Group | Agencies | Operations |", "|---|---|---|---|"]
 for s in skills_out:
     M.append(f"| [{s['name']}](experience/skills/{s['id']}.md) | {s['group']} | {s['domainCount']} | {s['operationCount']} |")
-M += ["", "## Cross-agency MCP prompts & resources\n",
+M += ["", "## Cross-agency MCP prompts & resources (design, not deployed)\n",
  "**Prompts** — whole-task entry points: " + ", ".join(f"`{p['name']}`" for p in PROMPTS) + ".\n",
  "**Resources** — shared context: " + ", ".join(f"`{r['uri']}`" for r in RESOURCES) + ".\n",
- "---", f"*Design-first artifacts, not deployments. Part of the [NYC Modernization](README.md) study.*\n"]
+ "---", f"*The API is live ([docs]({SITE}/api/)); the MCP server, prompts and resources are design artifacts. Part of the [NYC Modernization](README.md) study.*\n"]
 open("EXPERIENCE.md", "w").write("\n".join(M))
 
 print(f"experience: {totals}")
