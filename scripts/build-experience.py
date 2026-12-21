@@ -394,23 +394,74 @@ json.dump(apis_json, open("experience/nyc.apis.json", "w"), indent=1)
 
 # ---------------- experience/skills/<id>.md + index.json ----------------
 skills_index = {"version": "0.1.0", "count": len(SKILLS),
-                "description": "The ten common government-process Agent Skills across NYC. Each orchestrates the REST operations and MCP tools of one or more agencies to complete a citizen task.",
+                "description": "The ten common government-process Agent Skills across NYC. Each calls the live NYC API (https://api.nyc.apievangelist.com) across one or more agencies to complete a citizen task.",
                 "skills": []}
+# the live API (api.nyc.apievangelist.com): which designed operations answer, and a tested call each
+API = "https://api.nyc.apievangelist.com"
+_live = {(r["domain"], r["operationId"]): r for r in json.load(open("infra/api/routes.json"))["routes"]}
+_tested = {}
+for _r in json.load(open("data/contract-report.json"))["routes"]:
+    if _r.get("result") == "pass" and _r.get("operationId"):
+        _tested.setdefault((_r["path"].split("/")[1], _r["operationId"]), _r["path"])
+
+
+def live_section(sid):
+    rows, writes, unbound = [], 0, 0
+    for blk in domain_blocks:
+        for o in blk["operations"]:
+            if o["skill"] != sid:
+                continue
+            r = _live.get((blk["id"], o["operationId"]))
+            if not r:
+                writes += o["write"]; unbound += not o["write"]
+                continue
+            ex = _tested.get((blk["id"], o["operationId"]))
+            ex = (ex + ("?limit=3" if r["kind"] == "list" else "")) if ex else None
+            rows.append(f"| {blk['short']} | `GET /{blk['id']}{r['path']}` | {r['status']} | "
+                        + (f"`{API}{ex}`" if ex else "—") + " |")
+    out = ["## Call it\n",
+           f"Every operation below answers live at `{API}`, read-only, from a weekly mirror of NYC Open Data, "
+           f"in the designed shape (`{{data, meta, links}}`; errors are RFC 9457 problem details). "
+           f"Get a free key at {API}/keys (GitHub sign-in; 1 call a second, 1,000 a day) and send it as `x-api-key`. "
+           f"`GET {API}/` lists the agencies and `GET {API}/<agency>` its routes, no key needed. "
+           f"Page with `limit` (up to 1,000) and follow `links.next`. A `partial` operation returns null for fields "
+           f"no public dataset holds; never fill them in.\n",
+           "```",
+           f'curl -H "x-api-key: $NYC_API_KEY" "{API}<route>"',
+           "```\n"]
+    if rows:
+        out += [f"### Live operations ({len(rows)})\n", "| Agency | Route | Binding | Tested example |", "|---|---|---|---|"] + rows + [""]
+    else:
+        out += ["No operation in this process answers live yet.\n"]
+    gaps = []
+    if writes:
+        gaps.append(f"{writes} write operation{'s' if writes != 1 else ''} (filing, applying, paying) "
+                    "stay designs: no public API exists, so send the person to the agency's own form or 311")
+    if unbound:
+        gaps.append(f"{unbound} read operation{'s' if unbound != 1 else ''} have no public dataset behind them and do not answer")
+    if gaps:
+        out += ["### Not live\n", "; ".join(gaps).capitalize() + ".\n"]
+    return out, len(rows)
+
+
 for s in skills_out:
+    live, nlive = live_section(s["id"])
+    s["liveOperationCount"] = nlive
     body = [f"# {s['name']}\n",
             f"*Common government process — {s['group']} · {s['primitive']}.* Part of the [NYC Programmable City]({SITE}/experience.html) experience layer.\n",
             f"**{s['desc']}**\n",
             "## When to use\n", s["whenToUse"] + "\n",
             "## What it orchestrates\n",
-            f"This skill spans **{s['domainCount']} agencies** and **{s['operationCount']} operations** across the corpus. It resolves the right agency for the task, then calls that agency's MCP tools (each backed by a REST operation) to complete it — anchoring any location on the [nyc-commons]({SITE}/commons.html) geography spine.\n",
-            "## Agencies\n"]
+            f"This skill spans **{s['domainCount']} agencies** and **{s['operationCount']} designed operations**, **{nlive}** of them live. It resolves the right agency for the task, then calls that agency's REST operations on the live NYC API — anchoring any location on the [nyc-commons]({SITE}/commons.html) geography spine (`bbl`, `bin`, `borough` are the same keys across agencies).\n"]
+    body += live
+    body += ["## Agencies\n"]
     body += [f"- [{x['short']}]({SITE}/{x['id']}/)" for x in s["domains"]] or ["- (none detected)"]
-    body += ["\n---", f"*Design-first Agent Skill · [all skills]({SITE}/experience/skills/index.json) · [experience.html]({SITE}/experience.html)*\n"]
+    body += ["\n---", f"*Agent Skill over the live [NYC API]({SITE}/api/) · [all skills]({SITE}/experience/skills/index.json) · [experience.html]({SITE}/experience.html)*\n"]
     open(f"experience/skills/{s['id']}.md", "w").write("\n".join(body))
     skills_index["skills"].append({"id": s["id"], "name": s["name"], "group": s["group"],
         "primitive": s["primitive"], "description": s["desc"],
-        "operationCount": s["operationCount"], "domainCount": s["domainCount"],
-        "file": f"{s['id']}.md"})
+        "operationCount": s["operationCount"], "liveOperationCount": s["liveOperationCount"],
+        "domainCount": s["domainCount"], "api": API, "file": f"{s['id']}.md"})
 json.dump(skills_index, open("experience/skills/index.json", "w"), indent=1)
 
 # ---------------- EXPERIENCE.md ----------------

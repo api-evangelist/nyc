@@ -10,7 +10,30 @@ The resident wants to know where something stands. Identify the case by its id/o
 
 ## What it orchestrates
 
-This skill spans **32 agencies** and **33 operations** across the corpus. It resolves the right agency for the task, then calls that agency's MCP tools (each backed by a REST operation) to complete it — anchoring any location on the [nyc-commons](https://nyc.apievangelist.com/commons.html) geography spine.
+This skill spans **32 agencies** and **33 designed operations**, **6** of them live. It resolves the right agency for the task, then calls that agency's REST operations on the live NYC API — anchoring any location on the [nyc-commons](https://nyc.apievangelist.com/commons.html) geography spine (`bbl`, `bin`, `borough` are the same keys across agencies).
+
+## Call it
+
+Every operation below answers live at `https://api.nyc.apievangelist.com`, read-only, from a weekly mirror of NYC Open Data, in the designed shape (`{data, meta, links}`; errors are RFC 9457 problem details). Get a free key at https://api.nyc.apievangelist.com/keys (GitHub sign-in; 1 call a second, 1,000 a day) and send it as `x-api-key`. `GET https://api.nyc.apievangelist.com/` lists the agencies and `GET https://api.nyc.apievangelist.com/<agency>` its routes, no key needed. Page with `limit` (up to 1,000) and follow `links.next`. A `partial` operation returns null for fields no public dataset holds; never fill them in.
+
+```
+curl -H "x-api-key: $NYC_API_KEY" "https://api.nyc.apievangelist.com<route>"
+```
+
+### Live operations (6)
+
+| Agency | Route | Binding | Tested example |
+|---|---|---|---|
+| NYC Parks & Recreation | `GET /nycgovparks.org/capital-projects/{trackerId}` | bound | `https://api.nyc.apievangelist.com/nycgovparks.org/capital-projects/10438` |
+| NYC311 | `GET /nyc311/requests/{serviceRequestId}` | bound | `https://api.nyc.apievangelist.com/nyc311/requests/40287734` |
+| NYC Taxi & Limousine (TLC) | `GET /tlc/license-applications/{applicationId}` | bound | `https://api.nyc.apievangelist.com/tlc/license-applications/6160177` |
+| NYC Community Boards | `GET /communityboards/budget-requests/{trackingCode}` | bound | `https://api.nyc.apievangelist.com/communityboards/budget-requests/101201901C` |
+| NYC Environmental Remediation (OER) | `GET /moer/cleanup-projects/{oerProjectNumber}/status` | partial | `https://api.nyc.apievangelist.com/moer/cleanup-projects/15TMP0176M%2C15EH-A176M%2C15CVCP096M/status` |
+| NYC Management & Budget (OMB) | `GET /omb/community-board-budget-requests/{trackingCode}` | bound | `https://api.nyc.apievangelist.com/omb/community-board-budget-requests/101201901C` |
+
+### Not live
+
+27 read operations have no public dataset behind them and do not answer.
 
 ## Agencies
 
@@ -48,4 +71,4 @@ This skill spans **32 agencies** and **33 operations** across the corpus. It res
 - [NYC Board of Elections](https://nyc.apievangelist.com/vote.nyc/)
 
 ---
-*Design-first Agent Skill · [all skills](https://nyc.apievangelist.com/experience/skills/index.json) · [experience.html](https://nyc.apievangelist.com/experience.html)*
+*Agent Skill over the live [NYC API](https://nyc.apievangelist.com/api/) · [all skills](https://nyc.apievangelist.com/experience/skills/index.json) · [experience.html](https://nyc.apievangelist.com/experience.html)*

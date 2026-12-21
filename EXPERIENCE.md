@@ -9,7 +9,7 @@ Interactive: **[nyc.apievangelist.com/experience.html](https://nyc.apievangelist
 | Surface | Count |
 |---|---|
 | Agency APIs | 79 |
-| REST operations | 852 |
+| REST operations | 853 |
 | — of which net-new write operations | 91 |
 | MCP tools | 750 |
 | MCP prompts (cross-agency + per-agency) | 7 + 194 = **201** |
@@ -29,7 +29,7 @@ Built on the [API Experience](https://experience.apicommons.org) chain — **RES
 | [Register or enroll](experience/skills/register-or-enroll.md) | Act | 6 | 6 |
 | [Dispute or appeal](experience/skills/dispute-or-appeal.md) | Act | 3 | 3 |
 | [Pay a city charge](experience/skills/pay-a-city-charge.md) | Act | 1 | 1 |
-| [Look up a property or place](experience/skills/look-up-a-property-or-place.md) | Know | 42 | 105 |
+| [Look up a property or place](experience/skills/look-up-a-property-or-place.md) | Know | 42 | 106 |
 | [Check application or case status](experience/skills/check-application-or-case-status.md) | Know | 32 | 33 |
 | [Search city data and records](experience/skills/search-city-data-and-records.md) | Know | 79 | 623 |
 
