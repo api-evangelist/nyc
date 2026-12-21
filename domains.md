@@ -1,6 +1,6 @@
 # NYC Government Domains
 
-An inventory of the web domains and notable subdomains operated by, or on behalf of, the City of New York. This is the raw surface area the NYC Modernization research is mapping — the sites, portals, applications, and APIs a modernization effort would have to account for.
+An inventory of the web domains and notable subdomains operated by, or on behalf of, the City of New York. This is the raw surface area the NYC Exploration research is mapping — the sites, portals, applications, and APIs a modernization effort would have to account for.
 
 **Scope:** City of New York government — mayoral agencies, elected offices, borough offices, non-mayoral independent agencies, and the city's public benefit corporations / public authorities (NYCHA, EDC, H+H, CUNY, SCA). State, regional, and federal entities that operate *in* NYC (MTA, Port Authority, state courts) are listed separately at the bottom as **adjacent**, not city-owned.
 

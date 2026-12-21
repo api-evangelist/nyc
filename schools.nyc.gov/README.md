@@ -1,6 +1,6 @@
 # schools.nyc.gov — Low-Hanging Fruit Assessment
 
-Second domain in the [NYC Modernization](../README.md) project. An outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) of **New York City Public Schools (NYCPS / DOE)**, taken through the full design-first method: assessment → Open Data crosswalk → JSON Schemas → OpenAPI → MCP artifact — plus, new to this domain, a **technology/vendor inventory** and an **APIs-observed inventory**.
+Second domain in the [NYC Exploration](../README.md) project. An outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) of **New York City Public Schools (NYCPS / DOE)**, taken through the full design-first method: assessment → Open Data crosswalk → JSON Schemas → OpenAPI → MCP artifact — plus, new to this domain, a **technology/vendor inventory** and an **APIs-observed inventory**.
 
 ## Files
 

@@ -19,4 +19,4 @@ This isn't the City's API, and it isn't trying to be. It's a working argument. T
 [Get a key](https://api.nyc.apievangelist.com/keys) and tell me what breaks.
 
 ---
-*Part of the [NYC — Digital Modernization](https://nyc.apievangelist.com) project. Counts from the API's route table and contract test on December 21, 2026; the mirror is the weekly NYC Open Data snapshot of that date (high-volume FHV trips `u253-aew4`, 2023; DOF property tax bills `scjx-j6np`, 2026-11-15 extract). See [the API page](https://nyc.apievangelist.com/api/).*
+*Part of the [NYC — Digital Exploration](https://nyc.apievangelist.com) project. Counts from the API's route table and contract test on December 21, 2026; the mirror is the weekly NYC Open Data snapshot of that date (high-volume FHV trips `u253-aew4`, 2023; DOF property tax bills `scjx-j6np`, 2026-11-15 extract). See [the API page](https://nyc.apievangelist.com/api/).*

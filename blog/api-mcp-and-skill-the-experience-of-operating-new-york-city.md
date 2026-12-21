@@ -15,4 +15,4 @@ APIs, MCP, and Skills are how you fix that. APIs give you the resource. MCP make
 The [experience layer](https://nyc.apievangelist.com/experience.html) is a design-first prototype — the APIs return example data, the MCP server is a demonstration you can install today, and the skills are contracts, not deployments. But it is a working picture of what "digital public goods, in-house" should feel like from the outside in. That is the bar I want the next wave of city investment to clear: not more datasets, but a better experience of putting the city to work across web, mobile, and AI applications.
 
 ---
-*Part of the [NYC — Digital Modernization](../index.html) project. Explore the [Programmable City](https://nyc.apievangelist.com/experience.html), the [cross-domain synthesis](https://nyc.apievangelist.com/synthesis.html), and [all 67 agencies](https://nyc.apievangelist.com).*
+*Part of the [NYC — Digital Exploration](../index.html) project. Explore the [Programmable City](https://nyc.apievangelist.com/experience.html), the [cross-domain synthesis](https://nyc.apievangelist.com/synthesis.html), and [all 67 agencies](https://nyc.apievangelist.com).*

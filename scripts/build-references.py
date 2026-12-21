@@ -6,7 +6,7 @@ os.chdir(ROOT)
 d = json.load(open("data/references.json"))
 n = sum(len(c["refs"]) for c in d["categories"])
 M = ["# References\n",
-     f"A growing library of the sources behind the NYC Modernization strategy — **{n} references** across {len(d['categories'])} groups. Interactive: [references.html](https://nyc.apievangelist.com/references.html). Add entries in [`data/references.json`](data/references.json).\n"]
+     f"A growing library of the sources behind the NYC Exploration strategy — **{n} references** across {len(d['categories'])} groups. Interactive: [references.html](https://nyc.apievangelist.com/references.html). Add entries in [`data/references.json`](data/references.json).\n"]
 for c in d["categories"]:
     M.append(f"## {c['name']}\n")
     if c.get("blurb"):
@@ -18,6 +18,6 @@ for c in d["categories"]:
         if r.get("note"):
             M.append(f"  - {r['note']}")
     M.append("")
-M.append("---\n*Part of the [NYC Modernization](README.md) study.*\n")
+M.append("---\n*Part of the [NYC Exploration](README.md) study.*\n")
 open("REFERENCES.md", "w").write("\n".join(M))
 print(f"REFERENCES.md: {n} references across {len(d['categories'])} categories")

@@ -109,7 +109,7 @@ def api_page(doms):
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="canonical" href="{SITE}/api/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="NYC — Digital Modernization">
+<meta property="og:site_name" content="NYC — Digital Exploration">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{SITE}/api/">
@@ -176,7 +176,7 @@ Send it on every call in the <code>x-api-key</code> header.</p>
 
 def page(d, ids):
     did, c = d["id"], d["counts"]
-    title = f"{d['short']} — NYC Modernization"
+    title = f"{d['short']} — NYC Exploration"
     desc = f"{d['agency']}: {d['tagline']}"
     url = f"{SITE}/{did}/"
 
@@ -304,7 +304,7 @@ def page(d, ids):
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="NYC — Digital Modernization">
+<meta property="og:site_name" content="NYC — Digital Exploration">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">

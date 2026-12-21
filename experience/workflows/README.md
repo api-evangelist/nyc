@@ -1,6 +1,6 @@
 # Cross-Agency Workflows (Arazzo)
 
-*Multi-agency citizen and builder journeys, expressed as open [Arazzo](https://spec.openapis.org/arazzo/latest.html) workflow documents that chain the per-agency operations already drafted across the [NYC Modernization](../../README.md) study.*
+*Multi-agency citizen and builder journeys, expressed as open [Arazzo](https://spec.openapis.org/arazzo/latest.html) workflow documents that chain the per-agency operations already drafted across the [NYC Exploration](../../README.md) study.*
 
 A single government outcome rarely lives in one agency. Building housing, opening a business, or clearing a site touches a dozen portals in sequence — each with its own form, queue, and status page, and no shared thread between them. The per-agency [OpenAPI contracts](../../README.md) in this repo model each gate; an **Arazzo** document models the **path through them** — the connective tissue that lets a central project-management team, a builder's software, or an AI agent see every step, its inputs, and its status in one place.
 

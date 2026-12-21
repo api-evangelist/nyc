@@ -25,13 +25,13 @@ TPL = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} — NYC Digital Modernization</title>
+<title>{title} — NYC Digital Exploration</title>
 <meta name="description" content="{summary}">
 <link rel="canonical" href="{url}">
 <meta name="author" content="{author}">
 <link rel="icon" href="{icon}">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="NYC — Digital Modernization">
+<meta property="og:site_name" content="NYC — Digital Exploration">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{summary}">
 <meta property="og:url" content="{url}">
@@ -70,7 +70,7 @@ TPL = """<!doctype html>
     h=h.replace(/(href|src)="(?!https?:\\/\\/|\\/|#|mailto:|data:)([^"]*)"/g,
       (m,a,p)=>a+'="/'+p.replace(/^(\\.\\.\\/)+/,'').replace(/^\\.\\//,'')+'"');
     document.getElementById("post").innerHTML=h;
-    document.title="{title} — NYC Digital Modernization";
+    document.title="{title} — NYC Digital Exploration";
   }}catch(e){{}}
 }})();
 </script>

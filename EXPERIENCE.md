@@ -41,4 +41,4 @@ Built on the [API Experience](https://experience.apicommons.org) chain — **RES
 **Resources** — shared context: `nyc://catalog`, `nyc://commons/geography`, `nyc://transactions`, `nyc://linkage`, `nyc://skills`, `nyc://place/{bbl}`, `nyc://agency/{slug}`.
 
 ---
-*The API is live ([docs](https://nyc.apievangelist.com/api/)); the MCP server, prompts and resources are design artifacts. Part of the [NYC Modernization](README.md) study.*
+*The API is live ([docs](https://nyc.apievangelist.com/api/)); the MCP server, prompts and resources are design artifacts. Part of the [NYC Exploration](README.md) study.*

@@ -1,6 +1,6 @@
 # Why This Work Matters — New York's Moment to Lead
 
-*A strategic case for the NYC Modernization project as the substrate for the Public Interest Technology (PIT) Crew — and for New York setting the standard other cities fork. From [API Evangelist](https://apievangelist.com); offered to inform the PIT Crew, not an official City document.*
+*A strategic case for the NYC Exploration project as the substrate for the Public Interest Technology (PIT) Crew — and for New York setting the standard other cities fork. From [API Evangelist](https://apievangelist.com); offered to inform the PIT Crew, not an official City document.*
 
 Interactive: **[nyc.apievangelist.com/strategy.html](https://nyc.apievangelist.com/strategy.html)**. Sources: **[References](https://nyc.apievangelist.com/references.html)**.
 
@@ -69,4 +69,4 @@ The open-data era *did* have a standard — but it was a **vendor's** (Socrata/S
 6. **Publish the kit** so other cities fork it — NYC as the reference city.
 
 ---
-*Sources and further reading: **[References](https://nyc.apievangelist.com/references.html)**. Part of the [NYC Modernization](README.md) study.*
+*Sources and further reading: **[References](https://nyc.apievangelist.com/references.html)**. Part of the [NYC Exploration](README.md) study.*

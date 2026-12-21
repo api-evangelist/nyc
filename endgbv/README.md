@@ -1,6 +1,6 @@
 # endgbv — Low-Hanging Fruit Assessment
 
-Domain in the [NYC Modernization](../README.md) project. An outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) of the **NYC Mayor's Office to End Domestic and Gender-Based Violence (ENDGBV)**, through the full design-first method: assessment → tech/vendor inventory → APIs-observed → Open Data crosswalk → JSON Schemas → OpenAPI → MCP artifact.
+Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) of the **NYC Mayor's Office to End Domestic and Gender-Based Violence (ENDGBV)**, through the full design-first method: assessment → tech/vendor inventory → APIs-observed → Open Data crosswalk → JSON Schemas → OpenAPI → MCP artifact.
 
 > **Survivor safety.** ENDGBV serves survivors of domestic and gender-based violence. Every artifact in this folder models **only aggregate, program, facility and directory data**. There is no survivor, client, case or incident object anywhere, no survivor-facing write, and every read carries a crisis-contacts block: **call or text 911** if in immediate danger; **NYC 24-Hour Hope Hotline 1-800-621-HOPE (4673)**; chat at on.nyc.gov/hotlinechat.
 

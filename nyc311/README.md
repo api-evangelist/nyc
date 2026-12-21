@@ -1,6 +1,6 @@
 # NYC311 — Low-Hanging Fruit Assessment
 
-Fifth domain in the [NYC Modernization](../README.md) project. An outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) of **NYC311** (`portal.311.nyc.gov`) — the citizen-services front door, and the one domain with an **open standard already made for it**.
+Fifth domain in the [NYC Exploration](../README.md) project. An outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) of **NYC311** (`portal.311.nyc.gov`) — the citizen-services front door, and the one domain with an **open standard already made for it**.
 
 ## Files
 

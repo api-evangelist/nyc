@@ -1,4 +1,4 @@
-/* NYC Modernization — shared site JS. Loaded on every page (root + blog),
+/* NYC Exploration — shared site JS. Loaded on every page (root + blog),
    so it is the single place site-wide behavior lives. Only external dependency
    is Google Analytics (gtag.js), injected below. */
 
@@ -94,7 +94,7 @@ function makeTable(container, columns, rows){
 /* ---- shared chrome ---- */
 function navBar(active){
   return `<div class="nav"><div class="wrap">
-    <a class="brand" href="/"><span class="dot"></span>NYC Modernization</a>
+    <a class="brand" href="/"><span class="dot"></span>NYC Exploration</a>
     <a class="link" href="/#domains">Domains</a>
     <a class="link" href="/synthesis.html">Synthesis</a>
     <a class="link" href="/experience.html">Experience</a>

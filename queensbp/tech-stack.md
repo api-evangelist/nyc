@@ -22,7 +22,7 @@ What the Office of the Queens Borough President's (QBP) public surface is built 
 | Security | **Wordfence** | `wordfence/v1` REST namespace |
 | Translation | **Google Language Translator** plugin | `/wp-content/plugins/google-language-translator` |
 
-This is a **commodity managed-WordPress stack** — the same shape a mid-size nonprofit or campaign site runs. It is a fifth distinct platform in the NYC Modernization survey, after Parks' Smarty/PHP, DOE's Sitefinity/.NET, Council's WordPress, and NYCHA's NYC.gov Livesite + Oracle Siebel.
+This is a **commodity managed-WordPress stack** — the same shape a mid-size nonprofit or campaign site runs. It is a fifth distinct platform in the NYC Exploration survey, after Parks' Smarty/PHP, DOE's Sitefinity/.NET, Council's WordPress, and NYCHA's NYC.gov Livesite + Oracle Siebel.
 
 ## The REST API is on, but empty — the important part
 

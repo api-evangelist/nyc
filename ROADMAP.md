@@ -1,6 +1,6 @@
 # Roadmap
 
-Where the NYC — API & Agent Modernization project is headed. Derived from the [cross-domain synthesis](SYNTHESIS.md) and its NYC API playbook. Status: 🟢 done · 🟡 in progress · ⚪ planned.
+Where the NYC — API & Agent Exploration project is headed. Derived from the [cross-domain synthesis](SYNTHESIS.md) and its NYC API playbook. Status: 🟢 done · 🟡 in progress · ⚪ planned.
 
 ## Now / next
 

@@ -1,6 +1,6 @@
 # Making Affordable-Housing Permitting Programmable
 
-*An [API Evangelist](https://apievangelist.com) brief for New York City — how to link the City's housing-permitting portals behind shared APIs, give builders and agencies live visibility into review status and queues, and make the whole cross-agency approval chain agent-native. Built on the [NYC Modernization](README.md) study and offered to inform the City's technology teams; not an official City document.*
+*An [API Evangelist](https://apievangelist.com) brief for New York City — how to link the City's housing-permitting portals behind shared APIs, give builders and agencies live visibility into review status and queues, and make the whole cross-agency approval chain agent-native. Built on the [NYC Exploration](README.md) study and offered to inform the City's technology teams; not an official City document.*
 
 Interactive: **[nyc.apievangelist.com](https://nyc.apievangelist.com)** · Strategy context: **[STRATEGY.md](STRATEGY.md)** · The workflow: **[experience/workflows/](experience/workflows/build-affordable-housing.arazzo.yaml)**
 
@@ -49,4 +49,4 @@ Everything flows on the parcel's **BBL**. This is precisely what "link the permi
 5. **Make an MCP surface a standard deliverable** so the whole chain is usable by agents, not just applications.
 
 ---
-*Sources and further reading: [References](REFERENCES.md) · [Strategy](STRATEGY.md). Part of the [NYC Modernization](README.md) study. From [API Evangelist](https://apievangelist.com); offered to inform the City's technology teams, not an official City document.*
+*Sources and further reading: [References](REFERENCES.md) · [Strategy](STRATEGY.md). Part of the [NYC Exploration](README.md) study. From [API Evangelist](https://apievangelist.com); offered to inform the City's technology teams, not an official City document.*

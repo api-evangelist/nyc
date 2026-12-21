@@ -1,6 +1,6 @@
 # Changelog
 
-All notable work on the NYC — API & Agent Modernization project. Newest first. Dates are absolute.
+All notable work on the NYC — API & Agent Exploration project. Newest first. Dates are absolute.
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 

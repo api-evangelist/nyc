@@ -1,6 +1,6 @@
 # communityboards — Low-Hanging Fruit Assessment
 
-A domain in the [NYC Modernization](../README.md) project. This is an outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) of **NYC's 59 Community Boards** (budget code 499), the most local layer of city government. The boards advise on land use (ULURP), liquor licenses, budget priorities and service delivery. The assessment runs the full design-first method: assessment → tech/vendor inventory → APIs-observed → Open Data crosswalk → JSON Schemas → OpenAPI → MCP artifact.
+A domain in the [NYC Exploration](../README.md) project. This is an outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) of **NYC's 59 Community Boards** (budget code 499), the most local layer of city government. The boards advise on land use (ULURP), liquor licenses, budget priorities and service delivery. The assessment runs the full design-first method: assessment → tech/vendor inventory → APIs-observed → Open Data crosswalk → JSON Schemas → OpenAPI → MCP artifact.
 
 ## Files
 

@@ -1,6 +1,6 @@
 # hdc — Low-Hanging Fruit Assessment
 
-Domain in the [NYC Modernization](../README.md) project. An outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) of the **New York City Housing Development Corporation (HDC)**, through the full design-first method: assessment → tech/vendor inventory → APIs-observed → Open Data crosswalk → JSON Schemas → OpenAPI → MCP artifact.
+Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) of the **New York City Housing Development Corporation (HDC)**, through the full design-first method: assessment → tech/vendor inventory → APIs-observed → Open Data crosswalk → JSON Schemas → OpenAPI → MCP artifact.
 
 HDC is the City's affordable-housing **bond financier** — a public benefit corporation, sibling to [HPD](../hpd/). It was previously only lightly covered (folded into the `hpd/` notes); this folder gives it a first-class assessment.
 

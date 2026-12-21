@@ -20,7 +20,7 @@ def block(title, desc, url):
     return "\n".join([START,
         f'<link rel="canonical" href="{url}">',
         '<meta property="og:type" content="website">',
-        '<meta property="og:site_name" content="NYC — Digital Modernization">',
+        '<meta property="og:site_name" content="NYC — Digital Exploration">',
         f'<meta property="og:title" content="{attr(title)}">',
         f'<meta property="og:description" content="{attr(desc)}">',
         f'<meta property="og:url" content="{url}">',
@@ -37,7 +37,7 @@ n = 0
 for f in sorted(glob.glob("*.html")):
     s = open(f).read()
     tm = re.search(r"<title>(.*?)</title>", s, re.S)
-    title = html.unescape(tm.group(1).strip()) if tm else "NYC — Digital Modernization"
+    title = html.unescape(tm.group(1).strip()) if tm else "NYC — Digital Exploration"
     dm = re.search(r'<meta\s+name="description"\s+content="(.*?)"', s, re.S)
     desc = html.unescape(dm.group(1).strip()) if dm else title
     url = SITE + "/" + ("" if f == "index.html" else f)

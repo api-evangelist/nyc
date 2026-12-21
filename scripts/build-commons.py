@@ -142,7 +142,7 @@ md.append("|---|---|---:|---|")
 for r in registry[:14]:
     md.append(f"| {r['label']} | {r.get('category') or '—'} | {r.get('count') or '—'} | {r.get('owningDomain') or '—'} |")
 md.append("")
-md.append("---\n*Part of the [NYC Modernization](README.md) study. Design-first artifacts, not deployments.*\n")
+md.append("---\n*Part of the [NYC Exploration](README.md) study. Design-first artifacts, not deployments.*\n")
 open("COMMONS.md", "w").write("\n".join(md))
 print("canonical defs:", len(CANON))
 print("migrated domains:", sorted(set(migrated_domains)))

@@ -45,4 +45,4 @@ This is **back-compatible**: the `$defs` names are unchanged, so no object schem
 `x-nyc-commons.version` is `0.1.0`. These `$id`s are the stable base for the eventual published set; treat additions as backward-compatible and any field removal or `enum`/`pattern` tightening as a minor/major bump.
 
 ---
-*Part of the [NYC Modernization](../README.md) study · [nyc.apievangelist.com/commons.html](https://nyc.apievangelist.com/commons.html). Design-first artifacts, not deployments.*
+*Part of the [NYC Exploration](../README.md) study · [nyc.apievangelist.com/commons.html](https://nyc.apievangelist.com/commons.html). Design-first artifacts, not deployments.*

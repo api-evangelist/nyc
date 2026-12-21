@@ -1,6 +1,6 @@
 # vote.nyc — Low-Hanging Fruit Assessment
 
-Fourth domain in the [NYC Modernization](../README.md) project. An outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) of the **New York City Board of Elections (BOENY)** — the least-modernized domain assessed, and the one that most sharply validates the project's premise.
+Fourth domain in the [NYC Exploration](../README.md) project. An outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) of the **New York City Board of Elections (BOENY)** — the least-modernized domain assessed, and the one that most sharply validates the project's premise.
 
 ## Files
 

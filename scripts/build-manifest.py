@@ -104,7 +104,7 @@ inv=open("domains.md").read()
 inv_count=len(set(re.findall(r'\b[a-z0-9][a-z0-9.-]+\.(?:gov|nyc|us|org|com|info|edu|net)\b', inv)) - {"apievangelist.com","github.com"})
 
 manifest={
- "project":{"title":"NYC — Digital Modernization","site":"nyc.apievangelist.com",
+ "project":{"title":"NYC — Digital Exploration","site":"nyc.apievangelist.com",
    "repo":"https://github.com/api-evangelist/nyc",
    "tagline":"Mapping the digital surface of New York City government and turning it into an API-first, copilot, and agent-native layer — assessing the gap that lives across existing city government domains, and the current open data efforts within the public commons."},
  "thesis":{"heading":"Not another data-liberation project",

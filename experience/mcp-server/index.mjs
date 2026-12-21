@@ -5,7 +5,7 @@
  * A working, design-first MCP server over NYC government: tools to browse the 67
  * agencies and the ten common government-process skills, resources anchored on the
  * nyc-commons geography spine, and the cross-agency prompts — all backed by the
- * NYC Modernization reference example data (bundled data.json, synthesized from the
+ * NYC Exploration reference example data (bundled data.json, synthesized from the
  * agency JSON Schemas). Reads return example records; write workflows are described,
  * not executed. Part of https://nyc.apievangelist.com/experience.html
  */

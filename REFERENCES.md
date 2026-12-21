@@ -1,6 +1,6 @@
 # References
 
-A growing library of the sources behind the NYC Modernization strategy — **16 references** across 6 groups. Interactive: [references.html](https://nyc.apievangelist.com/references.html). Add entries in [`data/references.json`](data/references.json).
+A growing library of the sources behind the NYC Exploration strategy — **16 references** across 6 groups. Interactive: [references.html](https://nyc.apievangelist.com/references.html). Add entries in [`data/references.json`](data/references.json).
 
 ## The initiative — NYC Public Interest Technology (PIT) Crew
 
@@ -38,9 +38,9 @@ A growing library of the sources behind the NYC Modernization strategy — **16 
 
 *The open, forkable substrate NYC can lead with.*
 
-- [nyc-commons — the shared schema set](https://nyc.apievangelist.com/commons.html) — NYC Modernization
+- [nyc-commons — the shared schema set](https://nyc.apievangelist.com/commons.html) — NYC Exploration
   - One canonical borough / BBL / address / place / party / dollar for all of NYC government.
-- [The Programmable City — APIs · MCP · Skills](https://nyc.apievangelist.com/experience.html) — NYC Modernization
+- [The Programmable City — APIs · MCP · Skills](https://nyc.apievangelist.com/experience.html) — NYC Exploration
   - The REST → MCP → Agent-Skill chain across 67 agencies, with a callable reference API and installable MCP.
 - [APIs.json specification](https://apisjson.org) — apisjson.org
   - The discovery format for cataloging the civic API surface.
@@ -64,4 +64,4 @@ A growing library of the sources behind the NYC Modernization strategy — **16 
   - ~40 reports diagnosing everyday problems — chronic absenteeism, child poverty, child care, housing/homelessness, food insecurity, overdose, domestic violence, mental health, traffic deaths, hate crime, elder care, broadband, cost of living. Mapped to NYC agencies, data, and ideas in research.md.
 
 ---
-*Part of the [NYC Modernization](README.md) study.*
+*Part of the [NYC Exploration](README.md) study.*

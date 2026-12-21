@@ -1,6 +1,6 @@
 # nycopportunity — Low-Hanging Fruit Assessment
 
-Domain in the [NYC Modernization](../README.md) project. An outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) of the **NYC Mayor's Office for Economic Opportunity (NYC Opportunity)**, through the full design-first method: assessment → tech/vendor inventory → APIs-observed → Open Data crosswalk → JSON Schemas → OpenAPI → MCP artifact. Companion to [hra/](../hra/), which owns the benefits *application*.
+Domain in the [NYC Exploration](../README.md) project. An outside-in [low-hanging-fruit assessment](https://apievangelist.com/2016/04/13/formalizing-my-approach-to-identifying-the-low-hanging-api-fruit/) of the **NYC Mayor's Office for Economic Opportunity (NYC Opportunity)**, through the full design-first method: assessment → tech/vendor inventory → APIs-observed → Open Data crosswalk → JSON Schemas → OpenAPI → MCP artifact. Companion to [hra/](../hra/), which owns the benefits *application*.
 
 ## Files
 

@@ -1,6 +1,6 @@
-# Research & Ideas — Using NYC Modernization Data to Solve Everyday Problems
+# Research & Ideas — Using NYC Exploration Data to Solve Everyday Problems
 
-*A working notebook. What can the [NYC Digital Modernization](README.md) data — 70 agencies assessed, the [citizen-transaction taxonomy](https://nyc.apievangelist.com/transactions.html), the [`nyc-commons`](https://nyc.apievangelist.com/commons.html) spine, and the [API → MCP → Agent-Skill experience layer](https://nyc.apievangelist.com/experience.html) — actually **do** for a New Yorker's everyday problems? This file collects ideas as they come. From [API Evangelist](https://apievangelist.com).*
+*A working notebook. What can the [NYC Digital Exploration](README.md) data — 70 agencies assessed, the [citizen-transaction taxonomy](https://nyc.apievangelist.com/transactions.html), the [`nyc-commons`](https://nyc.apievangelist.com/commons.html) spine, and the [API → MCP → Agent-Skill experience layer](https://nyc.apievangelist.com/experience.html) — actually **do** for a New Yorker's everyday problems? This file collects ideas as they come. From [API Evangelist](https://apievangelist.com).*
 
 ---
 
@@ -133,4 +133,4 @@ The Mayor's Office **[Summer in NYC](https://www.nyc.gov/content/summer/pages/)*
 **Why it matters:** this is the whole project in one page — real data trapped in a CSV, a real transaction trapped in a vendor form, and no owned API or agent surface over either. It also confirms a pattern worth a dedicated sweep: **find every embedded Airtable / Google / Typeform / JotForm across `nyc.gov` — each is a form that should be a city-owned write API.** (Added to the backlog.)
 
 ---
-*Sources & further reading: **[References](https://nyc.apievangelist.com/references.html)**. A living document — ideas and field notes added as they come. Part of the [NYC Digital Modernization](README.md) study.*
+*Sources & further reading: **[References](https://nyc.apievangelist.com/references.html)**. A living document — ideas and field notes added as they come. Part of the [NYC Digital Exploration](README.md) study.*

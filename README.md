@@ -1,4 +1,4 @@
-# NYC — API & Agent Modernization
+# NYC — API & Agent Exploration
 
 Mapping the digital surface of New York City government — every public table, form, dataset, and portal — and turning it into an **API-first, agent-native** layer: individual JSON Schema per object, an OpenAPI contract that `$ref`s those objects, and an MCP server so the same resources are usable by both applications and AI agents.
 

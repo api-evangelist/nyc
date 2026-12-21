@@ -125,7 +125,7 @@ json.dump(manifest, open("data/overlays.json", "w"), ensure_ascii=False, indent=
 
 # top-level catalog across all overlay-localized agencies (currently one: hpd)
 catalog = {
-    "note": "Overlay-based interface localization sets across the NYC Modernization study. Each agency set localizes the API/agent interface (never the data) into the ten citywide languages of NYC Local Law 30, from one base contract.",
+    "note": "Overlay-based interface localization sets across the NYC Exploration study. Each agency set localizes the API/agent interface (never the data) into the ten citywide languages of NYC Local Law 30, from one base contract.",
     "spec": "https://spec.openapis.org/overlay/latest.html",
     "base_language": langs["base"],
     "languages": langs["languages"],

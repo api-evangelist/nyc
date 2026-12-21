@@ -1,6 +1,6 @@
 # @api-common/nyc-mcp — The Programmable City
 
-A **design-first MCP server over New York City government** — the agent-native front door to all 67 agencies from the [NYC Modernization](https://nyc.apievangelist.com) study. Browse the agencies, the ten common government-process skills, and the cross-agency prompts and resources, all backed by reference example data synthesized from the agency JSON Schemas.
+A **design-first MCP server over New York City government** — the agent-native front door to all 67 agencies from the [NYC Exploration](https://nyc.apievangelist.com) study. Browse the agencies, the ten common government-process skills, and the cross-agency prompts and resources, all backed by reference example data synthesized from the agency JSON Schemas.
 
 > **Design-first / reference.** Reads return **example data** (synthesized from the schemas). Write workflows are described in each agency's OpenAPI but not executed here. This is the installable demonstration of the [experience layer](https://nyc.apievangelist.com/experience.html), not a production gateway.
 
