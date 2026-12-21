@@ -12,6 +12,7 @@ import (
 
 	line "github.com/api-commons/line-go"
 	_ "github.com/api-commons/line-go/modules/auth"
+	_ "github.com/api-commons/line-go/modules/cors"
 	_ "github.com/api-commons/line-go/modules/meter"
 	_ "github.com/api-commons/line-go/modules/ratelimit" // implied by auth.apiKey plan limits
 	_ "github.com/api-commons/line-go/modules/routes"

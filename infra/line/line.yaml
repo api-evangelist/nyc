@@ -17,6 +17,13 @@ hub:
   token: env:LINE_HUB_TOKEN
 modules:
   timeouts: { connect: 5s, upstream: 30s }
+  # Browsers may call with a key: the preflight is answered here, before auth (keys are
+  # headers, not cookies, so any origin; the Lambda sets no CORS headers of its own).
+  cors:
+    origins: ["*"]
+    methods: [GET, HEAD]
+    headers: [x-api-key, content-type]
+    maxAge: 24h
   # Each data call is named by its operation (openapi.json, scripts/build-line-openapi.py), so
   # the hub meters per operation: dof.getParkingViolation. The index, /keys and the sync log
   # are not in it and pass, named by path.

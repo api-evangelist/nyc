@@ -831,7 +831,7 @@ def route(method, path, args):
 
 def respond(status, body, ctype="application/json"):
     return {"statusCode": status,
-            "headers": {"content-type": ctype, "access-control-allow-origin": "*",
+            "headers": {"content-type": ctype,  # CORS is the line's (line.yaml cors)
                         "cache-control": "public, max-age=300" if status == 200 else "no-store"},
             "body": json.dumps(body, default=str, separators=(",", ":"))}
 
