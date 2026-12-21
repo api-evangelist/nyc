@@ -31,7 +31,28 @@ for op in b["operations"]:
 for d in ds.values():
     if keys[d["id"]]:
         d["sortBy"] = keys[d["id"]].most_common(1)[0][0]
+# Phase 7 (Kin, 2026-12-21): the data first. Mirror the whole Open Data catalog, not only the
+# bound datasets: every dataset under MAX_ROWS (the largest load in staged runs later).
+MAX_ROWS = 10_000_000
+for c in json.load(open("data/opendata-catalog.json"))["datasets"]:
+    d = ds.get(c["id"])
+    if d:
+        d.update(agency=c["agency"], rows=c["rows"]); continue
+    if c["rows"] is not None and c["rows"] < MAX_ROWS:
+        ds[c["id"]] = {"id": c["id"], "name": c["name"], "owner": None, "agency": c["agency"], "rows": c["rows"],
+                       "domains": set(), "operations": [], "scope": "catalog"}
 out = [{**d, "domains": sorted(d["domains"])} for d in sorted(ds.values(), key=lambda d: d["id"])]
 json.dump({"generated": b.get("generated"), "count": len(out), "datasets": out},
           open("data/mirror-datasets.json", "w"), indent=1)
 print(f"{len(out)} datasets to mirror")
+
+# infra/api/datasets.json: the /datasets index the query Lambda serves (Open Data + fruit).
+idx = [{"id": d["id"], "name": d.get("name"), "kind": "opendata", "agency": d.get("agency"), "domains": d["domains"],
+        "rows": d.get("rows"), "source": f"https://data.cityofnewyork.us/d/{d['id']}"} for d in out]
+fp = "data/fruit-datasets.json"
+if os.path.exists(fp):
+    idx += [{"id": d["id"], "name": d["name"], "kind": "fruit", "agency": None, "domains": [d["domain"]],
+             "rows": d["rows"], "source": d["url"], "sheet": d["sheet"]} for d in json.load(open(fp))["datasets"]]
+json.dump({"generated": b.get("generated"), "count": len(idx), "datasets": idx},
+          open("infra/api/datasets.json", "w"), separators=(",", ":"))
+print(f"{len(idx)} datasets in the /datasets index")

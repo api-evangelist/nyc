@@ -783,7 +783,8 @@ def index():
         by.setdefault(r["domain"], []).append(r)
     return {"data": [{"domain": d, "operations": len(by[d]), "href": f"{BASE}/{d}"} for d in DOMAINS],
             "meta": {"domains": len(DOMAINS), "operations": len(ROUTES),
-                     "docs": "https://nyc.apievangelist.com/api/", "syncLog": f"{BASE}/sync-log"},
+                     "docs": "https://nyc.apievangelist.com/api/", "syncLog": f"{BASE}/sync-log",
+                     "datasets": f"{BASE}/datasets"},
             "links": {"self": BASE + "/"}}
 
 
@@ -810,6 +811,140 @@ def sync_log(args):
             "links": {"self": f"{BASE}/sync-log"}}
 
 
+# ---------------------------------------------------------------- /datasets (the data first)
+# Every mirrored dataset, raw: all of NYC Open Data under 10M rows, plus the low-hanging fruit
+# tables agencies publish outside it (fruit.<domain>.<slug>). Rows come back as stored.
+
+_DS = None
+
+
+def ds_index():
+    global _DS
+    if _DS is None:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "datasets.json")
+        _DS = json.load(open(p))["datasets"] if os.path.exists(p) else []
+    return _DS
+
+
+DS_TYPES = {"number": {"type": ["number", "null"]}, "money": {"type": ["number", "null"]},
+            "percent": {"type": ["number", "null"]}, "checkbox": {"type": ["boolean", "null"]},
+            "calendar_date": {"type": ["string", "null"], "format": "date-time"},
+            "point": {"type": ["object", "null"], "description": "GeoJSON"},
+            "multipolygon": {"type": ["object", "null"], "description": "GeoJSON"},
+            "multipoint": {"type": ["object", "null"], "description": "GeoJSON"},
+            "multiline": {"type": ["object", "null"], "description": "GeoJSON"},
+            "line": {"type": ["object", "null"], "description": "GeoJSON"},
+            "polygon": {"type": ["object", "null"], "description": "GeoJSON"}}
+
+
+def ds_find(did):
+    d = next((x for x in ds_index() if x["id"] == did), None)
+    if not d:
+        raise Problem(404, "No such dataset", f"{did} is not in the mirror. See {BASE}/datasets.")
+    return d
+
+
+def ds_current(did):
+    d = ds_find(did)
+    cur = current(did)
+    if not cur:
+        raise Problem(503, "Not mirrored yet", f"{did} is listed but its first sync has not finished. See {BASE}/sync-log?dataset={did}.",
+                      dataset=did)
+    return d, cur
+
+
+def ds_value(v, t):
+    if v is None or v == "":
+        return None
+    if t in ("number", "money", "percent"):
+        n = number(v)
+        return n if n is not None else v
+    if t == "checkbox":
+        return str(v).lower() in ("true", "1", "y", "yes")
+    if t in ("point", "multipolygon", "multipoint", "multiline", "line", "polygon"):
+        g = wkt_to_geojson(v) if isinstance(v, str) and not v.startswith("{") else None
+        if g is None and isinstance(v, str) and v.startswith("{"):
+            try:
+                g = json.loads(v)
+            except ValueError:
+                g = None
+        return g if g is not None else v
+    return v
+
+
+def datasets_list(args):
+    rows = ds_index()
+    kind, q, dom = args.get("kind"), (args.get("q") or "").lower(), args.get("domain")
+    if kind:
+        rows = [d for d in rows if d["kind"] == kind]
+    if dom:
+        rows = [d for d in rows if dom in d["domains"]]
+    if q:
+        rows = [d for d in rows if q in (d["name"] or "").lower() or q in (d.get("agency") or "").lower() or q == d["id"]]
+    limit = min(max(int(args.get("limit") or 100), 1), 1000)
+    off = max(int(args.get("offset") or 0), 0)
+    page = rows[off:off + limit]
+    data = [dict(d, href=f"{BASE}/datasets/{d['id']}", schema=f"{BASE}/datasets/{d['id']}/schema") for d in page]
+    nxt = {**args, "offset": off + limit, "limit": limit}
+    return {"data": data,
+            "meta": {"total": len(rows), "offset": off, "limit": limit,
+                     "opendata": sum(1 for d in ds_index() if d["kind"] == "opendata"),
+                     "fruit": sum(1 for d in ds_index() if d["kind"] == "fruit"),
+                     "note": "Every NYC Open Data dataset under 10M rows, and every table an agency publishes outside "
+                             "Open Data with more than 10 rows (kind fruit), mirrored weekly."},
+            "links": {"self": f"{BASE}/datasets{qs(args)}",
+                      **({"next": f"{BASE}/datasets{qs(nxt)}"} if off + limit < len(rows) else {})}}
+
+
+def dataset_schema(did):
+    d, cur = ds_current(did)
+    props = {}
+    for c in cur.get("columns", []):
+        sch = dict(DS_TYPES.get(c.get("type"), {"type": ["string", "null"]}))
+        if c.get("label"):
+            sch["title"] = str(c["label"])
+        sch["x-source-type"] = c.get("type")
+        props[c["field"]] = sch
+    return {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": f"{BASE}/datasets/{did}/schema",
+            "title": cur.get("name") or d.get("name"), "type": "object", "properties": props,
+            "x-dataset": {"id": did, "kind": d["kind"], "source": d.get("source"), "rows": cur.get("rows"),
+                          "snapshot": cur.get("snapshot"), "syncedAt": cur.get("syncedAt"),
+                          **({"sheet": cur["source"].get("sheet")} if isinstance(cur.get("source"), dict) else {})}}
+
+
+def dataset_rows(did, args):
+    d, cur = ds_current(did)
+    cols = {c["field"]: c.get("type") for c in cur.get("columns", [])}
+    limit = min(max(int(args.get("limit") or 100), 1), 1000)
+    off = max(int(args.get("offset") or 0), 0)
+    fields = [f for f in (args.get("fields") or "").split(",") if f]
+    bad = [f for f in fields if f not in cols]
+    order = args.get("order")
+    desc = bool(order and order.startswith("-"))
+    order = order.lstrip("-") if order else None
+    filters = {k: v for k, v in args.items() if k not in ("limit", "offset", "fields", "order")}
+    bad += [k for k in filters if k not in cols] + ([order] if order and order not in cols else [])
+    if bad:
+        raise Problem(400, "Unknown field", f"{', '.join(bad)} not in {did}. Fields: {', '.join(cols)}.",
+                      fields=list(cols))
+    where = " AND ".join(f"{ident(k)} = {lit(v)}" for k, v in filters.items())
+    sel = ", ".join(ident(f) for f in fields) if fields else "*"
+    sql = f"SELECT {sel} FROM read_parquet({lit(parquet_uri(cur))})" + (f" WHERE {where}" if where else "")
+    if order:
+        sql += f" ORDER BY {ident(order)} {'DESC' if desc else 'ASC'} NULLS LAST"
+    total = con().execute(f"SELECT count(*) FROM read_parquet({lit(parquet_uri(cur))})" + (f" WHERE {where}" if where else "")).fetchone()[0] \
+        if where else cur.get("rows")
+    res = con().execute(sql + f" LIMIT {limit} OFFSET {off}")
+    names = [x[0] for x in res.description]
+    data = [{n: ds_value(v, cols.get(n)) for n, v in zip(names, row)} for row in res.fetchall()]
+    nxt = {**args, "offset": off + limit, "limit": limit}
+    return {"data": data,
+            "meta": {"dataset": did, "kind": d["kind"], "total": total, "offset": off, "limit": limit,
+                     "snapshot": cur.get("snapshot"), "syncedAt": cur.get("syncedAt"), "source": d.get("source")},
+            "links": {"self": f"{BASE}/datasets/{did}{qs(args)}", "schema": f"{BASE}/datasets/{did}/schema",
+                      **({"next": f"{BASE}/datasets/{did}{qs(nxt)}"} if total and off + limit < total else {})}}
+
+
 def route(method, path, args):
     path = "/" + path.strip("/") if path.strip("/") else "/"
     if method not in ("GET", "HEAD"):
@@ -818,6 +953,12 @@ def route(method, path, args):
         return index()
     if path == "/sync-log":
         return sync_log(args)
+    if path == "/datasets":
+        return datasets_list(args)
+    m = re.fullmatch(r"/datasets/([^/]+)(/schema)?", path)
+    if m:
+        did = urllib.parse.unquote(m[1])
+        return dataset_schema(did) if m[2] else dataset_rows(did, args)
     if path.strip("/") in DOMAINS:
         return domain_index(path.strip("/"))
     for r in ROUTES:
@@ -877,7 +1018,8 @@ def problem(status, title, detail, path, **extra):
 
 def public_path(path):
     p = "/" + path.strip("/") if path.strip("/") else "/"
-    return p in ("/", "/healthz", "/sync-log") or p in keys.PATHS or p.strip("/") in DOMAINS
+    return p in ("/", "/healthz", "/sync-log", "/datasets") or p in keys.PATHS or p.strip("/") in DOMAINS \
+        or bool(re.fullmatch(r"/datasets/[^/]+/schema", p))
 
 
 def handler(event, context=None):

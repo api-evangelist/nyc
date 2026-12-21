@@ -13,6 +13,9 @@ routes = json.load(open(os.path.join(ROOT, "infra", "api", "routes.json")))["rou
 paths = {}
 for r in routes:
     paths.setdefault(f"/{r['domain']}{r['path']}", {})["get"] = {"operationId": f"{r['domain']}.{r['operationId']}"}
+for pth, op in (("/datasets", "datasets.listDatasets"), ("/datasets/{datasetId}", "datasets.getDatasetRows"),
+                ("/datasets/{datasetId}/schema", "datasets.getDatasetSchema")):
+    paths[pth] = {"get": {"operationId": op}}
 doc = {"openapi": "3.1.0", "info": {"title": "NYC API (line routing)", "version": "1"},
        "servers": [{"url": "https://api.nyc.apievangelist.com"}], "paths": dict(sorted(paths.items()))}
 out = os.path.join(ROOT, "infra", "line", "openapi.json")

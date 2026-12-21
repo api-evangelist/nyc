@@ -58,7 +58,29 @@ for _r in (load("data/contract-report.json") or {}).get("routes") or []:
         _TESTED.setdefault((_r["path"].split("/")[1], _r["operationId"]), _r["path"])
 
 
+_FRUIT = (load("data/fruit-datasets.json") or {}).get("datasets") or []
+_ODCAT = (load("data/opendata-catalog.json") or {})
+
+
+def fruit_block(did):
+    fs = [d for d in _FRUIT if d["domain"] == did]
+    if not fs:
+        return ""
+    rows = "".join(f'<tr><td>{e(d["name"])}<br><code class="small">GET /datasets/{e(d["id"])}</code></td><td>{d["rows"]:,}</td>'
+                   f'<td>{d["columns"]}</td><td class="small"><a href="{e(d["url"])}">{e(d["kind"])}</a>'
+                   f'{"" if d["sheet"] in ("csv", "Sheet1") else " · " + e(d["sheet"])}</td></tr>' for d in fs)
+    return (f'<h3>Low-hanging fruit, mirrored as datasets</h3><p>{len(fs)} table{"s" if len(fs) != 1 else ""} this agency publishes '
+            'outside NYC Open Data (spreadsheets and web tables with more than 10 rows), fetched from the source every week '
+            f'and served as raw datasets. <code>{API}/datasets/&lt;id&gt;/schema</code> gives each one\'s JSON Schema.</p>'
+            '<div class="tablewrap"><table><thead><tr><th>Dataset</th><th>Rows</th><th>Columns</th><th>Source</th></tr></thead><tbody>'
+            + rows + "</tbody></table></div>")
+
+
 def live_api(did):
+    return _live_api(did) + fruit_block(did)
+
+
+def _live_api(did):
     rs = [r for r in _ROUTES if r["domain"] == did]
     if not rs:
         return ('<p class="muted">None of this domain\'s designed operations are served yet: no public '
@@ -84,6 +106,9 @@ def live_api(did):
             '<b>tested</b>: the example was called and its response validated against this domain\'s OpenAPI schema.</p>'
             '<div class="tablewrap"><table><thead><tr><th>Route</th><th>Status</th><th>Source</th><th>Example</th></tr></thead><tbody>'
             + "".join(rows) + "</tbody></table></div>")
+
+
+_ODN = sum(1 for d in (load("data/mirror-datasets.json") or {}).get("datasets", []))
 
 
 def api_page(doms):
@@ -147,7 +172,7 @@ API Evangelist, not by the City.</p>
 <p><a href="{API}/keys">Sign in with GitHub</a> and you get a free key, shown once. Signing in again replaces it.
 Send it on every call in the <code>x-api-key</code> header.</p>
 <div class="tablewrap"><table><thead><tr><th>Access</th><th>Rate</th><th>Daily</th><th>Reaches</th></tr></thead><tbody>
-<tr><td>No key</td><td>2 a second</td><td>200 per address</td><td>The index, each agency's route list, the sync log</td></tr>
+<tr><td>No key</td><td>2 a second</td><td>200 per address</td><td>The index, each agency's route list, the dataset catalog and schemas, the sync log</td></tr>
 <tr><td>Free key</td><td>1 a second</td><td>1,000</td><td>Every operation</td></tr>
 </tbody></table></div>
 <p class="muted small">Every response carries <code>RateLimit</code> and <code>RateLimit-Policy</code> headers.</p>
@@ -161,6 +186,19 @@ Send it on every call in the <code>x-api-key</code> header.</p>
 <li><b>Errors:</b> RFC 9457 problem details. With no key, data calls answer 401 with the sign-up link.</li>
 <li><b>Freshness:</b> <a href="{API}/sync-log">/sync-log</a> shows when each dataset was last mirrored. Two very large datasets are narrowed: DOF property tax bills keep only the latest quarterly extract, and high-volume for-hire trips (Uber, Lyft, Via, Juno) are served as daily totals by company and pickup zone.</li>
 </ul>
+
+<h2>Datasets: the data first</h2>
+<p>Underneath the designed operations sits the cache itself: <b>{_ODN:,} NYC Open Data datasets</b> (every one under
+10 million rows) and <b>{len(_FRUIT):,} low-hanging fruit tables</b>: the spreadsheets and web tables agencies publish
+outside Open Data, one dataset per sheet, wherever a table has more than 10 rows. All of it syncs weekly from the source, as stored,
+for any kind of application.</p>
+<ul>
+<li><code>GET {API}/datasets</code>: the catalog. Filter with <code>kind=opendata|fruit</code>, <code>domain</code> or <code>q</code>. No key needed.</li>
+<li><code>GET {API}/datasets/&lt;id&gt;/schema</code>: a JSON Schema generated from the dataset's columns. No key needed.</li>
+<li><code>GET {API}/datasets/&lt;id&gt;</code>: the rows. Any column is an exact-match filter, plus <code>fields</code>, <code>order</code> (<code>-col</code> for descending), <code>limit</code> (up to 1,000) and <code>offset</code>.</li>
+</ul>
+<pre>curl -H "x-api-key: $KEY" "{API}/datasets/fruit.brooklynbp.2026-borough-board-cumulative-attendance-june-2026?limit=3"</pre>
+<p class="muted small">Open Data ids are the Socrata ids (<code>xxxx-xxxx</code>). Fruit ids are <code>fruit.&lt;agency&gt;.&lt;table&gt;</code>, and each agency's <b>Live API</b> tab lists its own. A source that stops answering stays listed as a finding.</p>
 
 <h2>Agencies</h2>
 <p class="muted small">Each agency page has a <b>Live API</b> tab listing every route, its source datasets and a tested example.</p>

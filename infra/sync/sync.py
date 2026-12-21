@@ -11,7 +11,13 @@ For each dataset in mirror-datasets.json:
 Every dataset gets one sync-log entry (DynamoDB + the run's JSONL in S3), status ok /
 unchanged / held / failed. A CloudWatch metric counts held + failed for the alarm.
 
+Low-hanging fruit (fruit-datasets.json, Phase 8): agency spreadsheets / CSVs / HTML tables
+outside Open Data with more than 10 rows, one dataset per sheet. Each source is fetched once a
+run; unchanged content (sha256) -> `unchanged`; else the sheet is re-parsed (infra/sync/fruit.py).
+
 Env: BUCKET, TABLE (optional locally), ONLY=id,id (optional), WORKDIR (default /tmp/mirror),
+     SHARD=i/n (optional: this task syncs every n-th dataset, for a parallel first load),
+     FRUIT=path to fruit-datasets.json (optional), 
      LOCAL=1 to write to WORKDIR/out instead of S3 (testing).
 """
 import csv, datetime as dt, json, os, shutil, sys, time, traceback, urllib.parse, urllib.request
@@ -294,6 +300,70 @@ def resort(ds, key, cur, e):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+_fruit_blobs = {}
+
+
+def sync_fruit(d):
+    """One fruit dataset: a sheet of an agency-published file, mirrored as text Parquet."""
+    import hashlib, fruit as F
+    ds = d["id"]
+    e = {"runId": RUN, "dataset": ds, "name": d.get("name"), "owner": d.get("domain"), "domains": [d["domain"]],
+         "source": d["url"], "startedAt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+    tmp = os.path.join(WORK, ds)
+    try:
+        if d["url"] not in _fruit_blobs:
+            try:
+                _fruit_blobs.clear()  # one source at a time: the list is ordered by url
+                _fruit_blobs[d["url"]] = F.fetch(d["url"])
+            except Exception as ex:
+                _fruit_blobs[d["url"]] = ex
+        got = _fruit_blobs[d["url"]]
+        if isinstance(got, Exception):
+            raise got
+        blob, ctype = got
+        digest = hashlib.sha256(blob).hexdigest()
+        cur = get_json(f"{ds}/current.json")
+        if cur and cur.get("sha256") == digest:
+            e.update(status="unchanged", snapshot=cur["snapshot"], rowsWritten=cur["rows"], rowsSource=cur["rows"],
+                     bytes=cur.get("bytes"))
+            return e
+        kind = F.kind_of(d["url"], ctype) or d.get("kind")
+        sheet = next((g for name, g in F.tables(blob, kind) if name == d["sheet"]), None)
+        if sheet is None:
+            raise ValueError(f"sheet {d['sheet']!r} is no longer in the file")
+        fields, labels, rows, h = F.tidy(sheet)
+        e["rowsSource"] = len(rows)
+        if len(rows) <= F.MIN_ROWS:
+            raise ValueError(f"only {len(rows)} rows now (the rule is more than {F.MIN_ROWS})")
+        shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+        raw, pq = os.path.join(tmp, "rows.csv"), os.path.join(tmp, "data.parquet")
+        with open(raw, "w", newline="", encoding="utf-8") as out:
+            w = csv.writer(out); w.writerow(fields); w.writerows(rows)
+        lit = lambda x: "'" + str(x).replace("'", "''") + "'"
+        con = duckdb.connect()
+        con.execute(f"""COPY (SELECT * FROM read_csv({lit(raw)}, header=true, all_varchar=true,
+                        names=[{", ".join(lit(n) for n in fields)}], quote='"', escape='"'))
+                        TO {lit(pq)} (FORMAT parquet, COMPRESSION zstd)""")
+        e["rowsWritten"] = con.execute("SELECT count(*) FROM read_parquet(?)", [pq]).fetchone()[0]
+        con.close()
+        e["bytes"] = os.path.getsize(pq)
+        put_file(f"{ds}/{SNAP}/data.parquet", pq)
+        current = {"dataset": ds, "name": d.get("name"), "snapshot": SNAP, "rows": e["rowsWritten"], "bytes": e["bytes"],
+                   "syncedAt": RUN, "key": f"{ds}/{SNAP}/data.parquet", "sha256": digest,
+                   "source": {"kind": "fruit", "url": d["url"], "format": kind, "sheet": d["sheet"], "headerRow": h,
+                              "domain": d["domain"], "entity": d.get("entity")},
+                   "columns": [{"field": f, "label": str(l), "type": "text"} for f, l in zip(fields, labels)]}
+        put_bytes(f"{ds}/current.json", json.dumps(current, indent=1))
+        prune(ds, {SNAP, (cur or {}).get("snapshot")})
+        e.update(status="ok", snapshot=SNAP)
+    except Exception as ex:
+        e["status"] = "failed"
+        e["error"] = f"{type(ex).__name__}: {ex}"[:500]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return e
+
+
 def log_entry(e):
     print(json.dumps(e), flush=True)
     if LOCAL or not TABLE:
@@ -305,13 +375,25 @@ def log_entry(e):
 
 def main():
     lst = json.load(open(os.environ.get("DATASETS", "mirror-datasets.json")))["datasets"]
+    lst.sort(key=lambda d: (d.get("rows") is None, d.get("rows") or 0))  # smallest first
+    fp = os.environ.get("FRUIT", "")
+    if fp and os.path.exists(fp):
+        fr = json.load(open(fp))["datasets"]
+        lst += [dict(x, fruit=True) for x in sorted(fr, key=lambda x: (x["url"], x["id"]))]
     if ONLY:
         lst = [d for d in lst if d["id"] in ONLY]
+    shard = os.environ.get("SHARD", "")
+    if shard:
+        i, n = map(int, shard.split("/"))
+        # a source's sheets stay together, so one shard fetches each file once
+        key = lambda d: d["url"] if d.get("fruit") else d["id"]
+        import zlib
+        lst = [d for d in lst if zlib.crc32(key(d).encode()) % n == i]
     os.makedirs(WORK, exist_ok=True)
     started = time.time()
     entries = []
     for d in lst:
-        e = sync_one(d)
+        e = sync_fruit(d) if d.get("fruit") else sync_one(d)
         e["finishedAt"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
         log_entry(e)
         entries.append(e)
@@ -324,7 +406,7 @@ def main():
         print(f"RETRY {len(again)} datasets after a cool-down")
         time.sleep(int(os.environ.get("RETRY_COOLDOWN", "1800")))
         for i in again:
-            e = sync_one(lst[i])
+            e = sync_fruit(lst[i]) if lst[i].get("fruit") else sync_one(lst[i])
             e["finishedAt"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
             e["retried"] = True
             log_entry(e)
@@ -339,6 +421,10 @@ def main():
                "bytes": sum(e.get("bytes") or 0 for e in entries),
                "problems": [{k: e.get(k) for k in ("dataset", "name", "status", "error")}
                             for e in entries if e["status"] in ("held", "failed")]}
+    if shard:  # a parallel first-load shard: its own log, the weekly summary stays the scheduled run's
+        put_bytes(f"_log/runs/{RUN}-shard{shard.replace('/', 'of')}.jsonl",
+                  "\n".join(json.dumps(e) for e in entries) + "\n", "application/x-ndjson")
+        print("SUMMARY", json.dumps(summary)); return
     put_bytes(f"_log/runs/{RUN}.jsonl", "\n".join(json.dumps(e) for e in entries) + "\n", "application/x-ndjson")
     put_bytes("_log/latest.json", json.dumps({**summary, "entries": entries}, indent=1))
     hist = get_json("_log/history.json") or {"runs": []}

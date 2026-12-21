@@ -46,7 +46,7 @@ API Evangelist, not by the City.</p>
 <p><a href="https://api.nyc.apievangelist.com/keys">Sign in with GitHub</a> and you get a free key, shown once. Signing in again replaces it.
 Send it on every call in the <code>x-api-key</code> header.</p>
 <div class="tablewrap"><table><thead><tr><th>Access</th><th>Rate</th><th>Daily</th><th>Reaches</th></tr></thead><tbody>
-<tr><td>No key</td><td>2 a second</td><td>200 per address</td><td>The index, each agency's route list, the sync log</td></tr>
+<tr><td>No key</td><td>2 a second</td><td>200 per address</td><td>The index, each agency's route list, the dataset catalog and schemas, the sync log</td></tr>
 <tr><td>Free key</td><td>1 a second</td><td>1,000</td><td>Every operation</td></tr>
 </tbody></table></div>
 <p class="muted small">Every response carries <code>RateLimit</code> and <code>RateLimit-Policy</code> headers.</p>
@@ -60,6 +60,19 @@ Send it on every call in the <code>x-api-key</code> header.</p>
 <li><b>Errors:</b> RFC 9457 problem details. With no key, data calls answer 401 with the sign-up link.</li>
 <li><b>Freshness:</b> <a href="https://api.nyc.apievangelist.com/sync-log">/sync-log</a> shows when each dataset was last mirrored. Two very large datasets are narrowed: DOF property tax bills keep only the latest quarterly extract, and high-volume for-hire trips (Uber, Lyft, Via, Juno) are served as daily totals by company and pickup zone.</li>
 </ul>
+
+<h2>Datasets: the data first</h2>
+<p>Underneath the designed operations sits the cache itself: <b>2,348 NYC Open Data datasets</b> (every one under
+10 million rows) and <b>1,130 low-hanging fruit tables</b>: the spreadsheets and web tables agencies publish
+outside Open Data, one dataset per sheet, wherever a table has more than 10 rows. All of it syncs weekly from the source, as stored,
+for any kind of application.</p>
+<ul>
+<li><code>GET https://api.nyc.apievangelist.com/datasets</code>: the catalog. Filter with <code>kind=opendata|fruit</code>, <code>domain</code> or <code>q</code>. No key needed.</li>
+<li><code>GET https://api.nyc.apievangelist.com/datasets/&lt;id&gt;/schema</code>: a JSON Schema generated from the dataset's columns. No key needed.</li>
+<li><code>GET https://api.nyc.apievangelist.com/datasets/&lt;id&gt;</code>: the rows. Any column is an exact-match filter, plus <code>fields</code>, <code>order</code> (<code>-col</code> for descending), <code>limit</code> (up to 1,000) and <code>offset</code>.</li>
+</ul>
+<pre>curl -H "x-api-key: $KEY" "https://api.nyc.apievangelist.com/datasets/fruit.brooklynbp.2026-borough-board-cumulative-attendance-june-2026?limit=3"</pre>
+<p class="muted small">Open Data ids are the Socrata ids (<code>xxxx-xxxx</code>). Fruit ids are <code>fruit.&lt;agency&gt;.&lt;table&gt;</code>, and each agency's <b>Live API</b> tab lists its own. A source that stops answering stays listed as a finding.</p>
 
 <h2>Agencies</h2>
 <p class="muted small">Each agency page has a <b>Live API</b> tab listing every route, its source datasets and a tested example.</p>

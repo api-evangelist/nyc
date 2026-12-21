@@ -16,7 +16,7 @@ python3 ../scripts/build-mirror-list.py
 python3 ../scripts/build-api-routes.py
 # Query Lambda bundle: handler + routes + duckdb for linux arm64 / python 3.12
 rm -rf api-build && mkdir -p api-build
-cp api/handler.py api/keys.py api/routes.json api-build/
+cp api/handler.py api/keys.py api/routes.json api/datasets.json api-build/
 uv pip install -q --target api-build --python-platform aarch64-manylinux_2_28 --python-version 3.12 --only-binary=:all: 'duckdb==1.4.*'
 case "${1:-diff}" in
   diff)   npx cdk diff NycApiMirrorStack 2>&1 | sed -E "s/(${NYC_LINE_IDENTITY_SECRET}|${NYC_HUB_KEYS_TOKEN}|${NYC_KEYS_COOKIE_SECRET})/<redacted>/g" ;;

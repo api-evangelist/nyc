@@ -58,7 +58,7 @@ class NycMirrorStack extends cdk.Stack {
       destinationKeyPrefix: '_code/',
       sources: [
         s3deploy.Source.asset(path.join(__dirname, '..', 'sync'), { exclude: ['__pycache__', '*.pyc'] }),
-        s3deploy.Source.asset(path.join(__dirname, '..', '..', 'data'), { exclude: ['*', '!mirror-datasets.json'] }),
+        s3deploy.Source.asset(path.join(__dirname, '..', '..', 'data'), { exclude: ['*', '!mirror-datasets.json', '!fruit-datasets.json'] }),
       ],
       prune: false,
     });
@@ -89,9 +89,9 @@ class NycMirrorStack extends cdk.Stack {
 
     const boot = [
       'set -e',
-      'pip install -q --no-cache-dir duckdb==1.4.* boto3',
+      'pip install -q --no-cache-dir duckdb==1.4.* boto3 pandas openpyxl xlrd lxml html5lib beautifulsoup4',
       'cd /tmp && python -c "import boto3,os;b=os.environ[\'BUCKET\'];c=boto3.client(\'s3\');' +
-        '[c.download_file(b,\'_code/\'+k,\'/tmp/\'+k) for k in (\'sync.py\',\'mirror-datasets.json\')]"',
+        '[c.download_file(b,\'_code/\'+k,\'/tmp/\'+k) for k in (\'sync.py\',\'fruit.py\',\'mirror-datasets.json\',\'fruit-datasets.json\')]"',
       'exec python /tmp/sync.py',
     ].join(' && ').replace('set -e && ', 'set -e; ');
     task.addContainer('sync', {
@@ -99,7 +99,7 @@ class NycMirrorStack extends cdk.Stack {
       command: ['sh', '-c', boot],
       environment: {
         BUCKET: bucket.bucketName, TABLE: table.tableName,
-        DATASETS: '/tmp/mirror-datasets.json', WORKDIR: '/tmp/mirror', PYTHONUNBUFFERED: '1',
+        DATASETS: '/tmp/mirror-datasets.json', FRUIT: '/tmp/fruit-datasets.json', WORKDIR: '/tmp/mirror', PYTHONUNBUFFERED: '1',
       },
       logging: ecs.LogDrivers.awsLogs({ logGroup, streamPrefix: 'sync' }),
     });
