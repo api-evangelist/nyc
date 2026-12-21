@@ -1,0 +1,31 @@
+# The NYC API line: api.nyc.apievangelist.com. Keys, plans, limits and metering, declared
+# (line-spec 0.1). Each $-brace NAME is filled from the environment when the line starts.
+line: "0.1"
+name: nyc
+mode: reverse
+listen: ":8080"
+# CloudFront then the load balancer: each appends to X-Forwarded-For, so the client is 2nd from the right.
+trustedProxies: 2
+health: /healthz                    # the load balancer's check; never authenticated, limited or sent upstream
+# The query Lambda's Function URL (NycApiMirrorStack QueryUrl). It answers only what this line
+# signed (infra/api/handler.py line_signed).
+upstream: ${LINE_UPSTREAM}
+# The hub (hub.apievangelist.com, tenant nyc): telemetry, metering, and the signed consumer list
+# the free keys come from (issued by /keys, infra/api/keys.py). Plans free and anonymous live there.
+hub:
+  url: ${LINE_HUB}
+  token: env:LINE_HUB_TOKEN
+modules:
+  timeouts: { connect: 5s, upstream: 30s }
+  auth:
+    apiKey:
+      in: header
+      name: x-api-key
+      refresh: 60s
+    # No key: the hub's anonymous plan, per caller address. The Lambda serves anonymous callers
+    # only the index, the sync log and the sign-up pages; every data call answers 401.
+    anonymous:
+      plan: anonymous
+      perClient: true
+    identity: { secret: "env:LINE_IDENTITY_SECRET" }
+  meter: {}

@@ -52,7 +52,12 @@ At $1 per 1,000 calls, about 45k paid calls a month covers the baseline. A paid 
 1. **Bindings.** Link all 852 operations to sources (`data/bindings.json`), then report the count bound, partly bound, and with no public source. *No AWS spend.*
 2. **Mirror.** Sync script and stack. The first full sync runs on the bound datasets only, not all 2,959.
 3. **Query Lambda** over the mirror, with a contract test of every bound operation against its OpenAPI.
-4. **Line + hub tenant + keys.** Free tier live.
+4. **Line + hub tenant + keys.** Free tier live. **Live 2026-12-21 on Kin's word.**
+   - `api.nyc.apievangelist.com` → CloudFront (WAF: 3,000 requests per 5 minutes per address) → ALB (answers CloudFront only) → the line (`infra/line`, Fargate ARM, one task) → the query Lambda's Function URL, which answers only requests the line signed (403 otherwise). Stacks `NycApiLineRepos` and `NycApiLineStack`, deployed with `infra/line-deploy.sh`.
+   - Hub tenant `nyc` on hub.apievangelist.com: kinlane admin, `nyc-keys` (reviewer: issues and revokes keys), `nyc-deploy` (author). Plans: `free` 1/s and 1,000/day; `anonymous` 2/s and 200/day per address.
+   - Keys: `/keys` → sign in with GitHub through the API Evangelist authorization server (this page is a Client ID Metadata Document client, `/keys/client.json`, nothing registered) → the hub issues a free key, shown once. One key per person: signing in again revokes the old one.
+   - With no key, only `/`, `/<domain>`, `/sync-log`, `/healthz` and `/keys` answer; every data call returns 401 with the sign-up link.
+   - The routes module is not used yet: the merged OpenAPI spells `nycgovparks-org` where the API serves `nycgovparks.org`, so the hub names calls by path for now.
 5. **Stripe metered billing.** Pay-as-you-go live.
 6. **Site `/api/`**, domain "Live API" tabs, changelog, and a launch story.
 

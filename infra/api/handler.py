@@ -7,11 +7,17 @@ Routes come from routes.json (scripts/build-api-routes.py). Each request:
   {data, meta, links}. Errors are RFC 9457 problem details.
 
 Env: BUCKET (S3 mirror) or LOCAL_MIRROR (a directory with the same layout).
-Free endpoints: / (index), /<domain> (its routes), /sync-log.
+Free endpoints: / (index), /<domain> (its routes), /sync-log, /healthz, /keys (sign up).
+Public traffic arrives through the NYC line (Function URL, payload 2.0), which signs each
+request (Line-Consumer, Line-Plan, Line-Identity: HMAC-SHA256 of "t.consumer.plan" with
+LINE_IDENTITY_SECRET, within five minutes). Unsigned requests get 403; the line's anonymous
+plan (no key) gets only the free endpoints, and 401 with the sign-up link everywhere else.
 """
-import base64, json, os, re, time, traceback, urllib.parse
+import base64, hashlib, hmac, json, os, re, time, traceback, urllib.parse
 
 import duckdb
+
+import keys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROUTES = json.load(open(os.path.join(HERE, "routes.json")))["routes"]
@@ -842,7 +848,54 @@ def sweep(items):
     return out
 
 
+def line_signed(h, now=None):
+    """The consumer and plan the line vouches for, or None (line-spec auth identity)."""
+    secret = os.environ.get("LINE_IDENTITY_SECRET", "")
+    m = re.fullmatch(r"t=(\d+),v1=([0-9a-f]{64})", h.get("line-identity", ""))
+    consumer, plan = h.get("line-consumer", ""), h.get("line-plan", "")
+    if not secret or not m or not consumer or abs((now or time.time()) - int(m[1])) > 300:
+        return None
+    want = hmac.new(secret.encode(), f"{m[1]}.{consumer}.{plan}".encode(), hashlib.sha256).hexdigest()
+    return (consumer, plan) if hmac.compare_digest(want, m[2]) else None
+
+
+def problem(status, title, detail, path, **extra):
+    return respond(status, {"type": "about:blank", "title": title, "status": status, "detail": detail,
+                            "instance": path, **extra}, "application/problem+json")
+
+
+def public_path(path):
+    p = "/" + path.strip("/") if path.strip("/") else "/"
+    return p in ("/", "/healthz", "/sync-log") or p in keys.PATHS or p.strip("/") in DOMAINS
+
+
 def handler(event, context=None):
+    if "requestContext" in event and "http" in event.get("requestContext", {}):
+        # the Function URL: only the line may call it
+        h = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
+        path = event.get("rawPath") or "/"
+        who = line_signed(h)
+        if not who:
+            return problem(403, "Forbidden", "This function answers only the NYC API line.", path)
+        if path == "/healthz":
+            return respond(200, {"status": "ok"})
+        method = event["requestContext"]["http"].get("method", "GET").upper()
+        args = {k: v for k, v in (event.get("queryStringParameters") or {}).items() if v not in (None, "")}
+        if path in keys.PATHS:
+            if event.get("cookies"):
+                h["cookie"] = "; ".join(event["cookies"])
+            out = keys.serve(method, path, args, h)
+            if out:
+                return out
+        if who[1] == "anonymous" and not public_path(path):
+            return problem(401, "API key required",
+                           f"Send your key as x-api-key. Get a free one (1,000 calls a day) at {BASE}/keys.",
+                           path, signup=f"{BASE}/keys")
+        return serve(event)
+    return serve(event)
+
+
+def serve(event):
     if "sweep" in event and "rawPath" not in event and "requestContext" not in event:
         items = event["sweep"]
         if items == "lists":  # every list route without path parameters, chunk `part` of `of`

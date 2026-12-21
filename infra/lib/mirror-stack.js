@@ -26,6 +26,9 @@ const path = require('path');
 class NycMirrorStack extends cdk.Stack {
   constructor(scope, id, props) {
     super(scope, id, props);
+    for (const k of ['identitySecret', 'keysHubToken', 'keysCookieSecret']) {
+      if (!props[k]) throw new Error(`NycMirrorStack: ${k} is required (infra/deploy.sh reads it from .env)`);
+    }
 
     const bucket = new s3.Bucket(this, 'Mirror', {
       bucketName: `nyc-api-mirror-${this.account}`,
@@ -129,14 +132,20 @@ class NycMirrorStack extends cdk.Stack {
       memorySize: 3008,
       timeout: cdk.Duration.seconds(30),
       ephemeralStorageSize: cdk.Size.gibibytes(2),
-      environment: { BUCKET: bucket.bucketName, HOME: '/tmp' },
+      environment: {
+        BUCKET: bucket.bucketName, HOME: '/tmp',
+        LINE_IDENTITY_SECRET: props.identitySecret,
+        KEYS_HUB_TOKEN: props.keysHubToken,
+        KEYS_COOKIE_SECRET: props.keysCookieSecret,
+      },
       logGroup: new logs.LogGroup(this, 'QueryLogs', {
         logGroupName: '/nyc-api/query', retention: logs.RetentionDays.THREE_MONTHS,
         removalPolicy: cdk.RemovalPolicy.DESTROY,
       }),
     });
     bucket.grantRead(query);
-    const url = query.addFunctionUrl({ authType: lambda.FunctionUrlAuthType.AWS_IAM });
+    // Public, but it answers only requests the NYC line signed (handler.py line_signed): 403 otherwise.
+    const url = query.addFunctionUrl({ authType: lambda.FunctionUrlAuthType.NONE });
 
     new cdk.CfnOutput(this, 'QueryFunction', { value: query.functionName });
     new cdk.CfnOutput(this, 'QueryUrl', { value: url.url });
