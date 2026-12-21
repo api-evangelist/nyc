@@ -14,6 +14,7 @@ import (
 	_ "github.com/api-commons/line-go/modules/auth"
 	_ "github.com/api-commons/line-go/modules/meter"
 	_ "github.com/api-commons/line-go/modules/ratelimit" // implied by auth.apiKey plan limits
+	_ "github.com/api-commons/line-go/modules/routes"
 	_ "github.com/api-commons/line-go/modules/telemetry"
 	_ "github.com/api-commons/line-go/modules/timeouts"
 )
@@ -21,7 +22,19 @@ import (
 //go:embed line.yaml
 var config string
 
+// Every served route with its operationId (scripts/build-line-openapi.py), for routes.
+//
+//go:embed openapi.json
+var openapi []byte
+
 func main() {
+	if o, err := os.CreateTemp("", "openapi-*.json"); err != nil {
+		log.Fatal(err)
+	} else {
+		o.Write(openapi)
+		o.Close()
+		os.Setenv("LINE_OPENAPI", "file://"+o.Name())
+	}
 	missing := ""
 	filled := regexp.MustCompile(`\$\{([A-Z_]+)\}`).ReplaceAllStringFunc(config, func(m string) string {
 		v := os.Getenv(m[2 : len(m)-1])
