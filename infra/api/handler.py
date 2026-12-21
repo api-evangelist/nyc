@@ -767,6 +767,8 @@ def clean(v):
         return [clean(x) for x in v]
     if isinstance(v, float) and v.is_integer() and abs(v) < 2 ** 53:
         return int(v)
+    if v == "(null)":  # NYPD publishes missing values as the literal text "(null)"
+        return None
     return v
 
 

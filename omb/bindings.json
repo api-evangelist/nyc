@@ -330,9 +330,36 @@
       "fields": {
         "trackingCode": "tracking_code",
         "publication": "publication",
-        "communityBoard": "board",
+        "communityBoard": {
+          "borocd": {
+            "$expr": "TRY_CAST(boro AS INT) * 100 + TRY_CAST(board AS INT)"
+          },
+          "borough": {
+            "$column": "boro",
+            "$map": {
+              "1": "Manhattan",
+              "2": "Bronx",
+              "3": "Brooklyn",
+              "4": "Queens",
+              "5": "Staten Island"
+            }
+          }
+        },
         "borough": "boro",
-        "requestType": null,
+        "requestType": {
+          "$column": "tracking_code",
+          "$match": [
+            [
+              "C$",
+              "Capital"
+            ],
+            [
+              "E$",
+              "Expense"
+            ]
+          ],
+          "$default": null
+        },
         "priority": "priority",
         "request": "request",
         "explanation": "explanation",
