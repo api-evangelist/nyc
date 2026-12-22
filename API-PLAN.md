@@ -99,3 +99,33 @@ Measured, not projected: the first load's logs give real numbers for the 96 data
 - **The choice for the trip data (3.3B of the 5.9B rows):** mirror the trips whole, which keeps the "as stored" rule, or serve daily totals by company and zone, as 2023 HVFHV already does, which is far smaller and answers what most callers ask. Whole is about $13 of the load and $1.60 a month of the storage.
 
 **Decision (Kin, 2026-12-22):** mirror everything whole, trips included, with the query guard. Load started the same day as 8 balanced tasks.
+
+## Phase 9 scope: the map data (2026-12-22, estimate, not started)
+
+Measured against the live Open Data catalog (3,046 assets) on Dec 22. The inventory of zip files is `data/phase9-zips.json`.
+
+**What is already covered.** The 296 "map" assets are saved map views of datasets, not data: 276 name a parent dataset, and 269 of those parents are already mirrored. The 473 datasets with geometry columns (221 points, the rest polygons and lines) are mirrored whole, and `/datasets/<id>` already returns their geometry as GeoJSON (`the_geom`, `x-source-type: multiline`). So geometry is not the gap.
+
+**Gap 1: spatial questions.** Nothing can ask "what is near this point" or "what falls inside this box". The handler refuses `near`/`lat`/`lon` filters (`infra/api/handler.py`: "spatial lookups need the spatial extension (not yet)"). The fix is DuckDB's spatial extension in the query Lambda and two filters on any dataset with a geometry or lat/lon column:
+- `?bbox=minLon,minLat,maxLon,maxLat` and `?near=lat,lon&radius=<meters>` (radius capped, say 2 km), ordered by distance for `near`.
+- These scan the file, so under 10M rows they work as filters do today; over 10M rows the query guard refuses them unless the file is sorted spatially. 311 (23.5M rows, lat/lon) is the obvious large case: sorting it by a Hilbert/Z-order key of its point would make `near` on 311 answer in about a second. That is a follow-on.
+- Cost: the extension is about 30–40 MB; bundled in the Lambda package (55 MB today, limit 250 MB unzipped). No new running cost; a `near` query is one more Lambda read.
+
+**Gap 2: the zip files.** 141 zips on Open Data (91 uploaded, 50 linked), sized by HTTP range request:
+
+| Kind | Zips | Compressed | Plan |
+| --- | --- | --- | --- |
+| Rasters: orthoimagery 1996–2006, 1-ft elevation model, land cover, impervious surface, canopy, georeferenced zoning map scans | 76 + 1 | about 414 GB | **Out of scope.** Images, not tables. Listed in `/datasets` as links to the source, not mirrored. |
+| Vector and tabular: LION streets, PAD addresses, DOF Digital Tax Map, Digital City Map, flood and sea-level-rise maps, shoreline, MS4 storm sewers, WalkNYC base map, DOF assessment rolls (AVROLL, TC1, TC234), annualized sales, school surveys, adopt-a-tree | 63 | about 1.3 GB | **Mirror.** Each layer or file inside becomes its own dataset (GeoParquet with WKB geometry; served as GeoJSON like today), the low-hanging fruit rule applied to zips. |
+| Missing (404) | 1 | — | A finding (2010 School Survey). |
+
+- Reading: DuckDB spatial's `ST_Read` (GDAL) reads shapefiles and file geodatabases inside a zip; CSV, TXT and XLSX inside zips go through the existing fruit parser. PAD and LION are the two most useful: PAD turns any address into a BBL/BIN, and LION is the street network every geocoder in the city uses.
+- **One-time load:** about 1.3 GB down plus conversion, about 2 task-hours, **about $0.25**.
+- **Storage:** GeoParquet of the vector layers, likely 1–2 GB, **about $0.05 a month**.
+- **Weekly refresh:** only when the file changes (Open Data `blobId` or `Last-Modified`); most of these change yearly or never, so **close to $0**.
+- New code: a `zip` kind in `infra/sync/fruit.py` (list members, route each to `ST_Read` or the table parser) and a source list from `scripts/build-opendata-files.py`, which already finds these assets.
+
+**Gap 3, noted, not scoped:** 128 more Open Data links point at JSON or XML endpoints (ArcGIS feature services and feeds among them). They need their own probe.
+
+**Proposed order:** (1) the spatial extension and `bbox`/`near` on datasets under 10M rows; (2) the 63 vector and tabular zips, PAD and LION first; (3) a spatial sort for 311. Total new cost: about $0.25 once and under $0.10 a month, plus engineering time. Nothing here changes the weekly schedule materially.
+
