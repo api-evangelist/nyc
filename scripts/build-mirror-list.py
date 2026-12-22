@@ -88,6 +88,10 @@ for ag, c in _by_agency.items():
     dom, n = c.most_common(1)[0]
     if n >= 3 and n >= 0.6 * sum(c.values()):
         _guess[ag] = dom
+# offices that sit inside an agency the assessment covers (checked by hand, Dec 22 2026)
+_guess.update({"Office of Film, Theatre, and Broadcasting (FILM)": "mome",
+               "Latin Media & Entertainment Commission (LMEC)": "mome",
+               "Mayor's Office of Environmental Coordination (MOEC)": "mocej"})
 _assigned = 0
 for d in out:
     if _pub.get(d["id"]):
