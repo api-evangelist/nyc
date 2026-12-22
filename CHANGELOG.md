@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — Lookup columns for the large datasets
+
+- **39 of the 75 datasets over 10M rows get a sort column** ([data/sort-keys.json](data/sort-keys.json)), chosen from each dataset's real columns: `plate_id` for the 15 parking violation years, `license_number` for TLC medallion drivers and vehicles, `physical_id` (street segment) for PlowNYC and SweepNYC, `sid`/`link_id` for EZ Pass readers and DOT traffic speeds, `permitnumber` for DOT street construction permits, stipulations, fees and inspections, `unique_key` for 311 2010–2019, `parid` for DOF assessment changes, `mod_zcta` for ED visits, plus park, sign and counter IDs. Once sorted, the query guard lets these be filtered by that column ("every ticket for this plate").
+- They are applied by `scripts/build-mirror-list.py` (a bound operation's key still wins) and take effect on the Sunday Dec 27 run, which re-sorts the already-mirrored Parquet in place rather than downloading it again.
+- The other 36 (TLC trip records, Weigh in Motion, DOF open balances) have no single lookup key and stay page-only.
+
 ## 2026-12-22 — Phase 7b: the whole catalog, loading now, with a query guard
 
 - **Mirror everything whole** (Kin's call): the 75 Open Data datasets over 10 million rows (5.92B rows: TLC trips, EZ Pass readers, DOT traffic speeds, 311 call center, PlowNYC, parking violations and others) joined the weekly mirror list, now 2,429 Open Data datasets, the whole catalog. Their first load runs as 8 parallel tasks balanced at about 20 estimated hours each, started Dec 22 about 15:40 UTC.

@@ -23,7 +23,7 @@ The live API at [api.nyc.apievangelist.com](https://nyc.apievangelist.com/api/).
 - 🟢 **Phase 8 — low-hanging fruit tables as datasets** — all 1,141 mirrored weekly (1,130 from 203 agency files, 7 recovered, 4 pinned CUNY snapshots); fetches spaced 3 s, no 403s on the retry (Dec 22). Unreadable sources are findings on each agency page: 10 left (9 dead links).
 - 🟢 **Fruit list safe to regenerate** — hand-added entries in `data/fruit-pinned.json`; failed sources carry their datasets forward (Dec 22).
 - 🟢 **`/datasets` contract** — [api/datasets.yaml](https://nyc.apievangelist.com/api/datasets.yaml), OpenAPI 3.1 (Dec 22).
-- 🟡 **Phase 7b — the 75 datasets over 10M rows** (5.92B rows) — mirroring whole (Kin, Dec 22); first load running as 8 parallel tasks (~20 h each, ~$18); query guard live: large datasets filter only on their sorted column. Next: pick sort columns where a lookup key is obvious.
+- 🟡 **Phase 7b — the 75 datasets over 10M rows** (5.92B rows) — mirroring whole (Kin, Dec 22); first load running as 8 parallel tasks (~20 h each, ~$18); query guard live: large datasets filter only on their sorted column. Sort columns chosen for 39 of them (Dec 22; re-sorted on the Dec 27 run); the 36 trip/sensor tables stay page-only.
 - 🟢 **Open Data datasets on agency pages** — every Live API tab lists the agency's Open Data, mirrored / staged / gone; `/datasets?domain=` covers 2,311 of 2,354 (Dec 22).
 - 🟢 **Skills use the cache** — every skill knows how to find, read and cite its agencies' raw datasets; 15 to 3,510 datasets per skill (Dec 22).
 - ⚪ **Stripe pay-as-you-go** (Phase 5) — on Kin's word.
