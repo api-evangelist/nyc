@@ -4,6 +4,10 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — DOF assessment rolls out of Microsoft Access
+
+- The zip reader exports Access databases (`.mdb`, `.accdb`) table by table with mdbtools, now installed in the sync image. DOF's three assessment-roll zips give 6 datasets, about 2.1M rows: the 2010/11 roll (1,070,995 lots), Tax Class 1 (708,101) and Tax Classes 2–4 (362,894), each with its code table. Loading as a one-off task. Zip findings left: three fixed-width text files and one 404.
+
 ## 2026-12-22 — Phase 9, step 3: near and bbox on 311 (building)
 
 - A large point dataset can carry a second copy ordered by latitude (`geo.parquet` in the same snapshot, `geoSort` in [data/sort-keys.json](data/sort-keys.json)), while the main file keeps its own sort. For 311 that keeps `unique_key` for the lookup by request number and adds a copy for places. Every New York latitude reads "40.", so text order is numeric order and the row-group statistics skip everything outside the band a `near`/`bbox` query touches.

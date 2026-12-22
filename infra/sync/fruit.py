@@ -155,6 +155,8 @@ def unzip(blob, into):
                 out.append((name, "layer", p, None))
             elif low.endswith(TEXT_EXT):
                 out.append((name, "text", p, None)); stems.add(os.path.splitext(name)[0].lower())
+            elif low.endswith((".mdb", ".accdb")):
+                out += _access(p, name)
     for root, dirs, files in sorted(os.walk(into)):  # a workbook that repeats a text file is skipped
         if ".gdb" in root.lower():
             continue
@@ -163,6 +165,27 @@ def unzip(blob, into):
                 name = os.path.normpath(os.path.join(os.path.relpath(root, into), f))
                 if os.path.splitext(name)[0].lower() not in stems:
                     out.append((name, "book", os.path.join(root, f), None))
+    return out
+
+
+def _access(path, name):
+    """Microsoft Access (DOF's assessment rolls): every table exported to CSV by mdbtools
+    (apt mdbtools in the sync image), then read as text. No mdbtools: nothing, the file stays a
+    finding."""
+    import os, shutil, subprocess
+    if not shutil.which("mdb-export"):
+        return []
+    out = []
+    try:
+        names = subprocess.run(["mdb-tables", "-1", path], capture_output=True, text=True, timeout=120).stdout.splitlines()
+    except Exception:
+        return []
+    for t in [x for x in names if x.strip()]:
+        csvp = f"{path}.{slug(t, 60)}.csv"
+        with open(csvp, "w") as f:
+            r = subprocess.run(["mdb-export", path, t], stdout=f, stderr=subprocess.DEVNULL, timeout=3600)
+        if r.returncode == 0 and os.path.getsize(csvp) > 0:
+            out.append((name + SEP + t, "text", csvp, None))
     return out
 
 
