@@ -61,6 +61,9 @@ for c in json.load(open("data/opendata-catalog.json"))["datasets"]:
 for i, k in SORT_KEYS.items():
     if i in ds and not ds[i].get("sortBy"):
         ds[i]["sortBy"] = k["sortBy"]
+for i, k in json.load(open("data/sort-keys.json")).get("geoSort", {}).items():
+    if i in ds:
+        ds[i]["geoSort"] = k["columns"]
 out = [{**d, "domains": sorted(d["domains"])} for d in sorted(ds.values(), key=lambda d: d["id"])]
 json.dump({"generated": b.get("generated"), "count": len(out), "datasets": out},
           open("data/mirror-datasets.json", "w"), indent=1)

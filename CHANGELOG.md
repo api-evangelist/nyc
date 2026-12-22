@@ -4,6 +4,11 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — Phase 9, step 3: near and bbox on 311 (building)
+
+- A large point dataset can carry a second copy ordered by latitude (`geo.parquet` in the same snapshot, `geoSort` in [data/sort-keys.json](data/sort-keys.json)), while the main file keeps its own sort. For 311 that keeps `unique_key` for the lookup by request number and adds a copy for places. Every New York latitude reads "40.", so text order is numeric order and the row-group statistics skip everything outside the band a `near`/`bbox` query touches.
+- The API uses the copy only when it belongs to the current snapshot; otherwise the query guard still refuses spatial filters on datasets over 10M rows. The weekly sync rebuilds the copy whenever 311 changes (`geo_copy` in `infra/sync/sync.py`). Building now as a one-off task.
+
 ## 2026-12-22 — Phase 9, step 2: Open Data's zip files, every layer a dataset
 
 - The fruit pipeline reads zip archives (`infra/sync/fruit.py`): shapefiles and file geodatabases through pyogrio (which also turns LION's curved street segments into lines), delimited text through DuckDB (sniffing the whole file when a sample is not enough, and re-encoding from Windows-1252 when needed), workbooks through the existing parser. Every member or layer is its own dataset, named by its path in the archive. Geometry is reprojected to WGS84 and stored as WKT in `the_geom`, so the API serves GeoJSON and `bbox`/`near` work on it.

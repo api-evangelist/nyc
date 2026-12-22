@@ -303,6 +303,40 @@ def resort(ds, key, cur, e):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def geo_copy(d, e):
+    """Phase 9: a second copy of a large point dataset ordered by latitude (geo.parquet in the
+    same snapshot), so near/bbox read a thin band of row groups instead of every row. The main
+    file keeps its own sort (311: unique_key, for the lookup by request number)."""
+    ds = d["id"]; lat, lon = d["geoSort"]
+    cur = get_json(f"{ds}/current.json")
+    if not cur or (cur.get("geo") or {}).get("snapshot") == cur.get("snapshot") or LOCAL:
+        return
+    tmp = os.path.join(WORK, ds + "-geo"); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    q = lambda x: "'" + str(x).replace("'", "''") + "'"
+    try:
+        pq, geo = os.path.join(tmp, "data.parquet"), os.path.join(tmp, "geo.parquet")
+        s3.download_file(BUCKET, cur["key"], pq)
+        con = duckdb.connect()
+        con.execute(f"SET memory_limit='6GB'; SET temp_directory={q(tmp)}; SET preserve_insertion_order=false; SET threads=2")
+        # latitudes in New York all read "40.", so text order is numeric order and the row
+        # group min/max on the text column prunes a range query
+        con.execute(f'COPY (SELECT * FROM read_parquet({q(pq)}) WHERE "{lat}" LIKE \'40.%\' AND "{lon}" LIKE \'-7%\' '
+                    f'ORDER BY "{lat}") TO {q(geo)} (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 50000)')
+        n = con.execute(f"SELECT count(*) FROM read_parquet({q(geo)})").fetchone()[0]
+        con.close()
+        key = f"{ds}/{cur['snapshot']}/geo.parquet"
+        put_file(key, geo)
+        cur = get_json(f"{ds}/current.json")  # unchanged meanwhile: one writer per dataset
+        cur["geo"] = {"snapshot": cur["snapshot"], "key": key, "lat": lat, "lon": lon, "rows": n,
+                      "bytes": os.path.getsize(geo), "builtAt": RUN}
+        put_bytes(f"{ds}/current.json", json.dumps(cur, indent=1))
+        e["geoRows"] = n
+    except Exception as ex:
+        e["geoError"] = f"{type(ex).__name__}: {ex}"[:300]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 _fruit_blobs = {}
 
 
@@ -452,6 +486,8 @@ def main():
     entries = []
     for d in lst:
         e = sync_fruit(d) if d.get("fruit") else sync_one(d)
+        if d.get("geoSort") and e.get("status") in ("ok", "unchanged", "resorted"):
+            geo_copy(d, e)
         e["finishedAt"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
         log_entry(e)
         entries.append(e)

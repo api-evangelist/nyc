@@ -939,6 +939,19 @@ def _nums(s, n, what):
     return v
 
 
+def spatial_lat_band(args):
+    """The latitude range a bbox/near query can touch (degrees)."""
+    bands = []
+    if "bbox" in args:
+        x1, y1, x2, y2 = _nums(args["bbox"], 4, "bbox must be minLon,minLat,maxLon,maxLat (WGS84 degrees).")
+        bands.append((y1, y2))
+    if "near" in args:
+        la, lo = _nums(args["near"], 2, "near must be lat,lon (WGS84 degrees).")
+        dy = float(args.get("radius") or NEAR_DEFAULT_M) / 111_320
+        bands.append((la - dy, la + dy))
+    return max(b[0] for b in bands), min(b[1] for b in bands)
+
+
 def spatial_where(cols, args):
     """bbox=minLon,minLat,maxLon,maxLat and near=lat,lon[&radius=m] on the dataset's geometry
     (its first WKT column) or its latitude/longitude columns. Returns (where, distance_sql)."""
@@ -999,7 +1012,9 @@ def dataset_rows(did, args):
         slow = [k for k in filters if k != key] if not (key and key in filters) else []
         if order and order != key:
             slow.append(f"order={order}")
-        slow += [p for p in ("bbox", "near") if p in args]
+        geo = cur.get("geo") or {}
+        if not (geo.get("snapshot") == cur.get("snapshot") and geo.get("key")):
+            slow += [p for p in ("bbox", "near") if p in args]
         if slow or off > LARGE_OFFSET:
             hint = (f" Filter on {key} (the column it is sorted by) and the other filters apply within that." if key
                     else " It has no sorted column yet, so read it by paging without filters, or use the source portal.")
@@ -1009,17 +1024,25 @@ def dataset_rows(did, args):
                           rows=cur["rows"], sortedBy=key, source=d.get("source"))
     where = " AND ".join(f"{ident(k)} = {lit(v)}" for k, v in filters.items())
     sw, dist = spatial_where(cols, args)
+    src_cur = cur
     if sw:
         where = f"{where} AND {sw}" if where else sw
+        geo = cur.get("geo") or {}
+        if big and geo.get("snapshot") == cur.get("snapshot") and geo.get("key"):
+            # the latitude-ordered copy: a text range on the latitude column (all "40.") lets
+            # the row-group statistics skip everything outside the band
+            src_cur = {"key": geo["key"]}
+            la0, la1 = spatial_lat_band(args)
+            where += f" AND {ident(geo['lat'])} BETWEEN {lit(f'{la0:.6f}')} AND {lit(f'{la1:.6f}')}"
     sel = ", ".join(ident(f) for f in fields) if fields else "*"
     if dist:
         sel += f", round({dist}, 1) AS distance_m"
-    sql = f"SELECT {sel} FROM read_parquet({lit(parquet_uri(cur))})" + (f" WHERE {where}" if where else "")
+    sql = f"SELECT {sel} FROM read_parquet({lit(parquet_uri(src_cur))})" + (f" WHERE {where}" if where else "")
     if order:
         sql += f" ORDER BY {ident(order)} {'DESC' if desc else 'ASC'} NULLS LAST"
     elif dist:
         sql += " ORDER BY distance_m"
-    total = con().execute(f"SELECT count(*) FROM read_parquet({lit(parquet_uri(cur))})" + (f" WHERE {where}" if where else "")).fetchone()[0] \
+    total = con().execute(f"SELECT count(*) FROM read_parquet({lit(parquet_uri(src_cur))})" + (f" WHERE {where}" if where else "")).fetchone()[0] \
         if where else cur.get("rows")
     res = con().execute(sql + f" LIMIT {limit} OFFSET {off}")
     names = [x[0] for x in res.description]
