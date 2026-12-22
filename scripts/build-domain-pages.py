@@ -62,10 +62,32 @@ _FRUIT = (load("data/fruit-datasets.json") or {}).get("datasets") or []
 _ODCAT = (load("data/opendata-catalog.json") or {})
 
 
+_FRUIT_SRC = (load("data/fruit-datasets.json") or {}).get("sourceList") or []
+
+
+def _why(detail):
+    d = str(detail or "")
+    if "404" in d: return "the link is dead (404)"
+    if "403" in d: return "the site refused the request (403)"
+    if "zip file" in d or "detect file format" in d: return "the link no longer serves a spreadsheet"
+    if "styleshe" in d or "workbook" in d: return "the workbook could not be read"
+    return d[:80] or "could not be fetched"
+
+
+def fruit_findings(did):
+    bad = [x for x in _FRUIT_SRC if x["domain"] == did and x["status"] in ("failed", "unsupported")]
+    if not bad:
+        return ""
+    li = "".join(f'<li><a href="{e(x["url"])}">{e(x["name"])}</a>: {e(_why(x.get("detail")))}</li>' for x in bad)
+    return ('<h3>Findings: published tables we could not read</h3><p class="muted small">Listed in this agency\'s '
+            'low-hanging fruit assessment, but the source did not answer with a table this week. Each one is a gap '
+            'in what the agency publishes, not data we dropped.</p><ul class="small">' + li + "</ul>")
+
+
 def fruit_block(did):
     fs = [d for d in _FRUIT if d["domain"] == did]
     if not fs:
-        return ""
+        return fruit_findings(did)
     rows = "".join(f'<tr><td>{e(d["name"])}<br><code class="small">GET /datasets/{e(d["id"])}</code></td><td>{d["rows"]:,}</td>'
                    f'<td>{d["columns"]}</td><td class="small"><a href="{e(d["url"])}">{e(d["kind"])}</a>'
                    f'{"" if d["sheet"] in ("csv", "Sheet1") else " · " + e(d["sheet"])}</td></tr>' for d in fs)
@@ -73,7 +95,7 @@ def fruit_block(did):
             'outside NYC Open Data (spreadsheets and web tables with more than 10 rows), fetched from the source every week '
             f'and served as raw datasets. <code>{API}/datasets/&lt;id&gt;/schema</code> gives each one\'s JSON Schema.</p>'
             '<div class="tablewrap"><table><thead><tr><th>Dataset</th><th>Rows</th><th>Columns</th><th>Source</th></tr></thead><tbody>'
-            + rows + "</tbody></table></div>")
+            + rows + "</tbody></table></div>" + fruit_findings(did))
 
 
 _MIRROR = {d["id"]: d for d in (load("data/mirror-datasets.json") or {}).get("datasets", [])}
@@ -158,6 +180,17 @@ def _live_api(did):
 
 
 _ODN = sum(1 for d in (load("data/mirror-datasets.json") or {}).get("datasets", []))
+
+
+def _findings_line():
+    bad = [x for x in _FRUIT_SRC if x["status"] in ("failed", "unsupported")]
+    if not bad:
+        return ""
+    import collections
+    c = collections.Counter(_why(x.get("detail")) for x in bad)
+    return (f"Findings: {len(bad)} tables named in the assessments could not be read this week: "
+            + "; ".join(f"{w}: {n}" for w, n in c.most_common())
+            + ". Each agency's Live API tab lists its own.")
 
 
 def api_page(doms):
@@ -248,6 +281,7 @@ for any kind of application.</p>
 </ul>
 <pre>curl -H "x-api-key: $KEY" "{API}/datasets/fruit.brooklynbp.2026-borough-board-cumulative-attendance-june-2026?limit=3"</pre>
 <p>The contract: <a href="/api/datasets.yaml">datasets.yaml</a> (OpenAPI 3.1).</p>
+<p class="muted small">{_findings_line()}</p>
 <p class="muted small">Open Data ids are the Socrata ids (<code>xxxx-xxxx</code>). Fruit ids are <code>fruit.&lt;agency&gt;.&lt;table&gt;</code>, and each agency's <b>Live API</b> tab lists its own. A source that stops answering stays listed as a finding.</p>
 
 <h2>Agencies</h2>

@@ -13,8 +13,11 @@ def fetch(url, timeout=90):
         return r.read(60_000_000), r.headers.get("content-type", "")
 
 
-def kind_of(url, ctype):
+def kind_of(url, ctype, blob=b""):
     u = url.lower().split("?")[0]
+    # served as application/octet-stream (Socrata attachments): sniff the file itself
+    if blob[:2] == b"PK" and not u.endswith(".csv"): return "xlsx"
+    if blob[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1": return "xls"
     if u.endswith((".xlsx", ".xlsm")) or "openxmlformats" in ctype: return "xlsx"
     if u.endswith(".xls") or "ms-excel" in ctype: return "xls"
     if u.endswith(".csv") or "csv" in ctype: return "csv"
@@ -73,8 +76,14 @@ def tables(blob, kind):
         yield "csv", list(csv.reader(io.StringIO(txt)))
     elif kind in ("xlsx", "xls"):
         import pandas as pd
-        for name, df in pd.read_excel(io.BytesIO(blob), sheet_name=None, header=None,
-                                      engine="openpyxl" if kind == "xlsx" else "xlrd").items():
+        try:
+            book = pd.read_excel(io.BytesIO(blob), sheet_name=None, header=None,
+                                 engine="openpyxl" if kind == "xlsx" else "xlrd")
+        except Exception:
+            # openpyxl refuses workbooks with a broken stylesheet (NYCEDC lease lists); calamine
+            # reads the cells and ignores styles
+            book = pd.read_excel(io.BytesIO(blob), sheet_name=None, header=None, engine="calamine")
+        for name, df in book.items():
             yield str(name), df.astype(object).where(df.notna(), None).values.tolist()
     elif kind == "html":
         import pandas as pd

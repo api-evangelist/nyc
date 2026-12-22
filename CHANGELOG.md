@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — Unreadable fruit sources: six recovered, ten shown as findings
+
+- Six of the sources that failed now read. Five NYCEDC lease lists (FY21–FY25) broke openpyxl with a malformed stylesheet; the reader now falls back to calamine, which ignores styles. An ACS Socrata attachment served as `application/octet-stream` is now recognised by its file signature. That adds seven datasets (1,134 → 1,141), synced on their own run.
+- The ten sources that still fail are now findings, not silence. Each agency's **Live API** tab lists its unreadable tables with the reason, and `/api/` gives the tally: nine dead links (404) and one link that no longer serves a spreadsheet. They are gaps in what the agencies publish, not data the mirror dropped.
+- `build-fruit-datasets.py` takes `FRUIT_ONLY=<url part,…>` to re-probe a few sources without fetching all 268 again; every other source keeps its datasets and status.
+
 ## 2026-12-22 — Skills reach the raw cache
 
 - Each of the ten Agent Skills now has a section titled "When the operations don't cover it: the raw datasets". It says how to find a dataset (`/datasets?domain=&q=`), read its JSON Schema first, filter rows on exact stored values, and cite the dataset and weekly snapshot, never passing a raw column off as the agency's record. A table lists each agency in the skill with its mirrored Open Data and fruit counts.

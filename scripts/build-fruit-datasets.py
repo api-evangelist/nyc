@@ -6,7 +6,7 @@ Fetch failures are kept in the file as findings (status failed), never dropped.
 A failed source keeps its datasets from the previous run (carried). Hand-added datasets (sources
 no fruit.json names, e.g. the CUNY snapshots this project hosts) go in data/fruit-pinned.json,
 never straight into data/fruit-datasets.json: this script rewrites that file.
-Run: uv run -q --with pandas --with openpyxl --with xlrd --with lxml --with html5lib --with beautifulsoup4 python scripts/build-fruit-datasets.py"""
+Run: uv run -q --with pandas --with openpyxl --with xlrd --with lxml --with html5lib --with beautifulsoup4 --with python-calamine python scripts/build-fruit-datasets.py"""
 import concurrent.futures as cf, datetime as dt, glob, json, os, sys, warnings
 warnings.filterwarnings("ignore")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +26,7 @@ for p in sorted(glob.glob("*/fruit.json")):
 def probe(it):
     try:
         blob, ct = F.fetch(it["url"])
-        kind = F.kind_of(it["url"], ct)
+        kind = F.kind_of(it["url"], ct, blob)
         if not kind: return it, "unsupported", ct.split(";")[0] or "unknown type", []
         out = []
         for sheet, grid in F.tables(blob, kind):
@@ -36,8 +36,20 @@ def probe(it):
     except Exception as e:
         return it, "failed", f"{type(e).__name__}: {e}"[:200], []
 
+# FRUIT_ONLY=substr,substr: re-probe only sources whose url contains one of them; every other
+# source keeps its datasets and status from the previous run (a targeted fix, no full re-fetch).
+_only = [x for x in os.environ.get("FRUIT_ONLY", "").split(",") if x]
+_prev0 = json.load(open("data/fruit-datasets.json")) if _only and os.path.exists("data/fruit-datasets.json") else {}
+if _only:
+    items = [it for it in items if any(o in it["url"] for o in _only)]
+    print(f"FRUIT_ONLY: re-probing {len(items)} sources")
 with cf.ThreadPoolExecutor(12) as ex: res = list(ex.map(probe, items))
 datasets, sources, used = [], [], set()
+if _only:
+    _probed = {it["url"] for it in items}
+    datasets = [d for d in _prev0.get("datasets", []) if d["url"] not in _probed and not d.get("pinned")]
+    sources = [x for x in _prev0.get("sourceList", []) if x["url"] not in _probed and not x.get("pinned")]
+    used = {d["id"] for d in datasets}
 for it, status, info, sheets in res:
     sources.append({**it, "status": status, ("kind" if status in ("ok", "small") else "detail"): info,
                     "datasets": len(sheets)})

@@ -338,7 +338,7 @@ def sync_fruit(d):
             e.update(status="unchanged", snapshot=cur["snapshot"], rowsWritten=cur["rows"], rowsSource=cur["rows"],
                      bytes=cur.get("bytes"))
             return e
-        kind = F.kind_of(d["url"], ctype) or d.get("kind")
+        kind = F.kind_of(d["url"], ctype, blob) or d.get("kind")
         sheet = next((g for name, g in F.tables(blob, kind) if name == d["sheet"]), None)
         if sheet is None:
             raise ValueError(f"sheet {d['sheet']!r} is no longer in the file")
