@@ -8,9 +8,10 @@ UA = {"User-Agent": "Mozilla/5.0 (nyc.apievangelist.com weekly mirror)"}
 MIN_ROWS = 10
 
 
+# read cap: 200 MB (DOE attendance results is 88 MB; a truncated xlsx reads as "Cannot detect file format")
 def fetch(url, timeout=90):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
-        return r.read(60_000_000), r.headers.get("content-type", "")
+        return r.read(200_000_000), r.headers.get("content-type", "")
 
 
 def kind_of(url, ctype, blob=b""):

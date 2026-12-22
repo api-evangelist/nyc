@@ -78,7 +78,8 @@ def fruit_findings(did):
     bad = [x for x in _FRUIT_SRC if x["domain"] == did and x["status"] in ("failed", "unsupported")]
     if not bad:
         return ""
-    li = "".join(f'<li><a href="{e(x["url"])}">{e(x["name"])}</a>: {e(_why(x.get("detail")))}</li>' for x in bad)
+    li = "".join(f'<li><a href="{e(x["url"])}">{e(x["name"])}</a>: {e(_why(x.get("detail")))}'
+                 + (f'. {e(x["finding"])}' if x.get("finding") else "") + '</li>' for x in bad)
     return ('<h3>Findings: published tables we could not read</h3><p class="muted small">Listed in this agency\'s '
             'low-hanging fruit assessment, but the source did not answer with a table this week. Each one is a gap '
             'in what the agency publishes, not data we dropped.</p><ul class="small">' + li + "</ul>")

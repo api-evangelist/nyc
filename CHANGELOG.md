@@ -4,6 +4,13 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — Fruit findings: 10 unreadable sources down to 5
+
+- **Recovered DOE School Attendance Results 2019–2025:** the 88 MB workbook was being cut off by the fetch's 60 MB read cap and reported as an unreadable file. Cap raised to 200 MB (`infra/sync/fruit.py`); it now gives 8 datasets, about 1.13M rows.
+- **Moved files followed to their new names:** ACS Monthly Flash (now Jan 2015 – June 2026), DOE Demographic Snapshot (now 2021-22 to 2025-26, 5 datasets), DOT Unreadable License Plate Reports (Q2/Q3 2025 rotated off DOT's page; Q2/Q3 2026 replace them; both under 10 rows).
+- **5 confirmed gaps,** each with a dated note on its agency page: DEP no longer publishes the Sentinel Monitoring per-sample spreadsheets (PDF reports only), CUNY's OIRA data book page is gone, the Council reports index is gone, and EDC's managed real estate listing is a page with no table.
+- `FRUIT_ONLY` re-probes now drop a source no `fruit.json` names any more, instead of keeping it as a stale finding. Fruit: 1,154 tables; the new ones load on the Sunday Dec 27 run.
+
 ## 2026-12-22 — Browsers can read their quota
 
 - The gateway now sends `Access-Control-Expose-Headers: RateLimit, RateLimit-Policy`, so a browser app calling with a key can see how much of its plan is left. This needed a new `cors.expose` setting in the Line spec ([line-spec](https://github.com/api-commons/line-spec): MODULES.md, schema, the boundary union rule, 2 conformance cases) and line-go (195/195 conformance); the NYC line pins the new line-go and sets it in `infra/line/line.yaml`. Verified live.

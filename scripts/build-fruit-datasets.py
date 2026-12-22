@@ -21,7 +21,8 @@ for p in sorted(glob.glob("*/fruit.json")):
         tabular = any(k in t for k in ("table", "spreadsheet", "excel", "listing", "directory", "csv"))
         in_od = bool(it.get("opendata_match")) or "soda" in mr or "open data" in mr
         if tabular and not in_od and it.get("url"):
-            items.append({"domain": dom, "name": it["name"], "type": it.get("type"), "url": it["url"], "entity": it.get("entity")})
+            items.append({"domain": dom, "name": it["name"], "type": it.get("type"), "url": it["url"], "entity": it.get("entity"),
+                          **({"finding": it["finding"]} if it.get("finding") else {})})
 
 def probe(it):
     try:
@@ -40,15 +41,19 @@ def probe(it):
 # source keeps its datasets and status from the previous run (a targeted fix, no full re-fetch).
 _only = [x for x in os.environ.get("FRUIT_ONLY", "").split(",") if x]
 _prev0 = json.load(open("data/fruit-datasets.json")) if _only and os.path.exists("data/fruit-datasets.json") else {}
+_listed = {it["url"] for it in items}  # every url some agency's fruit.json still names
 if _only:
     items = [it for it in items if any(o in it["url"] for o in _only)]
     print(f"FRUIT_ONLY: re-probing {len(items)} sources")
 with cf.ThreadPoolExecutor(12) as ex: res = list(ex.map(probe, items))
 datasets, sources, used = [], [], set()
 if _only:
+    # a url no fruit.json names any more (the agency moved the file and fruit.json was updated)
+    # drops with its datasets, so a fix does not leave the old url behind as a finding
     _probed = {it["url"] for it in items}
-    datasets = [d for d in _prev0.get("datasets", []) if d["url"] not in _probed and not d.get("pinned")]
-    sources = [x for x in _prev0.get("sourceList", []) if x["url"] not in _probed and not x.get("pinned")]
+    _keep = lambda u: u not in _probed and u in _listed
+    datasets = [d for d in _prev0.get("datasets", []) if _keep(d["url"]) and not d.get("pinned")]
+    sources = [x for x in _prev0.get("sourceList", []) if _keep(x["url"]) and not x.get("pinned")]
     used = {d["id"] for d in datasets}
 for it, status, info, sheets in res:
     sources.append({**it, "status": status, ("kind" if status in ("ok", "small") else "detail"): info,
