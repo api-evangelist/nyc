@@ -26,7 +26,9 @@ case "${1:-diff}" in
     out() { aws cloudformation describe-stacks --stack-name NycApiMirrorStack \
             --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
     OVR='{}'
-    [ -n "${2:-}" ] && OVR="{\"containerOverrides\":[{\"name\":\"sync\",\"environment\":[{\"name\":\"ONLY\",\"value\":\"$2\"}]}]}"
+    # every id after the command, space- or comma-separated (sync.py reads ONLY=id,id)
+    IDS=$(echo "${@:2}" | tr ' ' ',' | sed 's/,,*/,/g; s/^,//; s/,$//')
+    [ -n "$IDS" ] && OVR="{\"containerOverrides\":[{\"name\":\"sync\",\"environment\":[{\"name\":\"ONLY\",\"value\":\"$IDS\"}]}]}"
     aws ecs run-task --cluster "$(out ClusterName)" --task-definition "$(out TaskFamily)" --launch-type FARGATE \
       --network-configuration "awsvpcConfiguration={subnets=[$(out Subnets)],assignPublicIp=ENABLED}" \
       --overrides "$OVR" --tags key=project,value=nyc-api --query 'tasks[0].taskArn' --output text ;;
