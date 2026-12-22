@@ -26,6 +26,23 @@ No operation in this process answers live yet.
 
 3 write operations (filing, applying, paying) stay designs: no public api exists, so send the person to the agency's own form or 311.
 
+## When the operations don't cover it: the raw datasets
+
+Underneath the operations is the cache itself: every NYC Open Data dataset these agencies publish (under 10M rows) and every table they post outside Open Data with more than 10 rows (`fruit.<agency>.<table>`), synced weekly and served as stored. Use it when no operation above answers the question.
+
+1. Find the dataset: `GET https://api.nyc.apievangelist.com/datasets?domain=<agency>&q=<words>` (no key needed). Add `kind=opendata` or `kind=fruit` to narrow it.
+2. Read its shape before querying: `GET https://api.nyc.apievangelist.com/datasets/<id>/schema` (no key). Column names are the source's, not the designed ones; `title` holds the original label.
+3. Read rows: `GET https://api.nyc.apievangelist.com/datasets/<id>?<column>=<exact value>&fields=a,b&order=-col&limit=25`. Filters are exact matches on stored values; fruit values are all text.
+4. Tell the person which dataset and which weekly snapshot (`meta.snapshot`) the answer came from, and link `meta.source`. A raw dataset is not a designed resource: say so when its columns are ambiguous, and never present a guess as the agency's record.
+
+### Datasets by agency (8 Open Data · 7 fruit)
+
+| Agency | Open Data | Fruit tables | Catalog |
+|---|---|---|---|
+| NYC Standards & Appeals (BSA) | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=bsa` |
+| NYC Admin Trials & Hearings (OATH) | 2 | 7 | `https://api.nyc.apievangelist.com/datasets?domain=oath` |
+| NYC Tax Commission | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=taxcommission` |
+
 ## Agencies
 
 - [NYC Standards & Appeals (BSA)](https://nyc.apievangelist.com/bsa/)

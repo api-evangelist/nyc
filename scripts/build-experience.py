@@ -451,8 +451,43 @@ def live_section(sid):
     return out, len(rows)
 
 
+# The raw cache behind the operations (/datasets): each agency's mirrored Open Data and fruit
+# tables, for questions the designed operations do not answer.
+_dsidx = json.load(open("infra/api/datasets.json"))["datasets"] if os.path.exists("infra/api/datasets.json") else []
+
+
+def cache_section(sid):
+    doms = []
+    for blk in domain_blocks:
+        if any(o["skill"] == sid for o in blk["operations"]) and blk["id"] not in [d["id"] for d in doms]:
+            doms.append(blk)
+    rows, nod, nfr = [], 0, 0
+    for blk in doms:
+        od = sum(1 for d in _dsidx if d["kind"] == "opendata" and blk["id"] in d["domains"])
+        fr = sum(1 for d in _dsidx if d["kind"] == "fruit" and blk["id"] in d["domains"])
+        if od or fr:
+            nod += od; nfr += fr
+            rows.append(f"| {blk['short']} | {od} | {fr} | `{API}/datasets?domain={blk['id']}` |")
+    if not rows:
+        return [], 0
+    out = ["## When the operations don't cover it: the raw datasets\n",
+           "Underneath the operations is the cache itself: every NYC Open Data dataset these agencies publish "
+           "(under 10M rows) and every table they post outside Open Data with more than 10 rows (`fruit.<agency>.<table>`), "
+           "synced weekly and served as stored. Use it when no operation above answers the question.\n",
+           f"1. Find the dataset: `GET {API}/datasets?domain=<agency>&q=<words>` (no key needed). Add `kind=opendata` or `kind=fruit` to narrow it.",
+           f"2. Read its shape before querying: `GET {API}/datasets/<id>/schema` (no key). Column names are the source's, not the designed ones; `title` holds the original label.",
+           f"3. Read rows: `GET {API}/datasets/<id>?<column>=<exact value>&fields=a,b&order=-col&limit=25`. Filters are exact matches on stored values; fruit values are all text.",
+           "4. Tell the person which dataset and which weekly snapshot (`meta.snapshot`) the answer came from, and link `meta.source`. "
+           "A raw dataset is not a designed resource: say so when its columns are ambiguous, and never present a guess as the agency's record.\n",
+           f"### Datasets by agency ({nod:,} Open Data · {nfr:,} fruit)\n",
+           "| Agency | Open Data | Fruit tables | Catalog |", "|---|---|---|---|"] + rows + [""]
+    return out, nod + nfr
+
+
 for s in skills_out:
     live, nlive = live_section(s["id"])
+    cache, ncache = cache_section(s["id"])
+    s["cacheDatasetCount"] = ncache
     s["liveOperationCount"] = nlive
     body = [f"# {s['name']}\n",
             f"*Common government process — {s['group']} · {s['primitive']}.* Part of the [NYC Programmable City]({SITE}/experience.html) experience layer.\n",
@@ -461,6 +496,7 @@ for s in skills_out:
             "## What it orchestrates\n",
             f"This skill spans **{s['domainCount']} agencies** and **{s['operationCount']} designed operations**, **{nlive}** of them live. It resolves the right agency for the task, then calls that agency's REST operations on the live NYC API — anchoring any location on the [nyc-commons]({SITE}/commons.html) geography spine (`bbl`, `bin`, `borough` are the same keys across agencies).\n"]
     body += live
+    body += cache
     body += ["## Agencies\n"]
     body += [f"- [{x['short']}]({SITE}/{x['id']}/)" for x in s["domains"]] or ["- (none detected)"]
     body += ["\n---", f"*Agent Skill over the live [NYC API]({SITE}/api/) · [all skills]({SITE}/experience/skills/index.json) · [experience.html]({SITE}/experience.html)*\n"]
@@ -468,8 +504,11 @@ for s in skills_out:
     skills_index["skills"].append({"id": s["id"], "name": s["name"], "group": s["group"],
         "primitive": s["primitive"], "description": s["desc"],
         "operationCount": s["operationCount"], "liveOperationCount": s["liveOperationCount"],
+        "cacheDatasetCount": s["cacheDatasetCount"], "datasets": f"{API}/datasets",
         "domainCount": s["domainCount"], "api": API, "file": f"{s['id']}.md"})
 json.dump(skills_index, open("experience/skills/index.json", "w"), indent=1)
+# the skill loop adds cacheDatasetCount to skills_out, which experience["skills"] shares: write it again
+json.dump(experience, open("data/experience.json", "w"), indent=1)
 
 # ---------------- EXPERIENCE.md ----------------
 M = [f"# NYC — Programmable City (the experience layer)\n",

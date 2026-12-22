@@ -35,6 +35,49 @@ curl -H "x-api-key: $NYC_API_KEY" "https://api.nyc.apievangelist.com<route>"
 
 27 read operations have no public dataset behind them and do not answer.
 
+## When the operations don't cover it: the raw datasets
+
+Underneath the operations is the cache itself: every NYC Open Data dataset these agencies publish (under 10M rows) and every table they post outside Open Data with more than 10 rows (`fruit.<agency>.<table>`), synced weekly and served as stored. Use it when no operation above answers the question.
+
+1. Find the dataset: `GET https://api.nyc.apievangelist.com/datasets?domain=<agency>&q=<words>` (no key needed). Add `kind=opendata` or `kind=fruit` to narrow it.
+2. Read its shape before querying: `GET https://api.nyc.apievangelist.com/datasets/<id>/schema` (no key). Column names are the source's, not the designed ones; `title` holds the original label.
+3. Read rows: `GET https://api.nyc.apievangelist.com/datasets/<id>?<column>=<exact value>&fields=a,b&order=-col&limit=25`. Filters are exact matches on stored values; fruit values are all text.
+4. Tell the person which dataset and which weekly snapshot (`meta.snapshot`) the answer came from, and link `meta.source`. A raw dataset is not a designed resource: say so when its columns are ambiguous, and never present a guess as the agency's record.
+
+### Datasets by agency (1,253 Open Data · 275 fruit)
+
+| Agency | Open Data | Fruit tables | Catalog |
+|---|---|---|---|
+| NYC Parks & Recreation | 157 | 24 | `https://api.nyc.apievangelist.com/datasets?domain=nycgovparks.org` |
+| NYC Public Schools (DOE) | 566 | 93 | `https://api.nyc.apievangelist.com/datasets?domain=schools.nyc.gov` |
+| NYC Board of Elections | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=vote.nyc` |
+| NYC311 | 13 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=nyc311` |
+| NYC Buildings (DOB) | 45 | 25 | `https://api.nyc.apievangelist.com/datasets?domain=dob` |
+| NYC Health (DOHMH) | 74 | 57 | `https://api.nyc.apievangelist.com/datasets?domain=dohmh` |
+| NYC Taxi & Limousine (TLC) | 43 | 5 | `https://api.nyc.apievangelist.com/datasets?domain=tlc` |
+| Brooklyn Borough President | 21 | 3 | `https://api.nyc.apievangelist.com/datasets?domain=brooklynbp` |
+| Brooklyn District Attorney | 0 | 1 | `https://api.nyc.apievangelist.com/datasets?domain=brooklynda` |
+| NYC Human Rights (CCHR) | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=cchr` |
+| NYC Civilian Complaint Review (CCRB) | 4 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=ccrb` |
+| NYC City Clerk | 2 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=cityclerk` |
+| NYC Community Boards | 17 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=communityboards` |
+| NYC Correction (DOC) | 15 | 2 | `https://api.nyc.apievangelist.com/datasets?domain=doc` |
+| NYC Probation (DOP) | 18 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=dop` |
+| NYC End Domestic & Gender-Based Violence (ENDGBV) | 28 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=endgbv` |
+| NYC Housing Development Corp (HDC) | 2 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=hdc` |
+| NYC Climate & Environmental Justice (MOCEJ) | 29 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=mocej` |
+| NYC Criminal Justice (MOCJ) | 2 | 49 | `https://api.nyc.apievangelist.com/datasets?domain=mocj` |
+| NYC Contract Services (MOCS) | 35 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=mocs` |
+| NYC Environmental Remediation (OER) | 9 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=moer` |
+| NYC Opportunity (Economic Opportunity) | 32 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=nycopportunity` |
+| NYC Admin Trials & Hearings (OATH) | 2 | 7 | `https://api.nyc.apievangelist.com/datasets?domain=oath` |
+| NYC Community Safety (OCS) | 6 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=ocs` |
+| NYC Management & Budget (OMB) | 79 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=omb` |
+| NYC Mayor's Office of Operations (OPS) | 41 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=ops` |
+| NYC Public Design Commission (PDC) | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=pdc` |
+| Queens Borough President | 4 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=queensbp` |
+| Queens District Attorney | 0 | 9 | `https://api.nyc.apievangelist.com/datasets?domain=queensda` |
+
 ## Agencies
 
 - [Bronx District Attorney](https://nyc.apievangelist.com/bronxda/)

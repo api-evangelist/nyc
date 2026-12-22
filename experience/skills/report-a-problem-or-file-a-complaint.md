@@ -26,6 +26,36 @@ No operation in this process answers live yet.
 
 20 write operations (filing, applying, paying) stay designs: no public api exists, so send the person to the agency's own form or 311.
 
+## When the operations don't cover it: the raw datasets
+
+Underneath the operations is the cache itself: every NYC Open Data dataset these agencies publish (under 10M rows) and every table they post outside Open Data with more than 10 rows (`fruit.<agency>.<table>`), synced weekly and served as stored. Use it when no operation above answers the question.
+
+1. Find the dataset: `GET https://api.nyc.apievangelist.com/datasets?domain=<agency>&q=<words>` (no key needed). Add `kind=opendata` or `kind=fruit` to narrow it.
+2. Read its shape before querying: `GET https://api.nyc.apievangelist.com/datasets/<id>/schema` (no key). Column names are the source's, not the designed ones; `title` holds the original label.
+3. Read rows: `GET https://api.nyc.apievangelist.com/datasets/<id>?<column>=<exact value>&fields=a,b&order=-col&limit=25`. Filters are exact matches on stored values; fruit values are all text.
+4. Tell the person which dataset and which weekly snapshot (`meta.snapshot`) the answer came from, and link `meta.source`. A raw dataset is not a designed resource: say so when its columns are ambiguous, and never present a guess as the agency's record.
+
+### Datasets by agency (251 Open Data · 443 fruit)
+
+| Agency | Open Data | Fruit tables | Catalog |
+|---|---|---|---|
+| NYC311 | 13 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=nyc311` |
+| NYC Housing (HPD) | 46 | 31 | `https://api.nyc.apievangelist.com/datasets?domain=hpd` |
+| NYPD | 33 | 290 | `https://api.nyc.apievangelist.com/datasets?domain=nypd` |
+| NYC Housing Authority (NYCHA) | 20 | 3 | `https://api.nyc.apievangelist.com/datasets?domain=nycha` |
+| NYC Children's Services (ACS) | 5 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=acs` |
+| Brooklyn District Attorney | 0 | 1 | `https://api.nyc.apievangelist.com/datasets?domain=brooklynda` |
+| NYC Human Rights (CCHR) | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=cchr` |
+| NYC Civilian Complaint Review (CCRB) | 4 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=ccrb` |
+| NYC Conflicts of Interest Board (COIB) | 8 | 4 | `https://api.nyc.apievangelist.com/datasets?domain=coib` |
+| NYC Consumer & Worker Protection (DCWP) | 37 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=dcwp` |
+| NYC Environmental Protection (DEP) | 37 | 79 | `https://api.nyc.apievangelist.com/datasets?domain=dep` |
+| NYC Homeless Services (DHS) | 24 | 24 | `https://api.nyc.apievangelist.com/datasets?domain=dhs` |
+| NYC Correction (DOC) | 15 | 2 | `https://api.nyc.apievangelist.com/datasets?domain=doc` |
+| NYC Investigation (DOI) | 4 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=doi` |
+| Queens District Attorney | 0 | 9 | `https://api.nyc.apievangelist.com/datasets?domain=queensda` |
+| Staten Island Borough President | 2 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=statenislandbp` |
+
 ## Agencies
 
 - [NYC Children's Services (ACS)](https://nyc.apievangelist.com/acs/)

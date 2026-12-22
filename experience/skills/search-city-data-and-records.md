@@ -10,7 +10,7 @@ The question needs facts from a city dataset or record. Pick the owning agency's
 
 ## What it orchestrates
 
-This skill spans **79 agencies** and **623 designed operations**, **390** of them live. It resolves the right agency for the task, then calls that agency's REST operations on the live NYC API — anchoring any location on the [nyc-commons](https://nyc.apievangelist.com/commons.html) geography spine (`bbl`, `bin`, `borough` are the same keys across agencies).
+This skill spans **79 agencies** and **795 designed operations**, **569** of them live. It resolves the right agency for the task, then calls that agency's REST operations on the live NYC API — anchoring any location on the [nyc-commons](https://nyc.apievangelist.com/commons.html) geography spine (`bbl`, `bin`, `borough` are the same keys across agencies).
 
 ## Call it
 
@@ -20,7 +20,7 @@ Every operation below answers live at `https://api.nyc.apievangelist.com`, read-
 curl -H "x-api-key: $NYC_API_KEY" "https://api.nyc.apievangelist.com<route>"
 ```
 
-### Live operations (390)
+### Live operations (569)
 
 | Agency | Route | Binding | Tested example |
 |---|---|---|---|
@@ -178,8 +178,187 @@ curl -H "x-api-key: $NYC_API_KEY" "https://api.nyc.apievangelist.com<route>"
 | NYC Community Boards | `GET /communityboards/boards` | bound | `https://api.nyc.apievangelist.com/communityboards/boards?limit=3` |
 | NYC Community Boards | `GET /communityboards/boards/{boroCD}` | bound | `https://api.nyc.apievangelist.com/communityboards/boards/409` |
 | NYC Community Boards | `GET /communityboards/budget-requests` | partial | `https://api.nyc.apievangelist.com/communityboards/budget-requests?limit=3` |
-| City University of New York (CUNY) | `GET /cuny/campuses` | partial | `https://api.nyc.apievangelist.com/cuny/campuses?limit=3` |
-| City University of New York (CUNY) | `GET /cuny/campuses/{institutionCode}` | partial | `https://api.nyc.apievangelist.com/cuny/campuses/10c585f927aec1bde8b7173d69df8d61` |
+| City University of New York (CUNY) | `GET /cuny/colleges` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/baruch/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/baruch/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/baruch/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/baruch/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/baruch/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/baruch/research-datasets` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/baruch/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/baruch/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/baruch/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/bronx-cc/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/bronx-cc/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/bronx-cc/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/bronx-cc/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/bronx-cc/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/bronx-cc/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/bronx-cc/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/bronx-cc/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/brooklyn/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/brooklyn/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/brooklyn/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/brooklyn/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/brooklyn/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/brooklyn/research-datasets` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/brooklyn/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/brooklyn/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/brooklyn/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/ccny/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/ccny/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/ccny/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/ccny/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/ccny/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/ccny/research-datasets` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/ccny/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/ccny/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/ccny/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/central-office/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/central-office/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/city-tech/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/city-tech/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/city-tech/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/city-tech/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/city-tech/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/city-tech/research-datasets` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/city-tech/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/city-tech/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/city-tech/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/csi/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/csi/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/csi/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/csi/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/csi/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/csi/research-datasets` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/csi/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/csi/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/csi/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/graduate-center/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/graduate-center/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/graduate-center/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/graduate-center/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/graduate-center/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/graduate-center/research-datasets` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/graduate-center/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/graduate-center/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/guttman/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/guttman/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/guttman/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/guttman/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/guttman/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/guttman/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/guttman/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/guttman/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hostos/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hostos/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hostos/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hostos/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hostos/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hostos/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hostos/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hostos/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hunter/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hunter/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hunter/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hunter/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hunter/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hunter/research-datasets` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hunter/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hunter/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/hunter/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/john-jay/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/john-jay/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/john-jay/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/john-jay/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/john-jay/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/john-jay/research-datasets` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/john-jay/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/john-jay/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/john-jay/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/journalism/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/journalism/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/journalism/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/journalism/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/journalism/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/labor-urban/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/labor-urban/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/labor-urban/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/labor-urban/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/labor-urban/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/labor-urban/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/laguardia/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/laguardia/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/laguardia/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/laguardia/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/laguardia/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/laguardia/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/laguardia/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/laguardia/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/law/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/law/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/law/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/law/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/law/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/law/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/lehman/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/lehman/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/lehman/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/lehman/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/lehman/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/lehman/research-datasets` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/lehman/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/lehman/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/lehman/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/macaulay/research-datasets` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/macaulay/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/medgar-evers/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/medgar-evers/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/medgar-evers/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/medgar-evers/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/medgar-evers/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/medgar-evers/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/medgar-evers/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/medgar-evers/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/medicine/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/medicine/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/medicine/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/medicine/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/medicine/research-datasets` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/public-health/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/public-health/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/public-health/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/public-health/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/public-health/research-datasets` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/public-health/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/queens/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/queens/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/queens/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/queens/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/queens/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/queens/research-datasets` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/queens/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/queens/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/queens/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/sps/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/sps/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/sps/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/sps/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/sps/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/york/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/york/employees` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/york/enrollment` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/york/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/york/programs` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/york/research-datasets` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/york/retention` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/york/scholarship` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/colleges/york/state-aid` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/degrees-granted` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/enrollment-by-level` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/research-datasets` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/retention-cohorts` | bound | — |
+| City University of New York (CUNY) | `GET /cuny/scholarship` | bound | — |
 | NYC Citywide Admin Services (DCAS) | `GET /dcas/job-postings` | bound | `https://api.nyc.apievangelist.com/dcas/job-postings?limit=3` |
 | NYC Citywide Admin Services (DCAS) | `GET /dcas/job-postings/{jobId}` | bound | `https://api.nyc.apievangelist.com/dcas/job-postings/807175` |
 | NYC Citywide Admin Services (DCAS) | `GET /dcas/civil-service-titles` | bound | `https://api.nyc.apievangelist.com/dcas/civil-service-titles?limit=3` |
@@ -417,7 +596,96 @@ curl -H "x-api-key: $NYC_API_KEY" "https://api.nyc.apievangelist.com<route>"
 
 ### Not live
 
-233 read operations have no public dataset behind them and do not answer.
+226 read operations have no public dataset behind them and do not answer.
+
+## When the operations don't cover it: the raw datasets
+
+Underneath the operations is the cache itself: every NYC Open Data dataset these agencies publish (under 10M rows) and every table they post outside Open Data with more than 10 rows (`fruit.<agency>.<table>`), synced weekly and served as stored. Use it when no operation above answers the question.
+
+1. Find the dataset: `GET https://api.nyc.apievangelist.com/datasets?domain=<agency>&q=<words>` (no key needed). Add `kind=opendata` or `kind=fruit` to narrow it.
+2. Read its shape before querying: `GET https://api.nyc.apievangelist.com/datasets/<id>/schema` (no key). Column names are the source's, not the designed ones; `title` holds the original label.
+3. Read rows: `GET https://api.nyc.apievangelist.com/datasets/<id>?<column>=<exact value>&fields=a,b&order=-col&limit=25`. Filters are exact matches on stored values; fruit values are all text.
+4. Tell the person which dataset and which weekly snapshot (`meta.snapshot`) the answer came from, and link `meta.source`. A raw dataset is not a designed resource: say so when its columns are ambiguous, and never present a guess as the agency's record.
+
+### Datasets by agency (2,376 Open Data · 1,134 fruit)
+
+| Agency | Open Data | Fruit tables | Catalog |
+|---|---|---|---|
+| NYC Parks & Recreation | 157 | 24 | `https://api.nyc.apievangelist.com/datasets?domain=nycgovparks.org` |
+| NYC Public Schools (DOE) | 566 | 93 | `https://api.nyc.apievangelist.com/datasets?domain=schools.nyc.gov` |
+| NYC Council | 12 | 9 | `https://api.nyc.apievangelist.com/datasets?domain=council.nyc.gov` |
+| NYC Board of Elections | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=vote.nyc` |
+| NYC311 | 13 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=nyc311` |
+| NYC Buildings (DOB) | 45 | 25 | `https://api.nyc.apievangelist.com/datasets?domain=dob` |
+| NYC Housing (HPD) | 46 | 31 | `https://api.nyc.apievangelist.com/datasets?domain=hpd` |
+| NYC Transportation (DOT) | 169 | 22 | `https://api.nyc.apievangelist.com/datasets?domain=dot` |
+| NYC Health (DOHMH) | 74 | 57 | `https://api.nyc.apievangelist.com/datasets?domain=dohmh` |
+| NYC Sanitation (DSNY) | 33 | 51 | `https://api.nyc.apievangelist.com/datasets?domain=dsny` |
+| NYPD | 33 | 290 | `https://api.nyc.apievangelist.com/datasets?domain=nypd` |
+| NYC Taxi & Limousine (TLC) | 43 | 5 | `https://api.nyc.apievangelist.com/datasets?domain=tlc` |
+| NYC City Planning (DCP) | 102 | 31 | `https://api.nyc.apievangelist.com/datasets?domain=dcp` |
+| NYC Comptroller | 12 | 19 | `https://api.nyc.apievangelist.com/datasets?domain=comptroller.nyc.gov` |
+| NYC Housing Authority (NYCHA) | 20 | 3 | `https://api.nyc.apievangelist.com/datasets?domain=nycha` |
+| NYC Children's Services (ACS) | 5 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=acs` |
+| NYC Business Integrity Commission (BIC) | 9 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=bic` |
+| Brooklyn Public Library (BPL) | 1 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=bklynlibrary` |
+| Bronx Borough President | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=bronxbp` |
+| Brooklyn Borough President | 21 | 3 | `https://api.nyc.apievangelist.com/datasets?domain=brooklynbp` |
+| Brooklyn District Attorney | 0 | 1 | `https://api.nyc.apievangelist.com/datasets?domain=brooklynda` |
+| NYC Standards & Appeals (BSA) | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=bsa` |
+| NYC Human Rights (CCHR) | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=cchr` |
+| NYC Civilian Complaint Review (CCRB) | 4 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=ccrb` |
+| NYC Campaign Finance Board (CFB) | 16 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=cfb` |
+| NYC City Clerk | 2 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=cityclerk` |
+| NYC Conflicts of Interest Board (COIB) | 8 | 4 | `https://api.nyc.apievangelist.com/datasets?domain=coib` |
+| NYC Community Boards | 17 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=communityboards` |
+| City University of New York (CUNY) | 8 | 4 | `https://api.nyc.apievangelist.com/datasets?domain=cuny` |
+| NYC Citywide Admin Services (DCAS) | 30 | 1 | `https://api.nyc.apievangelist.com/datasets?domain=dcas` |
+| NYC Cultural Affairs (DCLA) | 9 | 2 | `https://api.nyc.apievangelist.com/datasets?domain=dcla` |
+| NYC Consumer & Worker Protection (DCWP) | 37 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=dcwp` |
+| NYC Design & Construction (DDC) | 5 | 23 | `https://api.nyc.apievangelist.com/datasets?domain=ddc` |
+| NYC Environmental Protection (DEP) | 37 | 79 | `https://api.nyc.apievangelist.com/datasets?domain=dep` |
+| NYC Aging (DFTA) | 11 | 29 | `https://api.nyc.apievangelist.com/datasets?domain=dfta` |
+| NYC Homeless Services (DHS) | 24 | 24 | `https://api.nyc.apievangelist.com/datasets?domain=dhs` |
+| NYC Correction (DOC) | 15 | 2 | `https://api.nyc.apievangelist.com/datasets?domain=doc` |
+| NYC Finance (DOF) | 112 | 148 | `https://api.nyc.apievangelist.com/datasets?domain=dof` |
+| NYC Investigation (DOI) | 4 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=doi` |
+| NYC Probation (DOP) | 18 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=dop` |
+| NYC Records (DORIS) | 13 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=doris` |
+| NYC Veterans' Services (DVS) | 7 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=dvs` |
+| NYC Youth & Community Dev (DYCD) | 14 | 4 | `https://api.nyc.apievangelist.com/datasets?domain=dycd` |
+| NYC Economic Development (EDC) | 7 | 8 | `https://api.nyc.apievangelist.com/datasets?domain=edc` |
+| NYC End Domestic & Gender-Based Violence (ENDGBV) | 28 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=endgbv` |
+| NYC Fire (FDNY) | 16 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=fdny` |
+| NYC Housing Development Corp (HDC) | 2 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=hdc` |
+| NYC Health + Hospitals | 1 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=hhc` |
+| NYC Social Services (HRA) | 50 | 9 | `https://api.nyc.apievangelist.com/datasets?domain=hra` |
+| NYC Independent Budget Office (IBO) | 18 | 26 | `https://api.nyc.apievangelist.com/datasets?domain=ibo` |
+| NYC Law Department | 7 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=law` |
+| NYC Landmarks (LPC) | 10 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=lpc` |
+| Manhattan Borough President | 22 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=manhattanbp` |
+| NYC Climate & Environmental Justice (MOCEJ) | 29 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=mocej` |
+| NYC Criminal Justice (MOCJ) | 2 | 49 | `https://api.nyc.apievangelist.com/datasets?domain=mocj` |
+| NYC Contract Services (MOCS) | 35 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=mocs` |
+| NYC Environmental Remediation (OER) | 9 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=moer` |
+| NYC Media & Entertainment (MOME) | 2 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=mome` |
+| NYC Emergency Management (NYCEM) | 11 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=nycem` |
+| NYC Opportunity (Economic Opportunity) | 32 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=nycopportunity` |
+| New York Public Library (NYPL) | 6 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=nypl` |
+| NYC Admin Trials & Hearings (OATH) | 2 | 7 | `https://api.nyc.apievangelist.com/datasets?domain=oath` |
+| NYC Medical Examiner (OCME) | 1 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=ocme` |
+| NYC Community Safety (OCS) | 6 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=ocs` |
+| NYC Management & Budget (OMB) | 79 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=omb` |
+| NYC Mayor's Office of Operations (OPS) | 41 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=ops` |
+| NYC Technology & Innovation (OTI) | 113 | 32 | `https://api.nyc.apievangelist.com/datasets?domain=oti` |
+| NYC Public Design Commission (PDC) | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=pdc` |
+| Queens Borough President | 4 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=queensbp` |
+| Queens District Attorney | 0 | 9 | `https://api.nyc.apievangelist.com/datasets?domain=queensda` |
+| Queens Public Library (QPL) | 1 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=queenslibrary` |
+| NYC Small Business Services (SBS) | 27 | 2 | `https://api.nyc.apievangelist.com/datasets?domain=sbs` |
+| NYC School Construction Authority (SCA) | 43 | 8 | `https://api.nyc.apievangelist.com/datasets?domain=sca` |
+| Staten Island Borough President | 2 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=statenislandbp` |
+| NYC Tax Commission | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=taxcommission` |
 
 ## Agencies
 

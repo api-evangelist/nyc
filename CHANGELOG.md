@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — Skills reach the raw cache
+
+- Each of the ten Agent Skills now has a section titled "When the operations don't cover it: the raw datasets". It says how to find a dataset (`/datasets?domain=&q=`), read its JSON Schema first, filter rows on exact stored values, and cite the dataset and weekly snapshot, never passing a raw column off as the agency's record. A table lists each agency in the skill with its mirrored Open Data and fruit counts.
+- That matters most for the seven skills made of write workflows (apply, report, request records, schedule, register, dispute, pay), which have no live operations: they now reach 15 to 2,210 datasets each. The two read skills reach 1,698 (look up a property or place) and 3,510 (search city data and records).
+- `experience/skills/index.json` and `experience.html` carry each skill's dataset count. Live operation counts rose for two skills (91 → 144, 390 → 569) with the CUNY routes.
+
 ## 2026-12-22 — Every agency page lists its Open Data, mirrored
 
 - Each agency's **Live API** tab now lists every NYC Open Data dataset the agency publishes, largest first: **mirrored** (served at `/datasets/<id>` with a JSON Schema), **staged** (over 10 million rows, loading in a later run) or **gone** (no longer in the catalog). Agencies with more than 25 datasets show them in a collapsible list.
