@@ -4,6 +4,10 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — Browsers can read their quota
+
+- The gateway now sends `Access-Control-Expose-Headers: RateLimit, RateLimit-Policy`, so a browser app calling with a key can see how much of its plan is left. This needed a new `cors.expose` setting in the Line spec ([line-spec](https://github.com/api-commons/line-spec): MODULES.md, schema, the boundary union rule, 2 conformance cases) and line-go (195/195 conformance); the NYC line pins the new line-go and sets it in `infra/line/line.yaml`. Verified live.
+
 ## 2026-12-22 — One EDC duplicate dropped
 
 - The NYCEDC FY25 Leases List workbook has two sheets of the same 103 leases. "FY25 Lease (2)" is EDC's revised copy (5 addresses normalized, borough lease counts corrected: Manhattan 33 to 30, Queens 11 to 13, plus a borough revenue summary), so only it is mirrored now. Dropped by a new `superseded` list in [data/fruit-pinned.json](data/fruit-pinned.json) that `scripts/build-fruit-datasets.py` honours, with the reason kept. Fruit: 1,140 tables.

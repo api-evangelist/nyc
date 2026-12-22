@@ -27,7 +27,7 @@ The live API at [api.nyc.apievangelist.com](https://nyc.apievangelist.com/api/).
 - 🟢 **Open Data datasets on agency pages** — every Live API tab lists the agency's Open Data, mirrored / staged / gone; `/datasets?domain=` covers 2,311 of 2,354 (Dec 22).
 - 🟢 **Skills use the cache** — every skill knows how to find, read and cite its agencies' raw datasets; 15 to 3,510 datasets per skill (Dec 22).
 - ⚪ **Stripe pay-as-you-go** (Phase 5) — on Kin's word.
-- ⚪ **Expose the RateLimit headers to browsers** (CORS `expose-headers`).
+- 🟢 **Expose the RateLimit headers to browsers** — done Dec 22 (Line `cors.expose`, new in line-spec + line-go).
 
 ### 🟢 The Programmable City — the live API and Agent Skills — **shipped**
 The designed read operations are live at [api.nyc.apievangelist.com](https://nyc.apievangelist.com/api/) — 487 operations across 73 agencies, served from a weekly S3 Parquet mirror of NYC Open Data, with free keys, per-operation metering and a contract test (475 passing). The ten government-process [Agent Skills](https://nyc.apievangelist.com/experience.html) call the API directly; the MCP definitions remain design artifacts, since a skill plus a REST API proved the better fit.
