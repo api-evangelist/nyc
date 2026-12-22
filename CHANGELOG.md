@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — Open Data's own fruit: 371 tables from uploaded spreadsheets
+
+- NYC Open Data holds 305 assets that are not datasets: 165 uploaded files and 140 links. The SODA API cannot query them and our catalog skipped them. 50 of them are spreadsheets (46 uploaded Excel files, 4 linked xlsx/xls/csv). New `scripts/build-opendata-files.py` lists them from the live catalog into `data/opendata-files.json`, placing each under the agency domain that already holds that agency's datasets, and `build-fruit-datasets.py` probes them like any agency's `fruit.json`.
+- 47 of the 50 read as tables: **371 new datasets, about 357K rows** (median 1,136 rows): DOE school surveys 2007–2016 and special education reports (273), MOCS procurement (29), IBO's annual tax effort since 1929 (17), DEP wastewater treatment plant performance (13), DCP, MOCEJ, HPD, DOHMH and others. One is under 10 rows.
+- Fruit: 1,525 tables. They load on the Sunday Dec 27 run.
+
 ## 2026-12-22 — Fruit findings: 10 unreadable sources down to 5
 
 - **Recovered DOE School Attendance Results 2019–2025:** the 88 MB workbook was being cut off by the fetch's 60 MB read cap and reported as an unreadable file. Cap raised to 200 MB (`infra/sync/fruit.py`); it now gives 8 datasets, about 1.13M rows.

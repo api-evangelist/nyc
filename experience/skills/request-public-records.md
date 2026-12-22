@@ -35,11 +35,11 @@ Underneath the operations is the cache itself: every NYC Open Data dataset these
 3. Read rows: `GET https://api.nyc.apievangelist.com/datasets/<id>?<column>=<exact value>&fields=a,b&order=-col&limit=25`. Filters are exact matches on stored values; fruit values are all text. On datasets over 10 million rows only the sorted column filters (a 400 names it); page those without filters otherwise.
 4. Tell the person which dataset and which weekly snapshot (`meta.snapshot`) the answer came from, and link `meta.source`. A raw dataset is not a designed resource: say so when its columns are ambiguous, and never present a guess as the agency's record.
 
-### Datasets by agency (76 Open Data · 57 fruit)
+### Datasets by agency (76 Open Data · 62 fruit)
 
 | Agency | Open Data | Fruit tables | Catalog |
 |---|---|---|---|
-| NYC Health (DOHMH) | 75 | 57 | `https://api.nyc.apievangelist.com/datasets?domain=dohmh` |
+| NYC Health (DOHMH) | 75 | 62 | `https://api.nyc.apievangelist.com/datasets?domain=dohmh` |
 | NYC Medical Examiner (OCME) | 1 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=ocme` |
 
 ## Agencies

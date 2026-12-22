@@ -35,21 +35,21 @@ Underneath the operations is the cache itself: every NYC Open Data dataset these
 3. Read rows: `GET https://api.nyc.apievangelist.com/datasets/<id>?<column>=<exact value>&fields=a,b&order=-col&limit=25`. Filters are exact matches on stored values; fruit values are all text. On datasets over 10 million rows only the sorted column filters (a 400 names it); page those without filters otherwise.
 4. Tell the person which dataset and which weekly snapshot (`meta.snapshot`) the answer came from, and link `meta.source`. A raw dataset is not a designed resource: say so when its columns are ambiguous, and never present a guess as the agency's record.
 
-### Datasets by agency (254 Open Data · 444 fruit)
+### Datasets by agency (254 Open Data · 467 fruit)
 
 | Agency | Open Data | Fruit tables | Catalog |
 |---|---|---|---|
 | NYC311 | 15 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=nyc311` |
-| NYC Housing (HPD) | 46 | 31 | `https://api.nyc.apievangelist.com/datasets?domain=hpd` |
+| NYC Housing (HPD) | 46 | 40 | `https://api.nyc.apievangelist.com/datasets?domain=hpd` |
 | NYPD | 34 | 290 | `https://api.nyc.apievangelist.com/datasets?domain=nypd` |
 | NYC Housing Authority (NYCHA) | 20 | 3 | `https://api.nyc.apievangelist.com/datasets?domain=nycha` |
-| NYC Children's Services (ACS) | 5 | 1 | `https://api.nyc.apievangelist.com/datasets?domain=acs` |
+| NYC Children's Services (ACS) | 5 | 2 | `https://api.nyc.apievangelist.com/datasets?domain=acs` |
 | Brooklyn District Attorney | 0 | 1 | `https://api.nyc.apievangelist.com/datasets?domain=brooklynda` |
 | NYC Human Rights (CCHR) | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=cchr` |
 | NYC Civilian Complaint Review (CCRB) | 4 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=ccrb` |
 | NYC Conflicts of Interest Board (COIB) | 8 | 4 | `https://api.nyc.apievangelist.com/datasets?domain=coib` |
 | NYC Consumer & Worker Protection (DCWP) | 37 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=dcwp` |
-| NYC Environmental Protection (DEP) | 37 | 79 | `https://api.nyc.apievangelist.com/datasets?domain=dep` |
+| NYC Environmental Protection (DEP) | 37 | 92 | `https://api.nyc.apievangelist.com/datasets?domain=dep` |
 | NYC Homeless Services (DHS) | 24 | 24 | `https://api.nyc.apievangelist.com/datasets?domain=dhs` |
 | NYC Correction (DOC) | 15 | 2 | `https://api.nyc.apievangelist.com/datasets?domain=doc` |
 | NYC Investigation (DOI) | 4 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=doi` |

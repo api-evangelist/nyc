@@ -24,6 +24,14 @@ for p in sorted(glob.glob("*/fruit.json")):
             items.append({"domain": dom, "name": it["name"], "type": it.get("type"), "url": it["url"], "entity": it.get("entity"),
                           **({"finding": it["finding"]} if it.get("finding") else {})})
 
+# Open Data's own fruit: spreadsheets uploaded or linked as files, not datasets
+# (data/opendata-files.json, from scripts/build-opendata-files.py). An agency's fruit.json wins.
+if os.path.exists("data/opendata-files.json"):
+    _seen = {it["url"] for it in items}
+    for it in json.load(open("data/opendata-files.json"))["fruit"]:
+        if it["url"] not in _seen:
+            items.append({k: it[k] for k in ("domain", "name", "type", "url", "entity")} | {"opendataId": it["opendataId"]})
+
 def probe(it):
     try:
         blob, ct = F.fetch(it["url"])

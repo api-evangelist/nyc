@@ -43,8 +43,8 @@ Underneath the operations is the cache itself: every NYC Open Data dataset these
 | NYC Board of Elections | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=vote.nyc` |
 | NYC Business Integrity Commission (BIC) | 9 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=bic` |
 | NYC Citywide Admin Services (DCAS) | 30 | 1 | `https://api.nyc.apievangelist.com/datasets?domain=dcas` |
-| NYC Economic Development (EDC) | 7 | 14 | `https://api.nyc.apievangelist.com/datasets?domain=edc` |
-| NYC Technology & Innovation (OTI) | 115 | 32 | `https://api.nyc.apievangelist.com/datasets?domain=oti` |
+| NYC Economic Development (EDC) | 7 | 13 | `https://api.nyc.apievangelist.com/datasets?domain=edc` |
+| NYC Technology & Innovation (OTI) | 115 | 33 | `https://api.nyc.apievangelist.com/datasets?domain=oti` |
 
 ## Agencies
 
