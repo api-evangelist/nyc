@@ -8,6 +8,8 @@ This is the working project. It grew out of an [API Evangelist low-hanging-fruit
 
 The designed read operations are served at **https://api.nyc.apievangelist.com** — 487 operations across 73 agencies, from a weekly mirror of NYC Open Data, in the shape the OpenAPI contracts describe. Get a free key and read the docs at [nyc.apievangelist.com/api/](https://nyc.apievangelist.com/api/); every domain page has a **Live API** tab. The [Agent Skills](https://nyc.apievangelist.com/experience.html) call this API directly — no MCP server to install.
 
+Underneath the designed operations is the cache itself: every NYC Open Data dataset under 10 million rows and every low-hanging fruit table agencies publish outside Open Data (more than 10 rows), synced weekly and served raw at `/datasets`. Its contract is [api/datasets.yaml](api/datasets.yaml) (OpenAPI 3.1).
+
 ## Why this is *not* another data-liberation project
 
 From roughly **2010 to 2018**, the open-data movement — led by **Socrata** (now Tyler), the Obama-era open-government directives, and NYC's own Open Data law — pushed cities to publish their data. NYC did: `data.cityofnewyork.us` hosts tens of thousands of datasets, and NYC Parks alone publishes **237 assets** there today.

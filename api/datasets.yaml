@@ -1,0 +1,319 @@
+openapi: 3.1.0
+info:
+  title: NYC API — Datasets
+  version: 1.0.0
+  summary: >-
+    The raw cache underneath the NYC API: every NYC Open Data dataset under 10 million rows and
+    every low-hanging fruit table agencies publish outside Open Data, mirrored weekly.
+  description: >-
+    The designed operations of the NYC API (one OpenAPI per agency) are views over a weekly mirror
+    of the city's data. These three operations expose that mirror directly, as stored, for any kind
+    of application.
+
+
+    **Two kinds of dataset.** `opendata`: a NYC Open Data (data.cityofnewyork.us) dataset, under its
+    Socrata id (`xxxx-xxxx`). `fruit`: a table an agency publishes on its own website, outside Open
+    Data (a spreadsheet sheet, CSV or HTML table) with more than 10 rows, under the id
+    `fruit.<agency>.<table>`. Fruit tables come from API Evangelist's low-hanging fruit assessment
+    of each agency's web presence: the data the city already publishes, waiting to be an API.
+
+
+    **Freshness.** Every dataset syncs weekly (Sunday 06:00 UTC). An Open Data dataset is skipped
+    when its source has not changed; a fruit file is skipped when its bytes have not changed. Every
+    response names the snapshot it came from. `/sync-log?dataset=<id>` shows the last sync.
+
+
+    **Values.** Rows come back as stored. Open Data numbers, checkboxes and geometry are typed from
+    the source's column types (geometry as GeoJSON); everything else, and every fruit column, is a
+    string. `/datasets/{datasetId}/schema` describes exactly what a row holds.
+
+
+    **Access.** The catalog and schemas need no key. Rows need a free key (1,000 calls a day,
+    1 a second): sign in at https://api.nyc.apievangelist.com/keys. Read-only and unofficial: built
+    by API Evangelist, not by the City of New York.
+  contact:
+    name: API Evangelist
+    url: https://nyc.apievangelist.com/api/
+  license:
+    name: CC BY-NC-SA 4.0
+    url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+servers:
+  - url: https://api.nyc.apievangelist.com
+tags:
+  - name: Datasets
+    description: The weekly mirror of NYC Open Data and agency-published tables.
+externalDocs:
+  description: API docs, keys and the designed agency operations
+  url: https://nyc.apievangelist.com/api/
+paths:
+  /datasets:
+    get:
+      operationId: listDatasets
+      tags: [Datasets]
+      summary: List the mirrored datasets
+      description: >-
+        The catalog of every dataset in the mirror, Open Data and fruit, with its source and row
+        count. Filter by kind, by agency domain, or by a search term. No key needed.
+      security: [{}, {apiKey: []}]
+      parameters:
+        - name: kind
+          in: query
+          description: Only Open Data datasets, or only agency-published fruit tables.
+          schema: {type: string, enum: [opendata, fruit]}
+        - name: domain
+          in: query
+          description: An agency domain id as used across the NYC API (dob, dcas, nycgovparks.org).
+          schema: {type: string}
+          example: dsny
+        - name: q
+          in: query
+          description: Case-insensitive match on the dataset name or agency, or an exact dataset id.
+          schema: {type: string}
+          example: waste
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: A page of the catalog.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DatasetList'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+  /datasets/{datasetId}:
+    get:
+      operationId: getDatasetRows
+      tags: [Datasets]
+      summary: Read a dataset's rows
+      description: >-
+        Rows of one dataset, as stored. Every column of the dataset is also a query parameter: an
+        exact-match filter (`?borough=BROOKLYN`). Unknown fields answer 400 with the list of
+        valid ones. Follow `links.next` to page.
+      security: [{apiKey: []}]
+      parameters:
+        - $ref: '#/components/parameters/datasetId'
+        - name: fields
+          in: query
+          description: Comma-separated columns to return. Default every column.
+          schema: {type: string}
+          example: entity,c_2026_06_02
+        - name: order
+          in: query
+          description: A column to sort by; prefix with `-` for descending. Nulls sort last.
+          schema: {type: string}
+          example: -entity
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+        - name: filters
+          in: query
+          description: Any column of the dataset as an exact-match filter.
+          style: form
+          explode: true
+          schema:
+            type: object
+            additionalProperties: {type: string}
+      responses:
+        '200':
+          description: A page of rows.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RowPage'}
+        '400': {$ref: '#/components/responses/UnknownField'}
+        '401': {$ref: '#/components/responses/KeyRequired'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '503': {$ref: '#/components/responses/NotMirrored'}
+  /datasets/{datasetId}/schema:
+    get:
+      operationId: getDatasetSchema
+      tags: [Datasets]
+      summary: Get a dataset's JSON Schema
+      description: >-
+        A JSON Schema (2020-12) generated from the dataset's columns: one property per column, typed
+        as the rows return it, titled with the source's own column label. `x-dataset` carries the
+        source, snapshot and row count. No key needed.
+      security: [{}, {apiKey: []}]
+      parameters:
+        - $ref: '#/components/parameters/datasetId'
+      responses:
+        '200':
+          description: The dataset's JSON Schema.
+          content:
+            application/schema+json:
+              schema: {$ref: '#/components/schemas/DatasetSchema'}
+            application/json:
+              schema: {$ref: '#/components/schemas/DatasetSchema'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '503': {$ref: '#/components/responses/NotMirrored'}
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: A free key from https://api.nyc.apievangelist.com/keys (sign in with GitHub).
+  parameters:
+    datasetId:
+      name: datasetId
+      in: path
+      required: true
+      description: A Socrata id (`erm2-nwe9`) or a fruit id (`fruit.<agency>.<table>`).
+      schema: {type: string, pattern: '^([a-z0-9]{4}-[a-z0-9]{4}|fruit\.[a-z0-9.\-]+)$'}
+      examples:
+        opendata: {value: fvp3-gcb2, summary: Local Law 84 Monthly Data}
+        fruit: {value: fruit.brooklynbp.2026-borough-board-cumulative-attendance-june-2026, summary: Brooklyn Borough Board attendance}
+    limit:
+      name: limit
+      in: query
+      description: Page size.
+      schema: {type: integer, minimum: 1, maximum: 1000, default: 100}
+    offset:
+      name: offset
+      in: query
+      description: Rows to skip.
+      schema: {type: integer, minimum: 0, default: 0}
+  headers:
+    RateLimit:
+      description: Remaining quota in the current window (IETF RateLimit header fields).
+      schema: {type: string}
+    RateLimit-Policy:
+      description: The plan's limits.
+      schema: {type: string}
+  schemas:
+    Dataset:
+      type: object
+      required: [id, name, kind, domains, source, href, schema]
+      properties:
+        id: {type: string, examples: [fvp3-gcb2]}
+        name: {type: [string, 'null']}
+        kind: {type: string, enum: [opendata, fruit]}
+        agency: {type: [string, 'null'], description: The agency as NYC Open Data names it (Open Data only).}
+        domains:
+          type: array
+          items: {type: string}
+          description: NYC API agency domains that use or publish this dataset.
+        rows: {type: [integer, 'null'], description: Row count when the catalog was built.}
+        source: {type: string, format: uri, description: The Open Data page, or the agency file the table is read from.}
+        sheet: {type: string, description: The sheet or table within the source file (fruit only).}
+        href: {type: string, format: uri}
+        schema: {type: string, format: uri}
+    DatasetList:
+      type: object
+      required: [data, meta, links]
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/Dataset'}
+        meta:
+          type: object
+          properties:
+            total: {type: integer}
+            offset: {type: integer}
+            limit: {type: integer}
+            opendata: {type: integer, description: Open Data datasets in the whole mirror.}
+            fruit: {type: integer, description: Fruit tables in the whole mirror.}
+            note: {type: string}
+        links: {$ref: '#/components/schemas/Links'}
+    RowPage:
+      type: object
+      required: [data, meta, links]
+      properties:
+        data:
+          type: array
+          description: Rows; see /datasets/{datasetId}/schema for their shape.
+          items: {type: object, additionalProperties: true}
+        meta:
+          type: object
+          properties:
+            dataset: {type: string}
+            kind: {type: string, enum: [opendata, fruit]}
+            total: {type: [integer, 'null'], description: Rows matching the filters.}
+            offset: {type: integer}
+            limit: {type: integer}
+            snapshot: {type: string, format: date, description: The weekly snapshot the rows came from.}
+            syncedAt: {type: string}
+            source: {type: string, format: uri}
+        links:
+          allOf:
+            - $ref: '#/components/schemas/Links'
+            - type: object
+              properties:
+                schema: {type: string, format: uri}
+    DatasetSchema:
+      type: object
+      description: A JSON Schema (2020-12) document describing one row.
+      required: [$schema, title, type, properties, x-dataset]
+      properties:
+        $schema: {type: string, const: https://json-schema.org/draft/2020-12/schema}
+        $id: {type: string, format: uri}
+        title: {type: string}
+        type: {type: string, const: object}
+        properties:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              type: {type: array, items: {type: string}}
+              title: {type: string, description: The source's own column label.}
+              format: {type: string}
+              x-source-type: {type: [string, 'null'], description: The Socrata column type, or text for fruit.}
+        x-dataset:
+          type: object
+          properties:
+            id: {type: string}
+            kind: {type: string, enum: [opendata, fruit]}
+            source: {type: string, format: uri}
+            rows: {type: integer}
+            snapshot: {type: string}
+            syncedAt: {type: string}
+            sheet: {type: string}
+    Links:
+      type: object
+      required: [self]
+      properties:
+        self: {type: string, format: uri}
+        next: {type: string, format: uri}
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [title, status]
+      properties:
+        type: {type: string}
+        title: {type: string}
+        status: {type: integer}
+        detail: {type: string}
+        instance: {type: string}
+        dataset: {type: string}
+        fields:
+          type: array
+          items: {type: string}
+        signup: {type: string, format: uri}
+  responses:
+    UnknownField:
+      description: A filter, field or order names a column the dataset does not have; `fields` lists the valid ones.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    KeyRequired:
+      description: No key was sent. `signup` links to a free one.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    NotFound:
+      description: The dataset is not in the mirror.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    NotMirrored:
+      description: The dataset is listed but its first sync has not finished.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    TooManyRequests:
+      description: Over the plan's rate. Retry after the window in RateLimit.
+      headers:
+        RateLimit: {$ref: '#/components/headers/RateLimit'}
+        RateLimit-Policy: {$ref: '#/components/headers/RateLimit-Policy'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}

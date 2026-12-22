@@ -4,6 +4,10 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — The datasets contract
+
+`/datasets`, `/datasets/{id}` and `/datasets/{id}/schema` now have a published OpenAPI 3.1 contract at [api/datasets.yaml](https://nyc.apievangelist.com/api/datasets.yaml): both dataset kinds, filters, paging, the generated JSON Schemas, keyless access to the catalog and schemas, and the problem responses. The live catalog, schema and 401 responses validate against it.
+
 ## 2026-12-21 — The data first: every Open Data dataset and the low-hanging fruit, as a weekly cache
 
 The mirror no longer holds only the datasets the designed operations use. It now syncs every NYC Open Data dataset under 10 million rows (2,348, up from 418) and every table an agency publishes outside Open Data with more than 10 rows: 1,130 sheets and tables from 203 agency spreadsheets and web pages, the low-hanging fruit the assessment found. Each one is served raw at `/datasets/<id>`, with a generated JSON Schema at `/datasets/<id>/schema` and a keyless catalog at `/datasets`. Fourteen fruit sources failed to fetch (eight dead links); they stay listed as findings in `data/fruit-datasets.json`. The 78 datasets over 10 million rows load in later staged runs.

@@ -198,6 +198,7 @@ for any kind of application.</p>
 <li><code>GET {API}/datasets/&lt;id&gt;</code>: the rows. Any column is an exact-match filter, plus <code>fields</code>, <code>order</code> (<code>-col</code> for descending), <code>limit</code> (up to 1,000) and <code>offset</code>.</li>
 </ul>
 <pre>curl -H "x-api-key: $KEY" "{API}/datasets/fruit.brooklynbp.2026-borough-board-cumulative-attendance-june-2026?limit=3"</pre>
+<p>The contract: <a href="/api/datasets.yaml">datasets.yaml</a> (OpenAPI 3.1).</p>
 <p class="muted small">Open Data ids are the Socrata ids (<code>xxxx-xxxx</code>). Fruit ids are <code>fruit.&lt;agency&gt;.&lt;table&gt;</code>, and each agency's <b>Live API</b> tab lists its own. A source that stops answering stays listed as a finding.</p>
 
 <h2>Agencies</h2>
