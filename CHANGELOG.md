@@ -4,6 +4,10 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — Phase 7b cost estimate: the datasets over 10M rows
+
+Measured from the first load's own logs (96 datasets over 500k rows): about 10 bytes of CSV a cell, Parquet at 11% of the CSV, 1.5 MB/s a task. Applied to the 75 datasets still to come (5.92B rows; 78 less three already mirrored): about 871 GB of CSV to download, 99 GB of Parquet to keep, **a one-time load of about $18** (161 task-hours, about a day as 8 parallel tasks), **about $2.30 a month in storage**, and **about $7 a month to keep the frequently changing ones fresh**. Filtered queries on files this size are the open problem. Details and the per-family table: [API-PLAN.md](API-PLAN.md#phase-7b-estimate-the-datasets-over-10m-rows-2026-12-22); the list: `data/phase7b-datasets.json`. Nothing loaded yet.
+
 ## 2026-12-22 — Unreadable fruit sources: six recovered, ten shown as findings
 
 - Six of the sources that failed now read. Five NYCEDC lease lists (FY21–FY25) broke openpyxl with a malformed stylesheet; the reader now falls back to calamine, which ignores styles. An ACS Socrata attachment served as `application/octet-stream` is now recognised by its file signature. That adds seven datasets (1,134 → 1,141), synced on their own run.

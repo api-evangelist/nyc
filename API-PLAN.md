@@ -73,3 +73,27 @@ Measured 2026-12-21:
 
 7. **Mirror the whole catalog.** *Started 2026-12-21 (under 10M rows: 2,348 datasets; first load as 4 parallel shards).* `data/mirror-datasets.json` becomes every Open Data dataset, not just the bound ones. The sync keeps its unchanged check (`data_updated_at`), so the weekly run touches only what moved. The first load is spread over several runs, largest last. Every dataset is served generically: `GET /datasets` (the catalog: id, name, agency, rows, columns, last synced), `GET /datasets/{id}` (rows, column filters, paging) and `GET /datasets/{id}/schema` (a JSON Schema generated from the columns). The designed operations stay as they are, a view over the same store.
 8. **Fruit tables as datasets.** *Built 2026-12-21: 268 fruit tables outside Open Data → 203 parsed, 1,130 datasets (one per sheet), 3.77M rows; 14 failed, 50 at 10 rows or fewer.* `data/fruit-datasets.json` lists every fruit table with more than 10 rows: one dataset per sheet, with id `fruit.<domain>.<slug>`, source URL and sheet. The sync fetches each source weekly, skips it when the content hash has not changed, and writes Parquet beside the Open Data mirror with provenance (source URL, fetched at, sheet, header row). The same `/datasets` routes serve them, and each one gets a generated JSON Schema. Domain pages list them next to their Open Data. Fetch failures are reported, not dropped: they are findings.
+
+## Phase 7b estimate: the datasets over 10M rows (2026-12-22)
+
+Measured, not projected: the first load's logs give real numbers for the 96 datasets over 500k rows it mirrored. CSV runs about **10 bytes a cell** (p25 8, p75 14), Parquet comes to about **11% of the CSV** (p25 7%, p75 18%), and one task downloads about **1.5 MB/s** on datasets over 5M rows. Fargate (2 vCPU ARM, 8 GB, 200 GB disk) costs $0.113 a task-hour. The list is `data/phase7b-datasets.json`.
+
+**75 datasets, 5.92 billion rows** (not 78: three over 10M are already mirrored as bound datasets, 311 whole, DOF bills and 2023 HVFHV narrowed).
+
+| Family | Datasets | Rows | CSV | Parquet | Task-hours |
+| --- | --- | --- | --- | --- | --- |
+| Other (EZ Pass readers, DOT traffic speeds, 311 call center, weigh-in-motion, …) | 29 | 1.92B | 264 GB | 30 GB | 49 |
+| TLC yellow taxi trips | 15 | 1.64B | 320 GB | 36 GB | 59 |
+| TLC high-volume FHV trips | 4 | 0.86B | 144 GB | 16 GB | 27 |
+| TLC FHV trips | 10 | 0.79B | 42 GB | 5 GB | 8 |
+| DSNY PlowNYC | 1 | 0.48B | 14 GB | 2 GB | 3 |
+| DOF parking violations | 12 | 0.17B | 73 GB | 8 GB | 13 |
+| TLC green taxi trips | 4 | 0.06B | 13 GB | 1 GB | 2 |
+| **Total** | **75** | **5.92B** | **871 GB** (699–1,220) | **99 GB** (58–153) | **161** (130–226) |
+
+- **One-time load:** about 161 task-hours, **about $18** (range $15–26). Run as 8 parallel shards it takes about 20–28 hours. It cannot ride the weekly run: one serial task would need about a week.
+- **Storage:** about 99 GB more Parquet, **about $2.30 a month** (range $1.30–3.50). The mirror would grow from 40.5 GB to about 140 GB, about $3.20 a month in all.
+- **Weekly refresh, the real running cost.** The sync re-downloads a whole dataset whenever it changes. 52 of the 75 (4.1B rows) have not changed since June and would be skipped. 9 changed in the last 30 days (0.40B rows, 12 task-hours a full pull; Weigh in Motion alone is 4.8 h): about **$6 a month**, and it adds up to about 12 hours to the Sunday run. The 2025 HVFHV file (244M rows, 11 h) changes about monthly: about $1.30 a month more.
+- **Disk:** the largest single CSV (2025 HVFHV) is about 85 GB at the p75 estimate, inside the task's 200 GB.
+- **Querying them is the open problem.** A filter on an unsorted 10 GB Parquet scan will not answer inside the Lambda's time limit. `/datasets/<id>` with no filter (paging) works at any size. Filtered reads on these need either a sort key per dataset (as parking violations has) or a 400 that says the dataset is too large to filter, with the column it can filter on.
+- **The choice for the trip data (3.3B of the 5.9B rows):** mirror the trips whole, which keeps the "as stored" rule, or serve daily totals by company and zone, as 2023 HVFHV already does, which is far smaller and answers what most callers ask. Whole is about $13 of the load and $1.60 a month of the storage.
