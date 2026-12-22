@@ -24,7 +24,7 @@ The live API at [api.nyc.apievangelist.com](https://nyc.apievangelist.com/api/).
 - 🟢 **Fruit list safe to regenerate** — hand-added entries in `data/fruit-pinned.json`; failed sources carry their datasets forward (Dec 22).
 - 🟢 **`/datasets` contract** — [api/datasets.yaml](https://nyc.apievangelist.com/api/datasets.yaml), OpenAPI 3.1 (Dec 22).
 - ⚪ **Phase 7b — the 78 datasets over 10M rows** (~6.2B rows, mostly TLC trips and PlowNYC): cost estimate first, then staged runs, largest last.
-- ⚪ **Open Data datasets on agency pages** — map catalog agency names to domain ids so each Live API tab lists its whole cache.
+- 🟢 **Open Data datasets on agency pages** — every Live API tab lists the agency's Open Data, mirrored / staged / gone; `/datasets?domain=` covers 2,311 of 2,354 (Dec 22).
 - ⚪ **Skills use the cache** — point each skill at its agency's raw datasets and schemas, beyond the designed operations.
 - ⚪ **Stripe pay-as-you-go** (Phase 5) — on Kin's word.
 - ⚪ **Expose the RateLimit headers to browsers** (CORS `expose-headers`).

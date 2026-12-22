@@ -59,8 +59,40 @@ json.dump({"generated": b.get("generated"), "count": len(out), "datasets": out},
           open("data/mirror-datasets.json", "w"), indent=1)
 print(f"{len(out)} datasets to mirror")
 
+# Which agency domains publish each Open Data dataset: the assessment's */opendata-<id>.json
+# indexes. /datasets?domain= and the domain pages use it; "domains" stays the bound ones.
+import glob
+_pub = {}
+for _p in glob.glob("*/opendata-*.json"):
+    _L = json.load(open(_p))
+    for _a in _L if isinstance(_L, list) else []:
+        if isinstance(_a, dict) and _a.get("id") and _a.get("type", "dataset") == "dataset":
+            _pub.setdefault(_a["id"], set()).add(_p.split("/")[0])
+# Datasets newer than the assessment: assign by the catalog's agency name, using the agency ->
+# domain mapping the indexed datasets show (only when one domain holds most of that agency's).
+import collections as _co
+_by_agency = _co.defaultdict(_co.Counter)
+for d in out:
+    for dom in _pub.get(d["id"], ()):
+        if d.get("agency"):
+            _by_agency[d["agency"]][dom] += 1
+_guess = {}
+for ag, c in _by_agency.items():
+    dom, n = c.most_common(1)[0]
+    if n >= 3 and n >= 0.6 * sum(c.values()):
+        _guess[ag] = dom
+_assigned = 0
+for d in out:
+    if _pub.get(d["id"]):
+        d["agencyDomains"] = sorted(_pub[d["id"]])
+    elif d.get("agency") in _guess:
+        d["agencyDomains"] = [_guess[d["agency"]]]; d["agencyDomainsBy"] = "agency name"; _assigned += 1
+print(f"{_assigned} datasets newer than the assessment assigned to a domain by agency name")
+json.dump({"generated": b.get("generated"), "count": len(out), "datasets": out},
+          open("data/mirror-datasets.json", "w"), indent=1)
 # infra/api/datasets.json: the /datasets index the query Lambda serves (Open Data + fruit).
-idx = [{"id": d["id"], "name": d.get("name"), "kind": "opendata", "agency": d.get("agency"), "domains": d["domains"],
+idx = [{"id": d["id"], "name": d.get("name"), "kind": "opendata", "agency": d.get("agency"),
+        "domains": sorted(set(d["domains"]) | set(d.get("agencyDomains", []))),
         "rows": d.get("rows"), "source": f"{d.get('host') or 'https://data.cityofnewyork.us'}/d/{d['id']}"} for d in out]
 fp = "data/fruit-datasets.json"
 if os.path.exists(fp):

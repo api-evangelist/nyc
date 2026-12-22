@@ -76,8 +76,57 @@ def fruit_block(did):
             + rows + "</tbody></table></div>")
 
 
+_MIRROR = {d["id"]: d for d in (load("data/mirror-datasets.json") or {}).get("datasets", [])}
+_CAT = {d["id"]: d for d in _ODCAT.get("datasets", [])}
+
+
+def opendata_block(did):
+    """Every Open Data dataset the assessment found for this agency, and whether the weekly
+    mirror serves it at /datasets/<id>."""
+    import glob
+    ids = []
+    for p in glob.glob(f"{did}/opendata-*.json"):
+        L = load(p)
+        for a in L if isinstance(L, list) else []:
+            if isinstance(a, dict) and a.get("id") and a.get("type", "dataset") == "dataset" and a["id"] not in ids:
+                ids.append(a["id"])
+    ids += [i for i, m in _MIRROR.items() if did in m.get("agencyDomains", []) and i not in ids]
+    if not ids:
+        return ""
+    def row(i):
+        c, m = _CAT.get(i), _MIRROR.get(i)
+        n = (m or {}).get("rows") if (m or {}).get("rows") is not None else (c or {}).get("rows")
+        name = (c or {}).get("name") or (m or {}).get("name") or i
+        if m:
+            st, path = '<span class="badge ok">mirrored</span>', f'<code class="small">GET /datasets/{e(i)}</code>'
+        elif c:
+            st, path = '<span class="badge partial">staged</span>', '<span class="muted small">over 10M rows: loads in a later run</span>'
+        else:
+            st, path = '<span class="badge neutral">gone</span>', '<span class="muted small">no longer in the Open Data catalog</span>'
+        return (n or 0, f'<tr><td><a href="https://data.cityofnewyork.us/d/{e(i)}">{e(name)}</a><br>{path}</td>'
+                        f'<td>{f"{n:,}" if isinstance(n, int) else "—"}</td><td>{st}</td></tr>')
+    rows = [row(i) for i in ids]
+    rows.sort(key=lambda r: -r[0])
+    nm = sum(1 for i in ids if i in _MIRROR)
+    ns = sum(1 for i in ids if i not in _MIRROR and i in _CAT)
+    ng = len(ids) - nm - ns
+    first = next((i for i in ids if i in _MIRROR), None)
+    ex = f'<pre>curl -H "x-api-key: $KEY" "{API}/datasets/{e(first)}?limit=3"</pre>' if first else ""
+    body = "".join(r[1] for r in rows)
+    table = ('<div class="tablewrap"><table><thead><tr><th>Dataset</th><th>Rows</th><th>Mirror</th></tr></thead><tbody>'
+             + body + "</tbody></table></div>")
+    if len(ids) > 25:
+        table = f'<details><summary>All {len(ids)} datasets, largest first</summary>{table}</details>'
+    return (f'<h3>Open Data, mirrored as datasets</h3><p>{len(ids)} NYC Open Data dataset{"s" if len(ids) != 1 else ""} '
+            f'this agency publishes. <b>{nm}</b> {"is" if nm == 1 else "are"} in the weekly mirror and served raw at '
+            f'<code>{API}/datasets/&lt;id&gt;</code>, with a JSON Schema at <code>/datasets/&lt;id&gt;/schema</code>'
+            + (f'; {ns} over 10 million rows load in a later run' if ns else "")
+            + (f'; {ng} {"is" if ng == 1 else "are"} no longer in the catalog' if ng else "")
+            + f'. The catalog for this agency: <code>{API}/datasets?domain={e(did)}</code>.</p>' + ex + table)
+
+
 def live_api(did):
-    return _live_api(did) + fruit_block(did)
+    return _live_api(did) + opendata_block(did) + fruit_block(did)
 
 
 def _live_api(did):

@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — Every agency page lists its Open Data, mirrored
+
+- Each agency's **Live API** tab now lists every NYC Open Data dataset the agency publishes, largest first: **mirrored** (served at `/datasets/<id>` with a JSON Schema), **staged** (over 10 million rows, loading in a later run) or **gone** (no longer in the catalog). Agencies with more than 25 datasets show them in a collapsible list.
+- The mapping comes from the assessment's own Open Data index for each agency (`*/opendata-<id>.json`). The 70 datasets newer than the assessment are matched by the catalog's agency name where one agency domain clearly holds that agency's datasets: 27 matched. The other 43 belong to offices outside the 79 domains (MTA, MOIA, the Office of Payroll Administration and others). They are still mirrored and listed at `/datasets`, with no agency page.
+- `/datasets?domain=<id>` now finds an agency's whole catalog, not only the datasets its designed operations bind to: 2,311 of 2,354 Open Data datasets carry a domain.
+
 ## 2026-12-22 — Fruit list: hand-added entries and failed sources are kept
 
 - The four CUNY snapshot datasets (DataCite research datasets, Academic Works records, OAREDA Student Data Book, retention cohorts) had been added straight into the generated `data/fruit-datasets.json`, where the next run of `build-fruit-datasets.py` would have deleted them. They now live in `data/fruit-pinned.json`, which the generator merges in on every run.
