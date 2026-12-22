@@ -77,6 +77,10 @@ datasets += carried
 pinned = json.load(open("data/fruit-pinned.json")) if os.path.exists("data/fruit-pinned.json") else {}
 pin_ids = {d["id"] for d in pinned.get("datasets", [])}
 datasets = [d for d in datasets if d["id"] not in pin_ids] + [dict(d, pinned=True) for d in pinned.get("datasets", [])]
+# "superseded": a table that is an older copy of another in the same workbook (checked by hand)
+# is left out of the mirror; the reason stays in fruit-pinned.json.
+_sup = {x["id"] for x in pinned.get("superseded", [])}
+datasets = [d for d in datasets if d["id"] not in _sup]
 pin_urls = {x["url"] for x in pinned.get("sourceList", [])}
 sources = [x for x in sources if x["url"] not in pin_urls] + [dict(x, pinned=True) for x in pinned.get("sourceList", [])]
 tally = {}

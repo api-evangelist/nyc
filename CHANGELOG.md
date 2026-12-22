@@ -4,6 +4,10 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — One EDC duplicate dropped
+
+- The NYCEDC FY25 Leases List workbook has two sheets of the same 103 leases. "FY25 Lease (2)" is EDC's revised copy (5 addresses normalized, borough lease counts corrected: Manhattan 33 to 30, Queens 11 to 13, plus a borough revenue summary), so only it is mirrored now. Dropped by a new `superseded` list in [data/fruit-pinned.json](data/fruit-pinned.json) that `scripts/build-fruit-datasets.py` honours, with the reason kept. Fruit: 1,140 tables.
+
 ## 2026-12-22 — Lookup columns for the large datasets
 
 - **39 of the 75 datasets over 10M rows get a sort column** ([data/sort-keys.json](data/sort-keys.json)), chosen from each dataset's real columns: `plate_id` for the 15 parking violation years, `license_number` for TLC medallion drivers and vehicles, `physical_id` (street segment) for PlowNYC and SweepNYC, `sid`/`link_id` for EZ Pass readers and DOT traffic speeds, `permitnumber` for DOT street construction permits, stipulations, fees and inspections, `unique_key` for 311 2010–2019, `parid` for DOF assessment changes, `mod_zcta` for ED visits, plus park, sign and counter IDs. Once sorted, the query guard lets these be filtered by that column ("every ticket for this plate").
