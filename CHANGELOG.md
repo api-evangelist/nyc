@@ -4,6 +4,11 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — Fruit list: hand-added entries and failed sources are kept
+
+- The four CUNY snapshot datasets (DataCite research datasets, Academic Works records, OAREDA Student Data Book, retention cohorts) had been added straight into the generated `data/fruit-datasets.json`, where the next run of `build-fruit-datasets.py` would have deleted them. They now live in `data/fruit-pinned.json`, which the generator merges in on every run.
+- A fruit source that fails to fetch now keeps the datasets the previous run found for it, marked `carried`. Before, a run during an nyc.gov 403 spell would have dropped every refused source's datasets from the weekly mirror. Tested with every fetch failing: all 1,134 datasets kept (1,130 carried, 4 pinned).
+
 ## 2026-12-22 — First load of the whole catalog: results and fixes
 
 The first load of Phase 7 (all Open Data under 10M rows) and Phase 8 (low-hanging fruit tables) ran as four parallel tasks on Dec 21–22, 3 h 44 m to 7 h 1 m each.

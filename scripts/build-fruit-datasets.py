@@ -3,6 +3,9 @@
 Data with more than 10 rows, one dataset per sheet/table, id fruit.<domain>.<slug>. Fetches
 each source now; the weekly sync (infra/sync/sync.py) re-fetches and re-parses them.
 Fetch failures are kept in the file as findings (status failed), never dropped.
+A failed source keeps its datasets from the previous run (carried). Hand-added datasets (sources
+no fruit.json names, e.g. the CUNY snapshots this project hosts) go in data/fruit-pinned.json,
+never straight into data/fruit-datasets.json: this script rewrites that file.
 Run: uv run -q --with pandas --with openpyxl --with xlrd --with lxml --with html5lib --with beautifulsoup4 python scripts/build-fruit-datasets.py"""
 import concurrent.futures as cf, datetime as dt, glob, json, os, sys, warnings
 warnings.filterwarnings("ignore")
@@ -46,9 +49,27 @@ for it, status, info, sheets in res:
         datasets.append({"id": sid, "name": it["name"] + ("" if len(sheets) == 1 else f" — {s['sheet']}"),
                          "domain": it["domain"], "entity": it.get("entity"), "url": it["url"], "kind": info,
                          "sheet": s["sheet"], "rows": s["rows"], "columns": s["columns"]})
+# A source that fails now (nyc.gov answering 403, a timeout) keeps the datasets the previous run
+# found for it, marked carried: an unreachable afternoon must not delete hundreds of datasets
+# from the weekly mirror. A source that answers but has no table over 10 rows does drop them.
+prev = json.load(open("data/fruit-datasets.json")) if os.path.exists("data/fruit-datasets.json") else {}
+_pin_file = json.load(open("data/fruit-pinned.json")) if os.path.exists("data/fruit-pinned.json") else {}
+_pin = {d["id"] for d in _pin_file.get("datasets", [])}
+failed_urls = {x["url"] for x in sources if x["status"] == "failed"}
+have = {d["id"] for d in datasets}
+carried = [dict(d, carried=True) for d in prev.get("datasets", [])
+           if d["url"] in failed_urls and d["id"] not in have and d["id"] not in _pin]
+datasets += carried
+# Hand-maintained entries (data/fruit-pinned.json: snapshots this project hosts, e.g. CUNY) are
+# merged in on every run, so regenerating never drops them. A pinned id wins over a generated one.
+pinned = json.load(open("data/fruit-pinned.json")) if os.path.exists("data/fruit-pinned.json") else {}
+pin_ids = {d["id"] for d in pinned.get("datasets", [])}
+datasets = [d for d in datasets if d["id"] not in pin_ids] + [dict(d, pinned=True) for d in pinned.get("datasets", [])]
+pin_urls = {x["url"] for x in pinned.get("sourceList", [])}
+sources = [x for x in sources if x["url"] not in pin_urls] + [dict(x, pinned=True) for x in pinned.get("sourceList", [])]
 tally = {}
 for s in sources: tally[s["status"]] = tally.get(s["status"], 0) + 1
 json.dump({"generated": dt.date.today().isoformat(), "rule": f"tables with more than {F.MIN_ROWS} rows",
            "count": len(datasets), "sources": tally, "datasets": datasets, "sourceList": sources},
           open("data/fruit-datasets.json", "w"), indent=1)
-print(f"{len(items)} fruit tables outside Open Data: {tally}; {len(datasets)} datasets")
+print(f"{len(items)} fruit tables outside Open Data: {tally}; {len(datasets)} datasets ({len(pin_ids)} pinned, {len(carried)} carried from the last run)")
