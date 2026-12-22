@@ -19,8 +19,8 @@ The live API at [api.nyc.apievangelist.com](https://nyc.apievangelist.com/api/).
 - 🟢 **Live read API** — 487 designed operations across 73 agencies, free keys, per-operation metering, CORS, contract test 475 pass (Dec 21).
 - 🟢 **Agent Skills on the API** — the ten government-process skills call the API; MCP stays a design artifact (Dec 21).
 - 🟢 **CUNY on the API** — 234 routes over data.ny.gov and three fruit snapshots (Dec 21–22).
-- 🟢 **Phase 7a — all Open Data under 10M rows** — 2,352 datasets mirrored weekly at `/datasets` (Dec 22). Open: `qyh3-ddat` held (31 of 41 rows written).
-- 🟡 **Phase 8 — low-hanging fruit tables as datasets** — 1,130 sheets from 203 agency files; 763 mirrored, the 367 nyc.gov refused are re-running with throttling (Dec 22). Unreadable sources are findings on each agency page: 10 left (9 dead links), 6 recovered (Dec 22).
+- 🟢 **Phase 7a — all Open Data under 10M rows** — 2,354 datasets mirrored weekly at `/datasets`, none failing after the retry (Dec 22).
+- 🟢 **Phase 8 — low-hanging fruit tables as datasets** — all 1,141 mirrored weekly (1,130 from 203 agency files, 7 recovered, 4 pinned CUNY snapshots); fetches spaced 3 s, no 403s on the retry (Dec 22). Unreadable sources are findings on each agency page: 10 left (9 dead links).
 - 🟢 **Fruit list safe to regenerate** — hand-added entries in `data/fruit-pinned.json`; failed sources carry their datasets forward (Dec 22).
 - 🟢 **`/datasets` contract** — [api/datasets.yaml](https://nyc.apievangelist.com/api/datasets.yaml), OpenAPI 3.1 (Dec 22).
 - ⚪ **Phase 7b — the 78 datasets over 10M rows** (~6.2B rows, mostly TLC trips and PlowNYC): cost estimate first, then staged runs, largest last.

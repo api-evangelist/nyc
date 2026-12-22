@@ -29,13 +29,15 @@ The format is loosely [Keep a Changelog](https://keepachangelog.com/). This proj
 
 ## 2026-12-22 — First load of the whole catalog: results and fixes
 
-The first load of Phase 7 (all Open Data under 10M rows) and Phase 8 (low-hanging fruit tables) ran as four parallel tasks on Dec 21–22, 3 h 44 m to 7 h 1 m each.
+The first load of Phase 7 (all Open Data under 10M rows) and Phase 8 (low-hanging fruit tables) ran as four parallel tasks on Dec 21–22, 3 h 44 m to 7 h 1 m each, then one retry task. **Final: every Open Data dataset under 10M rows and every fruit table is mirrored, with no failures.**
 
-- **Open Data:** 2,352 datasets mirrored and served at `/datasets/<id>`. Two did not land. `psx2-aqx3` (Voter Analysis 2008–2018, 175 columns × 4.7M rows) ran out of memory converting to Parquet; the conversion now runs with insertion order off and a 6 GB limit. `qyh3-ddat` (2080s Mean Monthly High Water, 41 multipolygon rows) wrote 31 rows against 41, so the row-count check held it back; still to diagnose.
-- **Fruit tables:** 763 of 1,130 mirrored. The other 367 failed at once on Dec 22 02:36 UTC, when nyc.gov began answering one task with `403 Forbidden` (363 sheets on www.nyc.gov, 8 on www.ibo.nyc.gov). Not a broken source: too many fetches from one address. The sync now waits 3 s between fruit fetches and backs off up to three times on 403, 429 and 503.
-- **Retry:** a task now re-runs every failed or held dataset from a run's logs (`RETRY_RUN`), started for these 373.
+- **First pass:** 2,729 ok, 272 unchanged, 104 re-sorted, 1 held, 372 failed.
+- **Fruit tables:** 371 failed at once on Dec 22 02:36 UTC, when nyc.gov began answering one task with `403 Forbidden` (363 sheets on www.nyc.gov, 8 on www.ibo.nyc.gov). Not a broken source: too many fetches from one address. The sync now waits 3 s between fruit fetches and backs off up to three times on 403, 429 and 503.
+- **Open Data:** `psx2-aqx3` (Voter Analysis 2008–2018, 175 columns × 4.7M rows) ran out of memory converting to Parquet; the conversion now runs with insertion order off and a 6 GB limit. `qyh3-ddat` (2080s Mean Monthly High Water, 41 multipolygon rows) wrote 31 of 41 rows and was held by the row-count check.
+- **Retry:** a task re-runs every failed or held dataset from a run's logs (`RETRY_RUN`). It took 63 minutes for the 373: **373 ok, no nyc.gov 403s** at the 3 s spacing. `psx2-aqx3` landed at 4,663,752 rows and `qyh3-ddat` at 41 of 41, so its short first copy was a bad download, not a parsing bug.
 - **Re-sorted:** 104 previously mirrored datasets were sorted in place rather than downloaded again. They were mirrored before lookup sorting existed (Dec 20); the next weekly run marks them unchanged.
-- **Storage:** 40.0 GB of Open Data Parquet and 85 MB of fruit, about $0.92 a month in S3.
+- **Mirrored now:** 2,354 Open Data datasets and all 1,141 fruit datasets (1,130 from the first load, plus seven recovered and four pinned CUNY snapshots).
+- **Storage:** about 40.5 GB of Parquet, almost all of it Open Data (fruit tables are well under 1 GB): about $0.93 a month in S3.
 
 ## 2026-12-21/22 — The NYC API serves CUNY
 
