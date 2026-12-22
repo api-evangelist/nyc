@@ -41,10 +41,10 @@ Underneath the operations is the cache itself: every NYC Open Data dataset these
 
 1. Find the dataset: `GET https://api.nyc.apievangelist.com/datasets?domain=<agency>&q=<words>` (no key needed). Add `kind=opendata` or `kind=fruit` to narrow it.
 2. Read its shape before querying: `GET https://api.nyc.apievangelist.com/datasets/<id>/schema` (no key). Column names are the source's, not the designed ones; `title` holds the original label.
-3. Read rows: `GET https://api.nyc.apievangelist.com/datasets/<id>?<column>=<exact value>&fields=a,b&order=-col&limit=25`. Filters are exact matches on stored values; fruit values are all text. On datasets over 10 million rows only the sorted column filters (a 400 names it); page those without filters otherwise.
+3. Read rows: `GET https://api.nyc.apievangelist.com/datasets/<id>?<column>=<exact value>&fields=a,b&order=-col&limit=25`. Filters are exact matches on stored values; fruit values are all text. On datasets over 10 million rows only the sorted column filters (a 400 names it); page those without filters otherwise. For places, `bbox=minLon,minLat,maxLon,maxLat` or `near=lat,lon&radius=<meters, up to 2000>` work on any dataset with a geometry or latitude/longitude column (nearest first, each row with `distance_m`).
 4. Tell the person which dataset and which weekly snapshot (`meta.snapshot`) the answer came from, and link `meta.source`. A raw dataset is not a designed resource: say so when its columns are ambiguous, and never present a guess as the agency's record.
 
-### Datasets by agency (1,296 Open Data · 607 fruit)
+### Datasets by agency (1,299 Open Data · 607 fruit)
 
 | Agency | Open Data | Fruit tables | Catalog |
 |---|---|---|---|
@@ -65,7 +65,7 @@ Underneath the operations is the cache itself: every NYC Open Data dataset these
 | NYC Probation (DOP) | 18 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=dop` |
 | NYC End Domestic & Gender-Based Violence (ENDGBV) | 28 | 1 | `https://api.nyc.apievangelist.com/datasets?domain=endgbv` |
 | NYC Housing Development Corp (HDC) | 2 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=hdc` |
-| NYC Climate & Environmental Justice (MOCEJ) | 29 | 10 | `https://api.nyc.apievangelist.com/datasets?domain=mocej` |
+| NYC Climate & Environmental Justice (MOCEJ) | 32 | 10 | `https://api.nyc.apievangelist.com/datasets?domain=mocej` |
 | NYC Criminal Justice (MOCJ) | 2 | 49 | `https://api.nyc.apievangelist.com/datasets?domain=mocj` |
 | NYC Contract Services (MOCS) | 35 | 29 | `https://api.nyc.apievangelist.com/datasets?domain=mocs` |
 | NYC Environmental Remediation (OER) | 9 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=moer` |

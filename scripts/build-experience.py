@@ -476,7 +476,7 @@ def cache_section(sid):
            "synced weekly and served as stored. Use it when no operation above answers the question.\n",
            f"1. Find the dataset: `GET {API}/datasets?domain=<agency>&q=<words>` (no key needed). Add `kind=opendata` or `kind=fruit` to narrow it.",
            f"2. Read its shape before querying: `GET {API}/datasets/<id>/schema` (no key). Column names are the source's, not the designed ones; `title` holds the original label.",
-           f"3. Read rows: `GET {API}/datasets/<id>?<column>=<exact value>&fields=a,b&order=-col&limit=25`. Filters are exact matches on stored values; fruit values are all text. On datasets over 10 million rows only the sorted column filters (a 400 names it); page those without filters otherwise.",
+           f"3. Read rows: `GET {API}/datasets/<id>?<column>=<exact value>&fields=a,b&order=-col&limit=25`. Filters are exact matches on stored values; fruit values are all text. On datasets over 10 million rows only the sorted column filters (a 400 names it); page those without filters otherwise. For places, `bbox=minLon,minLat,maxLon,maxLat` or `near=lat,lon&radius=<meters, up to 2000>` work on any dataset with a geometry or latitude/longitude column (nearest first, each row with `distance_m`).",
            "4. Tell the person which dataset and which weekly snapshot (`meta.snapshot`) the answer came from, and link `meta.source`. "
            "A raw dataset is not a designed resource: say so when its columns are ambiguous, and never present a guess as the agency's record.\n",
            f"### Datasets by agency ({nod:,} Open Data · {nfr:,} fruit)\n",

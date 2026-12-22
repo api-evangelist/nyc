@@ -13,7 +13,7 @@ request (Line-Consumer, Line-Plan, Line-Identity: HMAC-SHA256 of "t.consumer.pla
 LINE_IDENTITY_SECRET, within five minutes). Unsigned requests get 403; the line's anonymous
 plan (no key) gets only the free endpoints, and 401 with the sign-up link everywhere else.
 """
-import base64, hashlib, hmac, json, os, re, time, traceback, urllib.parse
+import base64, hashlib, hmac, json, math, os, re, time, traceback, urllib.parse
 
 import duckdb
 
@@ -916,6 +916,65 @@ def dataset_schema(did):
                           **({"sheet": cur["source"].get("sheet")} if isinstance(cur.get("source"), dict) else {})}}
 
 
+SHAPES = GEOMETRY - {"location"}  # WKT geometry columns ("location" is Socrata's legacy text)
+NEAR_MAX_M, NEAR_DEFAULT_M = 2000, 250
+_spatial = False
+
+
+def spatial():
+    """DuckDB spatial, loaded on the first bbox/near query in a container."""
+    global _spatial
+    if not _spatial:
+        con().execute("INSTALL spatial; LOAD spatial;")
+        _spatial = True
+
+
+def _nums(s, n, what):
+    try:
+        v = [float(x) for x in str(s).split(",")]
+    except ValueError:
+        v = []
+    if len(v) != n:
+        raise Problem(400, "Bad " + what.split()[0], what)
+    return v
+
+
+def spatial_where(cols, args):
+    """bbox=minLon,minLat,maxLon,maxLat and near=lat,lon[&radius=m] on the dataset's geometry
+    (its first WKT column) or its latitude/longitude columns. Returns (where, distance_sql)."""
+    if "bbox" not in args and "near" not in args:
+        return None, None
+    g = next((c for c, t in cols.items() if t in SHAPES), None)
+    if g:
+        geom = f"TRY(ST_GeomFromText({ident(g)}))"
+    else:
+        lat = next((c for c in cols if c.lower() in ("latitude", "lat")), None)
+        lon = next((c for c in cols if c.lower() in ("longitude", "lon", "lng", "long")), None)
+        if not (lat and lon):
+            raise Problem(400, "Not spatial", "This dataset has no geometry or latitude/longitude columns, so bbox and near do not apply.")
+        geom = f"ST_Point(TRY_CAST({ident(lon)} AS DOUBLE), TRY_CAST({ident(lat)} AS DOUBLE))"
+    spatial()
+    parts, dist = [], None
+    if "bbox" in args:
+        x1, y1, x2, y2 = _nums(args["bbox"], 4, "bbox must be minLon,minLat,maxLon,maxLat (WGS84 degrees).")
+        if not (x1 < x2 and y1 < y2):
+            raise Problem(400, "Bad bbox", "bbox must be minLon,minLat,maxLon,maxLat with min below max.")
+        parts.append(f"ST_Intersects({geom}, ST_MakeEnvelope({x1}, {y1}, {x2}, {y2}))")
+    if "near" in args:
+        la, lo = _nums(args["near"], 2, "near must be lat,lon (WGS84 degrees), e.g. near=40.7128,-74.0060.")
+        r = float(args.get("radius") or NEAR_DEFAULT_M)
+        if not 0 < r <= NEAR_MAX_M:
+            raise Problem(400, "Bad radius", f"radius is in meters, up to {NEAR_MAX_M}.")
+        # a degree box around the point first (cheap), then the exact distance in
+        # New York State Plane (EPSG:2263, feet), accurate across the five boroughs
+        dy, dx = r / 111_320, r / (111_320 * math.cos(math.radians(la)))
+        pt = f"ST_Transform(ST_Point({lo}, {la}), 'EPSG:4326', 'EPSG:2263', always_xy := true)"
+        dist = f"ST_Distance(ST_Transform({geom}, 'EPSG:4326', 'EPSG:2263', always_xy := true), {pt}) * 0.3048"
+        parts.append(f"ST_Intersects({geom}, ST_MakeEnvelope({lo - dx}, {la - dy}, {lo + dx}, {la + dy}))")
+        parts.append(f"{dist} <= {r}")
+    return " AND ".join(parts), dist
+
+
 def dataset_rows(did, args):
     d, cur = ds_current(did)
     cols = {c["field"]: c.get("type") for c in cur.get("columns", [])}
@@ -926,7 +985,7 @@ def dataset_rows(did, args):
     order = args.get("order")
     desc = bool(order and order.startswith("-"))
     order = order.lstrip("-") if order else None
-    filters = {k: v for k, v in args.items() if k not in ("limit", "offset", "fields", "order")}
+    filters = {k: v for k, v in args.items() if k not in ("limit", "offset", "fields", "order", "bbox", "near", "radius")}
     bad += [k for k in filters if k not in cols] + ([order] if order and order not in cols else [])
     if bad:
         raise Problem(400, "Unknown field", f"{', '.join(bad)} not in {did}. Fields: {', '.join(cols)}.",
@@ -940,6 +999,7 @@ def dataset_rows(did, args):
         slow = [k for k in filters if k != key] if not (key and key in filters) else []
         if order and order != key:
             slow.append(f"order={order}")
+        slow += [p for p in ("bbox", "near") if p in args]
         if slow or off > LARGE_OFFSET:
             hint = (f" Filter on {key} (the column it is sorted by) and the other filters apply within that." if key
                     else " It has no sorted column yet, so read it by paging without filters, or use the source portal.")
@@ -948,10 +1008,17 @@ def dataset_rows(did, args):
                           else f"Filtering or sorting on {', '.join(slow)} would scan all of them.") + hint,
                           rows=cur["rows"], sortedBy=key, source=d.get("source"))
     where = " AND ".join(f"{ident(k)} = {lit(v)}" for k, v in filters.items())
+    sw, dist = spatial_where(cols, args)
+    if sw:
+        where = f"{where} AND {sw}" if where else sw
     sel = ", ".join(ident(f) for f in fields) if fields else "*"
+    if dist:
+        sel += f", round({dist}, 1) AS distance_m"
     sql = f"SELECT {sel} FROM read_parquet({lit(parquet_uri(cur))})" + (f" WHERE {where}" if where else "")
     if order:
         sql += f" ORDER BY {ident(order)} {'DESC' if desc else 'ASC'} NULLS LAST"
+    elif dist:
+        sql += " ORDER BY distance_m"
     total = con().execute(f"SELECT count(*) FROM read_parquet({lit(parquet_uri(cur))})" + (f" WHERE {where}" if where else "")).fetchone()[0] \
         if where else cur.get("rows")
     res = con().execute(sql + f" LIMIT {limit} OFFSET {off}")

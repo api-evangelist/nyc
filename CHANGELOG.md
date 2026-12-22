@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — Phase 9, step 1: spatial filters
+
+- `/datasets/<id>` takes `bbox=minLon,minLat,maxLon,maxLat` and `near=lat,lon&radius=<m>` (up to 2,000 m, default 250) on any dataset with a geometry column (the 473 with WKT shapes) or latitude/longitude columns. `near` returns nearest first, each row with `distance_m`, measured in New York State Plane (EPSG:2263). DuckDB's spatial extension loads on the first spatial query in a container (about 3 s once; about 0.2 s after).
+- Checked live: Wi-Fi hotspots within 500 m of the Empire State Building (45, nearest 102.5 m), truck routes within 200 m (West 34th Street, 50.3 m), 2005 street trees in a Midtown box (325). Datasets over 10M rows refuse spatial filters through the query guard (311 is the obvious one to sort spatially next).
+- Documented in [api/datasets.yaml](https://nyc.apievangelist.com/api/datasets.yaml) (validates), the `/api/` page, agency pages and all skills.
+
 ## 2026-12-22 — Phase 9 scoped: the map data
 
 - Measured the catalog's map assets: the 296 maps are views of datasets already mirrored, and the 473 geometry datasets already serve GeoJSON. The gaps are spatial queries (`bbox`, `near`) and 141 zip files: 77 rasters (~414 GB of imagery, out of scope) and 63 vector/tabular zips (~1.3 GB: PAD, LION, the Digital Tax Map, flood maps). Estimate and order in [API-PLAN.md](API-PLAN.md); not started.
