@@ -3,7 +3,7 @@ info:
   title: NYC API — Datasets
   version: 1.0.0
   summary: >-
-    The raw cache underneath the NYC API: every NYC Open Data dataset under 10 million rows and
+    The raw cache underneath the NYC API: every NYC Open Data dataset and
     every low-hanging fruit table agencies publish outside Open Data, mirrored weekly.
   description: >-
     The designed operations of the NYC API (one OpenAPI per agency) are views over a weekly mirror
@@ -88,6 +88,13 @@ paths:
         Rows of one dataset, as stored. Every column of the dataset is also a query parameter: an
         exact-match filter (`?borough=BROOKLYN`). Unknown fields answer 400 with the list of
         valid ones. Follow `links.next` to page.
+
+
+        **Datasets over 10 million rows** page at any size, but a filter or `order` on a column
+        the file is not sorted by would scan every row, so it answers 400 "Too large to filter"
+        with the row count and the sorted column (`sortedBy`), if there is one. Filter on that
+        column and any other filters apply within it. Offsets past 1,000,000 are not served on
+        these datasets either.
       security: [{apiKey: []}]
       parameters:
         - $ref: '#/components/parameters/datasetId'
@@ -288,9 +295,15 @@ components:
           type: array
           items: {type: string}
         signup: {type: string, format: uri}
+        rows: {type: integer, description: The dataset's row count (Too large to filter).}
+        sortedBy: {type: [string, 'null'], description: The column a large dataset can be filtered on.}
+        source: {type: string, format: uri}
   responses:
     UnknownField:
-      description: A filter, field or order names a column the dataset does not have; `fields` lists the valid ones.
+      description: >-
+        A filter, field or order names a column the dataset does not have (`fields` lists the valid
+        ones), or the dataset is over 10 million rows and the filter or order is not on its sorted
+        column, or the offset is past 1,000,000 (`rows`, `sortedBy` and `source` say what is possible).
       content:
         application/problem+json:
           schema: {$ref: '#/components/schemas/Problem'}

@@ -28,23 +28,23 @@ No operation in this process answers live yet.
 
 ## When the operations don't cover it: the raw datasets
 
-Underneath the operations is the cache itself: every NYC Open Data dataset these agencies publish (under 10M rows) and every table they post outside Open Data with more than 10 rows (`fruit.<agency>.<table>`), synced weekly and served as stored. Use it when no operation above answers the question.
+Underneath the operations is the cache itself: every NYC Open Data dataset these agencies publish and every table they post outside Open Data with more than 10 rows (`fruit.<agency>.<table>`), synced weekly and served as stored. Use it when no operation above answers the question.
 
 1. Find the dataset: `GET https://api.nyc.apievangelist.com/datasets?domain=<agency>&q=<words>` (no key needed). Add `kind=opendata` or `kind=fruit` to narrow it.
 2. Read its shape before querying: `GET https://api.nyc.apievangelist.com/datasets/<id>/schema` (no key). Column names are the source's, not the designed ones; `title` holds the original label.
-3. Read rows: `GET https://api.nyc.apievangelist.com/datasets/<id>?<column>=<exact value>&fields=a,b&order=-col&limit=25`. Filters are exact matches on stored values; fruit values are all text.
+3. Read rows: `GET https://api.nyc.apievangelist.com/datasets/<id>?<column>=<exact value>&fields=a,b&order=-col&limit=25`. Filters are exact matches on stored values; fruit values are all text. On datasets over 10 million rows only the sorted column filters (a 400 names it); page those without filters otherwise.
 4. Tell the person which dataset and which weekly snapshot (`meta.snapshot`) the answer came from, and link `meta.source`. A raw dataset is not a designed resource: say so when its columns are ambiguous, and never present a guess as the agency's record.
 
-### Datasets by agency (1,804 Open Data · 406 fruit)
+### Datasets by agency (1,861 Open Data · 406 fruit)
 
 | Agency | Open Data | Fruit tables | Catalog |
 |---|---|---|---|
-| NYC Parks & Recreation | 157 | 24 | `https://api.nyc.apievangelist.com/datasets?domain=nycgovparks.org` |
+| NYC Parks & Recreation | 158 | 24 | `https://api.nyc.apievangelist.com/datasets?domain=nycgovparks.org` |
 | NYC Public Schools (DOE) | 566 | 93 | `https://api.nyc.apievangelist.com/datasets?domain=schools.nyc.gov` |
 | NYC Buildings (DOB) | 45 | 25 | `https://api.nyc.apievangelist.com/datasets?domain=dob` |
 | NYC Housing (HPD) | 46 | 31 | `https://api.nyc.apievangelist.com/datasets?domain=hpd` |
-| NYC Transportation (DOT) | 169 | 22 | `https://api.nyc.apievangelist.com/datasets?domain=dot` |
-| NYC Taxi & Limousine (TLC) | 43 | 5 | `https://api.nyc.apievangelist.com/datasets?domain=tlc` |
+| NYC Transportation (DOT) | 184 | 22 | `https://api.nyc.apievangelist.com/datasets?domain=dot` |
+| NYC Taxi & Limousine (TLC) | 82 | 5 | `https://api.nyc.apievangelist.com/datasets?domain=tlc` |
 | NYC Comptroller | 12 | 19 | `https://api.nyc.apievangelist.com/datasets?domain=comptroller.nyc.gov` |
 | Brooklyn Public Library (BPL) | 1 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=bklynlibrary` |
 | Bronx Borough President | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=bronxbp` |
@@ -78,7 +78,7 @@ Underneath the operations is the cache itself: every NYC Open Data dataset these
 | NYC Community Safety (OCS) | 6 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=ocs` |
 | NYC Management & Budget (OMB) | 79 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=omb` |
 | NYC Mayor's Office of Operations (OPS) | 41 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=ops` |
-| NYC Technology & Innovation (OTI) | 113 | 32 | `https://api.nyc.apievangelist.com/datasets?domain=oti` |
+| NYC Technology & Innovation (OTI) | 115 | 32 | `https://api.nyc.apievangelist.com/datasets?domain=oti` |
 | NYC Public Design Commission (PDC) | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=pdc` |
 | Queens Borough President | 4 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=queensbp` |
 | Queens Public Library (QPL) | 1 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=queenslibrary` |

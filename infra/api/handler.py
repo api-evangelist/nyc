@@ -814,10 +814,12 @@ def sync_log(args):
 
 
 # ---------------------------------------------------------------- /datasets (the data first)
-# Every mirrored dataset, raw: all of NYC Open Data under 10M rows, plus the low-hanging fruit
+# Every mirrored dataset, raw: all of NYC Open Data, plus the low-hanging fruit
 # tables agencies publish outside it (fruit.<domain>.<slug>). Rows come back as stored.
 
 _DS = None
+LARGE_ROWS = 10_000_000    # above this, only the sorted column filters (see dataset_rows)
+LARGE_OFFSET = 1_000_000
 
 
 def ds_index():
@@ -892,7 +894,7 @@ def datasets_list(args):
             "meta": {"total": len(rows), "offset": off, "limit": limit,
                      "opendata": sum(1 for d in ds_index() if d["kind"] == "opendata"),
                      "fruit": sum(1 for d in ds_index() if d["kind"] == "fruit"),
-                     "note": "Every NYC Open Data dataset under 10M rows, and every table an agency publishes outside "
+                     "note": "Every NYC Open Data dataset, and every table an agency publishes outside "
                              "Open Data with more than 10 rows (kind fruit), mirrored weekly."},
             "links": {"self": f"{BASE}/datasets{qs(args)}",
                       **({"next": f"{BASE}/datasets{qs(nxt)}"} if off + limit < len(rows) else {})}}
@@ -929,6 +931,22 @@ def dataset_rows(did, args):
     if bad:
         raise Problem(400, "Unknown field", f"{', '.join(bad)} not in {did}. Fields: {', '.join(cols)}.",
                       fields=list(cols))
+    # Query guard: a filter or sort on a column the file is not sorted by scans every row group;
+    # past LARGE rows that does not finish inside the function's time limit (parking violations,
+    # 155M rows unsorted, timed out at 30 s). Paging with no filter works at any size.
+    big = (cur.get("rows") or 0) > LARGE_ROWS
+    if big:
+        key = cur.get("sortedBy")
+        slow = [k for k in filters if k != key] if not (key and key in filters) else []
+        if order and order != key:
+            slow.append(f"order={order}")
+        if slow or off > LARGE_OFFSET:
+            hint = (f" Filter on {key} (the column it is sorted by) and the other filters apply within that." if key
+                    else " It has no sorted column yet, so read it by paging without filters, or use the source portal.")
+            raise Problem(400, "Too large to filter",
+                          f"{did} has {cur['rows']:,} rows. " + (f"Offsets past {LARGE_OFFSET:,} are not served." if off > LARGE_OFFSET and not slow
+                          else f"Filtering or sorting on {', '.join(slow)} would scan all of them.") + hint,
+                          rows=cur["rows"], sortedBy=key, source=d.get("source"))
     where = " AND ".join(f"{ident(k)} = {lit(v)}" for k, v in filters.items())
     sel = ", ".join(ident(f) for f in fields) if fields else "*"
     sql = f"SELECT {sel} FROM read_parquet({lit(parquet_uri(cur))})" + (f" WHERE {where}" if where else "")

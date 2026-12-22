@@ -442,7 +442,8 @@ def main():
                "problems": [{k: e.get(k) for k in ("dataset", "name", "status", "error")}
                             for e in entries if e["status"] in ("held", "failed")]}
     if shard:  # a parallel first-load shard: its own log, the weekly summary stays the scheduled run's
-        put_bytes(f"_log/runs/{RUN}-shard{shard.replace('/', 'of')}.jsonl",
+        import uuid  # several one-off tasks can start in the same second: keep their logs apart
+        put_bytes(f"_log/runs/{RUN}-shard{shard.replace('/', 'of')}-{uuid.uuid4().hex[:6]}.jsonl",
                   "\n".join(json.dumps(e) for e in entries) + "\n", "application/x-ndjson")
         print("SUMMARY", json.dumps(summary)); return
     put_bytes(f"_log/runs/{RUN}.jsonl", "\n".join(json.dumps(e) for e in entries) + "\n", "application/x-ndjson")

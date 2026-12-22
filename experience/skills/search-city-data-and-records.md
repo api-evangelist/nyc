@@ -600,33 +600,33 @@ curl -H "x-api-key: $NYC_API_KEY" "https://api.nyc.apievangelist.com<route>"
 
 ## When the operations don't cover it: the raw datasets
 
-Underneath the operations is the cache itself: every NYC Open Data dataset these agencies publish (under 10M rows) and every table they post outside Open Data with more than 10 rows (`fruit.<agency>.<table>`), synced weekly and served as stored. Use it when no operation above answers the question.
+Underneath the operations is the cache itself: every NYC Open Data dataset these agencies publish and every table they post outside Open Data with more than 10 rows (`fruit.<agency>.<table>`), synced weekly and served as stored. Use it when no operation above answers the question.
 
 1. Find the dataset: `GET https://api.nyc.apievangelist.com/datasets?domain=<agency>&q=<words>` (no key needed). Add `kind=opendata` or `kind=fruit` to narrow it.
 2. Read its shape before querying: `GET https://api.nyc.apievangelist.com/datasets/<id>/schema` (no key). Column names are the source's, not the designed ones; `title` holds the original label.
-3. Read rows: `GET https://api.nyc.apievangelist.com/datasets/<id>?<column>=<exact value>&fields=a,b&order=-col&limit=25`. Filters are exact matches on stored values; fruit values are all text.
+3. Read rows: `GET https://api.nyc.apievangelist.com/datasets/<id>?<column>=<exact value>&fields=a,b&order=-col&limit=25`. Filters are exact matches on stored values; fruit values are all text. On datasets over 10 million rows only the sorted column filters (a 400 names it); page those without filters otherwise.
 4. Tell the person which dataset and which weekly snapshot (`meta.snapshot`) the answer came from, and link `meta.source`. A raw dataset is not a designed resource: say so when its columns are ambiguous, and never present a guess as the agency's record.
 
-### Datasets by agency (2,376 Open Data · 1,134 fruit)
+### Datasets by agency (2,453 Open Data · 1,141 fruit)
 
 | Agency | Open Data | Fruit tables | Catalog |
 |---|---|---|---|
-| NYC Parks & Recreation | 157 | 24 | `https://api.nyc.apievangelist.com/datasets?domain=nycgovparks.org` |
+| NYC Parks & Recreation | 158 | 24 | `https://api.nyc.apievangelist.com/datasets?domain=nycgovparks.org` |
 | NYC Public Schools (DOE) | 566 | 93 | `https://api.nyc.apievangelist.com/datasets?domain=schools.nyc.gov` |
 | NYC Council | 12 | 9 | `https://api.nyc.apievangelist.com/datasets?domain=council.nyc.gov` |
 | NYC Board of Elections | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=vote.nyc` |
-| NYC311 | 13 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=nyc311` |
+| NYC311 | 15 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=nyc311` |
 | NYC Buildings (DOB) | 45 | 25 | `https://api.nyc.apievangelist.com/datasets?domain=dob` |
 | NYC Housing (HPD) | 46 | 31 | `https://api.nyc.apievangelist.com/datasets?domain=hpd` |
-| NYC Transportation (DOT) | 169 | 22 | `https://api.nyc.apievangelist.com/datasets?domain=dot` |
-| NYC Health (DOHMH) | 74 | 57 | `https://api.nyc.apievangelist.com/datasets?domain=dohmh` |
-| NYC Sanitation (DSNY) | 33 | 51 | `https://api.nyc.apievangelist.com/datasets?domain=dsny` |
-| NYPD | 33 | 290 | `https://api.nyc.apievangelist.com/datasets?domain=nypd` |
-| NYC Taxi & Limousine (TLC) | 43 | 5 | `https://api.nyc.apievangelist.com/datasets?domain=tlc` |
+| NYC Transportation (DOT) | 184 | 22 | `https://api.nyc.apievangelist.com/datasets?domain=dot` |
+| NYC Health (DOHMH) | 75 | 57 | `https://api.nyc.apievangelist.com/datasets?domain=dohmh` |
+| NYC Sanitation (DSNY) | 35 | 51 | `https://api.nyc.apievangelist.com/datasets?domain=dsny` |
+| NYPD | 34 | 290 | `https://api.nyc.apievangelist.com/datasets?domain=nypd` |
+| NYC Taxi & Limousine (TLC) | 82 | 5 | `https://api.nyc.apievangelist.com/datasets?domain=tlc` |
 | NYC City Planning (DCP) | 102 | 31 | `https://api.nyc.apievangelist.com/datasets?domain=dcp` |
 | NYC Comptroller | 12 | 19 | `https://api.nyc.apievangelist.com/datasets?domain=comptroller.nyc.gov` |
 | NYC Housing Authority (NYCHA) | 20 | 3 | `https://api.nyc.apievangelist.com/datasets?domain=nycha` |
-| NYC Children's Services (ACS) | 5 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=acs` |
+| NYC Children's Services (ACS) | 5 | 1 | `https://api.nyc.apievangelist.com/datasets?domain=acs` |
 | NYC Business Integrity Commission (BIC) | 9 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=bic` |
 | Brooklyn Public Library (BPL) | 1 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=bklynlibrary` |
 | Bronx Borough President | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=bronxbp` |
@@ -648,13 +648,13 @@ Underneath the operations is the cache itself: every NYC Open Data dataset these
 | NYC Aging (DFTA) | 11 | 29 | `https://api.nyc.apievangelist.com/datasets?domain=dfta` |
 | NYC Homeless Services (DHS) | 24 | 24 | `https://api.nyc.apievangelist.com/datasets?domain=dhs` |
 | NYC Correction (DOC) | 15 | 2 | `https://api.nyc.apievangelist.com/datasets?domain=doc` |
-| NYC Finance (DOF) | 112 | 148 | `https://api.nyc.apievangelist.com/datasets?domain=dof` |
+| NYC Finance (DOF) | 126 | 148 | `https://api.nyc.apievangelist.com/datasets?domain=dof` |
 | NYC Investigation (DOI) | 4 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=doi` |
 | NYC Probation (DOP) | 18 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=dop` |
 | NYC Records (DORIS) | 13 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=doris` |
 | NYC Veterans' Services (DVS) | 7 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=dvs` |
 | NYC Youth & Community Dev (DYCD) | 14 | 4 | `https://api.nyc.apievangelist.com/datasets?domain=dycd` |
-| NYC Economic Development (EDC) | 7 | 8 | `https://api.nyc.apievangelist.com/datasets?domain=edc` |
+| NYC Economic Development (EDC) | 7 | 14 | `https://api.nyc.apievangelist.com/datasets?domain=edc` |
 | NYC End Domestic & Gender-Based Violence (ENDGBV) | 28 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=endgbv` |
 | NYC Fire (FDNY) | 16 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=fdny` |
 | NYC Housing Development Corp (HDC) | 2 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=hdc` |
@@ -677,7 +677,7 @@ Underneath the operations is the cache itself: every NYC Open Data dataset these
 | NYC Community Safety (OCS) | 6 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=ocs` |
 | NYC Management & Budget (OMB) | 79 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=omb` |
 | NYC Mayor's Office of Operations (OPS) | 41 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=ops` |
-| NYC Technology & Innovation (OTI) | 113 | 32 | `https://api.nyc.apievangelist.com/datasets?domain=oti` |
+| NYC Technology & Innovation (OTI) | 115 | 32 | `https://api.nyc.apievangelist.com/datasets?domain=oti` |
 | NYC Public Design Commission (PDC) | 3 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=pdc` |
 | Queens Borough President | 4 | 0 | `https://api.nyc.apievangelist.com/datasets?domain=queensbp` |
 | Queens District Attorney | 0 | 9 | `https://api.nyc.apievangelist.com/datasets?domain=queensda` |

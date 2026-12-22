@@ -97,3 +97,5 @@ Measured, not projected: the first load's logs give real numbers for the 96 data
 - **Disk:** the largest single CSV (2025 HVFHV) is about 85 GB at the p75 estimate, inside the task's 200 GB.
 - **Querying them is the open problem.** A filter on an unsorted 10 GB Parquet scan will not answer inside the Lambda's time limit. `/datasets/<id>` with no filter (paging) works at any size. Filtered reads on these need either a sort key per dataset (as parking violations has) or a 400 that says the dataset is too large to filter, with the column it can filter on.
 - **The choice for the trip data (3.3B of the 5.9B rows):** mirror the trips whole, which keeps the "as stored" rule, or serve daily totals by company and zone, as 2023 HVFHV already does, which is far smaller and answers what most callers ask. Whole is about $13 of the load and $1.60 a month of the storage.
+
+**Decision (Kin, 2026-12-22):** mirror everything whole, trips included, with the query guard. Load started the same day as 8 balanced tasks.

@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — Phase 7b: the whole catalog, loading now, with a query guard
+
+- **Mirror everything whole** (Kin's call): the 75 Open Data datasets over 10 million rows (5.92B rows: TLC trips, EZ Pass readers, DOT traffic speeds, 311 call center, PlowNYC, parking violations and others) joined the weekly mirror list, now 2,429 Open Data datasets, the whole catalog. Their first load runs as 8 parallel tasks balanced at about 20 estimated hours each, started Dec 22 about 15:40 UTC.
+- **Query guard:** on any dataset over 10 million rows, `/datasets/<id>` pages at any size but filters and sorts only on the column the file is sorted by. Anything else answers `400 Too large to filter` with the row count, the sorted column (if any) and the source, instead of timing out. Offsets past 1,000,000 are refused on those datasets. The contract ([api/datasets.yaml](https://nyc.apievangelist.com/api/datasets.yaml)), the `/api/` page and the skills say so.
+- Agency pages mark these datasets "first load in progress" until they land. One-off sync tasks now write uniquely named logs, so tasks started in the same second cannot overwrite each other.
+
 ## 2026-12-22 — Phase 7b cost estimate: the datasets over 10M rows
 
 Measured from the first load's own logs (96 datasets over 500k rows): about 10 bytes of CSV a cell, Parquet at 11% of the CSV, 1.5 MB/s a task. Applied to the 75 datasets still to come (5.92B rows; 78 less three already mirrored): about 871 GB of CSV to download, 99 GB of Parquet to keep, **a one-time load of about $18** (161 task-hours, about a day as 8 parallel tasks), **about $2.30 a month in storage**, and **about $7 a month to keep the frequently changing ones fresh**. Filtered queries on files this size are the open problem. Details and the per-family table: [API-PLAN.md](API-PLAN.md#phase-7b-estimate-the-datasets-over-10m-rows-2026-12-22); the list: `data/phase7b-datasets.json`. Nothing loaded yet.

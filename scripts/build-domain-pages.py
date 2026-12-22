@@ -122,7 +122,7 @@ def opendata_block(did):
         if m:
             st, path = '<span class="badge ok">mirrored</span>', f'<code class="small">GET /datasets/{e(i)}</code>'
         elif c:
-            st, path = '<span class="badge partial">staged</span>', '<span class="muted small">over 10M rows: loads in a later run</span>'
+            st, path = '<span class="badge partial">staged</span>', '<span class="muted small">first load in progress</span>'
         else:
             st, path = '<span class="badge neutral">gone</span>', '<span class="muted small">no longer in the Open Data catalog</span>'
         return (n or 0, f'<tr><td><a href="https://data.cityofnewyork.us/d/{e(i)}">{e(name)}</a><br>{path}</td>'
@@ -142,7 +142,7 @@ def opendata_block(did):
     return (f'<h3>Open Data, mirrored as datasets</h3><p>{len(ids)} NYC Open Data dataset{"s" if len(ids) != 1 else ""} '
             f'this agency publishes. <b>{nm}</b> {"is" if nm == 1 else "are"} in the weekly mirror and served raw at '
             f'<code>{API}/datasets/&lt;id&gt;</code>, with a JSON Schema at <code>/datasets/&lt;id&gt;/schema</code>'
-            + (f'; {ns} over 10 million rows load in a later run' if ns else "")
+            + (f'; {ns} more {"is" if ns == 1 else "are"} in their first load' if ns else "")
             + (f'; {ng} {"is" if ng == 1 else "are"} no longer in the catalog' if ng else "")
             + f'. The catalog for this agency: <code>{API}/datasets?domain={e(did)}</code>.</p>' + ex + table)
 
@@ -270,14 +270,14 @@ Send it on every call in the <code>x-api-key</code> header.</p>
 </ul>
 
 <h2>Datasets: the data first</h2>
-<p>Underneath the designed operations sits the cache itself: <b>{_ODN:,} NYC Open Data datasets</b> (every one under
-10 million rows) and <b>{len(_FRUIT):,} low-hanging fruit tables</b>: the spreadsheets and web tables agencies publish
+<p>Underneath the designed operations sits the cache itself: <b>{_ODN:,} NYC Open Data datasets</b> (the whole
+catalog) and <b>{len(_FRUIT):,} low-hanging fruit tables</b>: the spreadsheets and web tables agencies publish
 outside Open Data, one dataset per sheet, wherever a table has more than 10 rows. All of it syncs weekly from the source, as stored,
 for any kind of application.</p>
 <ul>
 <li><code>GET {API}/datasets</code>: the catalog. Filter with <code>kind=opendata|fruit</code>, <code>domain</code> or <code>q</code>. No key needed.</li>
 <li><code>GET {API}/datasets/&lt;id&gt;/schema</code>: a JSON Schema generated from the dataset's columns. No key needed.</li>
-<li><code>GET {API}/datasets/&lt;id&gt;</code>: the rows. Any column is an exact-match filter, plus <code>fields</code>, <code>order</code> (<code>-col</code> for descending), <code>limit</code> (up to 1,000) and <code>offset</code>.</li>
+<li><code>GET {API}/datasets/&lt;id&gt;</code>: the rows. Any column is an exact-match filter, plus <code>fields</code>, <code>order</code> (<code>-col</code> for descending), <code>limit</code> (up to 1,000) and <code>offset</code>. Datasets over 10 million rows page at any size but filter only on their sorted column; anything else answers 400 with what is possible.</li>
 </ul>
 <pre>curl -H "x-api-key: $KEY" "{API}/datasets/fruit.brooklynbp.2026-borough-board-cumulative-attendance-june-2026?limit=3"</pre>
 <p>The contract: <a href="/api/datasets.yaml">datasets.yaml</a> (OpenAPI 3.1).</p>

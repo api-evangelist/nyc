@@ -46,12 +46,13 @@ for d in ds.values():
         d["sortBy"] = keys[d["id"]].most_common(1)[0][0]
 # Phase 7 (Kin, 2026-12-21): the data first. Mirror the whole Open Data catalog, not only the
 # bound datasets: every dataset under MAX_ROWS (the largest load in staged runs later).
-MAX_ROWS = 10_000_000
+MAX_ROWS = None  # Phase 7b (Kin, 2026-12-22): mirror everything whole; the API's query guard
+# (infra/api/handler.py LARGE_ROWS) keeps filters on files over 10M rows to their sorted column
 for c in json.load(open("data/opendata-catalog.json"))["datasets"]:
     d = ds.get(c["id"])
     if d:
         d.update(agency=c["agency"], rows=c["rows"]); continue
-    if c["rows"] is not None and c["rows"] < MAX_ROWS:
+    if c["rows"] is not None and (MAX_ROWS is None or c["rows"] < MAX_ROWS):
         ds[c["id"]] = {"id": c["id"], "name": c["name"], "owner": None, "agency": c["agency"], "rows": c["rows"],
                        "domains": set(), "operations": [], "scope": "catalog"}
 out = [{**d, "domains": sorted(d["domains"])} for d in sorted(ds.values(), key=lambda d: d["id"])]
