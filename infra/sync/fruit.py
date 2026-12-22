@@ -153,6 +153,8 @@ def unzip(blob, into):
             p, name, low = os.path.join(root, f), os.path.normpath(os.path.join(rel, f)), f.lower()
             if low.endswith(".shp"):
                 out.append((name, "layer", p, None))
+            elif low.endswith(TEXT_EXT) and _fixed(p, low):
+                out.append((name, "text", _fixed(p, low), None))
             elif low.endswith(TEXT_EXT):
                 out.append((name, "text", p, None)); stems.add(os.path.splitext(name)[0].lower())
             elif low.endswith((".mdb", ".accdb")):
@@ -166,6 +168,38 @@ def unzip(blob, into):
                 if os.path.splitext(name)[0].lower() not in stems:
                     out.append((name, "book", os.path.join(root, f), None))
     return out
+
+
+# Fixed-width files with a published record layout: (file name pattern, keep a line?, fields as
+# (name, from, to), 1-based inclusive). Each converts to CSV, then reads as text.
+FIXED = [
+    # DCP Street Name Dictionary (SND_metadata.pdf in pad.zip): the regular records; the type-S
+    # front-truncated names (GFT "S") and the "0000SND" header are left out
+    (r"^snd.*\.txt$", lambda l: l[:1] == "1" and l[50:51] != "S",
+     [("rectype", 1, 1), ("boro", 2, 2), ("stname", 3, 34), ("primary_flag", 35, 35), ("principal_flag", 36, 36),
+      ("b5sc_boro", 37, 37), ("sc5", 38, 42), ("lgc", 43, 44), ("spv", 45, 47), ("numeric_ind", 50, 50),
+      ("gft", 51, 51), ("len_full_name", 52, 53), ("full_stname", 54, 85), ("min_snl", 86, 87),
+      ("stn20", 88, 107), ("ht_name_type_code", 108, 108)]),
+]
+_fixed_done = {}
+
+
+def _fixed(path, low):
+    """The CSV a fixed-width file converts to, if a layout in FIXED names it (else None)."""
+    import csv, os
+    base = os.path.basename(low)
+    for pat, keep, fields in FIXED:
+        if re.match(pat, base):
+            if path not in _fixed_done:
+                out = path + ".csv"
+                with open(path, encoding="latin-1") as a, open(out, "w", newline="", encoding="utf-8") as b:
+                    w = csv.writer(b); w.writerow([f for f, _, _ in fields])
+                    for line in a:
+                        if keep(line):
+                            w.writerow([line[x - 1:y].strip() or None for _, x, y in fields])
+                _fixed_done[path] = out
+            return _fixed_done[path]
+    return None
 
 
 def _access(path, name):
