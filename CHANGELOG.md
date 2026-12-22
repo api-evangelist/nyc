@@ -4,6 +4,24 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — First load of the whole catalog: results and fixes
+
+The first load of Phase 7 (all Open Data under 10M rows) and Phase 8 (low-hanging fruit tables) ran as four parallel tasks on Dec 21–22, 3 h 44 m to 7 h 1 m each.
+
+- **Open Data:** 2,352 datasets mirrored and served at `/datasets/<id>`. Two did not land. `psx2-aqx3` (Voter Analysis 2008–2018, 175 columns × 4.7M rows) ran out of memory converting to Parquet; the conversion now runs with insertion order off and a 6 GB limit. `qyh3-ddat` (2080s Mean Monthly High Water, 41 multipolygon rows) wrote 31 rows against 41, so the row-count check held it back; still to diagnose.
+- **Fruit tables:** 763 of 1,130 mirrored. The other 367 failed at once on Dec 22 02:36 UTC, when nyc.gov began answering one task with `403 Forbidden` (363 sheets on www.nyc.gov, 8 on www.ibo.nyc.gov). Not a broken source: too many fetches from one address. The sync now waits 3 s between fruit fetches and backs off up to three times on 403, 429 and 503.
+- **Retry:** a task now re-runs every failed or held dataset from a run's logs (`RETRY_RUN`), started for these 373.
+- **Re-sorted:** 104 previously mirrored datasets were sorted in place rather than downloaded again. They were mirrored before lookup sorting existed (Dec 20); the next weekly run marks them unchanged.
+- **Storage:** 40.0 GB of Open Data Parquet and 85 MB of fruit, about $0.92 a month in S3.
+
+## 2026-12-21/22 — The NYC API serves CUNY
+
+- 136 college routes from data.ny.gov; the sync and query layer learned a second dataset host (`660988a`).
+- CUNY research datasets: 18 routes over a DataCite snapshot mirrored as fruit (`b590beb`).
+- CUNY Academic Works: 27 scholarship routes over an OAI-PMH snapshot (`1c25598`).
+- CUNY OAREDA Student Data Book: 53 routes (enrollment by level, degrees granted, retention cohorts) over two snapshots (`b70d49c`).
+- The CUNY Exploration sister site is linked from the nav, footer and the CUNY page (`497f706`).
+
 ## 2026-12-22 — The datasets contract
 
 `/datasets`, `/datasets/{id}` and `/datasets/{id}/schema` now have a published OpenAPI 3.1 contract at [api/datasets.yaml](https://nyc.apievangelist.com/api/datasets.yaml): both dataset kinds, filters, paging, the generated JSON Schemas, keyless access to the catalog and schemas, and the problem responses. The live catalog, schema and 401 responses validate against it.

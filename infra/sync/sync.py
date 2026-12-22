@@ -221,7 +221,9 @@ def sync_one(d):
         pq = os.path.join(tmp, "data.parquet")
         lit = lambda x: "'" + str(x).replace("'", "''") + "'"
         con = duckdb.connect()
-        con.execute(f"SET memory_limit='5GB'; SET temp_directory={lit(tmp)}")
+        # preserve_insertion_order off: wide datasets (psx2-aqx3, 175 columns x 4.7M rows) ran out
+        # of memory converting with it on
+        con.execute(f"SET memory_limit='6GB'; SET preserve_insertion_order=false; SET temp_directory={lit(tmp)}")
         src_sql = f"""SELECT * FROM read_csv({lit(raw)}, header=true, all_varchar=true,
                          names=[{", ".join(lit(n) for n in names)}], quote='"', escape='"',
                          max_line_size=100000000, parallel=true)"""
@@ -313,11 +315,19 @@ def sync_fruit(d):
     tmp = os.path.join(WORK, ds)
     try:
         if d["url"] not in _fruit_blobs:
-            try:
-                _fruit_blobs.clear()  # one source at a time: the list is ordered by url
-                _fruit_blobs[d["url"]] = F.fetch(d["url"])
-            except Exception as ex:
-                _fruit_blobs[d["url"]] = ex
+            _fruit_blobs.clear()  # one source at a time: the list is ordered by url
+            # nyc.gov refuses a client that fetches too fast (403 from 2026-12-22 02:36 on the
+            # first load): space the fetches and back off on 403/429 before giving up
+            for i in range(4):
+                time.sleep(float(os.environ.get("FRUIT_SPACING", "3")) * (1 + 10 * i * i))
+                try:
+                    _fruit_blobs[d["url"]] = F.fetch(d["url"]); break
+                except urllib.error.HTTPError as ex:
+                    _fruit_blobs[d["url"]] = ex
+                    if ex.code not in (403, 429, 503):
+                        break
+                except Exception as ex:
+                    _fruit_blobs[d["url"]] = ex; break
         got = _fruit_blobs[d["url"]]
         if isinstance(got, Exception):
             raise got
@@ -383,6 +393,15 @@ def main():
         lst += [dict(x, fruit=True) for x in sorted(fr, key=lambda x: (x["url"], x["id"]))]
     if ONLY:
         lst = [d for d in lst if d["id"] in ONLY]
+    if os.environ.get("RETRY_RUN"):  # S3 keys of run logs, comma-separated: redo their failed/held datasets
+        redo = set()
+        for k in os.environ["RETRY_RUN"].split(","):
+            for line in s3.get_object(Bucket=BUCKET, Key=k)["Body"].read().decode().splitlines():
+                e = json.loads(line)
+                if e.get("status") in ("failed", "held"):
+                    redo.add(e["dataset"])
+        lst = [d for d in lst if d["id"] in redo]
+        print(f"RETRY_RUN: {len(lst)} datasets")
     shard = os.environ.get("SHARD", "")
     if shard:
         i, n = map(int, shard.split("/"))
