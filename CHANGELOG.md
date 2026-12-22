@@ -4,6 +4,14 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-22 — Phase 9, step 2: Open Data's zip files, every layer a dataset
+
+- The fruit pipeline reads zip archives (`infra/sync/fruit.py`): shapefiles and file geodatabases through pyogrio (which also turns LION's curved street segments into lines), delimited text through DuckDB (sniffing the whole file when a sample is not enough, and re-encoding from Windows-1252 when needed), workbooks through the existing parser. Every member or layer is its own dataset, named by its path in the archive. Geometry is reprojected to WGS84 and stored as WKT in `the_geom`, so the API serves GeoJSON and `bbox`/`near` work on it.
+- A map layer counts with one shape (the future floodplains are one polygon per year and return period); tables still need more than 10 rows.
+- `scripts/build-opendata-files.py` now lists Open Data's zips too, except rasters (about 414 GB of orthoimagery, elevation and land cover). **72 zips; 62 read: 1,590 datasets, about 11.8M rows**, among them PAD (1.33M addresses, 874K BBLs), LION (243,706 street segments, nodes, alternate names), the DOF Digital Tax Map (858,151 tax lot polygons, 294,779 condo units), MS4 storm sewers, the future floodplains and high tides, WalkNYC base maps, school point locations and DOF calendar sales.
+- Not read: three DOF assessment rolls (Microsoft Access `.mdb`), PAD's street name dictionary, LION differences and the roadbed pointer list (fixed-width text), and a 404 (2010 NYC School Survey).
+- Loading now as a one-off fruit-only task (`FRUIT_ONLY_RUN=1`, new); the sync image installs pyogrio and pyarrow. Fruit: 3,115 tables; the `/datasets` index lists 5,544.
+
 ## 2026-12-22 — Phase 9, step 1: spatial filters
 
 - `/datasets/<id>` takes `bbox=minLon,minLat,maxLon,maxLat` and `near=lat,lon&radius=<m>` (up to 2,000 m, default 250) on any dataset with a geometry column (the 473 with WKT shapes) or latitude/longitude columns. `near` returns nearest first, each row with `distance_m`, measured in New York State Plane (EPSG:2263). DuckDB's spatial extension loads on the first spatial query in a container (about 3 s once; about 0.2 s after).

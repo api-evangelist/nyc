@@ -18,7 +18,7 @@ for p in sorted(glob.glob("*/fruit.json")):
     dom = p.split("/")[0]
     for it in json.load(open(p)).get("fruit", []):
         t = str(it.get("type") or "").lower(); mr = str(it.get("machine_readable") or "").lower()
-        tabular = any(k in t for k in ("table", "spreadsheet", "excel", "listing", "directory", "csv"))
+        tabular = any(k in t for k in ("table", "spreadsheet", "excel", "listing", "directory", "csv", "archive"))
         in_od = bool(it.get("opendata_match")) or "soda" in mr or "open data" in mr
         if tabular and not in_od and it.get("url"):
             items.append({"domain": dom, "name": it["name"], "type": it.get("type"), "url": it["url"], "entity": it.get("entity"),
@@ -37,6 +37,14 @@ def probe(it):
         blob, ct = F.fetch(it["url"])
         kind = F.kind_of(it["url"], ct, blob)
         if not kind: return it, "unsupported", ct.split(";")[0] or "unknown type", []
+        if kind == "zip":  # Phase 9: every member / layer of an archive (infra/sync/fruit.py)
+            import shutil, tempfile
+            tmp = tempfile.mkdtemp(prefix="fruitzip-")
+            try:
+                out = [{"sheet": n, "rows": r, "columns": c} for n, r, c, g in F.zip_tables(F.unzip(blob, tmp)) if F.keeps(r, g)]
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
+            return it, ("ok" if out else "small"), kind, out
         out = []
         for sheet, grid in F.tables(blob, kind):
             fields, labels, rows, h = F.tidy(grid)
@@ -67,7 +75,8 @@ for it, status, info, sheets in res:
     sources.append({**it, "status": status, ("kind" if status in ("ok", "small") else "detail"): info,
                     "datasets": len(sheets)})
     for s in sheets:
-        base = f"fruit.{it['domain']}.{F.slug(it['name'], 50)}" + ("" if len(sheets) == 1 else "." + F.slug(s["sheet"], 30))
+        part = s["sheet"].split("/")[-1] if info == "zip" else s["sheet"]  # zip: the member, not its folders
+        base = f"fruit.{it['domain']}.{F.slug(it['name'], 50)}" + ("" if len(sheets) == 1 else "." + F.slug(part, 40 if info == "zip" else 30))
         i, sid = 1, base
         while sid in used: i += 1; sid = f"{base}-{i}"
         used.add(sid)

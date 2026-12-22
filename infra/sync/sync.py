@@ -17,7 +17,7 @@ run; unchanged content (sha256) -> `unchanged`; else the sheet is re-parsed (inf
 
 Env: BUCKET, TABLE (optional locally), ONLY=id,id (optional), WORKDIR (default /tmp/mirror),
      SHARD=i/n (optional: this task syncs every n-th dataset, for a parallel first load),
-     FRUIT=path to fruit-datasets.json (optional), 
+     FRUIT=path to fruit-datasets.json (optional), FRUIT_ONLY_RUN=1 (fruit pass only),
      LOCAL=1 to write to WORKDIR/out instead of S3 (testing).
 """
 import csv, datetime as dt, json, os, shutil, sys, time, traceback, urllib.parse, urllib.request
@@ -306,6 +306,39 @@ def resort(ds, key, cur, e):
 _fruit_blobs = {}
 
 
+_fruit_zip = {}  # url -> (extraction dir, members): one archive unpacked for all its layers
+
+
+def sync_fruit_zip(d, e, blob, digest, cur, tmp):
+    """One member or layer of an Open Data zip (Phase 9), written by fruit.zip_write."""
+    import fruit as F
+    if d["url"] not in _fruit_zip:
+        for old, _m in _fruit_zip.values():
+            shutil.rmtree(old, ignore_errors=True)
+        _fruit_zip.clear()
+        into = os.path.join(WORK, "_zip"); shutil.rmtree(into, ignore_errors=True); os.makedirs(into)
+        _fruit_zip[d["url"]] = (into, F.unzip(blob, into))
+    members = _fruit_zip[d["url"]][1]
+    shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    pq = os.path.join(tmp, "data.parquet")
+    cols, n, h = F.zip_write(members, d["sheet"], pq)
+    e["rowsSource"] = e["rowsWritten"] = n
+    if not F.keeps(n, any(c["field"] == "the_geom" for c in cols)):
+        raise ValueError(f"only {n} rows now (the rule is more than {F.MIN_ROWS})")
+    e["bytes"] = os.path.getsize(pq)
+    put_file(f"{d['id']}/{SNAP}/data.parquet", pq)
+    current = {"dataset": d["id"], "name": d.get("name"), "snapshot": SNAP, "rows": n, "bytes": e["bytes"],
+               "syncedAt": RUN, "key": f"{d['id']}/{SNAP}/data.parquet", "sha256": digest,
+               "source": {"kind": "fruit", "url": d["url"], "format": "zip", "sheet": d["sheet"], "headerRow": h,
+                          "domain": d["domain"], "entity": d.get("entity")},
+               "columns": cols}
+    put_bytes(f"{d['id']}/current.json", json.dumps(current, indent=1))
+    prune(d["id"], {SNAP, (cur or {}).get("snapshot")})
+    e.update(status="ok", snapshot=SNAP)
+    shutil.rmtree(tmp, ignore_errors=True)
+    return e
+
+
 def sync_fruit(d):
     """One fruit dataset: a sheet of an agency-published file, mirrored as text Parquet."""
     import hashlib, fruit as F
@@ -339,6 +372,8 @@ def sync_fruit(d):
                      bytes=cur.get("bytes"))
             return e
         kind = F.kind_of(d["url"], ctype, blob) or d.get("kind")
+        if kind == "zip":
+            return sync_fruit_zip(d, e, blob, digest, cur, tmp)
         sheet = next((g for name, g in F.tables(blob, kind) if name == d["sheet"]), None)
         if sheet is None:
             raise ValueError(f"sheet {d['sheet']!r} is no longer in the file")
@@ -393,6 +428,9 @@ def main():
         lst += [dict(x, fruit=True) for x in sorted(fr, key=lambda x: (x["url"], x["id"]))]
     if ONLY:
         lst = [d for d in lst if d["id"] in ONLY]
+    if os.environ.get("FRUIT_ONLY_RUN"):  # a one-off fruit pass (unchanged files skip by sha256)
+        lst = [d for d in lst if d.get("fruit")]
+        print(f"FRUIT_ONLY_RUN: {len(lst)} fruit datasets")
     if os.environ.get("RETRY_RUN"):  # S3 keys of run logs, comma-separated: redo their failed/held datasets
         redo = set()
         for k in os.environ["RETRY_RUN"].split(","):

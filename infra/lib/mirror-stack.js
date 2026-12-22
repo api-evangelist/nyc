@@ -89,7 +89,7 @@ class NycMirrorStack extends cdk.Stack {
 
     const boot = [
       'set -e',
-      'pip install -q --no-cache-dir duckdb==1.4.* boto3 pandas openpyxl xlrd lxml html5lib beautifulsoup4 python-calamine',
+      'pip install -q --no-cache-dir duckdb==1.4.* boto3 pandas openpyxl xlrd lxml html5lib beautifulsoup4 python-calamine pyogrio pyarrow',
       'cd /tmp && python -c "import boto3,os;b=os.environ[\'BUCKET\'];c=boto3.client(\'s3\');' +
         '[c.download_file(b,\'_code/\'+k,\'/tmp/\'+k) for k in (\'sync.py\',\'fruit.py\',\'mirror-datasets.json\',\'fruit-datasets.json\')]"',
       'exec python /tmp/sync.py',
