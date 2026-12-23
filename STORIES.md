@@ -16,6 +16,7 @@ Status: ✅ published · 📝 drafted · ⚪ queued
 | 8 | Dec 24 AM | ⚪ | Residential noise fell 27% | 159k vs 219k. Real change, reporting fatigue, or routing? Check monthly series and borough split before claiming anything. |
 | 9 | Dec 24 PM | ⚪ | Whatever happened to the PIT Crew's first product? | Click to Cancel portal at DCWP promised for fall 2026; no launch found. DCWP 311 +24%. Compare with our modeled complaint write API. Verify status first. |
 | 10 | Dec 21 | ✅ | [I Designed an API for New York City. Now 487 of Its Operations Answer.](blog/the-nyc-api-is-live.md) | Phase 6 launch story. 487 of 853 designed operations live across 73 agencies; 284 fully bound, 203 partial (nulls, not invented), 332 contract-tested; free key 1,000/day; 275 reads unbindable, 91 writes stay designs. HVFHV 232.5M trips served as 188,335 daily totals; DOF tax bills latest extract only (6.8M). Re-measure counts on the day. |
+| 11 | Kin's call | 📝 | [Before the APIs, the Data: All of NYC Open Data, and the Spreadsheets Beside It](blog/the-data-first.md) | Phases 7–9: whole Open Data catalog mirrored weekly (2,429), low-hanging fruit theory (3,152 tables, incl. 305 non-dataset Open Data files/links), the map data (PAD, LION, tax map, floodplains as GeoJSON), near/bbox (311 within 200 m of ESB: 9,920 in 0.76 s), the query guard, findings. Re-measure after the Phase 7b load and the fruit/zip loads finish. |
 
 ## Rules
 - Measure outside the filter before reading meaning into an edge (see the permit-feed 31-day horizon lesson).
