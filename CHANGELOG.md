@@ -8,10 +8,11 @@ The format is loosely [Keep a Changelog](https://keepachangelog.com/). This proj
 
 - The zip reader exports Access databases (`.mdb`, `.accdb`) table by table with mdbtools, now installed in the sync image. DOF's three assessment-roll zips give 6 datasets, about 2.1M rows: the 2010/11 roll (1,070,995 lots), Tax Class 1 (708,101) and Tax Classes 2–4 (362,894), each with its code table. Loading as a one-off task. Fixed-width text now reads too when its record layout is published: DCP's Street Name Dictionary (layout from `SND_metadata.pdf`) gives 121,069 street names with their 5-digit street codes (the copy inside pad.zip is marked superseded). Zip findings left: LION differences and the roadbed pointer list (fixed-width, no layout in hand) and one 404.
 
-## 2026-12-22 — Phase 9, step 3: near and bbox on 311 (building)
+## 2026-12-22 — Phase 9, step 3: near and bbox on 311, under a second warm
 
 - A large point dataset can carry a second copy ordered by latitude (`geo.parquet` in the same snapshot, `geoSort` in [data/sort-keys.json](data/sort-keys.json)), while the main file keeps its own sort. For 311 that keeps `unique_key` for the lookup by request number and adds a copy for places. Every New York latitude reads "40.", so text order is numeric order and the row-group statistics skip everything outside the band a `near`/`bbox` query touches.
-- The API uses the copy only when it belongs to the current snapshot; otherwise the query guard still refuses spatial filters on datasets over 10M rows. The weekly sync rebuilds the copy whenever 311 changes (`geo_copy` in `infra/sync/sync.py`). Building now as a one-off task.
+- The API uses the copy only when it belongs to the current snapshot; otherwise the query guard still refuses spatial filters on datasets over 10M rows. The weekly sync rebuilds the copy whenever 311 changes (`geo_copy` in `infra/sync/sync.py`). Built Dec 22 by a one-off task (2 h 39 m, including a fresh 15.4 GB download of 311): the 2026-12-22 snapshot has 23,563,779 rows and its copy 23,126,668 (rows with a New York latitude and longitude), 806 MB.
+- Measured live from the Empire State Building: `near` within 200 m answers 9,920 requests, nearest 32.1 m, in 3.8 s cold and 0.76 s warm. A Midtown `bbox` answers 61,931 in 0.85 s. Before this, both were refused by the query guard.
 
 ## 2026-12-22 — Phase 9, step 2: Open Data's zip files, every layer a dataset
 
