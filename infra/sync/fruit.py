@@ -195,6 +195,13 @@ FIXED = [
       ("b5sc_boro", 37, 37), ("sc5", 38, 42), ("lgc", 43, 44), ("spv", 45, 47), ("numeric_ind", 50, 50),
       ("gft", 51, 51), ("len_full_name", 52, 53), ("full_stname", 54, 85), ("min_snl", 86, 87),
       ("stn20", 88, 107), ("ht_name_type_code", 108, 108)]),
+    # DCP Roadbed Pointer List (rpl_filelayout.pdf, 2015-05-08): generic segment -> roadbed segments
+    (r"^rpl.*\.txt$", lambda l: len(l.rstrip("\r\n")) >= 15,
+     [("generic_segment_id", 1, 7), ("segment_type", 8, 8), ("roadbed_segment_id", 9, 15),
+      ("roadbed_position_code", 17, 17), ("node_correspondence", 19, 19),
+      ("from_level_code", 23, 23), ("to_level_code", 27, 27),
+      ("from_node_roadbed", 29, 35), ("from_node_generic", 37, 43),
+      ("to_node_roadbed", 45, 51), ("to_node_generic", 53, 59)]),
 ]
 _fixed_done = {}
 

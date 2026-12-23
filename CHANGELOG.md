@@ -6,7 +6,7 @@ The format is loosely [Keep a Changelog](https://keepachangelog.com/). This proj
 
 ## 2026-12-22 — DOF assessment rolls out of Microsoft Access
 
-- The zip reader exports Access databases (`.mdb`, `.accdb`) table by table with mdbtools, now installed in the sync image. DOF's three assessment-roll zips give 6 datasets, about 2.1M rows: the 2010/11 roll (1,070,995 lots), Tax Class 1 (708,101) and Tax Classes 2–4 (362,894), each with its code table. Loading as a one-off task. Fixed-width text now reads too when its record layout is published: DCP's Street Name Dictionary (layout from `SND_metadata.pdf`) gives 121,069 street names with their 5-digit street codes (the copy inside pad.zip is marked superseded). Zip findings left: LION differences and the roadbed pointer list (fixed-width, no layout in hand) and one 404.
+- The zip reader exports Access databases (`.mdb`, `.accdb`) table by table with mdbtools, now installed in the sync image. DOF's three assessment-roll zips give 6 datasets, about 2.1M rows: the 2010/11 roll (1,070,995 lots), Tax Class 1 (708,101) and Tax Classes 2–4 (362,894), each with its code table. Loading as a one-off task. Fixed-width text now reads too when its record layout is published: DCP's Street Name Dictionary (layout from `SND_metadata.pdf`) gives 121,069 street names with their 5-digit street codes (the copy inside pad.zip is marked superseded). DCP's Roadbed Pointer List reads too (layout from `rpl_filelayout.pdf`): 29,181 generic-to-roadbed segment pointers with their node IDs. Zip findings left: the LION Differences File (fixed-width, 101-character records; DCP's layout PDFs for it return 404) and the 2010 School Survey file (404).
 
 ## 2026-12-22 — Open Data's JSON links: Parks directories and the tree map feeds
 
