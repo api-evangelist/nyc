@@ -10,6 +10,8 @@ The format is loosely [Keep a Changelog](https://keepachangelog.com/). This proj
 
 - The datasets without an agency page, reviewed by hand. One fits a page that exists: the Civil Service Commission, which is housed in DCAS. The other 35 stay unassigned on purpose, with the reason recorded in `scripts/build-mirror-list.py`: mayoral offices with no page of their own (NYC Service, OSE, MOECM, MOFP, MOIA, CECM, CEC, CWI, HRO), OPA and OLR (not in the assessment), MTA layers (a state agency) and the 2018 Squirrel Census.
 
+- Paging fix: the row-by-row pull stopped on the first short page from Socrata. 2016 Yellow Taxi (uacg-pexx) ended at 44.0M of 131.2M rows (7.3 GB downloaded) with no error, and the row-count check held it. Paging now runs until a page comes back empty, and drops a row cut off at the end of a response.
+
 ## 2026-12-22 — DOF assessment rolls out of Microsoft Access
 
 - The zip reader exports Access databases (`.mdb`, `.accdb`) table by table with mdbtools, now installed in the sync image. DOF's three assessment-roll zips give 6 datasets, about 2.1M rows: the 2010/11 roll (1,070,995 lots), Tax Class 1 (708,101) and Tax Classes 2–4 (362,894), each with its code table. Loading as a one-off task. Fixed-width text now reads too when its record layout is published: DCP's Street Name Dictionary (layout from `SND_metadata.pdf`) gives 121,069 street names with their 5-digit street codes (the copy inside pad.zip is marked superseded). DCP's Roadbed Pointer List reads too (layout from `rpl_filelayout.pdf`): 29,181 generic-to-roadbed segment pointers with their node IDs. Zip findings left: the LION Differences File (fixed-width, 101-character records; DCP's layout PDFs for it return 404) and the 2010 School Survey file (404).

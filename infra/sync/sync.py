@@ -81,11 +81,16 @@ def page_csv(ds, path, where=None, host=None):
                 w.writerow(names)
             elif head[:-1] != names:
                 raise ValueError("columns changed between pages")
+            # a body cut off mid-row leaves a short last record whose final field is not the :id;
+            # drop it (the next page starts after the last whole row)
+            data = [r for r in data if len(r) == len(head)]
+            if not data:
+                break
             for r in data:
                 w.writerow(r[:-1])
             total += len(data)
-            if len(data) < PAGE:
-                break
+            # page until an empty page, not a short one: Socrata returned a short page partway
+            # through 2016 Yellow Taxi (uacg-pexx, Dec 22) and paging stopped at 44.0M of 131.2M
             last = data[-1][-1]
     return os.path.getsize(path), names
 
