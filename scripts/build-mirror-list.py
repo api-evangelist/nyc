@@ -94,7 +94,13 @@ for ag, c in _by_agency.items():
 # offices that sit inside an agency the assessment covers (checked by hand, Dec 22 2026)
 _guess.update({"Office of Film, Theatre, and Broadcasting (FILM)": "mome",
                "Latin Media & Entertainment Commission (LMEC)": "mome",
-               "Mayor's Office of Environmental Coordination (MOEC)": "mocej"})
+               "Mayor's Office of Environmental Coordination (MOEC)": "mocej",
+               # the Civil Service Commission is housed in DCAS (checked Dec 23 2026)
+               "Civil Service Commission": "dcas"})
+# The rest stay unassigned on purpose (Dec 23 2026): mayoral offices with no page of their own
+# (NYC Service, OSE, MOECM, MOFP, MOIA, CECM, CEC, CWI, HRO, Office of the Mayor), stand-alone
+# agencies the assessment didn't cover (OPA, OLR), state/bi-state agencies (MTA; its PATH and
+# AirTrain layers), and "Other" (the 2018 Squirrel Census, a volunteer project).
 _assigned = 0
 for d in out:
     if _pub.get(d["id"]):
