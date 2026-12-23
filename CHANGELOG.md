@@ -25,7 +25,7 @@ The format is loosely [Keep a Changelog](https://keepachangelog.com/). This proj
 - A map layer counts with one shape (the future floodplains are one polygon per year and return period); tables still need more than 10 rows.
 - `scripts/build-opendata-files.py` now lists Open Data's zips too, except rasters (about 414 GB of orthoimagery, elevation and land cover). **72 zips; 62 read: 1,590 datasets, about 11.8M rows**, among them PAD (1.33M addresses, 874K BBLs), LION (243,706 street segments, nodes, alternate names), the DOF Digital Tax Map (858,151 tax lot polygons, 294,779 condo units), MS4 storm sewers, the future floodplains and high tides, WalkNYC base maps, school point locations and DOF calendar sales.
 - Not read: three DOF assessment rolls (Microsoft Access `.mdb`), PAD's street name dictionary, LION differences and the roadbed pointer list (fixed-width text), and a 404 (2010 NYC School Survey).
-- Loading now as a one-off fruit-only task (`FRUIT_ONLY_RUN=1`, new); the sync image installs pyogrio and pyarrow. Fruit: 3,115 tables; the `/datasets` index lists 5,544.
+- Loaded Dec 22 by a one-off fruit-only task (`FRUIT_ONLY_RUN=1`, new; the sync image installs pyogrio and pyarrow): 3,115 fruit datasets in 4 h 22 m, **2,000 written (13.3M rows), 1,096 unchanged, 19 failed**. All 19 failures are comptroller.nyc.gov answering 403 to the task; every one was mirrored the day before and that snapshot stays live. Every zip layer named above landed, including all 11 Digital Tax Map layers (858,151 tax lot polygons, 3,657,883 tax lot faces, 294,779 condo units), LION (243,706), PAD addresses (1,325,025) and the 10 floodplain layers.
 
 ## 2026-12-22 — Phase 9, step 1: spatial filters
 
