@@ -59,11 +59,13 @@ def sources(x):
         urls = {}
         for a in v.get("metadata", {}).get("additionalAccessPoints") or []:
             for k, u in (a.get("urls") or {}).items():
-                if k.lower() in SHEETS or (k.lower() == "zip" and not RASTER.search(u + " " + res["name"])):
+                if k.lower() in SHEETS or k.lower() == "json" or (k.lower() == "zip" and not RASTER.search(u + " " + res["name"])):
                     urls[u] = k.lower()
         for u, k in urls.items():
             if u.lower().split("?")[0].endswith(SHEETS):  # a file, not a page about one
                 out.append({**base, "name": res["name"], "type": f"spreadsheet (linked from Open Data, {k})", "url": u})
+            elif k == "json":  # a feed of records (Parks' bigapps directories); the XML twin is skipped
+                out.append({**base, "name": res["name"], "type": "json listing (linked from Open Data)", "url": u})
             elif u.lower().split("?")[0].endswith(".zip"):
                 out.append({**base, "name": res["name"], "type": "zip archive (linked from Open Data): tables and map layers", "url": u})
     return out

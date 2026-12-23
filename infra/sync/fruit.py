@@ -11,8 +11,8 @@ MIN_ROWS = 10
 # read cap: 200 MB (DOE attendance results is 88 MB; a truncated xlsx reads as "Cannot detect file format")
 def fetch(url, timeout=90, cap=200_000_000):
     # Open Data's zips (Phase 9) run to 452 MB (the DOF Digital Tax Map): a .zip gets 1 GB
-    if ".zip" in url.lower():
-        cap = 1_000_000_000
+    if ".zip" in url.lower() or url.lower().split("?")[0].endswith(".json"):
+        cap = 1_000_000_000  # Parks' street tree eco-benefits feed is past 200 MB
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
         return r.read(cap), r.headers.get("content-type", "")
 
@@ -25,6 +25,7 @@ def kind_of(url, ctype, blob=b""):
     if u.endswith((".xlsx", ".xlsm")) or "openxmlformats" in ctype: return "xlsx"
     if u.endswith(".xls") or "ms-excel" in ctype: return "xls"
     if u.endswith(".csv") or "csv" in ctype: return "csv"
+    if u.endswith(".json") or "json" in ctype or (blob[:1] in (b"[", b"{") and "html" not in ctype): return "json"
     if "html" in ctype: return "html"
     return None
 
@@ -89,6 +90,20 @@ def tables(blob, kind):
             book = pd.read_excel(io.BytesIO(blob), sheet_name=None, header=None, engine="calamine")
         for name, df in book.items():
             yield str(name), df.astype(object).where(df.notna(), None).values.tolist()
+    elif kind == "json":
+        # a JSON list of records, or an object holding one ({"meta": ..., "data": [...]}): one
+        # table per list of objects; nested values stay JSON text
+        import json
+        doc = json.loads(blob.decode("utf-8-sig", errors="replace"))
+        found = [("records", doc)] if isinstance(doc, list) else \
+            [(k, v) for k, v in doc.items() if isinstance(v, list)] if isinstance(doc, dict) else []
+        for name, recs in found:
+            recs = [r for r in recs if isinstance(r, dict)]
+            if not recs:
+                continue
+            keys = list(dict.fromkeys(k for r in recs for k in r))
+            cell = lambda v: json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else v
+            yield str(name), [keys] + [[cell(r.get(k)) for k in keys] for r in recs]
     elif kind == "html":
         import pandas as pd
         try:

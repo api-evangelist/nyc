@@ -8,6 +8,11 @@ The format is loosely [Keep a Changelog](https://keepachangelog.com/). This proj
 
 - The zip reader exports Access databases (`.mdb`, `.accdb`) table by table with mdbtools, now installed in the sync image. DOF's three assessment-roll zips give 6 datasets, about 2.1M rows: the 2010/11 roll (1,070,995 lots), Tax Class 1 (708,101) and Tax Classes 2–4 (362,894), each with its code table. Loading as a one-off task. Fixed-width text now reads too when its record layout is published: DCP's Street Name Dictionary (layout from `SND_metadata.pdf`) gives 121,069 street names with their 5-digit street codes (the copy inside pad.zip is marked superseded). Zip findings left: LION differences and the roadbed pointer list (fixed-width, no layout in hand) and one 404.
 
+## 2026-12-22 — Open Data's JSON links: Parks directories and the tree map feeds
+
+- The "128 JSON/XML endpoints" in the Phase 9 scope were 64 links on 36 Open Data assets, nearly all NYC Parks feeds (`/bigapps/` directories published as JSON and XML, the street tree map feeds) plus Brooklyn Public Library branches. The fruit reader now has a `json` kind (a list of records, or an object holding lists; nested values kept as JSON text), and `build-opendata-files.py` takes the JSON twin of each.
+- **30 datasets, about 1.04M rows**, among them every Parks facility directory (pools, courts, dog runs, eateries, recreation centers, hiking trails, …), BPL branches, and the street tree map's eco-benefits per tree (995,622 trees: stormwater intercepted, energy conserved, pollutants removed; 347 MB, so `.json` gets the 1 GB read cap). 4 directories are 10 rows or fewer. Load on the Sunday Dec 27 run. Fruit: 3,152 tables.
+
 ## 2026-12-22 — Phase 9, step 3: near and bbox on 311, under a second warm
 
 - A large point dataset can carry a second copy ordered by latitude (`geo.parquet` in the same snapshot, `geoSort` in [data/sort-keys.json](data/sort-keys.json)), while the main file keeps its own sort. For 311 that keeps `unique_key` for the lookup by request number and adds a copy for places. Every New York latitude reads "40.", so text order is numeric order and the row-group statistics skip everything outside the band a `near`/`bbox` query touches.
