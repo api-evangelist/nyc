@@ -4,6 +4,10 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-23 — Comptroller files relayed past a bot wall
+
+- comptroller.nyc.gov sits behind Imperva, which answers 403 to every request from the sync's ECS task. The first request of the Dec 22 run was refused, and fetches 7 minutes apart were too, so it's a block on AWS's network, not rate limiting. 19 datasets from 10 files had stopped updating (their last copies stayed live). `scripts/relay-blocked-sources.py` now fetches those files from Kin's Mac every Saturday (launchd `net.kinlane.nyc-relay`, 18:17 and 23:17 local) into `_relay/fruit/<sha1(url)>`. When the host answers 403, the sync uses a relay copy under 8 days old and records `relay` on the run log. First relay: 10 of 10 files.
+
 ## 2026-12-22 — DOF assessment rolls out of Microsoft Access
 
 - The zip reader exports Access databases (`.mdb`, `.accdb`) table by table with mdbtools, now installed in the sync image. DOF's three assessment-roll zips give 6 datasets, about 2.1M rows: the 2010/11 roll (1,070,995 lots), Tax Class 1 (708,101) and Tax Classes 2–4 (362,894), each with its code table. Loading as a one-off task. Fixed-width text now reads too when its record layout is published: DCP's Street Name Dictionary (layout from `SND_metadata.pdf`) gives 121,069 street names with their 5-digit street codes (the copy inside pad.zip is marked superseded). DCP's Roadbed Pointer List reads too (layout from `rpl_filelayout.pdf`): 29,181 generic-to-roadbed segment pointers with their node IDs. Zip findings left: the LION Differences File (fixed-width, 101-character records; DCP's layout PDFs for it return 404) and the 2010 School Survey file (404).

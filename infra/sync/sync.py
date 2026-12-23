@@ -396,6 +396,18 @@ def sync_fruit(d):
                 except Exception as ex:
                     _fruit_blobs[d["url"]] = ex; break
         got = _fruit_blobs[d["url"]]
+        if isinstance(got, urllib.error.HTTPError) and got.code == 403 and not LOCAL:
+            # hosts behind a bot wall that refuses AWS outright (comptroller.nyc.gov / Imperva):
+            # scripts/relay-blocked-sources.py fetches them from a non-cloud machine each week
+            # into _relay/fruit/<sha1(url)>; use that copy when it is under 8 days old
+            import hashlib
+            try:
+                o = s3.get_object(Bucket=BUCKET, Key="_relay/fruit/" + hashlib.sha1(d["url"].encode()).hexdigest())
+                if (dt.datetime.now(dt.timezone.utc) - o["LastModified"]).days < 8:
+                    got = _fruit_blobs[d["url"]] = (o["Body"].read(), o.get("ContentType", ""))
+                    e["relay"] = o["LastModified"].isoformat(timespec="seconds")
+            except Exception:
+                pass
         if isinstance(got, Exception):
             raise got
         blob, ctype = got
