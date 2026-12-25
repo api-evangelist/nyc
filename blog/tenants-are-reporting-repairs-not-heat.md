@@ -1,0 +1,18 @@
+# Tenants Are Reporting Repairs, Not Just Heat
+
+*By Kin Lane ([API Evangelist](https://apievangelist.com)) · DRAFT · December 22, 2026*
+
+Heat is the housing complaint New York counts every winter, and it is still the biggest one. From January 1 through December 21 this year, New Yorkers filed 316,283 heat and hot water requests with HPD through 311, up about 7 percent from 296,525 over the same days last year. That's real, and most of it came in a cold January and February. But heat isn't where the growth is. Everything else tenants report to HPD went up three or four times faster.
+
+Unsanitary conditions rose from 114,967 to 142,208, about 24 percent. Plumbing rose 27 percent, to 85,544. Paint and plaster rose 22 percent, door and window 25 percent, electric 24 percent, appliance 23 percent. Water leaks rose the most of the big categories, 38 percent, from 37,277 to 51,265. Put together, the non-heat repair complaints went from 446,734 to 566,176 over the same window, about 27 percent more. That's roughly 119,000 additional requests about the condition of apartments, against about 20,000 more about heat.
+
+I checked the monthly series before believing it, because one bad month or a renamed category can fake a trend. This one holds. Repair complaints ran between 33,000 and 44,000 a month through 2025, and every full month of 2026 came in above the same month a year earlier, most of the summer and fall around 50,000 to 54,000. Heat looks different. It was up in the winter and lower this fall, 44,522 in November against 47,946 the year before, once you merge the two names 311 used for it this season. The repair increase is steady and year-round. It isn't weather.
+
+The other side of a complaint is a violation, and HPD publishes those too. It issued 887,244 notices of violation between January 1 and December 21, against 845,501 for the same days in 2025, about 5 percent more. So complaints about repairs grew around 27 percent and violations grew around 5 percent. That gap isn't proof that HPD is falling behind. One inspection can answer several complaints, many complaints close without an inspection because the landlord fixed it or nobody was home, and violations follow complaints with a lag. But it is the question the public data raises, and it's one the public data can't currently answer, because there's no published link from a 311 request to the inspection it triggered and the violations that came out of it.
+
+That link is what I'd want if I were a tenant, a council member, or an advocate arguing about whether enforcement is keeping up. HPD already publishes complaints, problems, and violations as separate daily feeds. Joining them by building gets you close. Joining them by request, with the outcome attached, gets you the answer. The 311 record ends at "closed" and the HPD record starts at "inspected," and the work tenants actually care about lives in the space between.
+
+In this project's model, a service request carries its outcome: the inspection it led to, the violations issued, and when they were cleared. That's not a new dataset so much as a key the city already has internally and doesn't publish. If heat is the number everyone watches, the leaks, mold, and broken plumbing are the numbers that grew, and they deserve the same follow-through.
+
+---
+*Part of the [NYC — Digital Exploration](https://nyc.apievangelist.com) project. Numbers from NYC 311 Service Requests (`erm2-nwe9`), agency HPD, complaint types merged case-insensitively, January 1–December 21, 2026 vs. the same days of 2025, with the monthly series from December 2024; and HPD Housing Maintenance Code Violations (`wvxf-dwi5`) by notice-of-violation issue date over the same windows.*
