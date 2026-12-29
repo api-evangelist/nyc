@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nycservice/schemas/volunteer-signup.json",
+  "title": "VolunteerSignup",
+  "description": "A resident's commitment to a volunteer opportunity occurrence — the everyday NYC Service transaction. NET-NEW: there is NO public API. Today it happens only inside HandsOn Connect (www.nycservice.org/opportunity/{SID} → /auth/login or /Registration → sign up), writing to Salesforce. Interest-only opportunities ('Type' = ExpressInterestOnly on the live listing) record interest rather than a confirmed spot. Serves both the read surface (my signups) and the write surface (sign up).",
+  "type": "object",
+  "x-source": { "portal": "https://www.nycservice.org/opportunity/a1qQq000005ykBdIAI", "opendata": null, "opendata_gap": true },
+  "properties": {
+    "signupId": { "type": ["string", "null"], "readOnly": true, "description": "Server-assigned. Omit on create." },
+    "opportunityId": { "$ref": "_common.json#/$defs/SalesforceId", "description": "The occurrence (live SID) being signed up for." },
+    "volunteer": { "$ref": "volunteer.json" },
+    "mode": { "type": "string", "enum": ["signup", "express-interest"], "default": "signup" },
+    "groupSize": { "type": ["integer", "null"], "minimum": 1, "default": 1, "description": "Number of people (the live 'appropriate_for' facet includes 'Groups')." },
+    "status": { "type": ["string", "null"], "readOnly": true, "enum": ["Pending", "Confirmed", "Waitlisted", "Interest Recorded", "Cancelled", "Attended", null], "description": "Set by the platform / organization. 'Waitlisted' reflects the live 'waitlistEnabled' flag." },
+    "notes": { "type": ["string", "null"] },
+    "submittedOn": { "type": ["string", "null"], "format": "date-time", "readOnly": true }
+  },
+  "required": ["opportunityId", "volunteer"],
+  "additionalProperties": false
+}

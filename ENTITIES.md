@@ -1,6 +1,6 @@
 # Master Entity List
 
-Every object modeled across the **79 assessed domains** — 497 object schemas, **392 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
+Every object modeled across the **80 assessed domains** — 505 object schemas, **400 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
 
 ## Recurring entities (shared across domains)
 
@@ -71,7 +71,7 @@ Entities modeled in 2+ domains — the natural candidates for shared, citywide s
 - **NYC Health (DOHMH)** (`dohmh`) — `ChildcareCenter`, `EnvironmentalComplaint`, `FoodEstablishment`, `HealthFacility`, `Inspection`, `RodentInspection`, `VitalRecordRequest`
 - **NYC Sanitation (DSNY)** (`dsny`) — `BulkPickupRequest`, `CollectionSchedule`, `DropOffSite`, `LitterBasket`, `SanitationDistrict`, `Tonnage`
 - **NYPD** (`nypd`) — `Arrest`, `ComplaintReport`, `Officer`, `PoliceReportRequest`, `Precinct`, `ShootingIncident`
-- **NYC Taxi & Limousine (TLC)** (`tlc`) — `Base`, `DriverLicense`, `Inspection`, `LicenseApplication`, `TaxiZone`, `TripRecord`, `Vehicle`
+- **NYC Taxi & Limousine (TLC)** (`tlc`) — `Base`, `DriverLicense`, `Inspection`, `LicenseApplication`, `TaxiZone`, `TripDailyTotal`, `TripRecord`, `Vehicle`
 - **NYC City Planning (DCP)** (`dcp`) — `CensusGeography`, `CommunityDistrict`, `LandUseApplication`, `NTA`, `TaxLot`, `ZoningDistrict`
 - **NYC Comptroller** (`comptroller.nyc.gov`) — `Audit`, `ClaimAgainstCity`, `ClaimFiling`, `Contract`, `PensionHolding`, `SpendingTransaction`
 - **NYC Housing Authority (NYCHA)** (`nycha`) — `CommunityFacility`, `Development`, `ResidentialAddress`, `ResidentStatistics`, `UtilityConsumption`, `WorkOrder`
@@ -122,6 +122,7 @@ Entities modeled in 2+ domains — the natural candidates for shared, citywide s
 - **NYC Media & Entertainment (MOME)** (`mome`) — `FilmPermit`, `FilmPermitApplication`, `MarchInspection`, `MediaProgram`, `ProductionCompany`, `ScreenActivity`
 - **NYC Emergency Management (NYCEM)** (`nycem`) — `EmergencyIncident`, `EmergencyNotification`, `EvacuationCenter`, `HurricaneEvacuationZone`, `MitigationAction`, `NotifyNYCSubscription`, `PreparednessResource`
 - **NYC Opportunity (Economic Opportunity)** (`nycopportunity`) — `BenefitsProgram`, `EquityIndicator`, `PovertyMeasureRecord`, `ScreeningReferral`, `ScreeningRequest`, `ScreeningResult`, `SocialServiceSite`, `WorkforceMetric`
+- **NYC Service** (`nycservice`) — `PartnerOrganization`, `ServiceReport`, `Volunteer`, `VolunteerCount`, `VolunteerismSurveyResult`, `VolunteerOpportunity`, `VolunteerSignup`
 - **New York Public Library (NYPL)** (`nypl`) — `Branch`, `CatalogItem`, `Collection`, `DigitalItem`, `Event`, `Hold`
 - **NYC Admin Trials & Hearings (OATH)** (`oath`) — `Decision`, `Hearing`, `Summons`, `SummonsDispute`, `TrialCase`
 - **NYC Medical Examiner (OCME)** (`ocme`) — `CaseStatistics`, `DeathRecordRequest`, `FamilyServicesCenter`, `ForensicService`, `MissingPerson`, `MonthlyIndicator`

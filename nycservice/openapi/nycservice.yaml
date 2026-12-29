@@ -1,0 +1,373 @@
+openapi: 3.1.0
+info:
+  title: NYC Service API (proposed)
+  version: 0.1.0
+  summary: >-
+    One owned, resource-oriented API for NYC Service — publishing the city's volunteer opportunities,
+    partner organizations, Volunteers Count and Survey of Volunteerism data as coherent resources, and
+    adding the missing write surface locked inside the HandsOn Connect platform: signing up to volunteer.
+  description: >-
+    Proposed API-first surface for NYC Service (the Mayor's Office volunteer service office), from the NYC
+    Exploration low-hanging-fruit assessment of www.nycservice.org.
+
+
+    NYC Service is a **reclaim** domain. Its nyc.gov site is retired (404), and the whole public presence runs
+    on **HandsOn Connect**, an ASP.NET MVC front end over a **Salesforce** org. The live matching data —
+    **204** opportunity occurrences from **84** organizations on 2026-12-29 — is reachable only through an
+    undocumented vendor search endpoint. The city's own copy on NYC Open Data stopped in 2018/2019
+    (`bquu-z2ht`, `shpd-5q9m`, `i4kb-6ab6`), with keys the live system does not use and, in `shpd-5q9m`,
+    column labels shifted onto the wrong columns.
+
+
+    This contract does two things: (1) presents opportunities, organizations, the 2019 Volunteers Count,
+    the 2024 Survey of Volunteerism and the reports library as one clean resource model keyed for joining,
+    and (2) adds the one net-new **write** workflow — a **VolunteerSignup** — that today exists only behind
+    a HandsOn Connect login.
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`,
+    `../crosswalk.md`, `../tech-stack.md`, and `../apis-observed.md`.
+  contact:
+    name: API Evangelist — NYC Exploration
+    url: https://github.com/api-evangelist/nyc
+servers:
+  - url: https://api.nycservice.nyc.gov/v1
+    description: Proposed production host (illustrative)
+tags:
+  - name: Opportunities
+    description: Volunteer opportunity occurrences — live (HandsOn Connect) and historical (Open Data).
+  - name: Organizations
+    description: Community-based organizations and agencies offering opportunities.
+  - name: Research
+    description: NYC Volunteers Count and the 2024 Survey of Volunteerism.
+  - name: Reports
+    description: NYC Service publications (Volunteers Count editions, strategic plans, evaluations).
+  - name: Signups
+    description: Sign up for and track volunteer commitments (read + write). The net-new surface, today locked in HandsOn Connect.
+
+paths:
+  /opportunities:
+    get:
+      operationId: listVolunteerOpportunities
+      summary: List / search volunteer opportunities
+      description: >-
+        Current opportunities. Today's only open source is the 2019 snapshot (shpd-5q9m); the live 204 occurrences
+        exist only in HandsOn Connect.
+      tags: [Opportunities]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - name: issueArea
+          in: query
+          schema: { type: string }
+        - name: scheduleType
+          in: query
+          schema: { type: string, enum: [Date & Time Specific, Individually Scheduled] }
+        - name: communityBoard
+          in: query
+          schema: { type: integer }
+        - name: councilDistrict
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 51 }
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of volunteer opportunities.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/volunteer-opportunity.json' } }
+  /opportunities/{opportunityId}:
+    get:
+      operationId: getVolunteerOpportunity
+      summary: Get a volunteer opportunity
+      tags: [Opportunities]
+      parameters:
+        - name: opportunityId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The opportunity.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/volunteer-opportunity.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /opportunities/historical:
+    get:
+      operationId: listHistoricalOpportunities
+      summary: Search the historical (2011) opportunity archive
+      description: The previous platform's opportunities (bquu-z2ht, 665 rows, all created 2011).
+      tags: [Opportunities]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - name: issueArea
+          in: query
+          schema: { type: string }
+        - name: organizationName
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of historical opportunities.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/volunteer-opportunity.json' } }
+
+  /organizations:
+    get:
+      operationId: listPartnerOrganizations
+      summary: List / search partner organizations
+      tags: [Organizations]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - name: communityBoard
+          in: query
+          schema: { type: integer }
+        - name: councilDistrict
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 51 }
+        - name: nta
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of partner organizations.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/partner-organization.json' } }
+
+  /volunteer-counts:
+    get:
+      operationId: listVolunteerCounts
+      summary: Organization-level NYC Volunteers Count results
+      description: The 2019 edition (yunp-vs8g). Earlier editions are documents only — see /reports.
+      tags: [Research]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - name: year
+          in: query
+          schema: { type: integer }
+        - name: organizationType
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of volunteer counts.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/volunteer-count.json' } }
+  /volunteer-counts/neighborhoods:
+    get:
+      operationId: listNeighborhoodVolunteerCounts
+      summary: Volunteers Count results with the neighborhoods each organization serves
+      description: The 2019 Neighborhoods edition (72r6-mtgs), whose 195 wide per-NTA columns are folded into neighborhoodsServed.
+      tags: [Research]
+      parameters:
+        - name: nta
+          in: query
+          description: Neighborhood (NTA name) the organization serves.
+          schema: { type: string }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of volunteer counts with neighborhoods.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/volunteer-count.json' } }
+  /volunteerism-survey:
+    get:
+      operationId: listVolunteerismSurveyResults
+      summary: 2024 Survey of Volunteerism crosstab results
+      tags: [Research]
+      parameters:
+        - name: questionId
+          in: query
+          schema: { type: string }
+        - name: crossQuestionId
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of survey results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/volunteerism-survey-result.json' } }
+
+  /reports:
+    get:
+      operationId: listServiceReports
+      summary: List NYC Service reports and publications
+      tags: [Reports]
+      parameters:
+        - name: reportType
+          in: query
+          schema: { type: string, enum: [Volunteers Count, Strategic Plan, Evaluation, Annual Report, Guide, Other] }
+        - name: year
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Reports.
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '../schemas/service-report.json' } }
+
+  /volunteer-signups:
+    get:
+      operationId: listVolunteerSignups
+      summary: List the authenticated volunteer's signups
+      description: Reads the volunteer's own commitments and their status — today only visible inside a HandsOn Connect account.
+      tags: [Signups]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [Pending, Confirmed, Waitlisted, Interest Recorded, Cancelled, Attended] }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of the volunteer's signups.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/volunteer-signup.json' } }
+    post:
+      operationId: createVolunteerSignup
+      summary: Sign up for a volunteer opportunity
+      description: >-
+        The net-new write surface — sign up for (or express interest in) an opportunity occurrence via API,
+        replacing the HandsOn Connect login + form flow. Use mode `express-interest` for opportunities the
+        listing marks ExpressInterestOnly.
+      tags: [Signups]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/volunteer-signup.json' }
+      responses:
+        '201':
+          description: Signup created.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/volunteer-signup.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: Opportunity full (no volunteers still needed) and no waitlist.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    VolunteerOpportunity: { $ref: '../schemas/volunteer-opportunity.json' }
+    PartnerOrganization: { $ref: '../schemas/partner-organization.json' }
+    VolunteerCount: { $ref: '../schemas/volunteer-count.json' }
+    VolunteerismSurveyResult: { $ref: '../schemas/volunteerism-survey-result.json' }
+    ServiceReport: { $ref: '../schemas/service-report.json' }
+    Volunteer: { $ref: '../schemas/volunteer.json' }
+    VolunteerSignup: { $ref: '../schemas/volunteer-signup.json' }
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page: { type: integer }
+            perPage: { type: integer }
+            total: { type: integer }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        message: { type: string }
+      required: [error]
+  parameters:
+    borough:
+      name: borough
+      in: query
+      schema: { type: string, enum: [Manhattan, Bronx, Brooklyn, Queens, Staten Island] }
+    q:
+      name: q
+      in: query
+      description: Free-text search.
+      schema: { type: string }
+    page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    perPage:
+      name: perPage
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+  responses:
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

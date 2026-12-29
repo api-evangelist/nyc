@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nycservice/schemas/volunteer-opportunity.json",
+  "title": "VolunteerOpportunity",
+  "description": "A volunteer opportunity occurrence offered through NYC Service. LIVE records exist only in the HandsOn Connect / Salesforce platform at www.nycservice.org (204 occurrences on 2026-12-29, keyed on a Salesforce SID). Open Data carries two frozen snapshots in different shapes: shpd-5q9m (460 rows, 2019-10-04; column labels shifted — 'opportunity_id' holds the title, 'content_id' the description) and bquu-z2ht (665 rows, 2018-07-27; all created 2011, integer opportunity_id).",
+  "type": "object",
+  "x-source": {
+    "site": "https://www.nycservice.org/search",
+    "vendor_endpoint": "https://www.nycservice.org/search/RetrieveFirstLoadForListingInSearch",
+    "opendata": "https://data.cityofnewyork.us/d/shpd-5q9m",
+    "opendata_historical": "https://data.cityofnewyork.us/d/bquu-z2ht"
+  },
+  "properties": {
+    "opportunityId": { "type": "string", "description": "Identifier. Live: Salesforce SID (a1q…). Historical: bquu-z2ht 'opportunity_id' (integer as string). shpd-5q9m has no usable key." },
+    "title": { "type": "string", "description": "Opportunity title ('Title' live; 'title' in bquu-z2ht; mislabeled 'opportunity_id' column in shpd-5q9m)." },
+    "summary": { "type": ["string", "null"], "description": "Short description ('summary')." },
+    "description": { "type": ["string", "null"], "description": "Full description, may contain HTML ('Description' live; mislabeled 'content_id' in shpd-5q9m)." },
+    "requirements": { "type": ["string", "null"], "description": "Eligibility requirements, HTML ('requirements' in shpd-5q9m)." },
+    "issueArea": { "$ref": "_common.json#/$defs/IssueArea" },
+    "organizationId": { "type": ["string", "null"], "description": "Offering organization's ID (Salesforce Account '001…' live; 'org_content_id' historical)." },
+    "organizationName": { "type": ["string", "null"], "description": "Offering organization ('OrganizationName' live; 'org_title' historical)." },
+    "scheduleType": { "$ref": "_common.json#/$defs/ScheduleType" },
+    "recurrenceType": { "type": ["string", "null"], "description": "Recurrence ('recurrence_type' in Open Data)." },
+    "startDateTime": { "type": ["string", "null"], "format": "date-time", "description": "Start ('StartDateTimeValue' live; 'start_date_date' historical, text)." },
+    "endDateTime": { "type": ["string", "null"], "format": "date-time" },
+    "hours": { "type": ["number", "null"], "description": "Duration in hours ('Duration' live as text; 'hours' historical)." },
+    "spotsAvailable": { "type": ["integer", "null"], "description": "Total spots ('TotalSpotsAvailable' live; 'vol_requests' historical)." },
+    "volunteersStillNeeded": { "type": ["integer", "null"], "description": "Remaining spots ('VolunteersStillNeeded'). Live only." },
+    "signupType": { "type": ["string", "null"], "enum": ["Signup", "ExpressInterestOnly", null], "description": "'Type' on the live listing — empty for direct sign-up, 'ExpressInterestOnly' for interest-only opportunities." },
+    "locationName": { "type": ["string", "null"] },
+    "address": { "$ref": "_common.json#/$defs/Address" },
+    "borough": { "$ref": "_common.json#/$defs/Borough" },
+    "coordinates": { "$ref": "_common.json#/$defs/Coordinates" },
+    "geography": { "$ref": "_common.json#/$defs/Geography" },
+    "url": { "type": ["string", "null"], "format": "uri", "description": "Detail page ('OccurrenceUrl' live, https://www.nycservice.org/opportunity/{SID}; historical 'display_url' paths no longer resolve)." },
+    "status": { "type": ["string", "null"], "description": "Record status ('status' in bquu-z2ht, e.g. 'approved')." }
+  },
+  "required": ["opportunityId", "title"],
+  "additionalProperties": false
+}

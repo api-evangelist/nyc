@@ -4,6 +4,13 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-29 — NYC Service: the 80th domain, assessed in full
+
+- NYC Service (the Mayor's Office's volunteer service office) is assessed in full, using the same method and artifacts as every other domain: fruit, tech stack, APIs observed, Open Data crosswalk, 7 JSON Schemas, a 10-operation OpenAPI, an MCP design and bindings. Verb: **reclaim**. The city's volunteer matching runs live inside a rented Salesforce package, and the city's own published copy stopped in 2019.
+- Findings, spot-checked by hand: `nyc.gov/site/nycservice` returns 404 and redirects to www.nycservice.org, which runs on HandsOn Connect (a Salesforce managed package, `LLSHOC__`). Live listings (204 occurrences in the vendor's undocumented search JSON) reach no Open Data dataset. All 6 Open Data assets are frozen and none is automated: the volunteer listings were last updated in 2018 and 2019, the volunteer counts in 2021, and only the 2024 Survey of Volunteerism (94,800 rows) is recent. The public registration forms expose 43 Salesforce `Contact` fields and 39 `Account` fields.
+- Live: 7 read operations at `/nycservice` (4 bound, 3 partial, every gap stated in `meta.partial`), 2 with no source, and 1 net-new write (`createVolunteerSignup`). Registry: 863 operations (288 bound, 206 partial, 277 no-source, 92 write). Gateway rebuilt so the new routes are metered.
+- Fixed: a route with a literal segment now wins over a `{parameter}`. `/nycservice/opportunities/historical` had been matched as `/opportunities/{opportunityId}`. Routes are tried with the fewest parameters first.
+
 ## 2026-12-29 — The trip records sorted by time, and filterable by date
 
 - 42 more large datasets got a sort column, so 89 of the 92 over 10M rows now have one. All the yellow, green, FHV and high-volume FHV trip tables are sorted by pickup time. EMS Incident Dispatch is sorted by incident time, Distribution Water Quality by sample time, EZ Pass Readers 2026 by its timestamp, and LinkNYC Kiosk Status (Historical) by `generated_on`. Left without one: the two Weigh in Motion tables (date split into year, month and day numbers) and the DOF Open Balance Summary.

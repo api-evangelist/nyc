@@ -21,6 +21,9 @@ import keys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROUTES = json.load(open(os.path.join(HERE, "routes.json")))["routes"]
+# a literal segment beats a {parameter}: /opportunities/historical must not match
+# /opportunities/{opportunityId} (stable sort, so the file order holds otherwise)
+ROUTES.sort(key=lambda r: r.get("path", "").count("{"))
 for _r in ROUTES:
     _r["rx"] = re.compile(_r["pattern"])
 DOMAINS = sorted({r["domain"] for r in ROUTES})

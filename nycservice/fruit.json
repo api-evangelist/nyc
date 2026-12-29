@@ -1,0 +1,173 @@
+{
+  "domain": "nycservice",
+  "agency": "NYC Service (Mayor's Office — volunteer service)",
+  "assessment_date": "2026-12-29",
+  "method": "Outside-in crawl (browser UA, paced ~1 req/s). www.nycservice.org/robots.txt returns 404 (no rules); nyc.gov/robots.txt fetched. The nyc.gov presence is gone: /site/nycservice/index.page returns 404 and /nycservice redirects to a legacy /html/mvc/.../nycservice.shtml stub that meta-refreshes (via /html/nycservice/home.html) to www.nycservice.org. Fingerprinted www.nycservice.org as a HandsOn Connect site (meta generator 'HandsOn Connect', cdn0.handsonconnect.org assets, site_1190 / affiliate 0303) — an ASP.NET MVC front end over Salesforce (Salesforce record IDs a1q…/001…, LLSHOC__ managed-package fields exposed in the public registration forms, reports served from a my.salesforce.com Content Distribution org). Called the site's own search endpoint once per search block (POST /search/RetrieveFirstLoadForListingInSearch) to measure live listings. Verified the NYC Open Data agency label 'NYC Service' via the Socrata Discovery API and pulled all 6 assets with column schemas.",
+  "related_domains": ["www.nycservice.org", "cdn0.handsonconnect.org", "df2000001ms2meag.my.salesforce.com", "nyc.gov/html/nycservice", "data.cityofnewyork.us"],
+  "meta": {
+    "short": "NYC Service",
+    "verb": "reclaim",
+    "platform": "HandsOn Connect (ASP.NET MVC front end over a Salesforce org, LLSHOC managed package) at www.nycservice.org behind nginx; the nyc.gov site is retired to a meta-refresh stub",
+    "netnew": "VolunteerSignup — sign up for a volunteer opportunity via API instead of the HandsOn Connect account + form flow",
+    "accent": "#2b7bb9",
+    "tagline": "The city's volunteer matching runs live inside a rented Salesforce package; the city's own published copy stopped in 2019.",
+    "headline": "NYC Service lists 204 live volunteer occurrences from 84 organizations on a vendor platform, while its Open Data opportunity feeds were last refreshed in 2018 and 2019."
+  },
+  "scorecard": {
+    "platform": 1,
+    "siteApi": 1,
+    "openData": 1,
+    "coreData": 1,
+    "writeApi": 0,
+    "agent": 0,
+    "ownership": 0
+  },
+  "scorecard_notes": {
+    "platform": "Packaged vendor portal (HandsOn Connect over Salesforce); no city-owned platform; nyc.gov presence retired.",
+    "siteApi": "An undocumented JSON search endpoint exists (POST /search/RetrieveFirstLoadForListingInSearch, served as text/html) — usable, but unowned, unversioned and vendor-internal.",
+    "openData": "6 assets under the label, but both opportunity feeds are frozen (2018-07-27, 2019-10-04) and none is automated; the newest asset is a one-off 2024 survey.",
+    "coreData": "Opportunity and organization records exist, but shpd-5q9m has shifted column labels (opportunity_id holds the title, content_id the description) and no stable key; live Salesforce IDs are never published.",
+    "writeApi": "Volunteer and organization sign-up exist only as HandsOn Connect forms behind an account.",
+    "agent": "No agent-native surface; the OpenAPI + MCP here are proposals.",
+    "ownership": "The live data of record sits in a vendor Salesforce org; the city's Open Data copy is a stale export."
+  },
+  "headline_findings": [
+    "NYC Service is not on nyc.gov any more: /site/nycservice/index.page returns 404 and the legacy /nycservice path meta-refreshes to www.nycservice.org, a HandsOn Connect site (ASP.NET MVC front end, Salesforce back end).",
+    "The live matching data is rich and only reachable through the vendor: the site's own search endpoint returned 204 live occurrences, with facets naming 84 organizations, 29 issue areas, 13 populations served and 10 activity types — all keyed on Salesforce IDs.",
+    "The Open Data copy is frozen: 6 'NYC Service' assets; the two opportunity feeds were last updated 2018-07-27 (bquu-z2ht, 665 rows, all created 2011) and 2019-10-04 (shpd-5q9m, 460 rows), none automated. shpd-5q9m's columns are mislabeled — 'opportunity_id' holds the title and 'content_id' the description.",
+    "The public registration forms expose the Salesforce schema: the volunteer form maps 43 fields to Contact (incl. LLSHOC__ managed-package fields) and the organization form 39 fields to Account, in hidden sf_object/sf_field inputs.",
+    "Net-new write surface: sign_up_to_volunteer (VolunteerSignup). See tech-stack.md and apis-observed.md."
+  ],
+  "apis_observed": [
+    { "endpoint": "www.nycservice.org/search/RetrieveFirstLoadForListingInSearch", "type": "vendor internal search (JSON as text/html)", "owner": "HandsOn Connect", "public": "undocumented", "note": "POST {blockId}. Returned code/message/totalOccurrences (204 on block 89499)/facets/listingOpportunities (50 per page, 40 fields incl. SID, OrganizationName, LatitudeLongitude, ScheduleType, VolunteersStillNeeded). Also called for the Events block 92590 (6) and Youth Action Month block 92617 (1)." },
+    { "endpoint": "www.nycservice.org/search/* (other)", "type": "vendor internal AJAX", "owner": "HandsOn Connect", "public": "undocumented", "note": "Named in the site JS bundle, not called: GetOpportunitiesSearchResultBlockListing, getOpportunitiesCalendar, BrowseOrganizationByParameter, GetDropdownValuesSearchResult, SaveSearch, getShareSearchLink." },
+    { "endpoint": "df2000001ms2meag.my.salesforce.com/sfc/p/…", "type": "Salesforce Content Distribution", "owner": "Salesforce (NYC Service org)", "public": true, "note": "24 distinct report links on /nyc_service_reports (Volunteers Count 2014–2019, strategic plans, evaluations). Each returns a Salesforce viewer HTML page, noindex." },
+    { "endpoint": "data.cityofnewyork.us (SODA)", "type": "open data API", "owner": "NYC (Socrata/Tyler)", "public": true, "note": "6 NYC Service datasets, each with /resource/<id>.json. The only open, city-run API — but every asset is historical or stale." },
+    { "endpoint": "cdn.forms-content-1.sg-form.com", "type": "newsletter signup form", "owner": "SendGrid (Twilio)", "public": "vendor", "note": "Two hosted signup forms linked from every page." },
+    { "endpoint": "www.google.com/recaptcha, googletagmanager.com, platform-api.sharethis.com, translate.google.com", "type": "vendor scripts", "owner": "Google / ShareThis", "public": "vendor", "note": "reCAPTCHA v3, GA (UA-3334112-3, UA-23258225-5, G-12KCT3MLXK, G-VE4B3J7SSN), ShareThis share buttons, Google Translate." }
+  ],
+  "fruit": [
+    {
+      "name": "Volunteer opportunity search",
+      "type": "listing + facets (JSON via vendor endpoint)",
+      "entity": "VolunteerOpportunity",
+      "url": "https://www.nycservice.org/search",
+      "count": "204 live occurrences; 50 per page",
+      "machine_readable": "vendor-internal JSON",
+      "verified": true,
+      "opendata_match": ["(stale) Volunteer Opportunities and Finding Organizations shpd-5q9m (24c)", "(historical) NYC Service: Volunteer Opportunities (Historical) bquu-z2ht (41c)"],
+      "notes": "The core fruit. Each occurrence carries a Salesforce SID (a1q…), title, organization + organization URL (001…), location + lat/long, schedule type (Date & Time Specific / Individually Scheduled), spots and volunteers still needed. Open Data twins are 2018/2019 snapshots with different keys."
+    },
+    {
+      "name": "Opportunity detail page",
+      "type": "detail page (HTML)",
+      "entity": "VolunteerOpportunity",
+      "url": "https://www.nycservice.org/opportunity/a1qQq000005ykBdIAI",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "One page per occurrence, keyed on the Salesforce SID; sign-up starts here and requires a login/registration."
+    },
+    {
+      "name": "Organization profile",
+      "type": "detail page (HTML)",
+      "entity": "PartnerOrganization",
+      "url": "https://www.nycservice.org/organization-detail/p/001Qq00000l0lQTIAY",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": ["(stale) NYC Community Based Organizations i4kb-6ab6 (18c, 162 rows)"],
+      "notes": "Salesforce Account (001…) rendered as HTML. The live search facets name 84 organizations; the Open Data list holds 162 rows from 2019."
+    },
+    {
+      "name": "Events calendar",
+      "type": "listing (vendor search block)",
+      "entity": "VolunteerOpportunity",
+      "url": "https://www.nycservice.org/events",
+      "count": "6 occurrences (block 92590)",
+      "machine_readable": "vendor-internal JSON",
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "Same search engine, filtered to NYC Service events (also fetched via /search/getOpportunitiesCalendar in the JS)."
+    },
+    {
+      "name": "Youth Action Month listing",
+      "type": "listing (vendor search block)",
+      "entity": "VolunteerOpportunity",
+      "url": "https://www.nycservice.org/youth-action-month",
+      "count": "1 occurrence (block 92617)",
+      "machine_readable": "vendor-internal JSON",
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "Campaign page with an embedded filtered search block."
+    },
+    {
+      "name": "NYC Service reports library",
+      "type": "file list (24 Salesforce-hosted documents)",
+      "entity": "ServiceReport",
+      "url": "https://www.nycservice.org/nyc_service_reports",
+      "count": "24 distinct links",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": ["2019 Volunteers Count Report yunp-vs8g / 72r6-mtgs (2019 edition only)"],
+      "notes": "NYC Volunteers Count 2014–2019, strategic plans 2014–2018, Legacy Report, Civic Corps and City Service Corps evaluations, Annual Report 2013. Links go to Salesforce Content Distribution viewer pages, not direct files. Only the 2019 Volunteers Count has a data twin."
+    },
+    {
+      "name": "Volunteer registration",
+      "type": "form (43 Salesforce Contact fields)",
+      "entity": "Volunteer",
+      "url": "https://www.nycservice.org/Registration",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "Hidden inputs name sf_object=Contact and sf_field (FirstName, Birthdate, Email, LLSHOC__Interests__c, LLSHOC__Availability__c, LLSHOC__Times_Of_Disaster_Availability__c, …). The volunteer identity; never published, correctly."
+    },
+    {
+      "name": "Organization registration",
+      "type": "form (39 Salesforce Account fields)",
+      "entity": "PartnerOrganization",
+      "url": "https://www.nycservice.org/organization-registration",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "sf_object=Account; Name, LLSHOC__Mission_Statement__c, LLSHOC__Federal_EIN__c, LLSHOC__Impact_Area__c, LLSHOC__Populations_Served__c, primary contact + opportunity coordinator relations."
+    },
+    {
+      "name": "Mentoring opportunities",
+      "type": "page + form block (HTML)",
+      "entity": "VolunteerOpportunity",
+      "url": "https://www.nycservice.org/mentoring-opportunities",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "Contains one HandsOn Connect Form Block; no search block."
+    },
+    {
+      "name": "In-kind donation opportunities",
+      "type": "page (HTML)",
+      "entity": "VolunteerOpportunity",
+      "url": "https://www.nycservice.org/inkind-opportunities",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "HTML editor blocks only."
+    },
+    {
+      "name": "Sign up for an opportunity",
+      "type": "sign-up workflow",
+      "entity": "VolunteerSignup",
+      "url": "https://www.nycservice.org/opportunity/a1qQq000005ykBdIAI",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "The everyday transaction — a resident commits to an occurrence. Runs inside HandsOn Connect behind /auth/login + /Registration (the JS references signUpVolunteerResponse and an express-interest-only type). No API. The net-new WRITE surface for this domain."
+    }
+  ]
+}

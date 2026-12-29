@@ -1,0 +1,548 @@
+{
+  "x-artifact": {
+    "kind": "mcp-server-definition",
+    "designFirst": true,
+    "deployed": false,
+    "note": "Design-first artifact only \u2014 describes the MCP tool surface, not a running server. Tool input/output schemas $ref the same object schemas as the OpenAPI; each tool maps to an OpenAPI operationId. Surfaces NYC Service's volunteer opportunities, partner organizations, the 2019 Volunteers Count, the 2024 Survey of Volunteerism and the reports library, and adds sign_up_to_volunteer \u2014 the net-new write workflow locked today inside the HandsOn Connect / Salesforce platform at www.nycservice.org.",
+    "openapi": "../openapi/nycservice.yaml",
+    "schemas": "../schemas/"
+  },
+  "server": {
+    "name": "io.nyc.nycservice",
+    "title": "NYC Service",
+    "version": "0.1.0",
+    "description": "Agent-native access to NYC Service \u2014 the Mayor's Office volunteer service office: volunteer opportunities, the community-based organizations that offer them, NYC Volunteers Count and Survey of Volunteerism research, and NYC Service's reports \u2014 plus the net-new ability to sign up for and track a volunteer commitment that today lives only in the HandsOn Connect platform.",
+    "instructions": "Use find_volunteer_opportunities / get_volunteer_opportunity to find something to do by borough, issue area, schedule or date; note the open source today is a 2019 snapshot, so tell the user listings may be out of date. find_historical_opportunities is the 2011 archive. find_partner_organizations finds organizations near a place. get_volunteer_counts, get_neighborhood_volunteer_counts and get_volunteerism_survey answer research questions. find_nyc_service_reports lists publications. sign_up_to_volunteer (net-new) mutates state and requires an authenticated volunteer \u2014 confirm the opportunity, date and group size with the user before submitting."
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    },
+    "resources": {
+      "listChanged": false,
+      "subscribe": false
+    }
+  },
+  "tools": [
+    {
+      "name": "find_volunteer_opportunities",
+      "title": "Find Volunteer Opportunities",
+      "description": "Search NYC Service volunteer opportunities by borough, issue area, schedule type, community board, council district, date range and/or free text. Today's open source is the 2019 snapshot (shpd-5q9m); the 204 live occurrences exist only in HandsOn Connect.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "issueArea": {
+            "type": "string"
+          },
+          "scheduleType": {
+            "type": "string",
+            "enum": [
+              "Date & Time Specific",
+              "Individually Scheduled"
+            ]
+          },
+          "communityBoard": {
+            "type": "integer"
+          },
+          "councilDistrict": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 51
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/volunteer-opportunity.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listVolunteerOpportunities",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_volunteer_opportunity",
+      "title": "Get Volunteer Opportunity",
+      "description": "Fetch one volunteer opportunity (title, organization, schedule, spots still needed, location) by its ID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "opportunityId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunityId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/volunteer-opportunity.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getVolunteerOpportunity",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_historical_opportunities",
+      "title": "Find Historical Opportunities",
+      "description": "Search the 2011 opportunity archive from NYC Service's previous platform (bquu-z2ht, 665 rows) by borough, issue area, organization or text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "issueArea": {
+            "type": "string"
+          },
+          "organizationName": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/volunteer-opportunity.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listHistoricalOpportunities",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_partner_organizations",
+      "title": "Find Partner Organizations",
+      "description": "Search community-based organizations that offer volunteer programs, by borough, community board, council district, NTA or text (i4kb-6ab6, 162 rows, 2019).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "communityBoard": {
+            "type": "integer"
+          },
+          "councilDistrict": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 51
+          },
+          "nta": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/partner-organization.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listPartnerOrganizations",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "get_volunteer_counts",
+      "title": "Get Volunteer Counts",
+      "description": "Organization-level NYC Volunteers Count results (2019 edition, yunp-vs8g): total, youth, adult and older-adult volunteers, organization type, interest areas, boroughs served.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "year": {
+            "type": "integer"
+          },
+          "organizationType": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/volunteer-count.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listVolunteerCounts",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_neighborhood_volunteer_counts",
+      "title": "Get Neighborhood Volunteer Counts",
+      "description": "2019 Volunteers Count results with the neighborhoods (NTAs) each organization serves (72r6-mtgs).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "nta": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/volunteer-count.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listNeighborhoodVolunteerCounts",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_volunteerism_survey",
+      "title": "Get Volunteerism Survey Results",
+      "description": "2024 Survey of Volunteerism crosstab results (irna-apch, 31 questions), optionally cut by a second question.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string"
+          },
+          "crossQuestionId": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/volunteerism-survey-result.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listVolunteerismSurveyResults",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_nyc_service_reports",
+      "title": "Find NYC Service Reports",
+      "description": "List NYC Service publications \u2014 Volunteers Count editions 2014\u20132019, strategic plans, program evaluations \u2014 with links.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reportType": {
+            "type": "string",
+            "enum": [
+              "Volunteers Count",
+              "Strategic Plan",
+              "Evaluation",
+              "Annual Report",
+              "Guide",
+              "Other"
+            ]
+          },
+          "year": {
+            "type": "integer"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "array",
+        "items": {
+          "$ref": "../schemas/service-report.json"
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listServiceReports",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "list_my_volunteer_signups",
+      "title": "List My Volunteer Signups",
+      "description": "List the authenticated volunteer's signups and their status \u2014 today visible only inside a HandsOn Connect account.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "Pending",
+              "Confirmed",
+              "Waitlisted",
+              "Interest Recorded",
+              "Cancelled",
+              "Attended"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/volunteer-signup.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listVolunteerSignups",
+      "x-auth": "user",
+      "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+    },
+    {
+      "name": "sign_up_to_volunteer",
+      "title": "Sign Up to Volunteer",
+      "description": "Sign up for (or express interest in) a NYC Service volunteer opportunity. NET-NEW workflow with no public API today \u2014 it lives only inside the HandsOn Connect platform behind a login/registration. Requires an authenticated volunteer. Mutates state \u2014 confirm the opportunity, date and group size with the user first; use mode 'express-interest' for opportunities marked ExpressInterestOnly.",
+      "inputSchema": {
+        "$ref": "../schemas/volunteer-signup.json"
+      },
+      "outputSchema": {
+        "$ref": "../schemas/volunteer-signup.json"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "createVolunteerSignup",
+      "x-auth": "user",
+      "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+    }
+  ],
+  "x-agent-skills": {
+    "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+    "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+  },
+  "prompts": [
+    {
+      "name": "explore_nycservice",
+      "domain": "nycservice",
+      "description": "Search and read NYC Service records \u2014 Opportunities, Organizations, Research, Reports.",
+      "uses": [
+        "find_volunteer_opportunities",
+        "get_volunteer_opportunity",
+        "find_partner_organizations",
+        "get_volunteer_counts"
+      ]
+    },
+    {
+      "name": "apply_for_nycservice",
+      "domain": "nycservice",
+      "description": "VolunteerSignup \u2014 sign up for a volunteer opportunity via API instead of the HandsOn Connect account + form flow",
+      "uses": [
+        "sign_up_to_volunteer"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "uri": "nyc://nycservice",
+      "name": "NYC Service \u2014 profile",
+      "description": "NYC Service: 10 operations, 10 tools, verb \u201creclaim\u201d.",
+      "mimeType": "application/json",
+      "backing": "nycservice/"
+    },
+    {
+      "uri": "nyc://nycservice/openapi",
+      "name": "NYC Service OpenAPI",
+      "description": "The agency's OpenAPI 3.1 contract (every operation).",
+      "mimeType": "application/yaml",
+      "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nycservice/openapi/nycservice.yaml"
+    },
+    {
+      "uri": "nyc://nycservice/opportunities/{id}",
+      "name": "Opportunities record (templated)",
+      "description": "A single NYC Service Opportunities record by id.",
+      "mimeType": "application/json",
+      "template": true
+    }
+  ]
+}
