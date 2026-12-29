@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-29 — Phase 7b loaded; first full weekly run clean; 5 big tables found missing
+
+- Phase 7b (the datasets over 10M rows) finished its first load. Every table it was given loaded, and 2016 Yellow Taxi (uacg-pexx) came in whole on the Dec 27 run after the paging fix (131,165,043 rows).
+- The first full Sunday run (Dec 27 06:01 UTC to Dec 28 14:29 UTC, about 32 hours): 5,583 datasets, 246 loaded, 5,302 unchanged, 35 re-sorted on their new sort column, 0 failed, 0 held. The 311 geo copy was rebuilt on the new snapshot. The comptroller.nyc.gov datasets all came back unchanged, and none needed the relay copy, which ran 10 of 10 on Dec 26. The mirror is 174.0 GB in 11,590 objects.
+- Found: 5 large tables had never loaded. Their row count timed out when the catalog was built on Dec 21, and the mirror list skips a dataset with no count: 2017 Yellow Taxi (113.5M rows), the 2021 and 2022 High Volume FHV trips (174.6M and 212.4M), EZ Pass Readers 2026 (155.9M) and LinkNYC Kiosk Status Historical (65.7M), about 722M rows in all. All 5 count fine now. The catalog builder gives a slow count a second, 600-second try, and one-off loads for the 5 started today.
+
 ## 2026-12-23 — Comptroller files relayed past a bot wall
 
 - comptroller.nyc.gov sits behind Imperva, which answers 403 to every request from the sync's ECS task. The first request of the Dec 22 run was refused, and fetches 7 minutes apart were too, so it's a block on AWS's network, not rate limiting. 19 datasets from 10 files had stopped updating (their last copies stayed live). `scripts/relay-blocked-sources.py` now fetches those files from Kin's Mac every Saturday (launchd `net.kinlane.nyc-relay`, 18:17 and 23:17 local) into `_relay/fruit/<sha1(url)>`. When the host answers 403, the sync uses a relay copy under 8 days old and records `relay` on the run log. First relay: 10 of 10 files.
