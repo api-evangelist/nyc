@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/ose/schemas/str-registration-application.json",
+  "title": "ShortTermRentalRegistrationApplication",
+  "description": "An application to register as a short-term rental host. NET-NEW: there is NO public API. Today it happens only in the STR Registration portal (strr-portal.ose.nyc.gov, Salesforce Experience Cloud) behind NYC.ID, with a $145 fee plus a processing fee. Fields come from the published eligibility rules (before-you-apply, tips, FAQ): the applicant must be a natural person who permanently occupies the unit; not rent-regulated or NYCHA; building not on the Prohibited Buildings List; at most two paying guests, host present, common household; legal sleeping space; no hazardous open violations; listings disclosed for review; proof of occupancy. The portal's own field names were not observed (login-walled).",
+  "type": "object",
+  "x-source": {
+    "portal": "https://strr-portal.ose.nyc.gov/s/?language=en_US",
+    "guidance": "https://www.nyc.gov/site/specialenforcement/hosting-STRs/before-you-apply.page",
+    "opendata": null,
+    "opendata_gap": true
+  },
+  "properties": {
+    "applicationId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "readOnly": true
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "new",
+        "renewal",
+        "add-listing"
+      ],
+      "default": "new"
+    },
+    "registrationNumber": {
+      "oneOf": [
+        {
+          "$ref": "_common.json#/$defs/RegistrationNumber"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Required for renewal / add-listing."
+    },
+    "applicant": {
+      "type": "object",
+      "description": "The host. Never published.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "occupancy": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "tenant"
+          ]
+        },
+        "leaseEndDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "description": "Tenant registrations last until lease end."
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "occupancy"
+      ]
+    },
+    "address": {
+      "$ref": "_common.json#/$defs/Address"
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "bin": {
+      "$ref": "_common.json#/$defs/BIN"
+    },
+    "maxGuests": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2
+    },
+    "hostPresent": {
+      "const": true,
+      "description": "Unhosted stays cannot be registered."
+    },
+    "listings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "bookingService": {
+            "$ref": "_common.json#/$defs/BookingService"
+          },
+          "listingId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bookingService",
+          "listingId"
+        ]
+      }
+    },
+    "proofOfOccupancyDocuments": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "description": "Uploaded document references."
+    },
+    "attestations": {
+      "type": "object",
+      "properties": {
+        "notRentRegulated": {
+          "type": "boolean"
+        },
+        "notNycha": {
+          "type": "boolean"
+        },
+        "permanentOccupant": {
+          "type": "boolean"
+        },
+        "commonHousehold": {
+          "type": "boolean"
+        }
+      }
+    },
+    "feePaid": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "readOnly": true,
+      "description": "$145 application fee."
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "readOnly": true,
+      "enum": [
+        "Submitted",
+        "Additional Information Requested",
+        "Granted",
+        "Denied",
+        "Withdrawn",
+        null
+      ],
+      "description": "Proposed; 'Additional Information Requested' mirrors the portal route /s/additional-info-submission. Actual portal statuses not observed."
+    },
+    "submittedOn": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "readOnly": true
+    }
+  },
+  "required": [
+    "kind",
+    "applicant",
+    "address",
+    "bin",
+    "maxGuests"
+  ],
+  "additionalProperties": false
+}

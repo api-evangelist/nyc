@@ -4,6 +4,13 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-29 — Special Enforcement (OSE): the 81st domain, assessed in full
+
+- The Mayor's Office of Special Enforcement is assessed with the full method (`ose/`: 7 schemas, an 11-operation OpenAPI, MCP, bindings). Verb: **expose**. The city already runs a registration check that Airbnb and Booking.com call before every booking; the public gets a monthly spreadsheet.
+- Findings, spot-checked by hand: the booking-platform verification software OSE built with the platforms has no public endpoint or documentation. Registration runs on a Salesforce Experience Cloud portal (`strr-portal.ose.nyc.gov`) behind NYC.ID ($145 fee). OSE's three Open Data sets are current (2026-11-17) but updated by hand, with automation promised for early 2027: 4,644 listing rows over 3,861 registrations (3,459 Registered; a fourth status, Revoked, that the data dictionary doesn't list, on 22), the 76,425-row Prohibited Buildings List and 6,361 Class B dwellings. OSE takes no complaints itself. 311 routes illegal-rental reports to DOB: 14,672 since 2020, 1,984 in 2026.
+- Live: 8 read operations at `/ose` (4 bound, 4 partial), 1 with no source, and 2 net-new writes (a registration application and an illegal-rental complaint). `/ose/complaints` reads 311 filtered by descriptor, in about 6.4 s. Registry: 874 operations (292 bound, 210 partial, 278 no-source, 94 write).
+- Contract-tested, both domains: OSE 8 of 8 and NYC Service 7 of 7 pass, after fixing bindings that returned address as a string where the shared nyc-commons Address is an object (now house number and street name split out, plus borough, ZIP, BBL and BIN). Class B `Y`/`P` now maps to `entire`/`partial`, and a verification's `outcome` is derived from registration status.
+
 ## 2026-12-29 — NYC Service: the 80th domain, assessed in full
 
 - NYC Service (the Mayor's Office's volunteer service office) is assessed in full, using the same method and artifacts as every other domain: fruit, tech stack, APIs observed, Open Data crosswalk, 7 JSON Schemas, a 10-operation OpenAPI, an MCP design and bindings. Verb: **reclaim**. The city's volunteer matching runs live inside a rented Salesforce package, and the city's own published copy stopped in 2019.

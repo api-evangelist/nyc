@@ -130744,7 +130744,15 @@
       "volunteersStillNeeded": null,
       "signupType": null,
       "locationName": null,
-      "address": "street_address",
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(street_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(regexp_replace(street_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+       },
+       "borough": "borough"
+      },
       "borough": "borough",
       "coordinates": {
        "latitude": "latitude",
@@ -132389,7 +132397,17 @@
       "issueAreas": null,
       "populationsServed": null,
       "website": "website",
-      "address": "street_address",
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(street_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(regexp_replace(street_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+       },
+       "borough": "borough",
+       "bbl": "bbl",
+       "bin": "bin"
+      },
       "borough": "borough",
       "coordinates": {
        "latitude": "latitude",
@@ -132884,7 +132902,15 @@
       "specialPopulationsServed": "special_populations_served",
       "boroughsServed": "boroughs_served",
       "neighborhoodsServed": null,
-      "address": "street_address_mailing_address",
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(street_address_mailing_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(regexp_replace(street_address_mailing_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+       },
+       "borough": "borough"
+      },
       "borough": "borough",
       "coordinates": {
        "latitude": "latitude",
@@ -133376,7 +133402,15 @@
       "specialPopulationsServed": "special_populations_served",
       "boroughsServed": "boroughs_served",
       "neighborhoodsServed": null,
-      "address": "street_address_mailing_address",
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(street_address_mailing_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(regexp_replace(street_address_mailing_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+       },
+       "borough": "borough"
+      },
       "borough": "borough",
       "coordinates": {
        "latitude": "latitude",
@@ -142327,6 +142361,3292 @@
        "number",
        "null"
       ]
+     }
+    },
+    "c": true
+   }
+  },
+  {
+   "domain": "ose",
+   "operationId": "listRegistrations",
+   "path": "/registrations",
+   "pattern": "^/ose/registrations$",
+   "kind": "list",
+   "params": [
+    "borough",
+    "status",
+    "bin",
+    "zip",
+    "communityBoard",
+    "councilDistrict",
+    "page",
+    "perPage"
+   ],
+   "status": "partial",
+   "note": "Rows are listings, not registrations: 4,644 rows for 3,861 certificate_ids, so a registration with several listings appears several times and 'listings' cannot be nested by a one-dataset binding. Borough values are upper-case ('BROOKLYN'). 'Revoked' (22) is in the data but not in the nyc.gov data dictionary; 17 'Registered' rows have a past expiration date. Manual monthly update (Automation: No).",
+   "sources": [
+    {
+     "dataset": "abkk-hidd",
+     "datasetName": "Short-Term Rental Registrations and Associated Listings",
+     "owner": "Mayor's Office of Special Enforcement (OSE)",
+     "id": "certificate_id",
+     "fields": {
+      "registrationNumber": "certificate_id",
+      "status": "registration_status",
+      "expirationDate": "registration_expiration_date",
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(street_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(regexp_replace(street_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+       },
+       "borough": "borough",
+       "zip": "zip",
+       "bin": "bin",
+       "bbl": "bbl"
+      },
+      "unit": "unit",
+      "borough": "borough",
+      "zip": "zip",
+      "bin": "bin",
+      "coordinates": {
+       "latitude": "latitude",
+       "longitude": "longitude"
+      },
+      "geography": {
+       "communityBoard": "community_board"
+      },
+      "bbl": "bbl",
+      "listings": null
+     },
+     "filters": {
+      "borough": "borough",
+      "status": "registration_status",
+      "bin": "bin",
+      "zip": "zip",
+      "communityBoard": "community_board",
+      "councilDistrict": "council_district"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "registrationNumber": {
+      "t": [
+       "string"
+      ],
+      "x": "^OSE-STRREG-[0-9]{7}$"
+     },
+     "status": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Registered",
+       "Expired",
+       "Terminated",
+       "Revoked"
+      ]
+     },
+     "expirationDate": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "address": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "houseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "lowHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "highHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "streetName": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "city": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[0-9]{5}(-[0-9]{4})?$"
+       },
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       }
+      }
+     },
+     "unit": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "borough": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "zip": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{5}$"
+     },
+     "bin": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{6}$"
+     },
+     "bbl": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{9}$"
+     },
+     "coordinates": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "latitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "longitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "xCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       },
+       "yCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       }
+      },
+      "c": true
+     },
+     "geography": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "borocode": {
+        "t": [
+         "integer",
+         "null"
+        ]
+       },
+       "communityBoard": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "communityDistrict": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "councilDistrict": {
+        "t": [
+         "integer",
+         "null"
+        ]
+       },
+       "censusTract": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "nta": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "neighborhood": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "schoolDistrict": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "policePrecinct": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       },
+       "adminBoundaries": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "communityBoard": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "councilDistrict": {
+          "t": [
+           "integer",
+           "null"
+          ]
+         },
+         "schoolDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "policePrecinct": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "fireCompany": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "sanitationDistrict": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "healthCenterDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "electionDistrict": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "congressionalDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "stateSenateDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "stateAssemblyDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "listings": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "object"
+       ],
+       "p": {
+        "registrationNumber": {
+         "t": [
+          "string"
+         ],
+         "x": "^OSE-STRREG-[0-9]{7}$"
+        },
+        "bookingService": {
+         "t": [
+          "string",
+          "null"
+         ]
+        },
+        "listingId": {
+         "t": [
+          "string",
+          "null"
+         ]
+        },
+        "status": {
+         "t": [
+          "string"
+         ],
+         "e": [
+          "Registered",
+          "Expired",
+          "Terminated",
+          "Revoked"
+         ]
+        },
+        "bin": {
+         "t": [
+          "string",
+          "null"
+         ],
+         "x": "^[1-5][0-9]{6}$"
+        },
+        "unit": {
+         "t": [
+          "string",
+          "null"
+         ]
+        },
+        "borough": {
+         "t": [
+          "string"
+         ],
+         "e": [
+          "Manhattan",
+          "Bronx",
+          "Brooklyn",
+          "Queens",
+          "Staten Island"
+         ]
+        }
+       },
+       "c": true
+      }
+     }
+    },
+    "c": true
+   }
+  },
+  {
+   "domain": "ose",
+   "operationId": "getRegistration",
+   "path": "/registrations/{registrationNumber}",
+   "pattern": "^/ose/registrations/(?P<registrationNumber>[^/]+)$",
+   "kind": "item",
+   "params": [
+    "registrationNumber"
+   ],
+   "status": "partial",
+   "note": "Resolves on certificate_id, but a registration with n listings has n rows; only the first row's listing is returned and the listings array is not assembled.",
+   "sources": [
+    {
+     "dataset": "abkk-hidd",
+     "datasetName": "Short-Term Rental Registrations and Associated Listings",
+     "owner": "Mayor's Office of Special Enforcement (OSE)",
+     "id": "certificate_id",
+     "fields": {
+      "registrationNumber": "certificate_id",
+      "status": "registration_status",
+      "expirationDate": "registration_expiration_date",
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(street_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(regexp_replace(street_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+       },
+       "borough": "borough",
+       "zip": "zip",
+       "bin": "bin",
+       "bbl": "bbl"
+      },
+      "unit": "unit",
+      "borough": "borough",
+      "zip": "zip",
+      "bin": "bin",
+      "coordinates": {
+       "latitude": "latitude",
+       "longitude": "longitude"
+      },
+      "geography": {
+       "communityBoard": "community_board"
+      },
+      "bbl": "bbl",
+      "listings": null
+     },
+     "filters": {
+      "registrationNumber": "certificate_id"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "registrationNumber": {
+      "t": [
+       "string"
+      ],
+      "x": "^OSE-STRREG-[0-9]{7}$"
+     },
+     "status": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Registered",
+       "Expired",
+       "Terminated",
+       "Revoked"
+      ]
+     },
+     "expirationDate": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "address": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "houseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "lowHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "highHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "streetName": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "city": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[0-9]{5}(-[0-9]{4})?$"
+       },
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       }
+      }
+     },
+     "unit": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "borough": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "zip": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{5}$"
+     },
+     "bin": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{6}$"
+     },
+     "bbl": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{9}$"
+     },
+     "coordinates": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "latitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "longitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "xCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       },
+       "yCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       }
+      },
+      "c": true
+     },
+     "geography": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "borocode": {
+        "t": [
+         "integer",
+         "null"
+        ]
+       },
+       "communityBoard": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "communityDistrict": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "councilDistrict": {
+        "t": [
+         "integer",
+         "null"
+        ]
+       },
+       "censusTract": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "nta": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "neighborhood": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "schoolDistrict": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "policePrecinct": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       },
+       "adminBoundaries": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "communityBoard": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "councilDistrict": {
+          "t": [
+           "integer",
+           "null"
+          ]
+         },
+         "schoolDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "policePrecinct": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "fireCompany": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "sanitationDistrict": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "healthCenterDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "electionDistrict": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "congressionalDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "stateSenateDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "stateAssemblyDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "listings": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "object"
+       ],
+       "p": {
+        "registrationNumber": {
+         "t": [
+          "string"
+         ],
+         "x": "^OSE-STRREG-[0-9]{7}$"
+        },
+        "bookingService": {
+         "t": [
+          "string",
+          "null"
+         ]
+        },
+        "listingId": {
+         "t": [
+          "string",
+          "null"
+         ]
+        },
+        "status": {
+         "t": [
+          "string"
+         ],
+         "e": [
+          "Registered",
+          "Expired",
+          "Terminated",
+          "Revoked"
+         ]
+        },
+        "bin": {
+         "t": [
+          "string",
+          "null"
+         ],
+         "x": "^[1-5][0-9]{6}$"
+        },
+        "unit": {
+         "t": [
+          "string",
+          "null"
+         ]
+        },
+        "borough": {
+         "t": [
+          "string"
+         ],
+         "e": [
+          "Manhattan",
+          "Bronx",
+          "Brooklyn",
+          "Queens",
+          "Staten Island"
+         ]
+        }
+       },
+       "c": true
+      }
+     }
+    },
+    "c": true
+   }
+  },
+  {
+   "domain": "ose",
+   "operationId": "listRegisteredListings",
+   "path": "/listings",
+   "pattern": "^/ose/listings$",
+   "kind": "list",
+   "params": [
+    "bookingService",
+    "listingId",
+    "registrationNumber",
+    "borough",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "3,714 listing rows. No listing key in the source; listing_url is a bare platform number or a URL and is not guaranteed unique across platforms. booking_platform is free text (19 values; 'VRBO'/'vrbo'/'Vrbo.com'), so exact-match filtering misses variants.",
+   "sources": [
+    {
+     "dataset": "abkk-hidd",
+     "datasetName": "Short-Term Rental Registrations and Associated Listings",
+     "owner": "Mayor's Office of Special Enforcement (OSE)",
+     "id": "listing_url",
+     "fields": {
+      "registrationNumber": "certificate_id",
+      "bookingService": "booking_platform",
+      "listingId": "listing_url",
+      "status": "registration_status",
+      "bin": "bin",
+      "unit": "unit",
+      "borough": "borough"
+     },
+     "filters": {
+      "bookingService": "booking_platform",
+      "listingId": "listing_url",
+      "registrationNumber": "certificate_id",
+      "borough": "borough"
+     },
+     "where": "listing_url IS NOT NULL"
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "registrationNumber": {
+      "t": [
+       "string"
+      ],
+      "x": "^OSE-STRREG-[0-9]{7}$"
+     },
+     "bookingService": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "listingId": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "status": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Registered",
+       "Expired",
+       "Terminated",
+       "Revoked"
+      ]
+     },
+     "bin": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{6}$"
+     },
+     "unit": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "borough": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     }
+    },
+    "c": true
+   }
+  },
+  {
+   "domain": "ose",
+   "operationId": "verifyListing",
+   "path": "/verifications",
+   "pattern": "^/ose/verifications$",
+   "kind": "item",
+   "params": [
+    "registrationNumber",
+    "bookingService",
+    "listingId",
+    "bin"
+   ],
+   "status": "partial",
+   "note": "Returns the matching registration/listing rows only. The outcome (registered / exempt-class-b / prohibited-building / unregistered) needs abkk-hidd + 69ex-gps3 + mg6v-5sva together, which a one-dataset binding cannot compute; a no-match is not proof of 'unregistered'. The authoritative real-time check is the booking-service verification system, which is not public. outcome is read from the registration's status only (registered / registration-inactive); exempt-class-b, prohibited-building and unregistered need the other two datasets joined, which the engine does not do yet. asOf is null: the data date is in meta.sources[].sourceUpdatedAt.",
+   "sources": [
+    {
+     "dataset": "abkk-hidd",
+     "datasetName": "Short-Term Rental Registrations and Associated Listings",
+     "owner": "Mayor's Office of Special Enforcement (OSE)",
+     "id": "certificate_id",
+     "fields": {
+      "registrationNumber": "certificate_id",
+      "bookingService": "booking_platform",
+      "listingId": "listing_url",
+      "bin": "bin",
+      "outcome": {
+       "$column": "registration_status",
+       "$map": {
+        "Registered": "registered",
+        "Expired": "registration-inactive",
+        "Terminated": "registration-inactive",
+        "Revoked": "registration-inactive"
+       },
+       "$default": null
+      },
+      "registrationStatus": "registration_status",
+      "expirationDate": "registration_expiration_date",
+      "asOf": null
+     },
+     "filters": {
+      "registrationNumber": "certificate_id",
+      "listingId": "listing_url",
+      "bin": "bin"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "registrationNumber": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^OSE-STRREG-[0-9]{7}$"
+     },
+     "bookingService": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "listingId": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "bin": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{6}$"
+     },
+     "outcome": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "registered",
+       "listing-not-on-registration",
+       "registration-inactive",
+       "exempt-class-b",
+       "prohibited-building",
+       "unregistered"
+      ]
+     },
+     "registrationStatus": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Registered",
+       "Expired",
+       "Terminated",
+       "Revoked"
+      ]
+     },
+     "expirationDate": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "asOf": {
+      "t": [
+       "string"
+      ]
+     }
+    },
+    "c": true
+   }
+  },
+  {
+   "domain": "ose",
+   "operationId": "listClassBDwellings",
+   "path": "/class-b-dwellings",
+   "pattern": "^/ose/class\\-b\\-dwellings$",
+   "kind": "list",
+   "params": [
+    "borough",
+    "bin",
+    "extent",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "6,361 rows (5,447 'Y' entire, 914 'P' partial; 1,805 BINs). class_b_flag is 'Y'/'P', not 'entire'/'partial'; a filter value must be mapped. Street-number ranges are expanded, so one BIN has many rows; id is not unique. 21 rows lack geography. Free-text q (street address) is not bound.",
+   "sources": [
+    {
+     "dataset": "69ex-gps3",
+     "datasetName": "Mayor's Office of Special Enforcement's Class B Multiple Dwelling List",
+     "owner": "Mayor's Office of Special Enforcement (OSE)",
+     "id": "bin",
+     "fields": {
+      "bin": "bin",
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(street_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(regexp_replace(street_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+       },
+       "borough": "borough",
+       "zip": "zip",
+       "bin": "bin",
+       "bbl": "bbl"
+      },
+      "borough": "borough",
+      "zip": "zip",
+      "extent": {
+       "$column": "class_b_flag",
+       "$map": {
+        "Y": "entire",
+        "P": "partial"
+       },
+       "$default": null
+      },
+      "coordinates": {
+       "latitude": "latitude",
+       "longitude": "longitude"
+      },
+      "geography": {
+       "communityBoard": "community_board"
+      },
+      "bbl": "bbl"
+     },
+     "filters": {
+      "borough": "borough",
+      "bin": "bin",
+      "extent": "class_b_flag"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "bin": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{6}$"
+     },
+     "address": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "houseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "lowHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "highHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "streetName": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "city": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[0-9]{5}(-[0-9]{4})?$"
+       },
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       }
+      }
+     },
+     "borough": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "zip": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "extent": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "entire",
+       "partial"
+      ]
+     },
+     "bbl": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{9}$"
+     },
+     "coordinates": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "latitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "longitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "xCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       },
+       "yCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       }
+      },
+      "c": true
+     },
+     "geography": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "borocode": {
+        "t": [
+         "integer",
+         "null"
+        ]
+       },
+       "communityBoard": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "communityDistrict": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "councilDistrict": {
+        "t": [
+         "integer",
+         "null"
+        ]
+       },
+       "censusTract": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "nta": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "neighborhood": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "schoolDistrict": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "policePrecinct": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       },
+       "adminBoundaries": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "communityBoard": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "councilDistrict": {
+          "t": [
+           "integer",
+           "null"
+          ]
+         },
+         "schoolDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "policePrecinct": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "fireCompany": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "sanitationDistrict": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "healthCenterDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "electionDistrict": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "congressionalDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "stateSenateDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "stateAssemblyDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "c": true
+   }
+  },
+  {
+   "domain": "ose",
+   "operationId": "listProhibitedBuildings",
+   "path": "/prohibited-buildings",
+   "pattern": "^/ose/prohibited\\-buildings$",
+   "kind": "list",
+   "params": [
+    "borough",
+    "zip",
+    "nycha",
+    "rentRegulated",
+    "ownerProhibited",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "76,425 address rows over 21,531 BINs. 'prohibited_building' = owner-certified only; NYCHA and rent-regulated rows are listed with prohibited_building='No' (by-law entries). 535 rows lack geography. Free-text q (street address) is not bound.",
+   "sources": [
+    {
+     "dataset": "mg6v-5sva",
+     "datasetName": "Short-Term Rental Registration Prohibited Building List",
+     "owner": "Mayor's Office of Special Enforcement (OSE)",
+     "id": "bin",
+     "fields": {
+      "bin": "bin",
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(street_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(regexp_replace(street_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+       },
+       "borough": "borough",
+       "zip": "zip",
+       "bin": "bin",
+       "bbl": "bbl"
+      },
+      "borough": "borough",
+      "zip": "zip",
+      "nycha": "nycha",
+      "rentRegulated": "rent_regulated",
+      "ownerProhibited": "prohibited_building",
+      "coordinates": {
+       "latitude": "latitude",
+       "longitude": "longitude"
+      },
+      "geography": {
+       "communityBoard": "community_board"
+      },
+      "bbl": "bbl"
+     },
+     "filters": {
+      "borough": "borough",
+      "zip": "zip",
+      "nycha": "nycha",
+      "rentRegulated": "rent_regulated",
+      "ownerProhibited": "prohibited_building"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "bin": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{6}$"
+     },
+     "address": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "houseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "lowHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "highHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "streetName": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "city": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[0-9]{5}(-[0-9]{4})?$"
+       },
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       }
+      }
+     },
+     "borough": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "zip": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "nycha": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Yes",
+       "No"
+      ]
+     },
+     "rentRegulated": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Yes",
+       "No"
+      ]
+     },
+     "ownerProhibited": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Yes",
+       "No"
+      ]
+     },
+     "bbl": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{9}$"
+     },
+     "coordinates": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "latitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "longitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "xCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       },
+       "yCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       }
+      },
+      "c": true
+     },
+     "geography": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "borocode": {
+        "t": [
+         "integer",
+         "null"
+        ]
+       },
+       "communityBoard": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "communityDistrict": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "councilDistrict": {
+        "t": [
+         "integer",
+         "null"
+        ]
+       },
+       "censusTract": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "nta": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "neighborhood": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "schoolDistrict": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "policePrecinct": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       },
+       "adminBoundaries": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "communityBoard": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "councilDistrict": {
+          "t": [
+           "integer",
+           "null"
+          ]
+         },
+         "schoolDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "policePrecinct": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "fireCompany": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "sanitationDistrict": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "healthCenterDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "electionDistrict": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "congressionalDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "stateSenateDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "stateAssemblyDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "c": true
+   }
+  },
+  {
+   "domain": "ose",
+   "operationId": "getProhibitedBuilding",
+   "path": "/prohibited-buildings/{bin}",
+   "pattern": "^/ose/prohibited\\-buildings/(?P<bin>[^/]+)$",
+   "kind": "item",
+   "params": [
+    "bin"
+   ],
+   "status": "partial",
+   "note": "BIN is not a row key (avg ~3.5 address rows per BIN); the first row is returned. A 404 means 'not on the list as of 2026-11-17', not 'registration allowed'.",
+   "sources": [
+    {
+     "dataset": "mg6v-5sva",
+     "datasetName": "Short-Term Rental Registration Prohibited Building List",
+     "owner": "Mayor's Office of Special Enforcement (OSE)",
+     "id": "bin",
+     "fields": {
+      "bin": "bin",
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(street_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(regexp_replace(street_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+       },
+       "borough": "borough",
+       "zip": "zip",
+       "bin": "bin",
+       "bbl": "bbl"
+      },
+      "borough": "borough",
+      "zip": "zip",
+      "nycha": "nycha",
+      "rentRegulated": "rent_regulated",
+      "ownerProhibited": "prohibited_building",
+      "coordinates": {
+       "latitude": "latitude",
+       "longitude": "longitude"
+      },
+      "geography": {
+       "communityBoard": "community_board"
+      },
+      "bbl": "bbl"
+     },
+     "filters": {
+      "bin": "bin"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "bin": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{6}$"
+     },
+     "address": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "houseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "lowHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "highHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "streetName": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "city": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[0-9]{5}(-[0-9]{4})?$"
+       },
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       }
+      }
+     },
+     "borough": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "zip": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "nycha": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Yes",
+       "No"
+      ]
+     },
+     "rentRegulated": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Yes",
+       "No"
+      ]
+     },
+     "ownerProhibited": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Yes",
+       "No"
+      ]
+     },
+     "bbl": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{9}$"
+     },
+     "coordinates": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "latitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "longitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "xCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       },
+       "yCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       }
+      },
+      "c": true
+     },
+     "geography": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "borocode": {
+        "t": [
+         "integer",
+         "null"
+        ]
+       },
+       "communityBoard": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "communityDistrict": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "councilDistrict": {
+        "t": [
+         "integer",
+         "null"
+        ]
+       },
+       "censusTract": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "nta": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "neighborhood": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "schoolDistrict": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "policePrecinct": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       },
+       "adminBoundaries": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "communityBoard": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "councilDistrict": {
+          "t": [
+           "integer",
+           "null"
+          ]
+         },
+         "schoolDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "policePrecinct": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "fireCompany": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "sanitationDistrict": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "healthCenterDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "electionDistrict": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "congressionalDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "stateSenateDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "stateAssemblyDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "c": true
+   }
+  },
+  {
+   "domain": "ose",
+   "operationId": "listIllegalRentalComplaints",
+   "path": "/complaints",
+   "pattern": "^/ose/complaints$",
+   "kind": "list",
+   "params": [
+    "borough",
+    "status",
+    "bbl",
+    "communityBoard",
+    "from",
+    "to",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "14,672 rows (2020-01-01 \u2192 2026-12-27; 1,984 in 2026). Published as DOB complaints (complaint_type 'Special Projects Inspection Team (SPIT)'); OSE never appears as agency for these. Borough is upper-case. Unit, listing URLs and registration number are not 311 columns. from/to need a created_date range filter.",
+   "sources": [
+    {
+     "dataset": "erm2-nwe9",
+     "datasetName": "311 Service Requests from 2020 to Present",
+     "owner": "NYC311 (handling agency DOB)",
+     "id": "unique_key",
+     "fields": {
+      "complaintId": "unique_key",
+      "createdDate": "created_date",
+      "closedDate": "closed_date",
+      "status": "status",
+      "handlingAgency": "agency",
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(incident_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(regexp_replace(incident_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+       },
+       "borough": "borough",
+       "zip": "incident_zip",
+       "bbl": "bbl"
+      },
+      "unit": null,
+      "borough": "borough",
+      "bbl": "bbl",
+      "listingUrls": null,
+      "registrationNumber": null,
+      "spaceType": null,
+      "description": null,
+      "resolution": "resolution_description",
+      "coordinates": {
+       "latitude": "latitude",
+       "longitude": "longitude"
+      },
+      "geography": {
+       "communityBoard": "community_board"
+      }
+     },
+     "filters": {
+      "borough": "borough",
+      "status": "status",
+      "bbl": "bbl",
+      "communityBoard": "community_board"
+     },
+     "where": "descriptor = 'Illegal Hotel Rooms In Residential Building'"
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "complaintId": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "createdDate": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "closedDate": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "status": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "handlingAgency": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "address": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "houseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "lowHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "highHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "streetName": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "city": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[0-9]{5}(-[0-9]{4})?$"
+       },
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       }
+      }
+     },
+     "unit": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "borough": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "bbl": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{9}$"
+     },
+     "listingUrls": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ]
+      }
+     },
+     "registrationNumber": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^OSE-STRREG-[0-9]{7}$"
+     },
+     "spaceType": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "apartment",
+       "co-op",
+       "condo",
+       "1-2 family home",
+       "3+ family home",
+       "commercial",
+       "industrial",
+       "storage",
+       "basement",
+       "cellar",
+       "attic",
+       "garage"
+      ]
+     },
+     "description": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "resolution": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "coordinates": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "latitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "longitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "xCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       },
+       "yCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       }
+      },
+      "c": true
+     },
+     "geography": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "borocode": {
+        "t": [
+         "integer",
+         "null"
+        ]
+       },
+       "communityBoard": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "communityDistrict": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "councilDistrict": {
+        "t": [
+         "integer",
+         "null"
+        ]
+       },
+       "censusTract": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "nta": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "neighborhood": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "schoolDistrict": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "policePrecinct": {
+        "t": [
+         "integer",
+         "string",
+         "null"
+        ]
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       },
+       "adminBoundaries": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "communityBoard": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "councilDistrict": {
+          "t": [
+           "integer",
+           "null"
+          ]
+         },
+         "schoolDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "policePrecinct": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "fireCompany": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "sanitationDistrict": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "healthCenterDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "electionDistrict": {
+          "t": [
+           "string",
+           "null"
+          ]
+         },
+         "congressionalDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "stateSenateDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         },
+         "stateAssemblyDistrict": {
+          "t": [
+           "integer",
+           "string",
+           "null"
+          ]
+         }
+        }
+       }
+      }
      }
     },
     "c": true

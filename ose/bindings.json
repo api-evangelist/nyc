@@ -1,0 +1,378 @@
+{
+ "domain": "ose",
+ "boundAt": "2026-12-29",
+ "operations": [
+  {
+   "operationId": "listRegistrations",
+   "method": "GET",
+   "path": "/registrations",
+   "status": "partial",
+   "dataset": "abkk-hidd",
+   "datasetName": "Short-Term Rental Registrations and Associated Listings",
+   "owner": "Mayor's Office of Special Enforcement (OSE)",
+   "rowsUpdatedAt": "2026-11-17",
+   "id": "certificate_id",
+   "fields": {
+    "registrationNumber": "certificate_id",
+    "status": "registration_status",
+    "expirationDate": "registration_expiration_date",
+    "address": {
+     "houseNumber": {
+      "$expr": "NULLIF(regexp_extract(street_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+     },
+     "streetName": {
+      "$expr": "NULLIF(trim(regexp_replace(street_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+     },
+     "borough": "borough",
+     "zip": "zip",
+     "bin": "bin",
+     "bbl": "bbl"
+    },
+    "unit": "unit",
+    "borough": "borough",
+    "zip": "zip",
+    "bin": "bin",
+    "coordinates": "latitude",
+    "geography": "community_board",
+    "bbl": "bbl",
+    "listings": null
+   },
+   "filters": {
+    "borough": "borough",
+    "status": "registration_status",
+    "bin": "bin",
+    "zip": "zip",
+    "communityBoard": "community_board",
+    "councilDistrict": "council_district"
+   },
+   "where": null,
+   "note": "Rows are listings, not registrations: 4,644 rows for 3,861 certificate_ids, so a registration with several listings appears several times and 'listings' cannot be nested by a one-dataset binding. Borough values are upper-case ('BROOKLYN'). 'Revoked' (22) is in the data but not in the nyc.gov data dictionary; 17 'Registered' rows have a past expiration date. Manual monthly update (Automation: No)."
+  },
+  {
+   "operationId": "getRegistration",
+   "method": "GET",
+   "path": "/registrations/{registrationNumber}",
+   "status": "partial",
+   "dataset": "abkk-hidd",
+   "datasetName": "Short-Term Rental Registrations and Associated Listings",
+   "owner": "Mayor's Office of Special Enforcement (OSE)",
+   "rowsUpdatedAt": "2026-11-17",
+   "id": "certificate_id",
+   "fields": {
+    "registrationNumber": "certificate_id",
+    "status": "registration_status",
+    "expirationDate": "registration_expiration_date",
+    "address": {
+     "houseNumber": {
+      "$expr": "NULLIF(regexp_extract(street_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+     },
+     "streetName": {
+      "$expr": "NULLIF(trim(regexp_replace(street_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+     },
+     "borough": "borough",
+     "zip": "zip",
+     "bin": "bin",
+     "bbl": "bbl"
+    },
+    "unit": "unit",
+    "borough": "borough",
+    "zip": "zip",
+    "bin": "bin",
+    "coordinates": "latitude",
+    "geography": "community_board",
+    "bbl": "bbl",
+    "listings": null
+   },
+   "filters": {
+    "registrationNumber": "certificate_id"
+   },
+   "where": null,
+   "note": "Resolves on certificate_id, but a registration with n listings has n rows; only the first row's listing is returned and the listings array is not assembled."
+  },
+  {
+   "operationId": "listRegisteredListings",
+   "method": "GET",
+   "path": "/listings",
+   "status": "bound",
+   "dataset": "abkk-hidd",
+   "datasetName": "Short-Term Rental Registrations and Associated Listings",
+   "owner": "Mayor's Office of Special Enforcement (OSE)",
+   "rowsUpdatedAt": "2026-11-17",
+   "id": "listing_url",
+   "fields": {
+    "registrationNumber": "certificate_id",
+    "bookingService": "booking_platform",
+    "listingId": "listing_url",
+    "status": "registration_status",
+    "bin": "bin",
+    "unit": "unit",
+    "borough": "borough"
+   },
+   "filters": {
+    "bookingService": "booking_platform",
+    "listingId": "listing_url",
+    "registrationNumber": "certificate_id",
+    "borough": "borough"
+   },
+   "where": "listing_url IS NOT NULL",
+   "note": "3,714 listing rows. No listing key in the source; listing_url is a bare platform number or a URL and is not guaranteed unique across platforms. booking_platform is free text (19 values; 'VRBO'/'vrbo'/'Vrbo.com'), so exact-match filtering misses variants."
+  },
+  {
+   "operationId": "verifyListing",
+   "method": "GET",
+   "path": "/verifications",
+   "status": "partial",
+   "dataset": "abkk-hidd",
+   "datasetName": "Short-Term Rental Registrations and Associated Listings",
+   "owner": "Mayor's Office of Special Enforcement (OSE)",
+   "rowsUpdatedAt": "2026-11-17",
+   "id": "certificate_id",
+   "fields": {
+    "registrationNumber": "certificate_id",
+    "bookingService": "booking_platform",
+    "listingId": "listing_url",
+    "bin": "bin",
+    "outcome": {
+     "$column": "registration_status",
+     "$map": {
+      "Registered": "registered",
+      "Expired": "registration-inactive",
+      "Terminated": "registration-inactive",
+      "Revoked": "registration-inactive"
+     },
+     "$default": null
+    },
+    "registrationStatus": "registration_status",
+    "expirationDate": "registration_expiration_date",
+    "asOf": null
+   },
+   "filters": {
+    "registrationNumber": "certificate_id",
+    "listingId": "listing_url",
+    "bin": "bin"
+   },
+   "where": null,
+   "note": "Returns the matching registration/listing rows only. The outcome (registered / exempt-class-b / prohibited-building / unregistered) needs abkk-hidd + 69ex-gps3 + mg6v-5sva together, which a one-dataset binding cannot compute; a no-match is not proof of 'unregistered'. The authoritative real-time check is the booking-service verification system, which is not public. outcome is read from the registration's status only (registered / registration-inactive); exempt-class-b, prohibited-building and unregistered need the other two datasets joined, which the engine does not do yet. asOf is null: the data date is in meta.sources[].sourceUpdatedAt."
+  },
+  {
+   "operationId": "listClassBDwellings",
+   "method": "GET",
+   "path": "/class-b-dwellings",
+   "status": "bound",
+   "dataset": "69ex-gps3",
+   "datasetName": "Mayor's Office of Special Enforcement's Class B Multiple Dwelling List",
+   "owner": "Mayor's Office of Special Enforcement (OSE)",
+   "rowsUpdatedAt": "2026-11-17",
+   "id": "bin",
+   "fields": {
+    "bin": "bin",
+    "address": {
+     "houseNumber": {
+      "$expr": "NULLIF(regexp_extract(street_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+     },
+     "streetName": {
+      "$expr": "NULLIF(trim(regexp_replace(street_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+     },
+     "borough": "borough",
+     "zip": "zip",
+     "bin": "bin",
+     "bbl": "bbl"
+    },
+    "borough": "borough",
+    "zip": "zip",
+    "extent": {
+     "$column": "class_b_flag",
+     "$map": {
+      "Y": "entire",
+      "P": "partial"
+     },
+     "$default": null
+    },
+    "coordinates": "latitude",
+    "geography": "community_board",
+    "bbl": "bbl"
+   },
+   "filters": {
+    "borough": "borough",
+    "bin": "bin",
+    "extent": "class_b_flag"
+   },
+   "where": null,
+   "note": "6,361 rows (5,447 'Y' entire, 914 'P' partial; 1,805 BINs). class_b_flag is 'Y'/'P', not 'entire'/'partial'; a filter value must be mapped. Street-number ranges are expanded, so one BIN has many rows; id is not unique. 21 rows lack geography. Free-text q (street address) is not bound."
+  },
+  {
+   "operationId": "listProhibitedBuildings",
+   "method": "GET",
+   "path": "/prohibited-buildings",
+   "status": "bound",
+   "dataset": "mg6v-5sva",
+   "datasetName": "Short-Term Rental Registration Prohibited Building List",
+   "owner": "Mayor's Office of Special Enforcement (OSE)",
+   "rowsUpdatedAt": "2026-11-17",
+   "id": "bin",
+   "fields": {
+    "bin": "bin",
+    "address": {
+     "houseNumber": {
+      "$expr": "NULLIF(regexp_extract(street_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+     },
+     "streetName": {
+      "$expr": "NULLIF(trim(regexp_replace(street_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+     },
+     "borough": "borough",
+     "zip": "zip",
+     "bin": "bin",
+     "bbl": "bbl"
+    },
+    "borough": "borough",
+    "zip": "zip",
+    "nycha": "nycha",
+    "rentRegulated": "rent_regulated",
+    "ownerProhibited": "prohibited_building",
+    "coordinates": "latitude",
+    "geography": "community_board",
+    "bbl": "bbl"
+   },
+   "filters": {
+    "borough": "borough",
+    "zip": "zip",
+    "nycha": "nycha",
+    "rentRegulated": "rent_regulated",
+    "ownerProhibited": "prohibited_building"
+   },
+   "where": null,
+   "note": "76,425 address rows over 21,531 BINs. 'prohibited_building' = owner-certified only; NYCHA and rent-regulated rows are listed with prohibited_building='No' (by-law entries). 535 rows lack geography. Free-text q (street address) is not bound."
+  },
+  {
+   "operationId": "getProhibitedBuilding",
+   "method": "GET",
+   "path": "/prohibited-buildings/{bin}",
+   "status": "partial",
+   "dataset": "mg6v-5sva",
+   "datasetName": "Short-Term Rental Registration Prohibited Building List",
+   "owner": "Mayor's Office of Special Enforcement (OSE)",
+   "rowsUpdatedAt": "2026-11-17",
+   "id": "bin",
+   "fields": {
+    "bin": "bin",
+    "address": {
+     "houseNumber": {
+      "$expr": "NULLIF(regexp_extract(street_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+     },
+     "streetName": {
+      "$expr": "NULLIF(trim(regexp_replace(street_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+     },
+     "borough": "borough",
+     "zip": "zip",
+     "bin": "bin",
+     "bbl": "bbl"
+    },
+    "borough": "borough",
+    "zip": "zip",
+    "nycha": "nycha",
+    "rentRegulated": "rent_regulated",
+    "ownerProhibited": "prohibited_building",
+    "coordinates": "latitude",
+    "geography": "community_board",
+    "bbl": "bbl"
+   },
+   "filters": {
+    "bin": "bin"
+   },
+   "where": null,
+   "note": "BIN is not a row key (avg ~3.5 address rows per BIN); the first row is returned. A 404 means 'not on the list as of 2026-11-17', not 'registration allowed'."
+  },
+  {
+   "operationId": "listIllegalRentalComplaints",
+   "method": "GET",
+   "path": "/complaints",
+   "status": "bound",
+   "dataset": "erm2-nwe9",
+   "datasetName": "311 Service Requests from 2020 to Present",
+   "owner": "NYC311 (handling agency DOB)",
+   "rowsUpdatedAt": "2026-12-28",
+   "id": "unique_key",
+   "fields": {
+    "complaintId": "unique_key",
+    "createdDate": "created_date",
+    "closedDate": "closed_date",
+    "status": "status",
+    "handlingAgency": "agency",
+    "address": {
+     "houseNumber": {
+      "$expr": "NULLIF(regexp_extract(incident_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+     },
+     "streetName": {
+      "$expr": "NULLIF(trim(regexp_replace(incident_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+     },
+     "borough": "borough",
+     "zip": "incident_zip",
+     "bbl": "bbl"
+    },
+    "unit": null,
+    "borough": "borough",
+    "bbl": "bbl",
+    "listingUrls": null,
+    "registrationNumber": null,
+    "spaceType": null,
+    "description": null,
+    "resolution": "resolution_description",
+    "coordinates": "latitude",
+    "geography": "community_board"
+   },
+   "filters": {
+    "borough": "borough",
+    "status": "status",
+    "bbl": "bbl",
+    "communityBoard": "community_board"
+   },
+   "where": "descriptor = 'Illegal Hotel Rooms In Residential Building'",
+   "note": "14,672 rows (2020-01-01 → 2026-12-27; 1,984 in 2026). Published as DOB complaints (complaint_type 'Special Projects Inspection Team (SPIT)'); OSE never appears as agency for these. Borough is upper-case. Unit, listing URLs and registration number are not 311 columns. from/to need a created_date range filter."
+  },
+  {
+   "operationId": "listMyRegistrationApplications",
+   "method": "GET",
+   "path": "/registration-applications",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Applications live in the OSE Salesforce org behind NYC.ID; no dataset publishes applications, denials or their reasons."
+  },
+  {
+   "operationId": "createRegistrationApplication",
+   "method": "POST",
+   "path": "/registration-applications",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Submitted today only in the STR Registration portal (strr-portal.ose.nyc.gov, Salesforce Experience Cloud) after NYC.ID SAML login, with a $145 fee. No Open Data twin."
+  },
+  {
+   "operationId": "createIllegalRentalComplaint",
+   "method": "POST",
+   "path": "/complaints",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Submitted today by 311 phone/text or the 311 form KA-02317 (offline on 2026-12-29), routed to DOB. Results later appear in erm2-nwe9."
+  }
+ ]
+}

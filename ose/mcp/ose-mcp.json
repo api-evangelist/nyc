@@ -1,0 +1,581 @@
+{
+  "x-artifact": {
+    "kind": "mcp-server-definition",
+    "designFirst": true,
+    "deployed": false,
+    "note": "Design-first artifact only. It describes the MCP tool surface, not a running server. Tool input/output schemas $ref the same object schemas as the OpenAPI, and each tool maps to an OpenAPI operationId. Surfaces OSE's short-term rental registrations and listings, a public verify_str_listing check (the question booking services already ask OSE privately), the Prohibited Buildings and Class B lists, and illegal-rental complaints. Adds create_registration_application and report_illegal_rental, the net-new writes locked today in the Salesforce portal and the 311 → DOB route.",
+    "openapi": "../openapi/ose.yaml",
+    "schemas": "../schemas/"
+  },
+  "server": {
+    "name": "io.nyc.ose",
+    "title": "Mayor's Office of Special Enforcement",
+    "version": "0.1.0",
+    "description": "Agent-native access to the Mayor's Office of Special Enforcement: short-term rental registrations under Local Law 18, the listings disclosed on them, whether a listing may legally be booked, the Prohibited Buildings and Class B lists, and illegal-rental complaints. Adds the net-new ability to apply for a host registration and to report an illegal rental.",
+    "instructions": "Use verify_str_listing first for 'is this rental legal?' questions; it is derived from published monthly data, so state its asOf date, and say it is not the platforms' authoritative check and not legal advice. get_str_registration / find_str_registrations / find_registered_listings read the registry. get_prohibited_building and find_class_b_dwellings answer building questions by BIN. find_illegal_rental_complaints reads the 311/DOB complaint trail. create_registration_application (costs $145) and report_illegal_rental (net-new) mutate state. Confirm every field with the user before submitting, and never publish a host's personal details."
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    },
+    "resources": {
+      "listChanged": false,
+      "subscribe": false
+    }
+  },
+  "tools": [
+    {
+      "name": "find_str_registrations",
+      "title": "Find Short-Term Rental Registrations",
+      "description": "Search OSE short-term rental registrations (Local Law 18) by borough, status, BIN, ZIP, community board or council district. Source today: abkk-hidd, updated monthly by hand (last 2026-11-17); tell the user the data may be up to a month old.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Registered",
+              "Expired",
+              "Terminated",
+              "Revoked"
+            ]
+          },
+          "bin": {
+            "type": "string",
+            "pattern": "^[1-5][0-9]{6}$"
+          },
+          "zip": {
+            "type": "string"
+          },
+          "communityBoard": {
+            "type": "integer"
+          },
+          "councilDistrict": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 51
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/str-registration.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listRegistrations",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_str_registration",
+      "title": "Get a Short-Term Rental Registration",
+      "description": "Look up one registration by its number (OSE-STRREG-0000001 format), with status, expiration, unit, BIN and disclosed listings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "registrationNumber": {
+            "type": "string",
+            "pattern": "^OSE-STRREG-[0-9]{7}$"
+          }
+        },
+        "required": [
+          "registrationNumber"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/str-registration.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getRegistration",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "find_registered_listings",
+      "title": "Find Registered Listings",
+      "description": "Find booking-service listings disclosed on registrations, by booking service, listing number or registration number. Booking-service names are free text in the source (e.g. 'VRBO', 'vrbo', 'Vrbo.com'); match loosely.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookingService": {
+            "type": "string"
+          },
+          "listingId": {
+            "type": "string"
+          },
+          "registrationNumber": {
+            "type": "string",
+            "pattern": "^OSE-STRREG-[0-9]{7}$"
+          },
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/registered-listing.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listRegisteredListings",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "verify_str_listing",
+      "title": "Verify a Short-Term Rental Listing",
+      "description": "Answer 'may this short-term rental be booked?': registered (listing on an active registration), exempt (Class B building), prohibited building, or unregistered. The authoritative check is the verification system booking services use, which is not public; this tool is derived from published data and reports its asOf date. It is not legal advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "registrationNumber": {
+            "type": "string",
+            "pattern": "^OSE-STRREG-[0-9]{7}$"
+          },
+          "bookingService": {
+            "type": "string"
+          },
+          "listingId": {
+            "type": "string"
+          },
+          "bin": {
+            "type": "string",
+            "pattern": "^[1-5][0-9]{6}$"
+          }
+        }
+      },
+      "outputSchema": {
+        "$ref": "../schemas/listing-verification.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "verifyListing",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "find_class_b_dwellings",
+      "title": "Find Class B Multiple Dwellings",
+      "description": "Search the Class B Multiple Dwelling List (hotels, lodging houses, dorms) by borough, BIN, extent (entire/partial) or street address. Listings in these buildings are exempt from registration. Inclusion does not determine legal occupancy; DOB does.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "bin": {
+            "type": "string",
+            "pattern": "^[1-5][0-9]{6}$"
+          },
+          "extent": {
+            "type": "string",
+            "enum": [
+              "entire",
+              "partial"
+            ]
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/class-b-dwelling.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listClassBDwellings",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "find_prohibited_buildings",
+      "title": "Find Prohibited Buildings",
+      "description": "Search the Short-Term Rental Registration Prohibited Buildings List by borough, ZIP, street address, or reason (NYCHA, rent-regulated, owner-prohibited).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "zip": {
+            "type": "string"
+          },
+          "nycha": {
+            "type": "string",
+            "enum": [
+              "Yes",
+              "No"
+            ]
+          },
+          "rentRegulated": {
+            "type": "string",
+            "enum": [
+              "Yes",
+              "No"
+            ]
+          },
+          "ownerProhibited": {
+            "type": "string",
+            "enum": [
+              "Yes",
+              "No"
+            ]
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/prohibited-building.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listProhibitedBuildings",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "get_prohibited_building",
+      "title": "Check a Building Against the Prohibited List",
+      "description": "Is this building (BIN) on the Prohibited Buildings List, and why? If it is, OSE must deny any registration in it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bin": {
+            "type": "string",
+            "pattern": "^[1-5][0-9]{6}$"
+          }
+        },
+        "required": [
+          "bin"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/prohibited-building.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getProhibitedBuilding",
+      "x-agent-skill": "look-up-a-property-or-place"
+    },
+    {
+      "name": "find_illegal_rental_complaints",
+      "title": "Find Illegal Rental Complaints",
+      "description": "Search reports of illegal short-term rentals ('illegal hotels') by borough, status, BBL, community board or date range. Today these are 311 records filed to DOB (SPIT, 'Illegal Hotel Rooms In Residential Building') and handled by OSE.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "borough": {
+            "type": "string",
+            "enum": [
+              "Manhattan",
+              "Bronx",
+              "Brooklyn",
+              "Queens",
+              "Staten Island"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Open",
+              "Assigned",
+              "Closed"
+            ]
+          },
+          "bbl": {
+            "type": "string"
+          },
+          "communityBoard": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/illegal-rental-complaint.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listIllegalRentalComplaints",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "list_my_registration_applications",
+      "title": "List My Registration Applications",
+      "description": "List the authenticated host's short-term rental registration applications and their status. No public source exists today (the portal is NYC.ID-walled).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/str-registration-application.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listMyRegistrationApplications",
+      "x-auth": "user",
+      "x-agent-skill": "check-application-or-case-status"
+    },
+    {
+      "name": "create_registration_application",
+      "title": "Apply to Register as a Short-Term Rental Host",
+      "description": "Submit a short-term rental registration application (new, renewal or add-listing). NET-NEW workflow with no public API today; it lives only in the Salesforce portal behind NYC.ID, with a $145 fee. Requires an authenticated host. Mutates state and costs money. Before submitting, check get_prohibited_building for the BIN, and confirm with the user that they live in the unit, will host at most two guests while present, and are not in a rent-regulated or NYCHA unit.",
+      "inputSchema": {
+        "$ref": "../schemas/str-registration-application.json"
+      },
+      "outputSchema": {
+        "$ref": "../schemas/str-registration-application.json"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "createRegistrationApplication",
+      "x-auth": "user",
+      "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+    },
+    {
+      "name": "report_illegal_rental",
+      "title": "Report an Illegal Short-Term Rental",
+      "description": "Report a suspected illegal short-term rental, with address, unit, listing URLs and any registration number shown. NET-NEW: today this is a 311 call, text or form routed to DOB. Mutates state. Confirm the address and unit with the user; run verify_str_listing first so you do not report a registered or Class B listing.",
+      "inputSchema": {
+        "$ref": "../schemas/illegal-rental-complaint.json"
+      },
+      "outputSchema": {
+        "$ref": "../schemas/illegal-rental-complaint.json"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "createIllegalRentalComplaint",
+      "x-auth": "optional",
+      "x-agent-skill": "report-a-problem-or-file-a-complaint"
+    }
+  ],
+  "x-agent-skills": {
+    "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+    "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+  },
+  "prompts": [
+    {
+      "name": "explore_ose",
+      "domain": "ose",
+      "description": "Search and read OSE records: Registrations, Verification, Buildings, Complaints.",
+      "uses": [
+        "verify_str_listing",
+        "get_str_registration",
+        "get_prohibited_building",
+        "find_class_b_dwellings"
+      ]
+    },
+    {
+      "name": "apply_for_ose",
+      "domain": "ose",
+      "description": "ShortTermRentalRegistrationApplication + IllegalRentalComplaint: apply to register as a host, and report an illegal short-term rental, via API instead of the NYC.ID-walled portal and the 311 → DOB route",
+      "uses": [
+        "create_registration_application",
+        "report_illegal_rental"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "uri": "nyc://ose",
+      "name": "Special Enforcement (OSE) — profile",
+      "description": "OSE: 11 operations, 11 tools, verb “expose”.",
+      "mimeType": "application/json",
+      "backing": "ose/"
+    },
+    {
+      "uri": "nyc://ose/openapi",
+      "name": "OSE OpenAPI",
+      "description": "The agency's OpenAPI 3.1 contract (every operation).",
+      "mimeType": "application/yaml",
+      "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/ose/openapi/ose.yaml"
+    },
+    {
+      "uri": "nyc://ose/registrations/{id}",
+      "name": "Registrations record (templated)",
+      "description": "A single OSE short-term rental registration by registration number.",
+      "mimeType": "application/json",
+      "template": true
+    }
+  ]
+}

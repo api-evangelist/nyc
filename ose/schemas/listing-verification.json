@@ -1,0 +1,85 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/ose/schemas/listing-verification.json",
+ "title": "ListingVerification",
+ "description": "The answer to 'may this short-term rental be booked?' — the check booking services must run before processing a transaction (Local Law 18; Admin Code Title 26 Ch. 32). OSE built the verification software with the booking services; it is NOT public. Modeled here as a derived read over abkk-hidd (registration + listing) and 69ex-gps3 (Class B exemption). Outcome set is a proposal from the rules on enforcement.page and class-b-mdl.page, not an observed response.",
+ "type": "object",
+ "x-source": {
+  "portal": "https://www.nyc.gov/site/specialenforcement/registration-law/enforcement.page",
+  "opendata": [
+   "abkk-hidd",
+   "69ex-gps3",
+   "mg6v-5sva"
+  ],
+  "opendata_gap": "the verification service itself"
+ },
+ "properties": {
+  "registrationNumber": {
+   "oneOf": [
+    {
+     "$ref": "_common.json#/$defs/RegistrationNumber"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "bookingService": {
+   "$ref": "_common.json#/$defs/BookingService"
+  },
+  "listingId": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "bin": {
+   "oneOf": [
+    {
+     "$ref": "_common.json#/$defs/BIN"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "outcome": {
+   "type": "string",
+   "enum": [
+    "registered",
+    "listing-not-on-registration",
+    "registration-inactive",
+    "exempt-class-b",
+    "prohibited-building",
+    "unregistered"
+   ],
+   "description": "registered = active registration and the listing is on it; exempt-class-b = building on the Class B list; prohibited-building = BIN on the Prohibited Buildings List."
+  },
+  "registrationStatus": {
+   "oneOf": [
+    {
+     "$ref": "_common.json#/$defs/RegistrationStatus"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "expirationDate": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "format": "date"
+  },
+  "asOf": {
+   "type": "string",
+   "format": "date",
+   "description": "Publication date of the data the answer is based on (2026-11-17 for today's Open Data)."
+  }
+ },
+ "required": [
+  "outcome"
+ ],
+ "additionalProperties": false
+}

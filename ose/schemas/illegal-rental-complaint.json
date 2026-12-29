@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/ose/schemas/illegal-rental-complaint.json",
+  "title": "IllegalRentalComplaint",
+  "description": "A report of an illegal short-term rental ('illegal hotel'). Today filed through NYC311 (KA-02317) and recorded as a DOB complaint — complaint_type 'Special Projects Inspection Team (SPIT)', descriptor 'Illegal Hotel Rooms In Residential Building' — 'handled by the Office of Special Enforcement'. Serves both the read surface (erm2-nwe9) and the NET-NEW write (POST /complaints), which adds the structured listing and registration fields 311 takes only as free text.",
+  "type": "object",
+  "x-source": {
+    "portal": "https://portal.311.nyc.gov/article/?kanumber=KA-02317",
+    "opendata": "erm2-nwe9",
+    "opendata_filter": "descriptor = 'Illegal Hotel Rooms In Residential Building'"
+  },
+  "properties": {
+    "complaintId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "readOnly": true,
+      "x-opendata-column": "unique_key",
+      "description": "Server-assigned (311 unique_key today). Omit on create."
+    },
+    "createdDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "readOnly": true
+    },
+    "closedDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "readOnly": true
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "readOnly": true,
+      "description": "Observed 311 values: Open, Assigned, Closed."
+    },
+    "handlingAgency": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "readOnly": true,
+      "description": "'DOB' in 311 data today; proposed 'OSE'."
+    },
+    "address": {
+      "$ref": "_common.json#/$defs/Address"
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Apartment or floor (311 asks for it; not a separate 311 column)."
+    },
+    "borough": {
+      "$ref": "_common.json#/$defs/Borough"
+    },
+    "bbl": {
+      "$ref": "_common.json#/$defs/BBL"
+    },
+    "listingUrls": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "description": "Online listings / advertisements (311 asks for 'specific web addresses')."
+    },
+    "registrationNumber": {
+      "oneOf": [
+        {
+          "$ref": "_common.json#/$defs/RegistrationNumber"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "If the listing displays one."
+    },
+    "spaceType": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "apartment",
+        "co-op",
+        "condo",
+        "1-2 family home",
+        "3+ family home",
+        "commercial",
+        "industrial",
+        "storage",
+        "basement",
+        "cellar",
+        "attic",
+        "garage",
+        null
+      ],
+      "description": "Housing and non-residential types named in KA-02317."
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "resolution": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "readOnly": true,
+      "x-opendata-column": "resolution_description"
+    },
+    "coordinates": {
+      "$ref": "_common.json#/$defs/Coordinates"
+    },
+    "geography": {
+      "$ref": "_common.json#/$defs/Geography"
+    }
+  },
+  "required": [
+    "address"
+  ],
+  "additionalProperties": false
+}

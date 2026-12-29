@@ -1,0 +1,403 @@
+openapi: 3.1.0
+info:
+  title: Mayor's Office of Special Enforcement API (proposed)
+  version: 0.1.0
+  summary: >-
+    One owned, resource-oriented API for OSE: short-term rental registrations and their listings,
+    the public verification check booking services already run, the Prohibited Buildings and Class B
+    lists, and illegal-rental complaints, plus the two missing writes: applying to register as a host
+    and reporting an illegal rental.
+  description: >-
+    Proposed API-first surface for the Mayor's Office of Special Enforcement (OSE), from the NYC Exploration
+    low-hanging-fruit assessment of nyc.gov/site/specialenforcement and strr-portal.ose.nyc.gov.
+
+
+    OSE is an **expose** domain. Its registry is open and current: `abkk-hidd` (3,861 registrations),
+    `mg6v-5sva` (Prohibited Buildings List, 76,425 rows) and `69ex-gps3` (Class B list, 6,361 rows) were all
+    updated 2026-11-17, keyed on BIN. They are hand-updated, though. The check that booking services must run
+    before every booking ("legally exempt or validly registered") runs on verification software OSE built
+    with the platforms, and it is not public. Registration ($145) lives in a Salesforce Experience Cloud portal
+    behind NYC.ID. Complaints go through 311 and are recorded as DOB `SPIT` complaints.
+
+
+    This contract (1) publishes registrations, listings, the two building lists and complaints as clean
+    resources keyed on BIN and registration number, (2) exposes the verification as a public read, and
+    (3) adds two net-new **writes**: a **ShortTermRentalRegistrationApplication** and an
+    **IllegalRentalComplaint**.
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`,
+    `../crosswalk.md`, `../tech-stack.md`, and `../apis-observed.md`.
+  contact:
+    name: API Evangelist — NYC Exploration
+    url: https://github.com/api-evangelist/nyc
+servers:
+  - url: https://api.specialenforcement.nyc.gov/v1
+    description: Proposed production host (illustrative)
+tags:
+  - name: Registrations
+    description: Short-term rental registrations (Local Law 18) and the listings disclosed on them.
+  - name: Verification
+    description: Is this listing bookable? The check booking services run today, made public.
+  - name: Buildings
+    description: The Prohibited Buildings List and the Class B Multiple Dwelling List, keyed on BIN.
+  - name: Complaints
+    description: Reports of illegal short-term rentals (read + net-new write).
+  - name: Applications
+    description: Apply to register as a host (net-new write; today in the NYC.ID-walled Salesforce portal).
+
+paths:
+  /registrations:
+    get:
+      operationId: listRegistrations
+      summary: List / search short-term rental registrations
+      description: One record per registration (abkk-hidd is published one row per listing).
+      tags: [Registrations]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - name: status
+          in: query
+          schema: { type: string, enum: [Registered, Expired, Terminated, Revoked] }
+        - $ref: '#/components/parameters/bin'
+        - name: zip
+          in: query
+          schema: { type: string, pattern: '^[0-9]{5}$' }
+        - name: communityBoard
+          in: query
+          schema: { type: integer }
+        - name: councilDistrict
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 51 }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of registrations.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/str-registration.json' } }
+  /registrations/{registrationNumber}:
+    get:
+      operationId: getRegistration
+      summary: Get a registration by number
+      tags: [Registrations]
+      parameters:
+        - name: registrationNumber
+          in: path
+          required: true
+          schema: { type: string, pattern: '^OSE-STRREG-[0-9]{7}$' }
+      responses:
+        '200':
+          description: The registration with its listings.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/str-registration.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /listings:
+    get:
+      operationId: listRegisteredListings
+      summary: List booking-service listings disclosed on registrations
+      tags: [Registrations]
+      parameters:
+        - name: bookingService
+          in: query
+          schema: { type: string }
+        - name: listingId
+          in: query
+          schema: { type: string }
+        - name: registrationNumber
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/borough'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of listings.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/registered-listing.json' } }
+  /verifications:
+    get:
+      operationId: verifyListing
+      summary: Verify whether a short-term rental listing may be booked
+      description: >-
+        The public version of the check booking services must run before processing a transaction:
+        registered (and the listing is on the registration), exempt (Class B), prohibited building,
+        or unregistered. Supply a registration number and/or a listing, or a BIN.
+      tags: [Verification]
+      parameters:
+        - name: registrationNumber
+          in: query
+          schema: { type: string, pattern: '^OSE-STRREG-[0-9]{7}$' }
+        - name: bookingService
+          in: query
+          schema: { type: string }
+        - name: listingId
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/bin'
+      responses:
+        '200':
+          description: The verification outcome.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/listing-verification.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /class-b-dwellings:
+    get:
+      operationId: listClassBDwellings
+      summary: List Class B (transient) multiple dwellings
+      description: Buildings exempt from registration and booking-service reporting (69ex-gps3).
+      tags: [Buildings]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - $ref: '#/components/parameters/bin'
+        - name: extent
+          in: query
+          schema: { type: string, enum: [entire, partial] }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of Class B addresses.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/class-b-dwelling.json' } }
+  /prohibited-buildings:
+    get:
+      operationId: listProhibitedBuildings
+      summary: List buildings where short-term rental registration is prohibited
+      tags: [Buildings]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - name: zip
+          in: query
+          schema: { type: string }
+        - name: nycha
+          in: query
+          schema: { type: string, enum: ['Yes', 'No'] }
+        - name: rentRegulated
+          in: query
+          schema: { type: string, enum: ['Yes', 'No'] }
+        - name: ownerProhibited
+          in: query
+          schema: { type: string, enum: ['Yes', 'No'] }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of prohibited-building addresses.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/prohibited-building.json' } }
+  /prohibited-buildings/{bin}:
+    get:
+      operationId: getProhibitedBuilding
+      summary: Is this building (BIN) on the Prohibited Buildings List?
+      tags: [Buildings]
+      parameters:
+        - name: bin
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[1-5][0-9]{6}$' }
+      responses:
+        '200':
+          description: The building's prohibited-list entry.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/prohibited-building.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /complaints:
+    get:
+      operationId: listIllegalRentalComplaints
+      summary: List illegal short-term rental complaints
+      description: Today these are 311 records filed to DOB (SPIT, "Illegal Hotel Rooms In Residential Building").
+      tags: [Complaints]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - name: status
+          in: query
+          schema: { type: string, enum: [Open, Assigned, Closed] }
+        - name: bbl
+          in: query
+          schema: { type: string, pattern: '^[1-5][0-9]{9}$' }
+        - name: communityBoard
+          in: query
+          schema: { type: string }
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of complaints.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/illegal-rental-complaint.json' } }
+    post:
+      operationId: createIllegalRentalComplaint
+      summary: Report an illegal short-term rental (net-new)
+      description: >-
+        NET-NEW. Today: call or text 311, or use the 311 form (KA-02317), which was offline on 2026-12-29.
+        The report goes to DOB. This write carries the listing URLs and registration number as structured fields.
+      tags: [Complaints]
+      security:
+        - {}
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/illegal-rental-complaint.json' }
+      responses:
+        '201':
+          description: Complaint received.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/illegal-rental-complaint.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /registration-applications:
+    get:
+      operationId: listMyRegistrationApplications
+      summary: List my registration applications
+      tags: [Applications]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: The authenticated host's applications.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/str-registration-application.json' } }
+    post:
+      operationId: createRegistrationApplication
+      summary: Apply to register as a short-term rental host (net-new)
+      description: >-
+        NET-NEW. Today only in the STR Registration portal (Salesforce Experience Cloud) behind NYC.ID,
+        $145 fee. The server should pre-check the BIN against the Prohibited Buildings List and reject
+        maxGuests > 2 or unhosted stays before payment.
+      tags: [Applications]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/str-registration-application.json' }
+      responses:
+        '201':
+          description: Application submitted.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/str-registration-application.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: Building is on the Prohibited Buildings List.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: NYC.ID-issued token (illustrative).
+  schemas:
+    ShortTermRentalRegistration: { $ref: '../schemas/str-registration.json' }
+    RegisteredListing: { $ref: '../schemas/registered-listing.json' }
+    ListingVerification: { $ref: '../schemas/listing-verification.json' }
+    ProhibitedBuilding: { $ref: '../schemas/prohibited-building.json' }
+    ClassBMultipleDwelling: { $ref: '../schemas/class-b-dwelling.json' }
+    IllegalRentalComplaint: { $ref: '../schemas/illegal-rental-complaint.json' }
+    ShortTermRentalRegistrationApplication: { $ref: '../schemas/str-registration-application.json' }
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page: { type: integer }
+            perPage: { type: integer }
+            total: { type: integer }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        message: { type: string }
+      required: [error]
+  parameters:
+    borough:
+      name: borough
+      in: query
+      schema: { type: string, enum: [Manhattan, Bronx, Brooklyn, Queens, Staten Island] }
+    bin:
+      name: bin
+      in: query
+      description: Building Identification Number.
+      schema: { type: string, pattern: '^[1-5][0-9]{6}$' }
+    q:
+      name: q
+      in: query
+      description: Free-text search (street address).
+      schema: { type: string }
+    page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    perPage:
+      name: perPage
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+  responses:
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

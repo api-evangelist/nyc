@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/ose/schemas/_common.json",
+  "title": "OSE — Shared Definitions",
+  "description": "Reusable JSON Schema definitions shared across Mayor's Office of Special Enforcement object schemas. Reconciles fields common to the three OSE Open Data datasets (data.cityofnewyork.us — abkk-hidd, mg6v-5sva, 69ex-gps3), their Excel copies on nyc.gov, and the 311 complaint trail (erm2-nwe9). Every OSE dataset carries BIN, BBL and the NYC geography spine (community board, council district, census tract 2020, NTA 2020).",
+  "x-nyc-commons": {
+    "role": "consumer",
+    "source": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/nyc-commons.json",
+    "version": "0.1.0",
+    "note": "Geography/identifier/address definitions are $ref'd from the canonical nyc-commons set; agency-specific definitions remain local."
+  },
+  "$defs": {
+    "Borough": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Borough",
+      "$comment": "Canonical definition provided by nyc-commons. abkk-hidd publishes upper-case ('BROOKLYN'); mg6v-5sva and 69ex-gps3 publish title-case; the Class B Excel has a leading space (' QUEENS')."
+    },
+    "Coordinates": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Coordinates",
+      "$comment": "Open Data publishes separate latitude/longitude columns."
+    },
+    "Geography": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/GeographySpine",
+      "$comment": "community_board, council_district, census_tract_2020_, neighborhood_tabulation_area_nta_2020_."
+    },
+    "BBL": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BBL"
+    },
+    "BIN": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BIN",
+      "$comment": "The primary building key in all three OSE datasets (text). Not unique per row: one BIN has many address rows."
+    },
+    "Address": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/address.json#/$defs/Address",
+      "$comment": "street_address / borough / zip in Open Data; Street Number + Street Name in the Excel copies."
+    },
+    "RegistrationNumber": {
+      "type": "string",
+      "pattern": "^OSE-STRREG-[0-9]{7}$",
+      "description": "Short-term rental registration certificate number ('certificate_id' in abkk-hidd; 'Registration Number' on nyc.gov), e.g. OSE-STRREG-0000001. Hosts must display it in each listing and in the unit."
+    },
+    "RegistrationStatus": {
+      "type": "string",
+      "enum": [
+        "Registered",
+        "Expired",
+        "Terminated",
+        "Revoked"
+      ],
+      "description": "'STRR Status'. The nyc.gov data dictionary documents only Registered / Expired / Terminated; 'Revoked' (22 registrations on 2026-11-17) appears in the data."
+    },
+    "BookingService": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Booking service a listing is on. Free text in abkk-hidd (19 values, e.g. 'Airbnb', 'Booking.com', 'Expedia', 'VRBO', 'vrbo', 'Vrbo.com'); a fixed vocabulary in the Excel copy ('Airbnb', 'Booking.com', 'Expedia/VRBO/Hotels.com/Travelocity', 'Flipkey/Tripadvisor', 'Lodgify', 'Misterbandb', 'Other')."
+    },
+    "YesNo": {
+      "type": "string",
+      "enum": [
+        "Yes",
+        "No"
+      ]
+    }
+  }
+}

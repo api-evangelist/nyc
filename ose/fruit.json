@@ -1,0 +1,255 @@
+{
+  "domain": "ose",
+  "agency": "Mayor's Office of Special Enforcement (OSE)",
+  "assessment_date": "2026-12-29",
+  "method": "Outside-in crawl (browser UA, paced ~1 req/s). nyc.gov/robots.txt fetched (disallows only /html/misc/); strr-portal.ose.nyc.gov/robots.txt is the default Salesforce communities file (Allow: /). Fetched 14 OSE pages on nyc.gov (one more link, registration-law/str-registration.page, is 404), the 3 Excel downloads and the Class B review PDF, the STR Registration portal home and /s/searchbuildingsaddress (Salesforce Experience Cloud, Aura 'siteforce:communityApp'), its sitemap (9 public routes), the 3 Aura bootstrap bundles named in its Link header, and the NYC311 article KA-02317 that the OSE home page sends complaints to. Followed /s/home-page as far as its SAML redirect (fidm.us1.gigya.com) without logging in. Parsed all three Excel files. Verified the Open Data label \"Mayor's Office of Special Enforcement (OSE)\" via the Socrata Discovery API (3 assets, no href/file assets), pulled /api/views/<id>.json and SODA aggregates for each, and measured the 311 complaint path in erm2-nwe9.",
+  "related_domains": [
+    "www.nyc.gov/site/specialenforcement",
+    "strr-portal.ose.nyc.gov",
+    "strr.my.salesforce.com",
+    "fidm.us1.gigya.com",
+    "portal.311.nyc.gov",
+    "s-media.nyc.gov",
+    "data.cityofnewyork.us"
+  ],
+  "meta": {
+    "short": "Special Enforcement (OSE)",
+    "verb": "expose",
+    "platform": "NYC.gov Livesite (Akamai, Dynatrace, AWS ALB) for the OSE site + a Salesforce Experience Cloud short-term rental registration portal (strr-portal.ose.nyc.gov, org 'strr') behind NYC.ID SAML on SAP Gigya; complaints go through NYC311 to DOB",
+    "netnew": "ShortTermRentalRegistrationApplication + IllegalRentalComplaint — apply to register as a host, and report an illegal short-term rental, via API instead of the NYC.ID-walled portal and the 311 → DOB route",
+    "accent": "#a3532e",
+    "tagline": "The city already runs a registration check that Airbnb and Booking.com call before every booking; the public gets a monthly spreadsheet.",
+    "headline": "OSE publishes 3,861 short-term rental registrations, a 76,425-row Prohibited Buildings List and a 6,361-address Class B list, all by hand, monthly; the verification service booking platforms use is not public, and complaints are filed with DOB."
+  },
+  "scorecard": {
+    "platform": 1,
+    "siteApi": 0,
+    "openData": 2,
+    "coreData": 2,
+    "writeApi": 0,
+    "agent": 0,
+    "ownership": 1
+  },
+  "scorecard_notes": {
+    "platform": "nyc.gov Livesite brochure site plus a Salesforce Experience Cloud portal (packaged, city-configured). No OSE-owned API surface observed.",
+    "siteApi": "No public JSON endpoint observed. The portal talks Aura to Salesforce; the public building-address search page exists but its backend call was not exercised. The booking-service verification system is described on the site but not published.",
+    "openData": "All three OSE datasets are current (updated 2026-11-17, 42 days old on 2026-12-29) and carry the geography spine, but none is automated ('monthly until work to automate updates is complete in early 2027'). The same data is also posted as Excel files on nyc.gov with older dates.",
+    "coreData": "Registrations keyed on certificate_id (OSE-STRREG-0000001), buildings keyed on BIN with BBL; joins cleanly to DOB/HPD. Gaps: listing-level rows (no listing key), a 'Revoked' status the documentation omits, 19 free-text booking-service values.",
+    "writeApi": "Host registration ($145) and Prohibited Buildings List applications exist only in the NYC.ID-walled portal; complaints only through 311 (phone, text, or a 311 form that was offline on 2026-12-29), routed to DOB.",
+    "agent": "No agent-native surface; the OpenAPI + MCP here are proposals.",
+    "ownership": "City-owned data and a city-configured Salesforce org; the verification logic is shared with booking platforms privately."
+  },
+  "headline_findings": [
+    "The registry is open; the check is not. OSE says it 'worked collaboratively with booking services to build and deploy the verification software' that platforms call before processing a booking. No public verification endpoint was found. The public gets abkk-hidd: 4,644 listing-level rows covering 3,861 registrations (3,459 'Registered'), updated by hand monthly.",
+    "Three OSE datasets, all updated 2026-11-17, none automated: abkk-hidd registrations (4,644 rows), mg6v-5sva Prohibited Buildings List (76,425 address rows, 21,531 BINs), 69ex-gps3 Class B Multiple Dwelling List (6,361 addresses: 5,447 'Y' entire / 914 'P' partial). The nyc.gov pages still link Excel copies dated 2026-09-24, 2026-10-13 and 2026-11-02.",
+    "The data does not match its documentation. The registration-data page lists three statuses (Registered, Expired, Terminated); the data has a fourth, 'Revoked' (22 registrations). 17 registrations marked 'Registered' have an expiration date before 2026-12-29. booking_platform has 19 free-text values (VRBO appears as 'VRBO', 'vrbo', 'Vrbo.com'); Airbnb is 3,518 of 3,714 listing rows (94.7%).",
+    "OSE has no complaint channel of its own. The OSE home page sends residents to 311 article KA-02317, which files the report with DOB ('handled by the Office of Special Enforcement'). In 311 data these are DOB 'Special Projects Inspection Team (SPIT)' / 'Illegal Hotel Rooms In Residential Building': 14,672 since 2020, 1,984 in 2026. On 2026-12-29 the 311 online forms said they were 'currently unavailable'.",
+    "Registration runs on Salesforce Experience Cloud (strr-portal.ose.nyc.gov, org 'strr', tenant 00D8y0000008ar0) behind NYC.ID SAML on SAP Gigya (fidm.us1.gigya.com); the fee is $145. Net-new writes: create_registration_application and report_illegal_rental."
+  ],
+  "apis_observed": [
+    {
+      "endpoint": "strr-portal.ose.nyc.gov/s/sfsites/aura",
+      "type": "Salesforce Aura (Lightning) framework endpoint",
+      "owner": "OSE Salesforce org 'strr'",
+      "public": "framework-internal",
+      "note": "The portal is siteforce:communityApp (Aura fwuid 15.3.16011). The three bootstrap bundles named in the Link header (~8.8 MB) were fetched; they hold no custom 'c:' component or Apex controller names, so the building-address search backend could not be identified. Not called."
+    },
+    {
+      "endpoint": "strr-portal.ose.nyc.gov/s/searchbuildingsaddress",
+      "type": "public portal page (building address search)",
+      "owner": "OSE",
+      "public": "yes, no login",
+      "note": "Linked from the FAQ. The page shell (398 KB) is a client-rendered Aura app; the search itself was not run."
+    },
+    {
+      "endpoint": "strr-portal.ose.nyc.gov/s/home-page → /saml/authn-request.jsp → fidm.us1.gigya.com/saml/v2.0/…/idp/sso",
+      "type": "SAML SSO (NYC.ID)",
+      "owner": "OSE / NYC.ID on SAP Customer Data Cloud (Gigya)",
+      "public": "login wall",
+      "note": "Issuer https://strr.my.salesforce.com, samlSsoConfig 0LE8y00000000Ji. Followed to the IdP redirect only; no login."
+    },
+    {
+      "endpoint": "(booking-service verification system)",
+      "type": "partner verification API (described, not observed)",
+      "owner": "OSE",
+      "public": "no",
+      "note": "enforcement.page: booking services verify a listing is 'either legally exempt or validly registered before processing a transaction'; OSE 'worked collaboratively with booking services to build and deploy the verification software'. No public endpoint, documentation or host name was found."
+    },
+    {
+      "endpoint": "portal.311.nyc.gov/article/?kanumber=KA-02317",
+      "type": "311 service request (Dynamics portal)",
+      "owner": "NYC311 → DOB",
+      "public": "form",
+      "note": "'These reports are submitted to the Department of Buildings. They are handled by the Office of Special Enforcement.' Forms showed 'currently unavailable' on 2026-12-29."
+    },
+    {
+      "endpoint": "data.cityofnewyork.us/resource/{abkk-hidd,mg6v-5sva,69ex-gps3}.json",
+      "type": "Socrata SODA",
+      "owner": "NYC Open Data",
+      "public": "yes",
+      "note": "3 OSE datasets, updated 2026-11-17, not automated."
+    },
+    {
+      "endpoint": "data.cityofnewyork.us/resource/erm2-nwe9.json",
+      "type": "Socrata SODA (311)",
+      "owner": "NYC311",
+      "public": "yes",
+      "note": "descriptor='Illegal Hotel Rooms In Residential Building' (agency DOB): 14,672 rows 2020-01-01 → 2026-12-27."
+    }
+  ],
+  "fruit": [
+    {
+      "name": "Short-Term Rental Registration dataset (Excel)",
+      "type": "data file (XLSX)",
+      "entity": "ShortTermRentalRegistration",
+      "url": "https://www.nyc.gov/assets/specialenforcement/downloads/excel/ose-str-registration-dataset-2026-11-02.xlsx",
+      "count": "4,620 rows; 3,842 registrations (3,439 Registered, 250 Expired, 131 Terminated, 22 Revoked); 778 continuation rows",
+      "machine_readable": "XLSX",
+      "verified": true,
+      "opendata_match": [
+        "Short-Term Rental Registrations and Associated Listings abkk-hidd (17c)"
+      ],
+      "notes": "Linked from registration-and-listing-data.page. Continuation rows carry only booking service + listing for the registration above them. Booking service uses a fixed vocabulary here ('Expedia/VRBO/Hotels.com/Travelocity'); Open Data has free text. Older than the Open Data copy (2026-11-02 vs 2026-11-17)."
+    },
+    {
+      "name": "Registration and listing data page",
+      "type": "data dictionary (HTML)",
+      "entity": "ShortTermRentalRegistration",
+      "url": "https://www.nyc.gov/site/specialenforcement/registration-law/registration-and-listing-data.page",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [
+        "abkk-hidd"
+      ],
+      "notes": "Defines Registration Number, STRR Status (Registered / Expired / Terminated only — the data also has Revoked), address, BIN, booking service, listing URL or number."
+    },
+    {
+      "name": "Prohibited Buildings List (Excel)",
+      "type": "data file (XLSX)",
+      "entity": "ProhibitedBuilding",
+      "url": "https://www.nyc.gov/assets/specialenforcement/downloads/excel/ose-prohibited-buildings-list-2026-10-13.xlsx",
+      "count": "76,385 address rows; 21,504 BINs; 2 sheets (list + data glossary)",
+      "machine_readable": "XLSX",
+      "verified": true,
+      "opendata_match": [
+        "Short-Term Rental Registration Prohibited Building List mg6v-5sva (14c)"
+      ],
+      "notes": "Columns BIN, Street Number, Street Name, Borough, Zip, NYCHA, Rent Regulated, Prohibited Building. Open Data copy (2026-11-17) has 76,425 rows / 21,531 BINs."
+    },
+    {
+      "name": "Prohibited Buildings List page + application",
+      "type": "form (portal) + FAQ",
+      "entity": "ProhibitedBuildingApplication",
+      "url": "https://www.nyc.gov/site/specialenforcement/registration-law/pbl.page",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "Owners (or boards/agents) certify leases prohibit STRs; application is in the portal behind NYC.ID. Not submitted."
+    },
+    {
+      "name": "Class B Multiple Dwelling List (Excel)",
+      "type": "data file (XLSX)",
+      "entity": "ClassBMultipleDwelling",
+      "url": "https://www.nyc.gov/assets/specialenforcement/downloads/excel/class-b-multiple-dwelling-list-amended-9-24-26.xlsx",
+      "count": "Entire sheet 5,441 rows; Partial sheet 917 rows",
+      "machine_readable": "XLSX",
+      "verified": true,
+      "opendata_match": [
+        "Mayor's Office of Special Enforcement's Class B Multiple Dwelling List 69ex-gps3 (12c)"
+      ],
+      "notes": "Ranges expanded to one row per street number, so one BIN has many rows. Open Data: 5,447 Y + 914 P = 6,361 rows, 1,635 + 170 BINs."
+    },
+    {
+      "name": "Request to Review Class B form",
+      "type": "form (PDF)",
+      "entity": "ClassBMultipleDwelling",
+      "url": "https://www.nyc.gov/assets/specialenforcement/downloads/pdfs/Request-to-Review-Class-B-Form_FINAL.pdf",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "199 KB PDF; a paper path to be added to or reviewed for the Class B list."
+    },
+    {
+      "name": "STR Registration portal",
+      "type": "application portal (Salesforce Experience Cloud)",
+      "entity": "ShortTermRentalRegistrationApplication",
+      "url": "https://strr-portal.ose.nyc.gov/s/?language=en_US",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "Apply, renew, add listings, pay the $145 fee, answer OSE requests for information (/s/additional-info-submission, /s/str-paymentfailure in the sitemap). Login is NYC.ID (SAML to Gigya). Not logged in."
+    },
+    {
+      "name": "Building address search",
+      "type": "lookup tool (portal page)",
+      "entity": "ProhibitedBuilding",
+      "url": "https://strr-portal.ose.nyc.gov/s/searchbuildingsaddress?language=en_US",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [
+        "mg6v-5sva",
+        "69ex-gps3"
+      ],
+      "notes": "Public, no login. Client-rendered; search not run, so what it returns (prohibited / Class B / registration) is unverified."
+    },
+    {
+      "name": "Illegal short-term rental complaint",
+      "type": "311 form / phone",
+      "entity": "IllegalRentalComplaint",
+      "url": "https://portal.311.nyc.gov/article/?kanumber=KA-02317",
+      "count": "14,672 311 rows since 2020 (1,984 in 2026)",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [
+        "311 Service Requests erm2-nwe9 (descriptor 'Illegal Hotel Rooms In Residential Building', agency DOB)"
+      ],
+      "notes": "Submitted to DOB, handled by OSE. 311 online forms displayed 'currently unavailable' on 2026-12-29."
+    },
+    {
+      "name": "Hosting FAQ, tips, before-you-apply",
+      "type": "guidance (HTML) + 9 videos",
+      "entity": "—",
+      "url": "https://www.nyc.gov/site/specialenforcement/registration-law/tips-for-hosts.page",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "notes": "Eligibility rules (host present, max 2 guests, not rent-regulated or NYCHA, no open hazardous violations) — the validation rules a RegistrationApplication API would enforce. Videos on s-media.nyc.gov (MP4)."
+    },
+    {
+      "name": "Reporting Law (booking-service quarterly transaction reports)",
+      "type": "guidance (HTML)",
+      "entity": "—",
+      "url": "https://www.nyc.gov/site/specialenforcement/reporting-law/reporting-law.page",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "Booking services report qualifying transactions to OSE quarterly since 2021 (host identity, payout account). Correctly not published; no aggregate statistics published either."
+    },
+    {
+      "name": "Register a short-term rental",
+      "type": "net-new write",
+      "entity": "ShortTermRentalRegistrationApplication",
+      "url": "https://strr-portal.ose.nyc.gov/s/?language=en_US",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "NET-NEW: createRegistrationApplication."
+    },
+    {
+      "name": "Report an illegal short-term rental",
+      "type": "net-new write",
+      "entity": "IllegalRentalComplaint",
+      "url": "https://portal.311.nyc.gov/article/?kanumber=KA-02317",
+      "machine_readable": false,
+      "verified": true,
+      "opendata_match": [],
+      "opendata_gap": true,
+      "notes": "NET-NEW: createIllegalRentalComplaint, carrying listing URL + registration number (which the 311 form only takes as free text)."
+    }
+  ]
+}

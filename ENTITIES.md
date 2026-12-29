@@ -1,6 +1,6 @@
 # Master Entity List
 
-Every object modeled across the **80 assessed domains** — 505 object schemas, **400 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
+Every object modeled across the **81 assessed domains** — 512 object schemas, **407 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
 
 ## Recurring entities (shared across domains)
 
@@ -129,6 +129,7 @@ Entities modeled in 2+ domains — the natural candidates for shared, citywide s
 - **NYC Community Safety (OCS)** (`ocs`) — `CommunityGrant`, `CommunityPartner`, `CrisisResponse`, `SafetyIndicator`, `ServiceLocation`, `SupportRequest`
 - **NYC Management & Budget (OMB)** (`omb`) — `BudgetPublication`, `CapitalBudgetLine`, `CommunityBoardBudgetRequest`, `ExpenseBudgetLine`, `FinancialPlanLine`, `RevenueBudgetLine`
 - **NYC Mayor's Office of Operations (OPS)** (`ops`) — `AgencyResource`, `AgencyServiceGoal`, `CapitalProject`, `CustomerServiceFeedback`, `FacilityInspection`, `PerformanceIndicator`
+- **Special Enforcement (OSE)** (`ose`) — `ClassBMultipleDwelling`, `IllegalRentalComplaint`, `ListingVerification`, `ProhibitedBuilding`, `RegisteredListing`, `ShortTermRentalRegistration`, `ShortTermRentalRegistrationApplication`
 - **NYC Technology & Innovation (OTI)** (`oti`) — `APIGatewayService`, `BroadbandAsset`, `LinkNYCKiosk`, `OpenDataset`, `ServiceRequest`, `WiFiHotspot`
 - **NYC Public Design Commission (PDC)** (`pdc`) — `CollectionItem`, `Commissioner`, `DesignAward`, `DesignProject`, `DesignSubmission`, `ReviewMeeting`
 - **NYC Public Advocate** (`pubadvocate`) — `Legislation`, `OmbudsmanComplaint`, `PublicInterestRequest`, `Report`, `WatchlistBuilding`, `WorstLandlord`

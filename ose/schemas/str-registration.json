@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/ose/schemas/str-registration.json",
+  "title": "ShortTermRentalRegistration",
+  "description": "A short-term rental registration granted by OSE under Local Law 18 of 2022, valid for one dwelling unit occupied by the host (up to four years, or to the end of a tenant's lease). Reconciles abkk-hidd (one row per listing; registration fields repeated) with the nyc.gov Excel copy (continuation rows for extra listings). Normalized here to one registration with its listings.",
+  "type": "object",
+  "x-source": {
+    "portal": "https://www.nyc.gov/site/specialenforcement/registration-law/registration-and-listing-data.page",
+    "opendata": "abkk-hidd",
+    "excel": "https://www.nyc.gov/assets/specialenforcement/downloads/excel/ose-str-registration-dataset-2026-11-02.xlsx"
+  },
+  "properties": {
+    "registrationNumber": {
+      "$ref": "_common.json#/$defs/RegistrationNumber",
+      "x-opendata-column": "certificate_id"
+    },
+    "status": {
+      "$ref": "_common.json#/$defs/RegistrationStatus",
+      "x-opendata-column": "registration_status"
+    },
+    "expirationDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "x-opendata-column": "registration_expiration_date",
+      "description": "17 'Registered' registrations had a past expiration date on 2026-12-29."
+    },
+    "address": {
+      "$ref": "_common.json#/$defs/Address"
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-opendata-column": "unit",
+      "description": "Unit the host occupies; the registration is valid only for this unit. 'NA' on 775 rows (house without units)."
+    },
+    "borough": {
+      "$ref": "_common.json#/$defs/Borough"
+    },
+    "zip": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{5}$"
+    },
+    "bin": {
+      "$ref": "_common.json#/$defs/BIN"
+    },
+    "bbl": {
+      "$ref": "_common.json#/$defs/BBL"
+    },
+    "coordinates": {
+      "$ref": "_common.json#/$defs/Coordinates"
+    },
+    "geography": {
+      "$ref": "_common.json#/$defs/Geography"
+    },
+    "listings": {
+      "type": "array",
+      "items": {
+        "$ref": "registered-listing.json"
+      },
+      "description": "0..n listings disclosed for the registration (930 rows have none)."
+    }
+  },
+  "required": [
+    "registrationNumber",
+    "status",
+    "bin"
+  ],
+  "additionalProperties": false
+}

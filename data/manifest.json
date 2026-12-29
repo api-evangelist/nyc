@@ -9244,12 +9244,12 @@
     }
    ],
    "counts": {
-    "fruit": 17,
+    "fruit": 19,
     "opendata": 2,
     "schemas": 6,
-    "openapiOps": 272,
+    "openapiOps": 274,
     "mcpTools": 9,
-    "entities": 13
+    "entities": 15
    },
    "entities": [
     "Campus",
@@ -9264,7 +9264,9 @@
     "RetentionCohort",
     "CourseSection",
     "No2Hourly",
-    "No2Daily"
+    "No2Daily",
+    "Co2Hourly",
+    "AirQualitySite"
    ],
    "files": {
     "fruit": "cuny/fruit.json",
@@ -9326,6 +9328,16 @@
    "openapiOps": [
     {
      "method": "GET",
+     "path": "/air-quality/co2/hourly",
+     "op": "listCo2Hourly",
+     "summary": "CO2 and water vapour hourly averages, CCNY rooftop (Optical Remote Sensing Lab)",
+     "tags": [
+      "CUNY research"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
      "path": "/air-quality/no2/daily",
      "op": "listNo2Daily",
      "summary": "NO2 daily averages, CCNY rooftop (Optical Remote Sensing Lab)",
@@ -9339,6 +9351,16 @@
      "path": "/air-quality/no2/hourly",
      "op": "listNo2Hourly",
      "summary": "NO2 hourly averages, CCNY rooftop (Optical Remote Sensing Lab)",
+     "tags": [
+      "CUNY research"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/air-quality/sites",
+     "op": "listAirQualitySites",
+     "summary": "Where CCNY's rooftop lab measures and what, with coverage",
      "tags": [
       "CUNY research"
      ],
@@ -23685,6 +23707,334 @@
      "title": "Get a feedback submission's status",
      "desc": "Status of a submitted feedback item (submitter only).",
      "write": false
+    }
+   ]
+  },
+  {
+   "id": "ose",
+   "agency": "Mayor's Office of Special Enforcement (OSE)",
+   "short": "Special Enforcement (OSE)",
+   "verb": "expose",
+   "platform": "NYC.gov Livesite (Akamai, Dynatrace, AWS ALB) for the OSE site + a Salesforce Experience Cloud short-term rental registration portal (strr-portal.ose.nyc.gov, org 'strr') behind NYC.ID SAML on SAP Gigya; complaints go through NYC311 to DOB",
+   "tagline": "The city already runs a registration check that Airbnb and Booking.com call before every booking; the public gets a monthly spreadsheet.",
+   "accent": "#a3532e",
+   "netnew": "ShortTermRentalRegistrationApplication + IllegalRentalComplaint \u2014 apply to register as a host, and report an illegal short-term rental, via API instead of the NYC.ID-walled portal and the 311 \u2192 DOB route",
+   "findings": [
+    "The registry is open; the check is not. OSE says it 'worked collaboratively with booking services to build and deploy the verification software' that platforms call before processing a booking. No public verification endpoint was found. The public gets abkk-hidd: 4,644 listing-level rows covering 3,861 registrations (3,459 'Registered'), updated by hand monthly.",
+    "Three OSE datasets, all updated 2026-11-17, none automated: abkk-hidd registrations (4,644 rows), mg6v-5sva Prohibited Buildings List (76,425 address rows, 21,531 BINs), 69ex-gps3 Class B Multiple Dwelling List (6,361 addresses: 5,447 'Y' entire / 914 'P' partial). The nyc.gov pages still link Excel copies dated 2026-09-24, 2026-10-13 and 2026-11-02.",
+    "The data does not match its documentation. The registration-data page lists three statuses (Registered, Expired, Terminated); the data has a fourth, 'Revoked' (22 registrations). 17 registrations marked 'Registered' have an expiration date before 2026-12-29. booking_platform has 19 free-text values (VRBO appears as 'VRBO', 'vrbo', 'Vrbo.com'); Airbnb is 3,518 of 3,714 listing rows (94.7%).",
+    "OSE has no complaint channel of its own. The OSE home page sends residents to 311 article KA-02317, which files the report with DOB ('handled by the Office of Special Enforcement'). In 311 data these are DOB 'Special Projects Inspection Team (SPIT)' / 'Illegal Hotel Rooms In Residential Building': 14,672 since 2020, 1,984 in 2026. On 2026-12-29 the 311 online forms said they were 'currently unavailable'.",
+    "Registration runs on Salesforce Experience Cloud (strr-portal.ose.nyc.gov, org 'strr', tenant 00D8y0000008ar0) behind NYC.ID SAML on SAP Gigya (fidm.us1.gigya.com); the fee is $145. Net-new writes: create_registration_application and report_illegal_rental."
+   ],
+   "apis_observed": [
+    {
+     "endpoint": "strr-portal.ose.nyc.gov/s/sfsites/aura",
+     "type": "Salesforce Aura (Lightning) framework endpoint",
+     "owner": "OSE Salesforce org 'strr'",
+     "public": "framework-internal",
+     "note": "The portal is siteforce:communityApp (Aura fwuid 15.3.16011). The three bootstrap bundles named in the Link header (~8.8 MB) were fetched; they hold no custom 'c:' component or Apex controller names, so the building-address search backend could not be identified. Not called."
+    },
+    {
+     "endpoint": "strr-portal.ose.nyc.gov/s/searchbuildingsaddress",
+     "type": "public portal page (building address search)",
+     "owner": "OSE",
+     "public": "yes, no login",
+     "note": "Linked from the FAQ. The page shell (398 KB) is a client-rendered Aura app; the search itself was not run."
+    },
+    {
+     "endpoint": "strr-portal.ose.nyc.gov/s/home-page \u2192 /saml/authn-request.jsp \u2192 fidm.us1.gigya.com/saml/v2.0/\u2026/idp/sso",
+     "type": "SAML SSO (NYC.ID)",
+     "owner": "OSE / NYC.ID on SAP Customer Data Cloud (Gigya)",
+     "public": "login wall",
+     "note": "Issuer https://strr.my.salesforce.com, samlSsoConfig 0LE8y00000000Ji. Followed to the IdP redirect only; no login."
+    },
+    {
+     "endpoint": "(booking-service verification system)",
+     "type": "partner verification API (described, not observed)",
+     "owner": "OSE",
+     "public": "no",
+     "note": "enforcement.page: booking services verify a listing is 'either legally exempt or validly registered before processing a transaction'; OSE 'worked collaboratively with booking services to build and deploy the verification software'. No public endpoint, documentation or host name was found."
+    },
+    {
+     "endpoint": "portal.311.nyc.gov/article/?kanumber=KA-02317",
+     "type": "311 service request (Dynamics portal)",
+     "owner": "NYC311 \u2192 DOB",
+     "public": "form",
+     "note": "'These reports are submitted to the Department of Buildings. They are handled by the Office of Special Enforcement.' Forms showed 'currently unavailable' on 2026-12-29."
+    },
+    {
+     "endpoint": "data.cityofnewyork.us/resource/{abkk-hidd,mg6v-5sva,69ex-gps3}.json",
+     "type": "Socrata SODA",
+     "owner": "NYC Open Data",
+     "public": "yes",
+     "note": "3 OSE datasets, updated 2026-11-17, not automated."
+    },
+    {
+     "endpoint": "data.cityofnewyork.us/resource/erm2-nwe9.json",
+     "type": "Socrata SODA (311)",
+     "owner": "NYC311",
+     "public": "yes",
+     "note": "descriptor='Illegal Hotel Rooms In Residential Building' (agency DOB): 14,672 rows 2020-01-01 \u2192 2026-12-27."
+    }
+   ],
+   "counts": {
+    "fruit": 13,
+    "opendata": 3,
+    "schemas": 7,
+    "openapiOps": 11,
+    "mcpTools": 11,
+    "entities": 7
+   },
+   "entities": [
+    "ShortTermRentalRegistration",
+    "ProhibitedBuilding",
+    "ProhibitedBuildingApplication",
+    "ClassBMultipleDwelling",
+    "ShortTermRentalRegistrationApplication",
+    "IllegalRentalComplaint",
+    "\u2014"
+   ],
+   "files": {
+    "fruit": "ose/fruit.json",
+    "opendata": "ose/opendata-ose.json",
+    "docs": [
+     "apis-observed.md",
+     "crosswalk.md",
+     "low-hanging-fruit.md",
+     "opendata-ose.md",
+     "tech-stack.md"
+    ],
+    "openapi": "openapi/ose.yaml",
+    "mcp": "mcp/ose-mcp.json"
+   },
+   "schemas": [
+    {
+     "file": "schemas/_common.json",
+     "title": "OSE \u2014 Shared Definitions",
+     "shared": true,
+     "desc": "Reusable JSON Schema definitions shared across Mayor's Office of Special Enforcement object schemas. Reconciles fields common to the three O"
+    },
+    {
+     "file": "schemas/class-b-dwelling.json",
+     "title": "ClassBMultipleDwelling",
+     "shared": false,
+     "desc": "An address OSE believes is entirely or partially a Class B (transient) multiple dwelling \u2014 hotels, lodging houses, dormitories \u2014 published u"
+    },
+    {
+     "file": "schemas/illegal-rental-complaint.json",
+     "title": "IllegalRentalComplaint",
+     "shared": false,
+     "desc": "A report of an illegal short-term rental ('illegal hotel'). Today filed through NYC311 (KA-02317) and recorded as a DOB complaint \u2014 complain"
+    },
+    {
+     "file": "schemas/listing-verification.json",
+     "title": "ListingVerification",
+     "shared": false,
+     "desc": "The answer to 'may this short-term rental be booked?' \u2014 the check booking services must run before processing a transaction (Local Law 18; A"
+    },
+    {
+     "file": "schemas/prohibited-building.json",
+     "title": "ProhibitedBuilding",
+     "shared": false,
+     "desc": "An address on the Short-Term Rental Registration Prohibited Buildings List: OSE must deny registrations here, because the owner certified le"
+    },
+    {
+     "file": "schemas/registered-listing.json",
+     "title": "RegisteredListing",
+     "shared": false,
+     "desc": "A booking-service listing disclosed on, and reviewed by OSE for, a registration. One abkk-hidd row with a non-null listing_url (3,714 rows)."
+    },
+    {
+     "file": "schemas/str-registration-application.json",
+     "title": "ShortTermRentalRegistrationApplication",
+     "shared": false,
+     "desc": "An application to register as a short-term rental host. NET-NEW: there is NO public API. Today it happens only in the STR Registration porta"
+    },
+    {
+     "file": "schemas/str-registration.json",
+     "title": "ShortTermRentalRegistration",
+     "shared": false,
+     "desc": "A short-term rental registration granted by OSE under Local Law 18 of 2022, valid for one dwelling unit occupied by the host (up to four yea"
+    }
+   ],
+   "openapiOps": [
+    {
+     "method": "GET",
+     "path": "/registrations",
+     "op": "listRegistrations",
+     "summary": "List / search short-term rental registrations",
+     "tags": [
+      "Registrations"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/registrations/{registrationNumber}",
+     "op": "getRegistration",
+     "summary": "Get a registration by number",
+     "tags": [
+      "Registrations"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/listings",
+     "op": "listRegisteredListings",
+     "summary": "List booking-service listings disclosed on registrations",
+     "tags": [
+      "Registrations"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/verifications",
+     "op": "verifyListing",
+     "summary": "Verify whether a short-term rental listing may be booked",
+     "tags": [
+      "Verification"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/class-b-dwellings",
+     "op": "listClassBDwellings",
+     "summary": "List Class B (transient) multiple dwellings",
+     "tags": [
+      "Buildings"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/prohibited-buildings",
+     "op": "listProhibitedBuildings",
+     "summary": "List buildings where short-term rental registration is prohibited",
+     "tags": [
+      "Buildings"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/prohibited-buildings/{bin}",
+     "op": "getProhibitedBuilding",
+     "summary": "Is this building (BIN) on the Prohibited Buildings List?",
+     "tags": [
+      "Buildings"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/complaints",
+     "op": "listIllegalRentalComplaints",
+     "summary": "List illegal short-term rental complaints",
+     "tags": [
+      "Complaints"
+     ],
+     "write": false
+    },
+    {
+     "method": "POST",
+     "path": "/complaints",
+     "op": "createIllegalRentalComplaint",
+     "summary": "Report an illegal short-term rental (net-new)",
+     "tags": [
+      "Complaints"
+     ],
+     "write": true
+    },
+    {
+     "method": "GET",
+     "path": "/registration-applications",
+     "op": "listMyRegistrationApplications",
+     "summary": "List my registration applications",
+     "tags": [
+      "Applications"
+     ],
+     "write": false
+    },
+    {
+     "method": "POST",
+     "path": "/registration-applications",
+     "op": "createRegistrationApplication",
+     "summary": "Apply to register as a short-term rental host (net-new)",
+     "tags": [
+      "Applications"
+     ],
+     "write": true
+    }
+   ],
+   "mcpTools": [
+    {
+     "name": "find_str_registrations",
+     "title": "Find Short-Term Rental Registrations",
+     "desc": "Search OSE short-term rental registrations (Local Law 18) by borough, status, BIN, ZIP, community board or council district. Source today: abkk-hidd, updated mo",
+     "write": false
+    },
+    {
+     "name": "get_str_registration",
+     "title": "Get a Short-Term Rental Registration",
+     "desc": "Look up one registration by its number (OSE-STRREG-0000001 format), with status, expiration, unit, BIN and disclosed listings.",
+     "write": false
+    },
+    {
+     "name": "find_registered_listings",
+     "title": "Find Registered Listings",
+     "desc": "Find booking-service listings disclosed on registrations, by booking service, listing number or registration number. Booking-service names are free text in the ",
+     "write": false
+    },
+    {
+     "name": "verify_str_listing",
+     "title": "Verify a Short-Term Rental Listing",
+     "desc": "Answer 'may this short-term rental be booked?': registered (listing on an active registration), exempt (Class B building), prohibited building, or unregistered.",
+     "write": false
+    },
+    {
+     "name": "find_class_b_dwellings",
+     "title": "Find Class B Multiple Dwellings",
+     "desc": "Search the Class B Multiple Dwelling List (hotels, lodging houses, dorms) by borough, BIN, extent (entire/partial) or street address. Listings in these building",
+     "write": false
+    },
+    {
+     "name": "find_prohibited_buildings",
+     "title": "Find Prohibited Buildings",
+     "desc": "Search the Short-Term Rental Registration Prohibited Buildings List by borough, ZIP, street address, or reason (NYCHA, rent-regulated, owner-prohibited).",
+     "write": false
+    },
+    {
+     "name": "get_prohibited_building",
+     "title": "Check a Building Against the Prohibited List",
+     "desc": "Is this building (BIN) on the Prohibited Buildings List, and why? If it is, OSE must deny any registration in it.",
+     "write": false
+    },
+    {
+     "name": "find_illegal_rental_complaints",
+     "title": "Find Illegal Rental Complaints",
+     "desc": "Search reports of illegal short-term rentals ('illegal hotels') by borough, status, BBL, community board or date range. Today these are 311 records filed to DOB",
+     "write": false
+    },
+    {
+     "name": "list_my_registration_applications",
+     "title": "List My Registration Applications",
+     "desc": "List the authenticated host's short-term rental registration applications and their status. No public source exists today (the portal is NYC.ID-walled).",
+     "write": false
+    },
+    {
+     "name": "create_registration_application",
+     "title": "Apply to Register as a Short-Term Rental Host",
+     "desc": "Submit a short-term rental registration application (new, renewal or add-listing). NET-NEW workflow with no public API today; it lives only in the Salesforce po",
+     "write": true
+    },
+    {
+     "name": "report_illegal_rental",
+     "title": "Report an Illegal Short-Term Rental",
+     "desc": "Report a suspected illegal short-term rental, with address, unit, listing URLs and any registration number shown. NET-NEW: today this is a 311 call, text or for",
+     "write": true
     }
    ]
   },
