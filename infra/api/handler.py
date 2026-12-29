@@ -988,6 +988,27 @@ def spatial_where(cols, args):
     return " AND ".join(parts), dist
 
 
+_DATEISH = re.compile(r"^\d{4}(-\d{2}(-\d{2}([T ]\d{2}(:\d{2}(:\d{2})?)?)?)?)?$")
+DATE_TYPES = ("calendar_date", "floating_timestamp", "date")
+
+
+def filter_sql(k, v, typ, sorted_col):
+    """field=value is an exact match, except on a date column (or the sorted column of a file
+    sorted by a timestamp): a date prefix (2016, 2016-03, 2016-03-05, 2016-03-05T08) matches
+    everything inside it, and a..b is a range, both ends inclusive at their precision. Values are
+    ISO text, so a prefix is a string range the sorted file's row-group statistics can skip on."""
+    datey = typ in DATE_TYPES or (sorted_col and re.search(r"date|time|generated", k))
+    if datey and ".." in v:
+        a, b = v.split("..", 1)
+        if not ((not a or _DATEISH.match(a)) and (not b or _DATEISH.match(b))):
+            raise Problem(400, "Bad range", f"{k}=from..to takes ISO dates, e.g. 2016-03-01..2016-03-07.")
+        parts = ([f"{ident(k)} >= {lit(a)}"] if a else []) + ([f"{ident(k)} < {lit(b + '~')}"] if b else [])
+        return "(" + " AND ".join(parts or ["TRUE"]) + ")"
+    if datey and _DATEISH.match(v) and len(v) < 19:
+        return f"({ident(k)} >= {lit(v)} AND {ident(k)} < {lit(v + '~')})"
+    return f"{ident(k)} = {lit(v)}"
+
+
 def dataset_rows(did, args):
     d, cur = ds_current(did)
     cols = {c["field"]: c.get("type") for c in cur.get("columns", [])}
@@ -1022,7 +1043,7 @@ def dataset_rows(did, args):
                           f"{did} has {cur['rows']:,} rows. " + (f"Offsets past {LARGE_OFFSET:,} are not served." if off > LARGE_OFFSET and not slow
                           else f"Filtering or sorting on {', '.join(slow)} would scan all of them.") + hint,
                           rows=cur["rows"], sortedBy=key, source=d.get("source"))
-    where = " AND ".join(f"{ident(k)} = {lit(v)}" for k, v in filters.items())
+    where = " AND ".join(filter_sql(k, v, cols.get(k), k == cur.get("sortedBy")) for k, v in filters.items())
     sw, dist = spatial_where(cols, args)
     src_cur = cur
     if sw:

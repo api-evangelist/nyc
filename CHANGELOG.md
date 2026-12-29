@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-29 — The trip records sorted by time, and filterable by date
+
+- 42 more large datasets got a sort column, so 89 of the 92 over 10M rows now have one. All the yellow, green, FHV and high-volume FHV trip tables are sorted by pickup time. EMS Incident Dispatch is sorted by incident time, Distribution Water Quality by sample time, EZ Pass Readers 2026 by its timestamp, and LinkNYC Kiosk Status (Historical) by `generated_on`. Left without one: the two Weigh in Motion tables (date split into year, month and day numbers) and the DOF Open Balance Summary.
+- Date filters: on a date column (or a sorted time column), `field=2016-03-05` matches the whole day, `2016-03` the month and `2016-03-05T08` the hour, and `from..to` is a range, both ends inclusive. These are string ranges on ISO text, so a sorted file skips every row group outside them. Everything else stays exact-match. Documented in `api/datasets.yaml`.
+- Re-sorting 37 loaded tables now as 6 one-off tasks (about 575M rows each). The 5 tables still loading get sorted on the Jan 3 run.
+
 ## 2026-12-29 — Phase 7b loaded; first full weekly run clean; 5 big tables found missing
 
 - Phase 7b (the datasets over 10M rows) finished its first load. Every table it was given loaded, and 2016 Yellow Taxi (uacg-pexx) came in whole on the Dec 27 run after the paging fix (131,165,043 rows).
