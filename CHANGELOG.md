@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-29 — Immigrant Affairs (MOIA): the 82nd domain, assessed in full
+
+- The Mayor's Office of Immigrant Affairs is assessed with the full method (`moia/`: 11 schemas, a 13-operation OpenAPI, MCP, bindings). Verb: **publish**. MOIA keeps two datasets current, but neither is on Open Data.
+- Findings, spot-checked by hand: the organization directory search reads `www.nyc.gov/assets/immigrants/data/immigrant-serving-organizations.csv` (1,792 rows, Last-Modified 2026-12-11, no ID column), and the coordinator search reads `language-access-coordinators.csv` (50 rows, 2026-01-26). Both are public, but plain clients get a 403 and only browser user agents are served. MOIA's two Open Data sets have been frozen for years: `mcti-yg8i` (364 interpretation-request rows, last updated 2020-02-06) and `pnpe-ubtz` (235 Know Your Rights events, 2021-01-08). The legal support centers are listed only in PDF flyers, the citywide Local Law 30 language-access figures only in a 145-page PDF, and We Speak NYC classes only as JSON embedded in a WordPress page. `/site/asylumseekers/` returns 404 but is still linked.
+- Live: 5 read operations at `/moia` (3 bound, 2 partial), 6 with no source, and 2 net-new writes: a legal screening request (it has no field for status, country of origin or A-number) and an outreach event request. Contract test: 5 of 5 pass on the first run. Registry: 887 operations (295 bound, 212 partial, 284 no-source, 96 write).
+
 ## 2026-12-29 — Special Enforcement (OSE): the 81st domain, assessed in full
 
 - The Mayor's Office of Special Enforcement is assessed with the full method (`ose/`: 7 schemas, an 11-operation OpenAPI, MCP, bindings). Verb: **expose**. The city already runs a registration check that Airbnb and Booking.com call before every booking; the public gets a monthly spreadsheet.

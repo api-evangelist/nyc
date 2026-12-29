@@ -9244,12 +9244,12 @@
     }
    ],
    "counts": {
-    "fruit": 19,
+    "fruit": 21,
     "opendata": 2,
     "schemas": 6,
-    "openapiOps": 274,
+    "openapiOps": 276,
     "mcpTools": 9,
-    "entities": 15
+    "entities": 17
    },
    "entities": [
     "Campus",
@@ -9266,7 +9266,9 @@
     "No2Hourly",
     "No2Daily",
     "Co2Hourly",
-    "AirQualitySite"
+    "AirQualitySite",
+    "O3Hourly",
+    "O3Daily"
    ],
    "files": {
     "fruit": "cuny/fruit.json",
@@ -9351,6 +9353,26 @@
      "path": "/air-quality/no2/hourly",
      "op": "listNo2Hourly",
      "summary": "NO2 hourly averages, CCNY rooftop (Optical Remote Sensing Lab)",
+     "tags": [
+      "CUNY research"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/air-quality/ozone/daily",
+     "op": "listOzoneDaily",
+     "summary": "Ozone daily mean, highest hour and highest 8-hour average, CCNY rooftop",
+     "tags": [
+      "CUNY research"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/air-quality/ozone/hourly",
+     "op": "listOzoneHourly",
+     "summary": "Ozone hourly averages, CCNY rooftop, warm season (Optical Remote Sensing Lab)",
      "tags": [
       "CUNY research"
      ],
@@ -20737,6 +20759,421 @@
      "name": "request_notice_to_proceed",
      "title": "Request Notice to Proceed",
      "desc": "Request OER approval to proceed on a site \u2014 enroll a brownfield parcel in the Voluntary Cleanup Program, or request the Notice to Proceed / Decision Document (o",
+     "write": true
+    }
+   ]
+  },
+  {
+   "id": "moia",
+   "agency": "Mayor's Office of Immigrant Affairs (MOIA)",
+   "short": "Immigrant Affairs (MOIA)",
+   "verb": "publish",
+   "platform": "NYC.gov Livesite (Akamai, Dynatrace, AWS ALB, Webtrends) for the MOIA site, with two search widgets that parse CSV files in the browser (PapaParse); We Speak NYC on WordPress/LearnDash at WP Engine behind Cloudflare; intake on nyc-mailform, Microsoft Forms, an a002-irm ASP.NET event-registration app and a partner's Airtable form; legal help by phone (800-354-0365 / 311)",
+   "tagline": "MOIA keeps a 1,792-row directory and the citywide list of language access coordinators current, as CSV files only its own web widgets read; its Open Data stopped in 2020.",
+   "accent": "#5a6fb0",
+   "netnew": "LegalScreeningRequest + OutreachEventRequest: ask for a free immigration legal screening and invite MOIA to an event via API, instead of a phone hotline that \"does not schedule callers for appointments\" and a Microsoft Form",
+   "findings": [
+    "MOIA's live data is not on Open Data. The searchable 'Directory of Immigrant Serving Organizations' is a CSV (assets/immigrants/data/immigrant-serving-organizations.csv, Last-Modified 2026-12-11) parsed in the browser: 1,792 rows, 1,755 distinct names, 39 service categories (941 rows tagged Food Pantry, 354 Immigration Legal Services), 109 languages. The citywide Language Access Coordinator search is another CSV: 50 coordinators across 46 agency names (Last-Modified 2026-01-26).",
+    "MOIA's 2 Open Data datasets stopped in 2020 and 2021. mcti-yg8i (In-person Interpretation Service Requests) has 364 rows covering 2017-07-11 to 2019-06-27, last updated 2020-02-06 (2,518 days ago). pnpe-ubtz (Hard to Reach Know Your Rights Engagements) has 235 events and 4,382 attendees from 2019-07-23 to 2020-06-30, last updated 2021-01-08 (2,181 days ago). Both say 'Annually' and 'Automation: No'.",
+    "Free legal help is a phone number and a flyer. The MOIA Immigration Legal Support Centers (formerly ActionNYC; /site/actionnyc/ is now a redirect stub) are listed only in Canva PDF flyers: the all-locations English edition (2026-01-26) names 33 sites, and the page links 55 flyer PDFs (all-locations plus four boroughs, 11 languages each). The hotline, 800-354-0365, 'does not provide legal services directly and [does] not schedule callers for appointments'. Eligibility is NYC residence and income under 200% of the Federal Poverty Level.",
+    "Language access is reported citywide, in a PDF. MOIA oversees Local Law 30. The FY26 report (145 pages, 2026-12-15) covers 45 agencies: more than 1,632,882 telephonic interpretations, 44,187 in-person/remote interpretations, 3,322 translations and 150 language access complaints via 311, each with a per-agency table in the same shape. Other agencies publish interpretation logs on Open Data (OTI's 311 Interpreter Wait Time, 1,070,123 calls; DCWP; DPR; DOHMH); MOIA does not publish the rollup.",
+    "Programs are spread across platforms: We Speak NYC (WordPress + LearnDash on WP Engine) embeds its 75 in-person classes as a JSON array in the page; volunteer and partner sign-ups run on an a002-irm ASP.NET event-registration app; outreach requests on Microsoft Forms; Rapid Response Legal Collaborative intake on an Airtable form. Net-new writes: create_legal_screening_request and request_moia_event."
+   ],
+   "apis_observed": [
+    {
+     "endpoint": "www.nyc.gov/assets/immigrants/data/immigrant-serving-organizations.csv",
+     "type": "static CSV parsed client-side (PapaParse)",
+     "owner": "MOIA",
+     "public": "yes, undocumented",
+     "note": "Backs directory-of-organizations.page via immigrant-serving-organizations-directory.js. 1,792 rows x 13 named columns (+5 blank). Last-Modified 2026-12-11. CORS headers present. Not on Open Data."
+    },
+    {
+     "endpoint": "www.nyc.gov/assets/immigrants/data/language-access-coordinators.csv",
+     "type": "static CSV parsed client-side (PapaParse)",
+     "owner": "MOIA",
+     "public": "yes, undocumented",
+     "note": "Backs agency-language-access-plans-and-contacts.page via language-access-coordinators.js. 50 rows: agency, acronym, coordinator name/title, website, LAIP PDF link, 'Updated date' (16 formats, e.g. 'June 2024', 'Jun-25'). Last-Modified 2026-01-26."
+    },
+    {
+     "endpoint": "wespeaknyc.cityofnewyork.us/classes-near-you/ (inline `var data = [...]`)",
+     "type": "JSON embedded in HTML (WordPress/ACF)",
+     "owner": "MOIA (We Speak NYC)",
+     "public": "yes, undocumented",
+     "note": "75 class records (id, title, location with lat/lng and Google place_id, class_title, start/end date, time, contact). The WP REST API (/wp-json/) is open but exposes no class post type; the list is page-embedded only."
+    },
+    {
+     "endpoint": "wespeaknyc.cityofnewyork.us/wp-json/",
+     "type": "WordPress REST API",
+     "owner": "MOIA (We Speak NYC)",
+     "public": "yes (framework default)",
+     "note": "Types include LearnDash sfwd-courses/lessons/quiz. Read only /wp/v2/types; nothing else called."
+    },
+    {
+     "endpoint": "apps.nyc.gov/nyc-mailform/validation",
+     "type": "form POST (nyc.gov mail form service)",
+     "owner": "NYC.gov",
+     "public": "form",
+     "note": "Action of the Volunteer, Media Inquiries, Disability Services Facilitator and Email the Commissioner forms. Not submitted."
+    },
+    {
+     "endpoint": "a002-irm.nyc.gov/EventRegistration/RegForm.aspx?eventGuid=\u2026",
+     "type": "ASP.NET WebForms registration app",
+     "owner": "NYC (a002 app host)",
+     "public": "form",
+     "note": "'Volunteer to teach English' and 'Partner with MOIA to host English classes'. IIS 10 / ASP.NET 4.0.30319, __VIEWSTATE. Page opened, not submitted."
+    },
+    {
+     "endpoint": "forms.office.com (two form IDs)",
+     "type": "Microsoft Forms",
+     "owner": "unverified tenant(s)",
+     "public": "form",
+     "note": "'External affairs event form' (request a MOIA representative) and the detention-support form on the Know Your Rights and RRLC pages. The two IDs carry different tenant prefixes; tenants not identified."
+    },
+    {
+     "endpoint": "airtable.com/appE1N3KTjEHOwcJb/shrjW9kZFQIjdEJtI",
+     "type": "Airtable shared form",
+     "owner": "unverified (RRLC partner)",
+     "public": "form",
+     "note": "Rapid Response Legal Collaborative intake, linked from MOIA's RRLC page. Not opened beyond the link."
+    },
+    {
+     "endpoint": "800-354-0365 / 311 'Immigration Legal'",
+     "type": "phone hotline",
+     "owner": "MOIA",
+     "public": "phone",
+     "note": "Mon-Fri 9-8, Sat-Sun 9-5. 'Does not schedule callers for appointments.' Not called."
+    },
+    {
+     "endpoint": "data.cityofnewyork.us (SODA): mcti-yg8i, pnpe-ubtz",
+     "type": "Open Data API",
+     "owner": "NYC (Socrata / Tyler)",
+     "public": "yes, open",
+     "note": "The only documented MOIA API. Both stale (2020-02-06, 2021-01-08), Automation: No."
+    },
+    {
+     "endpoint": "data.cityofnewyork.us/resource/kvhd-5fmu.json",
+     "type": "Open Data API (NYC Benefits Platform)",
+     "owner": "NYC Opportunity",
+     "public": "yes",
+     "note": "Holds 2 MOIA programs (P119en MOIA Immigration Legal Support Centers, updated 2026-04-16; P121en We Speak NYC, updated 2024-08-21), with the agency spelled two ways."
+    }
+   ],
+   "counts": {
+    "fruit": 28,
+    "opendata": 2,
+    "schemas": 11,
+    "openapiOps": 13,
+    "mcpTools": 13,
+    "entities": 10
+   },
+   "entities": [
+    "ImmigrantServingOrganization",
+    "LanguageAccessCoordinator",
+    "LanguageAccessAgencyReport",
+    "\u2014",
+    "LegalSupportCenter",
+    "LegalScreeningRequest",
+    "EnglishClass",
+    "OutreachEventRequest",
+    "KnowYourRightsEngagement",
+    "InterpretationRequest"
+   ],
+   "files": {
+    "fruit": "moia/fruit.json",
+    "opendata": "moia/opendata-moia.json",
+    "docs": [
+     "apis-observed.md",
+     "crosswalk.md",
+     "low-hanging-fruit.md",
+     "opendata-moia.md",
+     "tech-stack.md"
+    ],
+    "openapi": "openapi/moia.yaml",
+    "mcp": "mcp/moia-mcp.json"
+   },
+   "schemas": [
+    {
+     "file": "schemas/_common.json",
+     "title": "MOIA \u2014 Shared Definitions",
+     "shared": true,
+     "desc": "Reusable JSON Schema definitions shared across Mayor's Office of Immigrant Affairs object schemas. Reconciles the two MOIA Open Data dataset"
+    },
+    {
+     "file": "schemas/english-class.json",
+     "title": "EnglishClass",
+     "shared": false,
+     "desc": "An in-person We Speak NYC English conversation class. Source: the `var data = [...]` array embedded in wespeaknyc.cityofnewyork.us/classes-n"
+    },
+    {
+     "file": "schemas/immigrant-serving-organization.json",
+     "title": "ImmigrantServingOrganization",
+     "shared": false,
+     "desc": "A non-profit in MOIA's Directory of Immigrant Serving Organizations. Source: www.nyc.gov/assets/immigrants/data/immigrant-serving-organizati"
+    },
+    {
+     "file": "schemas/interpretation-request.json",
+     "title": "InterpretationRequest",
+     "shared": false,
+     "desc": "One language on one MOIA-provided in-person interpretation engagement at a City event. Source: mcti-yg8i (364 rows, 226 request IDs, 2017-07"
+    },
+    {
+     "file": "schemas/interpreter-wait-time.json",
+     "title": "InterpreterWaitTime",
+     "shared": false,
+     "desc": "One NYC311 call connected to an interpreter, with the time to connect. Source: OTI's '311 Interpreter Wait Time' (dzvt-6g3v; 1,070,123 calls"
+    },
+    {
+     "file": "schemas/kyr-engagement.json",
+     "title": "KnowYourRightsEngagement",
+     "shared": false,
+     "desc": "One Citywide Hard to Reach Know Your Rights event run by a MOIA partner. Source: pnpe-ubtz (235 events, 4,382 attendees, 2019-07-23 to 2020-"
+    },
+    {
+     "file": "schemas/language-access-agency-report.json",
+     "title": "LanguageAccessAgencyReport",
+     "shared": false,
+     "desc": "One covered agency's annual Local Law 30 language access figures, as compiled by MOIA and the Mayor's Office of Operations for the City Coun"
+    },
+    {
+     "file": "schemas/language-access-coordinator.json",
+     "title": "LanguageAccessCoordinator",
+     "shared": false,
+     "desc": "A covered City agency's Language Access Coordinator and Language Access Implementation Plan (LAIP), under Local Law 30 of 2017. Source: www."
+    },
+    {
+     "file": "schemas/legal-screening-request.json",
+     "title": "LegalScreeningRequest",
+     "shared": false,
+     "desc": "NET-NEW. A request for a free immigration legal screening at a City-funded provider. Today the only door is the MOIA Immigration Legal Suppo"
+    },
+    {
+     "file": "schemas/legal-support-center.json",
+     "title": "LegalSupportCenter",
+     "shared": false,
+     "desc": "A site offering free, City-funded immigration legal help: the MOIA Immigration Legal Support Centers (formerly ActionNYC; 33 sites in the 20"
+    },
+    {
+     "file": "schemas/moia-program.json",
+     "title": "MoiaProgram",
+     "shared": false,
+     "desc": "A MOIA program as described on NYC Opportunity's Benefits Platform (kvhd-5fmu, the dataset behind ACCESS NYC). Two MOIA rows exist: P119en M"
+    },
+    {
+     "file": "schemas/outreach-event-request.json",
+     "title": "OutreachEventRequest",
+     "shared": false,
+     "desc": "NET-NEW. A request for MOIA's External Affairs team to attend or co-host an event, lead a Know Your Rights workshop or training. Today a Mic"
+    }
+   ],
+   "openapiOps": [
+    {
+     "method": "GET",
+     "path": "/legal-support-centers",
+     "op": "listLegalSupportCenters",
+     "summary": "Find free City-funded immigration legal help sites",
+     "tags": [
+      "Legal Help"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/legal-screening-requests",
+     "op": "listMyLegalScreeningRequests",
+     "summary": "List my legal screening requests",
+     "tags": [
+      "Legal Help"
+     ],
+     "write": false
+    },
+    {
+     "method": "POST",
+     "path": "/legal-screening-requests",
+     "op": "createLegalScreeningRequest",
+     "summary": "Request a free immigration legal screening (net-new)",
+     "tags": [
+      "Legal Help"
+     ],
+     "write": true
+    },
+    {
+     "method": "GET",
+     "path": "/organizations",
+     "op": "listImmigrantServingOrganizations",
+     "summary": "Search the Directory of Immigrant Serving Organizations",
+     "tags": [
+      "Directory"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/programs",
+     "op": "listMoiaPrograms",
+     "summary": "List MOIA programs (Benefits Platform)",
+     "tags": [
+      "Programs"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/english-classes",
+     "op": "listEnglishClasses",
+     "summary": "Find in-person We Speak NYC English classes",
+     "tags": [
+      "Programs"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/language-access/coordinators",
+     "op": "listLanguageAccessCoordinators",
+     "summary": "List City agencies' Language Access Coordinators and plans",
+     "tags": [
+      "Language Access"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/language-access/agency-reports",
+     "op": "listLanguageAccessAgencyReports",
+     "summary": "Get agencies' annual Local Law 30 language access figures",
+     "tags": [
+      "Language Access"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/language-access/interpreter-wait-times",
+     "op": "list311InterpreterWaitTimes",
+     "summary": "List NYC311 interpreter connect times",
+     "tags": [
+      "Language Access"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/interpretation-requests",
+     "op": "listInterpretationRequests",
+     "summary": "List MOIA in-person interpretation requests",
+     "tags": [
+      "Outreach"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/interpretation-requests/{requestId}",
+     "op": "getInterpretationRequest",
+     "summary": "Get one interpretation request (all its languages)",
+     "tags": [
+      "Outreach"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/kyr-engagements",
+     "op": "listKnowYourRightsEngagements",
+     "summary": "List Know Your Rights engagements",
+     "tags": [
+      "Outreach"
+     ],
+     "write": false
+    },
+    {
+     "method": "POST",
+     "path": "/event-requests",
+     "op": "createOutreachEventRequest",
+     "summary": "Invite MOIA to an event or workshop (net-new)",
+     "tags": [
+      "Outreach"
+     ],
+     "write": true
+    }
+   ],
+   "mcpTools": [
+    {
+     "name": "find_legal_help_near_me",
+     "title": "Find Free Immigration Legal Help",
+     "desc": "Find City-funded, free immigration legal help sites (MOIA Immigration Legal Support Centers, Haitian Response Initiative, Rapid Response Legal Collaborative) by",
+     "write": false
+    },
+    {
+     "name": "find_immigrant_serving_organizations",
+     "title": "Find Immigrant Serving Organizations",
+     "desc": "Search MOIA's Directory of Immigrant Serving Organizations (1,792 rows: food pantries, legal services, English classes, health, housing...) by borough, service,",
+     "write": false
+    },
+    {
+     "name": "find_moia_programs",
+     "title": "Find MOIA Programs",
+     "desc": "List MOIA programs as described on the NYC Benefits Platform (kvhd-5fmu): today only the Legal Support Centers and We Speak NYC.",
+     "write": false
+    },
+    {
+     "name": "find_english_classes",
+     "title": "Find English Classes",
+     "desc": "Find free in-person We Speak NYC English conversation classes (75 listed, mostly at public libraries) by borough, ZIP or start date. Source today: JSON embedded",
+     "write": false
+    },
+    {
+     "name": "find_language_access_coordinator",
+     "title": "Find an Agency's Language Access Coordinator",
+     "desc": "Find the Language Access Coordinator role and Language Access Implementation Plan for a City agency (Local Law 30). Source today: a 50-row CSV on nyc.gov. Prefe",
+     "write": false
+    },
+    {
+     "name": "get_language_access_report",
+     "title": "Get Language Access Figures by Agency",
+     "desc": "Get an agency's annual Local Law 30 figures: interpretations, translations, and language access complaints and requests via 311. Source today: the FY26 report P",
+     "write": false
+    },
+    {
+     "name": "find_311_interpreter_wait_times",
+     "title": "Find 311 Interpreter Wait Times",
+     "desc": "Read NYC311's interpreter connect times by language and date range (OTI dataset dzvt-6g3v, 1,070,123 calls since 2023).",
+     "write": false
+    },
+    {
+     "name": "find_interpretation_requests",
+     "title": "Find MOIA Interpretation Requests",
+     "desc": "Search MOIA's in-person interpretation at City events by language, type or date. Historical only: 2017-07 to 2019-06 (mcti-yg8i, not updated since 2020-02-06); ",
+     "write": false
+    },
+    {
+     "name": "get_interpretation_request",
+     "title": "Get an Interpretation Request",
+     "desc": "Get one MOIA interpretation request (IR-n) with a row per language. Historical only.",
+     "write": false
+    },
+    {
+     "name": "find_kyr_engagements",
+     "title": "Find Know Your Rights Engagements",
+     "desc": "Search Know Your Rights events run by MOIA partners by borough, language or date. Historical only: 2019-07 to 2020-06 (pnpe-ubtz, not updated since 2021-01-08);",
+     "write": false
+    },
+    {
+     "name": "list_my_legal_screening_requests",
+     "title": "List My Legal Screening Requests",
+     "desc": "List the signed-in requester's legal screening requests and their status. Private to the requester.",
+     "write": false
+    },
+    {
+     "name": "request_legal_screening",
+     "title": "Request a Free Immigration Legal Screening",
+     "desc": "Ask for a free immigration legal screening with a City-funded provider, who calls back. NET-NEW: today this is a phone call to 800-354-0365, which does not book",
+     "write": true
+    },
+    {
+     "name": "request_moia_event",
+     "title": "Invite MOIA to an Event",
+     "desc": "Ask MOIA's External Affairs team to attend or co-host an event, or lead a Know Your Rights workshop or training. NET-NEW: today a Microsoft Form with no status.",
      "write": true
     }
    ]

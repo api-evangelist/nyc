@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/moia/schemas/legal-screening-request.json",
+  "title": "LegalScreeningRequest",
+  "description": "NET-NEW. A request for a free immigration legal screening at a City-funded provider. Today the only door is the MOIA Immigration Legal Support Hotline (800-354-0365 or 311), which 'does not schedule callers for appointments', plus a partner Airtable form for detention cases. Privacy by design: this object collects only what a provider needs to call back and route the case. It deliberately has no field for immigration status, country of origin, A-number or case history. Requests are visible only to the requester and the assigned provider, are never published, and are never part of any dataset.",
+  "type": "object",
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "description": "Server-assigned.",
+      "readOnly": true
+    },
+    "status": {
+      "type": "string",
+      "description": "Server-managed.",
+      "enum": [
+        "received",
+        "routed",
+        "provider-contacted",
+        "screening-scheduled",
+        "closed-no-capacity",
+        "closed"
+      ],
+      "readOnly": true
+    },
+    "preferredLanguage": {
+      "$ref": "_common.json#/$defs/Language"
+    },
+    "interpreterNeeded": {
+      "type": "boolean",
+      "description": "Whether the caller needs an interpreter."
+    },
+    "borough": {
+      "$ref": "_common.json#/$defs/Borough"
+    },
+    "zip": {
+      "$ref": "_common.json#/$defs/Zip"
+    },
+    "callbackPhone": {
+      "type": "string",
+      "description": "Number for the provider to call back."
+    },
+    "callbackWindow": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "When it is safe to call, free text (e.g. 'weekdays after 6pm')."
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "$ref": "_common.json#/$defs/LegalTopic"
+      }
+    },
+    "urgency": {
+      "type": "string",
+      "description": "Time-sensitive circumstances the hotline triages for.",
+      "enum": [
+        "upcoming-court-date",
+        "upcoming-ice-check-in",
+        "family-member-detained",
+        "none"
+      ]
+    },
+    "upcomingDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Court date or check-in date, if any.",
+      "format": "date"
+    },
+    "householdSize": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "For the 200% FPL eligibility check.",
+      "minimum": 1
+    },
+    "selfAttestedIncomeEligible": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Requester says household income is under 200% of the Federal Poverty Level. Not verified at request time."
+    },
+    "consentToContact": {
+      "type": "boolean",
+      "description": "Must be true.",
+      "const": true
+    },
+    "assignedProvider": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Organization the request was routed to.",
+      "readOnly": true
+    },
+    "createdAt": {
+      "type": "string",
+      "description": "Server timestamp.",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "disclaimer": {
+      "$ref": "_common.json#/$defs/Disclaimer"
+    }
+  },
+  "required": [
+    "preferredLanguage",
+    "borough",
+    "callbackPhone",
+    "consentToContact"
+  ]
+}

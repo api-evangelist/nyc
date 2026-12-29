@@ -125419,6 +125419,577 @@
    }
   },
   {
+   "domain": "moia",
+   "operationId": "listMoiaPrograms",
+   "path": "/programs",
+   "pattern": "^/moia/programs$",
+   "kind": "list",
+   "params": [
+    "category",
+    "page",
+    "perPage"
+   ],
+   "status": "partial",
+   "note": "Owned by NYC Opportunity, not MOIA. Only 2 MOIA rows: P119en MOIA Immigration Legal Support Centers (updated 2026-04-16) and P121en We Speak NYC (2024-08-21); Immigrant Rights Workshops, HRI, RRLC, the hotline and language access are absent. government_agency is spelled two ways ('NYC Mayor's Office of Immigrant Affairs (MOIA)', 'Mayor's Office of Immigrant Affairs (MOIA)'), hence the LIKE. HTML in text fields; the source writes the literal string 'NULL' for missing URLs.",
+   "sources": [
+    {
+     "dataset": "kvhd-5fmu",
+     "datasetName": "NYC Benefits Platform: Benefits and Programs Dataset",
+     "owner": "NYC Opportunity",
+     "id": "unique_id_number",
+     "fields": {
+      "programId": "unique_id_number",
+      "name": "program_name",
+      "plainLanguageName": "plain_language_program_name",
+      "category": "program_category",
+      "agency": "government_agency",
+      "description": "program_description",
+      "eligibility": "plain_language_eligibility",
+      "howToApply": "how_to_apply_summary",
+      "applyByPhone": "how_to_apply_or_enroll_by_phone",
+      "applyOnlineUrl": {
+       "$expr": "NULLIF(url_of_online_application, 'NULL')"
+      },
+      "getHelp": "get_help_summary",
+      "updatedAt": "updated_at"
+     },
+     "filters": {
+      "category": "program_category"
+     },
+     "where": "upper(government_agency) LIKE '%IMMIGRANT AFFAIRS%'"
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "programId": {
+      "t": [
+       "string"
+      ]
+     },
+     "name": {
+      "t": [
+       "string"
+      ]
+     },
+     "plainLanguageName": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "category": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "agency": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "description": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "eligibility": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "howToApply": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "applyByPhone": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "applyOnlineUrl": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "getHelp": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "updatedAt": {
+      "t": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "moia",
+   "operationId": "list311InterpreterWaitTimes",
+   "path": "/language-access/interpreter-wait-times",
+   "pattern": "^/moia/language\\-access/interpreter\\-wait\\-times$",
+   "kind": "list",
+   "params": [
+    "language",
+    "from",
+    "to",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "Owned by OTI/NYC311, not MOIA. 1,070,123 calls 2023-01-01 to 2026-11-30. Language is upper-case ('SPANISH'). No row ID; a call is identified only by call_time + language.",
+   "sources": [
+    {
+     "dataset": "dzvt-6g3v",
+     "datasetName": "311 Interpreter Wait Time",
+     "owner": "OTI",
+     "id": null,
+     "fields": {
+      "callTime": "call_time",
+      "language": "language",
+      "connectTimeSeconds": "connect_time_sec"
+     },
+     "filters": {
+      "language": "language",
+      "from": "call_time",
+      "to": "call_time"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "callTime": {
+      "t": [
+       "string"
+      ]
+     },
+     "language": {
+      "t": [
+       "string"
+      ]
+     },
+     "connectTimeSeconds": {
+      "t": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "moia",
+   "operationId": "listInterpretationRequests",
+   "path": "/interpretation-requests",
+   "pattern": "^/moia/interpretation\\-requests$",
+   "kind": "list",
+   "params": [
+    "language",
+    "type",
+    "requesterType",
+    "from",
+    "to",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "Stale: 2017-07-11 to 2019-06-27, last updated 2020-02-06 (2,518 days on 2026-12-29), 'Annually', Automation: No. One row per request per language (226 request IDs over 364 rows). The requesting office is only 'Mayoral Office' / 'Non Mayoral Office'; the interpretation vendor is not named.",
+   "sources": [
+    {
+     "dataset": "mcti-yg8i",
+     "datasetName": "MOIA In-person Interpretation Service Requests",
+     "owner": "MOIA",
+     "id": "requestid",
+     "fields": {
+      "requestId": "requestid",
+      "event": "event",
+      "requesterType": {
+       "$column": "agency",
+       "$map": {
+        "Mayoral Office": "mayoral-office",
+        "Non Mayoral Office": "non-mayoral-office"
+       },
+       "$default": null
+      },
+      "language": "language",
+      "interpretationType": {
+       "$column": "type",
+       "$map": {
+        "Simultaneous": "simultaneous",
+        "Consecutive": "consecutive"
+       },
+       "$default": null
+      },
+      "interpreterCount": "numinterp",
+      "date": "date",
+      "startTime": "starttime",
+      "endTime": "endtime",
+      "zip": "zip"
+     },
+     "filters": {
+      "language": "language",
+      "type": "type",
+      "requesterType": "agency",
+      "from": "date",
+      "to": "date"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "requestId": {
+      "t": [
+       "string"
+      ]
+     },
+     "event": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "requesterType": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "mayoral-office",
+       "non-mayoral-office"
+      ]
+     },
+     "language": {
+      "t": [
+       "string"
+      ]
+     },
+     "interpretationType": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "simultaneous",
+       "consecutive"
+      ]
+     },
+     "interpreterCount": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "date": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{2}-[0-9]{2}"
+     },
+     "startTime": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "endTime": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "zip": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{5}$"
+     }
+    }
+   }
+  },
+  {
+   "domain": "moia",
+   "operationId": "getInterpretationRequest",
+   "path": "/interpretation-requests/{requestId}",
+   "pattern": "^/moia/interpretation\\-requests/(?P<requestId>[^/]+)$",
+   "kind": "list",
+   "params": [
+    "requestId"
+   ],
+   "status": "partial",
+   "note": "requestid is not unique per row (226 IDs over 364 rows); the operation returns all rows for the ID as a list, one per language. Stale since 2020-02-06.",
+   "sources": [
+    {
+     "dataset": "mcti-yg8i",
+     "datasetName": "MOIA In-person Interpretation Service Requests",
+     "owner": "MOIA",
+     "id": "requestid",
+     "fields": {
+      "requestId": "requestid",
+      "event": "event",
+      "requesterType": {
+       "$column": "agency",
+       "$map": {
+        "Mayoral Office": "mayoral-office",
+        "Non Mayoral Office": "non-mayoral-office"
+       },
+       "$default": null
+      },
+      "language": "language",
+      "interpretationType": {
+       "$column": "type",
+       "$map": {
+        "Simultaneous": "simultaneous",
+        "Consecutive": "consecutive"
+       },
+       "$default": null
+      },
+      "interpreterCount": "numinterp",
+      "date": "date",
+      "startTime": "starttime",
+      "endTime": "endtime",
+      "zip": "zip"
+     },
+     "filters": {
+      "requestId": "requestid"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "requestId": {
+      "t": [
+       "string"
+      ]
+     },
+     "event": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "requesterType": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "mayoral-office",
+       "non-mayoral-office"
+      ]
+     },
+     "language": {
+      "t": [
+       "string"
+      ]
+     },
+     "interpretationType": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "simultaneous",
+       "consecutive"
+      ]
+     },
+     "interpreterCount": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "date": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{2}-[0-9]{2}"
+     },
+     "startTime": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "endTime": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "zip": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{5}$"
+     }
+    }
+   }
+  },
+  {
+   "domain": "moia",
+   "operationId": "listKnowYourRightsEngagements",
+   "path": "/kyr-engagements",
+   "pattern": "^/moia/kyr\\-engagements$",
+   "kind": "list",
+   "params": [
+    "borough",
+    "primaryLanguage",
+    "from",
+    "to",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "Stale: 235 events 2019-07-23 to 2020-06-30, last updated 2021-01-08 (2,181 days on 2026-12-29). No ID, event name or partner name. zip_code is typed number at source. The current Immigrant Rights Workshops (18 partners) publish no data. 3 rows carry 4-digit ZIPs ('1126', '1454', '1121'); the zip expression returns null for them rather than guess.",
+   "sources": [
+    {
+     "dataset": "pnpe-ubtz",
+     "datasetName": "Citywide Hard to Reach Know Your Rights Engagements",
+     "owner": "MOIA",
+     "id": null,
+     "fields": {
+      "date": "startdate",
+      "startTime": "starttime",
+      "endTime": "endtime",
+      "borough": "borough",
+      "zip": {
+       "$expr": "NULLIF(regexp_extract(CAST(zip_code AS VARCHAR), '^([0-9]{5})', 1), '')"
+      },
+      "primaryLanguage": "primary_language",
+      "languages": {
+       "$split": "list_of_languages",
+       "$sep": "|"
+      },
+      "totalAttendees": "total_attendees",
+      "householdsReportingChildren": "total_households_reporting",
+      "legalReferralsRequested": "total_people_requesting",
+      "inHouseLegalReferrals": "number_of_people_receiving"
+     },
+     "filters": {
+      "borough": "borough",
+      "primaryLanguage": "primary_language",
+      "from": "startdate",
+      "to": "startdate"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "date": {
+      "t": [
+       "string"
+      ],
+      "x": "^[0-9]{4}-[0-9]{2}-[0-9]{2}"
+     },
+     "startTime": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "endTime": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "borough": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "zip": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{5}$"
+     },
+     "primaryLanguage": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "languages": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ]
+      }
+     },
+     "totalAttendees": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "householdsReportingChildren": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "legalReferralsRequested": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "inHouseLegalReferrals": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
    "domain": "mome",
    "operationId": "listFilmPermits",
    "path": "/film-permits",

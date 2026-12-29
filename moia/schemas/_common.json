@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/moia/schemas/_common.json",
+  "title": "MOIA — Shared Definitions",
+  "description": "Reusable JSON Schema definitions shared across Mayor's Office of Immigrant Affairs object schemas. Reconciles the two MOIA Open Data datasets (data.cityofnewyork.us — mcti-yg8i, pnpe-ubtz), the two CSV files behind MOIA's nyc.gov search widgets (immigrant-serving-organizations.csv, language-access-coordinators.csv), the Legal Support Centers PDF flyer, the FY26 Local Law 30 report, the We Speak NYC class JSON, and the MOIA rows of NYC Opportunity's Benefits Platform (kvhd-5fmu). No MOIA source carries BBL, BIN or the geography spine; places are ZIP + borough, and only We Speak NYC classes have coordinates.",
+  "x-nyc-commons": {
+    "role": "consumer",
+    "source": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/nyc-commons.json",
+    "version": "0.1.0",
+    "note": "Geography/address definitions are $ref'd from the canonical nyc-commons set; agency-specific definitions remain local."
+  },
+  "$defs": {
+    "Borough": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Borough",
+      "$comment": "Canonical definition provided by nyc-commons. pnpe-ubtz publishes title-case names; the directory CSV's 'City/Borough' is free text with 46 values ('New York', 'Bronxx', 'Brooklyn emerge', and 66 rows of upstate/NJ cities)."
+    },
+    "Coordinates": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Coordinates",
+      "$comment": "Only the We Speak NYC class JSON carries lat/lng."
+    },
+    "Address": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/address.json#/$defs/Address",
+      "$comment": "Directory CSV: 'Street Address ' (trailing space in header), 'City/Borough', 'State', 'Zip'. Flyer: one line per site. We Speak NYC: location.address + street_number/street_name/post_code."
+    },
+    "Zip": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{5}$",
+      "description": "5-digit ZIP. Text in mcti-yg8i ('zip'); NUMBER in pnpe-ubtz ('zip_code')."
+    },
+    "Language": {
+      "type": "string",
+      "description": "A language name as published. Vocabularies differ: mcti-yg8i 'Chinese - Mandarin', pnpe-ubtz 'Chinese-Mandarin', 311 Interpreter Wait Time 'SPANISH' (upper-case), the directory CSV free text (109 values). The ten LL30 designated citywide languages are Spanish, Chinese, Russian, Bangla, Haitian Creole, Korean, Arabic, Polish, Urdu and French; Local Law 13 'temporary languages' are Wolof and Pulaar (designated August 2024)."
+    },
+    "AgencyAcronym": {
+      "type": "string",
+      "description": "City agency acronym as used in the coordinator CSV and the LL30 report ('ACS', 'BIC', 'OTI/NYC311'). The join key to every other domain in this project."
+    },
+    "Phone": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Phone number as published (formats vary: '212-254-8620', '(718) 472-9400', '(718) 784-7447, ext. 129')."
+    },
+    "LegalTopic": {
+      "type": "string",
+      "enum": [
+        "citizenship",
+        "green-card",
+        "daca",
+        "tps",
+        "asylum",
+        "removal-defense",
+        "family-petition",
+        "employment-authorization",
+        "u-t-visa",
+        "vawa",
+        "sijs",
+        "other"
+      ],
+      "description": "Immigration legal topic, normalized from the directory CSV's 'Areas of Legal Assistance' (28 values, e.g. 'Adjustment of Status', 'Naturalization/Citizenship', 'DACA', 'TPS', 'U visas', 'Removal hearings', 'Asylum', 'SIJS') and the Legal Support Centers page ('Citizenship, Green card applications and renewals, DACA, TPS')."
+    },
+    "Disclaimer": {
+      "type": "string",
+      "const": "Information provided is for guidance only and is not legal advice.",
+      "description": "MOIA's own wording on get-legal-help.page; every legal-help response should carry it."
+    }
+  }
+}

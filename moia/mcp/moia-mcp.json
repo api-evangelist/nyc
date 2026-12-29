@@ -1,0 +1,670 @@
+{
+ "x-artifact": {
+  "kind": "mcp-server-definition",
+  "designFirst": true,
+  "deployed": false,
+  "note": "Design-first artifact only. It describes the MCP tool surface, not a running server. Tool input/output schemas $ref the same object schemas as the OpenAPI, and each tool maps to an OpenAPI operationId. Surfaces MOIA's free immigration legal help sites, its Directory of Immigrant Serving Organizations, MOIA programs and We Speak NYC classes, citywide language access (coordinators, Local Law 30 figures, 311 interpreter wait times) and historical outreach records. Adds request_legal_screening and request_moia_event, the net-new writes that today are a phone hotline and a Microsoft Form.",
+  "openapi": "../openapi/moia.yaml",
+  "schemas": "../schemas/"
+ },
+ "server": {
+  "name": "io.nyc.moia",
+  "title": "Mayor's Office of Immigrant Affairs",
+  "version": "0.1.0",
+  "description": "Agent-native access to the Mayor's Office of Immigrant Affairs: where to find free, City-funded immigration legal help, immigrant-serving organizations, English classes, and who handles language access at each City agency. Adds the net-new ability to request a free legal screening and to invite MOIA to an event.",
+  "instructions": "Use find_legal_help_near_me first for 'where can I get immigration legal help?' questions, and always state that this is information, not legal advice; that free City-funded help is for NYC residents with household income under 200% of the Federal Poverty Level; that a screening or representation is not guaranteed; and that the MOIA Immigration Legal Support Hotline is 800-354-0365 (or 311, 'Immigration Legal'). Several sources are years old (find_interpretation_requests, find_kyr_engagements); state the asOf date. request_legal_screening and request_moia_event (net-new) mutate state: confirm every field with the user. Never ask for, infer or store a person's immigration status, country of origin or case numbers, and never repeat a requester's details outside the request."
+ },
+ "capabilities": {
+  "tools": {
+   "listChanged": false
+  },
+  "prompts": {
+   "listChanged": false
+  },
+  "resources": {
+   "listChanged": false,
+   "subscribe": false
+  }
+ },
+ "x-agent-skills": {
+  "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+  "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+ },
+ "prompts": [
+  {
+   "name": "explore_moia",
+   "domain": "moia",
+   "description": "Search and read MOIA records: Legal Help, Directory, Programs, Language Access, Outreach.",
+   "uses": [
+    "find_legal_help_near_me",
+    "find_immigrant_serving_organizations",
+    "find_english_classes",
+    "find_language_access_coordinator"
+   ]
+  },
+  {
+   "name": "apply_for_moia",
+   "domain": "moia",
+   "description": "LegalScreeningRequest + OutreachEventRequest: ask for a free immigration legal screening and invite MOIA to an event via API, instead of a phone hotline that does not book appointments and a Microsoft Form",
+   "uses": [
+    "request_legal_screening",
+    "request_moia_event"
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "uri": "nyc://moia",
+   "name": "Immigrant Affairs (MOIA) — profile",
+   "description": "MOIA: 13 operations, 13 tools, verb “publish”.",
+   "mimeType": "application/json",
+   "backing": "moia/"
+  },
+  {
+   "uri": "nyc://moia/openapi",
+   "name": "MOIA OpenAPI",
+   "description": "The agency's OpenAPI 3.1 contract (every operation).",
+   "mimeType": "application/yaml",
+   "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/moia/openapi/moia.yaml"
+  },
+  {
+   "uri": "nyc://moia/interpretation-requests/{id}",
+   "name": "Interpretation request record (templated)",
+   "description": "A single MOIA interpretation request by request ID (IR-n).",
+   "mimeType": "application/json",
+   "template": true
+  }
+ ],
+ "tools": [
+  {
+   "name": "find_legal_help_near_me",
+   "title": "Find Free Immigration Legal Help",
+   "description": "Find City-funded, free immigration legal help sites (MOIA Immigration Legal Support Centers, Haitian Response Initiative, Rapid Response Legal Collaborative) by borough, ZIP, language or topic. Source today: PDF flyers (33 LSC sites, 2026-01-26); not yet a dataset. Always say: this is information, not legal advice; eligibility is NYC residence and income under 200% of the Federal Poverty Level; a screening is not guaranteed; the hotline is 800-354-0365 (or 311, 'Immigration Legal').",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "zip": {
+      "type": "string",
+      "pattern": "^[0-9]{5}$"
+     },
+     "language": {
+      "type": "string"
+     },
+     "program": {
+      "type": "string",
+      "enum": [
+       "legal-support-center",
+       "haitian-response-initiative",
+       "rapid-response-legal-collaborative"
+      ]
+     },
+     "topic": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/legal-support-center.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listLegalSupportCenters",
+   "x-agent-skill": "look-up-a-property-or-place"
+  },
+  {
+   "name": "find_immigrant_serving_organizations",
+   "title": "Find Immigrant Serving Organizations",
+   "description": "Search MOIA's Directory of Immigrant Serving Organizations (1,792 rows: food pantries, legal services, English classes, health, housing...) by borough, service, language or name. Source today: a CSV on nyc.gov updated 2026-12-11, not on Open Data; some rows are outside NYC.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "service": {
+      "type": "string"
+     },
+     "language": {
+      "type": "string"
+     },
+     "q": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/immigrant-serving-organization.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listImmigrantServingOrganizations",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_moia_programs",
+   "title": "Find MOIA Programs",
+   "description": "List MOIA programs as described on the NYC Benefits Platform (kvhd-5fmu): today only the Legal Support Centers and We Speak NYC.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "category": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/moia-program.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listMoiaPrograms",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_english_classes",
+   "title": "Find English Classes",
+   "description": "Find free in-person We Speak NYC English conversation classes (75 listed, mostly at public libraries) by borough, ZIP or start date. Source today: JSON embedded in the We Speak NYC class-finder page.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "zip": {
+      "type": "string",
+      "pattern": "^[0-9]{5}$"
+     },
+     "from": {
+      "type": "string",
+      "format": "date"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/english-class.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listEnglishClasses",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_language_access_coordinator",
+   "title": "Find an Agency's Language Access Coordinator",
+   "description": "Find the Language Access Coordinator role and Language Access Implementation Plan for a City agency (Local Law 30). Source today: a 50-row CSV on nyc.gov. Prefer giving the role, plan link and agency page over a person's name.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "agency": {
+      "type": "string",
+      "description": "Agency acronym, e.g. DOB."
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/language-access-coordinator.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listLanguageAccessCoordinators",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "get_language_access_report",
+   "title": "Get Language Access Figures by Agency",
+   "description": "Get an agency's annual Local Law 30 figures: interpretations, translations, and language access complaints and requests via 311. Source today: the FY26 report PDF (45 agencies); counts are minimums as reported by agencies.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "agency": {
+      "type": "string"
+     },
+     "fiscalYear": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/language-access-agency-report.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listLanguageAccessAgencyReports",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_311_interpreter_wait_times",
+   "title": "Find 311 Interpreter Wait Times",
+   "description": "Read NYC311's interpreter connect times by language and date range (OTI dataset dzvt-6g3v, 1,070,123 calls since 2023).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "language": {
+      "type": "string"
+     },
+     "from": {
+      "type": "string",
+      "format": "date"
+     },
+     "to": {
+      "type": "string",
+      "format": "date"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/interpreter-wait-time.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "list311InterpreterWaitTimes",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_interpretation_requests",
+   "title": "Find MOIA Interpretation Requests",
+   "description": "Search MOIA's in-person interpretation at City events by language, type or date. Historical only: 2017-07 to 2019-06 (mcti-yg8i, not updated since 2020-02-06); say so.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "language": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "simultaneous",
+       "consecutive"
+      ]
+     },
+     "requesterType": {
+      "type": "string",
+      "enum": [
+       "mayoral-office",
+       "non-mayoral-office"
+      ]
+     },
+     "from": {
+      "type": "string",
+      "format": "date"
+     },
+     "to": {
+      "type": "string",
+      "format": "date"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/interpretation-request.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listInterpretationRequests",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "get_interpretation_request",
+   "title": "Get an Interpretation Request",
+   "description": "Get one MOIA interpretation request (IR-n) with a row per language. Historical only.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "requestId": {
+      "type": "string",
+      "pattern": "^IR-[0-9]+$"
+     }
+    },
+    "required": [
+     "requestId"
+    ]
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/interpretation-request.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "getInterpretationRequest",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_kyr_engagements",
+   "title": "Find Know Your Rights Engagements",
+   "description": "Search Know Your Rights events run by MOIA partners by borough, language or date. Historical only: 2019-07 to 2020-06 (pnpe-ubtz, not updated since 2021-01-08); say so.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "primaryLanguage": {
+      "type": "string"
+     },
+     "from": {
+      "type": "string",
+      "format": "date"
+     },
+     "to": {
+      "type": "string",
+      "format": "date"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/kyr-engagement.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listKnowYourRightsEngagements",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "list_my_legal_screening_requests",
+   "title": "List My Legal Screening Requests",
+   "description": "List the signed-in requester's legal screening requests and their status. Private to the requester.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/legal-screening-request.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listMyLegalScreeningRequests",
+   "x-auth": "required",
+   "x-agent-skill": "check-application-or-case-status"
+  },
+  {
+   "name": "request_legal_screening",
+   "title": "Request a Free Immigration Legal Screening",
+   "description": "Ask for a free immigration legal screening with a City-funded provider, who calls back. NET-NEW: today this is a phone call to 800-354-0365, which does not book appointments. Mutates state. Collect only what the schema asks: language, borough/ZIP, a safe callback number and window, topics, urgency. Never ask for or record immigration status, country of origin or an A-number. Confirm consent to be contacted. If someone is detained or has a court date within days, also give the hotline number. This is not legal advice and a screening is not guaranteed.",
+   "inputSchema": {
+    "$ref": "../schemas/legal-screening-request.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/legal-screening-request.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "createLegalScreeningRequest",
+   "x-auth": "optional",
+   "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+  },
+  {
+   "name": "request_moia_event",
+   "title": "Invite MOIA to an Event",
+   "description": "Ask MOIA's External Affairs team to attend or co-host an event, or lead a Know Your Rights workshop or training. NET-NEW: today a Microsoft Form with no status. Mutates state. Confirm organization, contact email, event type, borough and date with the user.",
+   "inputSchema": {
+    "$ref": "../schemas/outreach-event-request.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/outreach-event-request.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "createOutreachEventRequest",
+   "x-auth": "optional",
+   "x-agent-skill": "schedule-or-reserve"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Master Entity List
 
-Every object modeled across the **81 assessed domains** — 512 object schemas, **407 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
+Every object modeled across the **82 assessed domains** — 523 object schemas, **418 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
 
 ## Recurring entities (shared across domains)
 
@@ -119,6 +119,7 @@ Entities modeled in 2+ domains — the natural candidates for shared, citywide s
 - **NYC Criminal Justice (MOCJ)** (`mocj`) — `DataReport`, `JailPopulationMetric`, `Program`, `ProgramReferral`, `Solicitation`, `SupervisedReleaseDocket`
 - **NYC Contract Services (MOCS)** (`mocs`) — `CityRecordNotice`, `Contract`, `DiscretionaryAward`, `DoingBusinessEntity`, `ProposalSubmission`, `Solicitation`, `Vendor`
 - **NYC Environmental Remediation (OER)** (`moer`) — `CleanupProject`, `EDesignation`, `EnvironmentalSite`, `NoticeToProceed`, `NoticeToProceedRequest`, `RemediationStatus`
+- **Immigrant Affairs (MOIA)** (`moia`) — `EnglishClass`, `ImmigrantServingOrganization`, `InterpretationRequest`, `InterpreterWaitTime`, `KnowYourRightsEngagement`, `LanguageAccessAgencyReport`, `LanguageAccessCoordinator`, `LegalScreeningRequest`, `LegalSupportCenter`, `MoiaProgram`, `OutreachEventRequest`
 - **NYC Media & Entertainment (MOME)** (`mome`) — `FilmPermit`, `FilmPermitApplication`, `MarchInspection`, `MediaProgram`, `ProductionCompany`, `ScreenActivity`
 - **NYC Emergency Management (NYCEM)** (`nycem`) — `EmergencyIncident`, `EmergencyNotification`, `EvacuationCenter`, `HurricaneEvacuationZone`, `MitigationAction`, `NotifyNYCSubscription`, `PreparednessResource`
 - **NYC Opportunity (Economic Opportunity)** (`nycopportunity`) — `BenefitsProgram`, `EquityIndicator`, `PovertyMeasureRecord`, `ScreeningReferral`, `ScreeningRequest`, `ScreeningResult`, `SocialServiceSite`, `WorkforceMetric`
