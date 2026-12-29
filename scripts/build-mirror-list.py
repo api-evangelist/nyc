@@ -61,6 +61,8 @@ for c in json.load(open("data/opendata-catalog.json"))["datasets"]:
 for i, k in SORT_KEYS.items():
     if i in ds and not ds[i].get("sortBy"):
         ds[i]["sortBy"] = k["sortBy"]
+        if k.get("derive"):
+            ds[i]["derive"] = k["derive"]  # a column the sync builds before sorting on it
 for i, k in json.load(open("data/sort-keys.json")).get("geoSort", {}).items():
     if i in ds:
         ds[i]["geoSort"] = k["columns"]

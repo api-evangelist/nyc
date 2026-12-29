@@ -199,7 +199,7 @@ def sync_one(d):
                 and d.get("sortBy") and cur.get("sortedBy") != d.get("sortBy") and cur.get("key") and not LOCAL:
             # unchanged data, new sort key: sort the Parquet already mirrored instead of
             # downloading it all again (parking violations: 155.6M rows)
-            return resort(ds, d["sortBy"], cur, e)
+            return resort(ds, d["sortBy"], cur, e, d.get("derive"))
         cols = [c for c in meta.get("columns", []) if c.get("fieldName") and not c["fieldName"].startswith(":")]
         # narrowing (data/bindings.json source "mirror"): "latest": col keeps only the rows
         # carrying the newest value of col (DOF's balances re-publish every quarterly extract);
@@ -235,8 +235,8 @@ def sync_one(d):
         out_opts = f"TO {lit(pq)} (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 250000)"
         con.execute(f"COPY ({src_sql}) {out_opts}")
         key = d.get("sortBy")
-        if key and key in names:
-            sort_parquet(con, pq, key, e)
+        if key and (key in names or key in (d.get("derive") or {})):
+            sort_parquet(con, pq, key, e, d.get("derive"))
         e["rowsWritten"] = con.execute("SELECT count(*) FROM read_parquet(?)", [pq]).fetchone()[0]
         e["bytes"] = os.path.getsize(pq)
         con.close()
@@ -250,7 +250,8 @@ def sync_one(d):
                        "rowsUpdatedAt": upd, "sourceUpdatedAt": e["sourceUpdatedAt"], "syncedAt": RUN,
                        "sortedBy": e.get("sortedBy"), "narrowed": narrow, "narrowedTo": e.get("narrowedTo"),
                        "key": f"{ds}/{SNAP}/data.parquet",
-                       "columns": [{"field": x, "type": next((c.get("dataTypeName") for c in cols if c["fieldName"] == x), "text")} for x in names]}
+                       "columns": [{"field": x, "type": next((c.get("dataTypeName") for c in cols if c["fieldName"] == x), "text")} for x in names]
+                                  + [{"field": c, "type": "floating_timestamp"} for c in (d.get("derive") or {}) if c not in names]}
             put_bytes(f"{ds}/current.json", json.dumps(current, indent=1))
             prune(ds, {SNAP, (cur or {}).get("snapshot")})
             e.update(status="ok", snapshot=SNAP)
@@ -263,14 +264,18 @@ def sync_one(d):
     return e
 
 
-def sort_parquet(con, pq, key, e):
+def sort_parquet(con, pq, key, e, derive=None):
     """Rewrite pq ordered by key so an exact lookup reads one or two row groups. Lean: the
-    external sort spills to the work disk; on failure the unsorted file stays."""
+    external sort spills to the work disk; on failure the unsorted file stays. derive
+    (data/sort-keys.json): {column: SQL expression} added first, e.g. one timestamp built from
+    Weigh in Motion's separate year/month/day/hour/minute/second columns, so it can be the key."""
     lit = lambda x: "'" + str(x).replace("'", "''") + "'"
     srt = pq + ".sorted"
     try:
         con.execute("SET preserve_insertion_order=false; SET threads=2")
-        con.execute(f'COPY (SELECT * FROM read_parquet({lit(pq)}) '
+        extra = "".join(f', {x} AS "{c}"' for c, x in (derive or {}).items()
+                        if c not in [r[0] for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet({lit(pq)})").fetchall()])
+        con.execute(f'COPY (SELECT *{extra} FROM read_parquet({lit(pq)}) '
                     f'ORDER BY "{key.replace(chr(34), chr(34) * 2)}" NULLS LAST) '
                     f'TO {lit(srt)} (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 250000)')
         os.replace(srt, pq)
@@ -281,14 +286,14 @@ def sort_parquet(con, pq, key, e):
             os.remove(srt)
 
 
-def resort(ds, key, cur, e):
+def resort(ds, key, cur, e, derive=None):
     tmp = os.path.join(WORK, ds); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
     try:
         pq = os.path.join(tmp, "data.parquet")
         s3.download_file(BUCKET, cur["key"], pq)
         con = duckdb.connect()
         con.execute(f"SET memory_limit='6GB'; SET temp_directory='{tmp}'")
-        sort_parquet(con, pq, key, e)
+        sort_parquet(con, pq, key, e, derive)
         if not e.get("sortedBy"):
             e.update(status="failed", error="sort failed: " + str(e.get("sortError")))
             return e
@@ -300,6 +305,8 @@ def resort(ds, key, cur, e):
         put_file(f"{ds}/{SNAP}/data.parquet", pq)
         new = dict(cur, snapshot=SNAP, syncedAt=RUN, sortedBy=key, key=f"{ds}/{SNAP}/data.parquet",
                    bytes=os.path.getsize(pq))
+        have = {c["field"] for c in new.get("columns", [])}
+        new["columns"] = new.get("columns", []) + [{"field": c, "type": "floating_timestamp"} for c in (derive or {}) if c not in have]
         put_bytes(f"{ds}/current.json", json.dumps(new, indent=1))
         prune(ds, {SNAP, cur.get("snapshot")})
         e.update(status="resorted", snapshot=SNAP, rowsWritten=got, rowsSource=cur["rows"], bytes=new["bytes"])
