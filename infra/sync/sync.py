@@ -437,8 +437,9 @@ def sync_fruit(d):
             raise ValueError(f"sheet {d['sheet']!r} is no longer in the file")
         fields, labels, rows, h = F.tidy(sheet)
         e["rowsSource"] = len(rows)
-        if len(rows) <= F.MIN_ROWS:
-            raise ValueError(f"only {len(rows)} rows now (the rule is more than {F.MIN_ROWS})")
+        floor = d.get("minRows", F.MIN_ROWS)  # a deliberately tiny table (a site list) may set its own floor
+        if len(rows) <= floor:
+            raise ValueError(f"only {len(rows)} rows now (the rule is more than {floor})")
         shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
         raw, pq = os.path.join(tmp, "rows.csv"), os.path.join(tmp, "data.parquet")
         with open(raw, "w", newline="", encoding="utf-8") as out:
