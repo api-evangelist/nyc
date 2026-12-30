@@ -31,7 +31,7 @@ CUNY_HOST=api.cuny.$DOMAIN
 # name it answers: api.nyc and api.cuny. CERT is api.nyc's alone until 'cuny-cert' has issued its
 # replacement; put the new ARN here (CERT=) before 'stack', or CloudFront rejects api.cuny.
 WILDCARD="arn:aws:acm:us-east-1:007596076917:certificate/2bd21258-fffc-42b2-99a1-dffd1388734a"
-CERT="arn:aws:acm:us-east-1:007596076917:certificate/4d7bdacd-221a-4907-9bfc-2073f2d975cb"
+CERT="arn:aws:acm:us-east-1:007596076917:certificate/8a8c8066-f346-40c9-875b-e973f1451188"  # api.nyc + api.cuny (was 4d7bdacd..., api.nyc only)
 REG="007596076917.dkr.ecr.us-east-1.amazonaws.com"
 TAGS=.line-image   # the last pushed image (gitignored)
 [[ -d line-tools/node_modules ]] || (cd line-tools && npm ci --no-audit --no-fund >/dev/null)
