@@ -1,0 +1,496 @@
+openapi: 3.1.0
+info:
+  title: NYC Mayor's Office of Housing Recovery Operations / CDBG-DR API (proposed)
+  version: 0.1.0
+  summary: 'One owned API for NYC disaster housing recovery: Build It Back outcomes, Sandy CDBG-DR allocations and reimbursements,
+    agency Sandy costs, the Sandy inundation zone, CDBG-DR documents, Ida programs and HRO reports, plus damage reports, Back
+    Home intakes and Action Plan comments.'
+  description: 'Proposed API-first surface for the NYC Mayor''s Office of Housing Recovery Operations (HRO) and the City''s
+    CDBG-DR grant reporting (OMB), from the NYC Exploration low-hanging-fruit assessment.
+
+
+    HRO is a **closeout** domain. Build It Back finished construction (8,319 homeowners served), and HRO''s one Open Data
+    asset froze on 2022-10-14 as ''Historical data''. The Sandy grant itself is still open (HUD grant B-13-MS-36-0001, contract
+    end 2029-09-29), OMB still publishes two quarterly CDBG-DR tables, and the Ida grant ($310,817,000) is live with no dataset
+    at all. HRO''s live work, Back Home and Report Damage, runs on Microsoft Dynamics 365 portals.
+
+
+    This contract (1) binds HRO''s milestones table, OMB''s CDBG-DR tables and SBS''s inundation zone, naming each owner,
+    (2) models what is kept as a JavaScript array and PDFs (Action Plan amendments, QPRs, Ida budgets, HRO reports), and (3)
+    adds three **writes**: a damage report and a Back Home intake that mirror the Dynamics portals, and a net-new Action Plan
+    comment.
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`, `../crosswalk.md`, `../tech-stack.md`,
+    and `../apis-observed.md`.'
+  contact:
+    name: API Evangelist — NYC Exploration
+    url: https://github.com/api-evangelist/nyc
+servers:
+- url: https://api.recovery.nyc.gov/v1
+  description: Proposed production host (illustrative)
+tags:
+- name: Build It Back
+  description: Single-family program outcomes (HRO's Open Data).
+- name: CDBG-DR Sandy
+  description: Sandy grant allocations, spending and reimbursements (OMB).
+- name: CDBG-DR Ida
+  description: Ida grant programs and budgets.
+- name: Sandy Costs
+  description: Agency expense and capital estimates (OMB).
+- name: Flood Risk
+  description: Sandy inundation zone (SBS).
+- name: Publications
+  description: Action Plan amendments, QPRs and HRO reports.
+- name: Recovery Services
+  description: Damage reports and Back Home intakes.
+- name: Participation
+  description: Public comment on Action Plans.
+paths:
+  /build-it-back/milestones:
+    get:
+      operationId: listBuildItBackMilestones
+      summary: Build It Back single-family outcomes by geography
+      description: 'HRO''s only Open Data asset: 408 rows, one per (geo_type, geo_value) (408 distinct, so the pair is a natural
+        key; no single-column ID, so no item route). Last updated 2022-10-14 (1,538 days before 2026-12-30), ''Historical
+        data'', Automation: No, although its description still reads ''Monthly update of key program milestones''. No nulls
+        in any column. total_population equals homeowners_served on all 408 rows and total_const equals tot_ctm_const_apps,
+        so neither is carried. ctm_const_starts and cm_const_comp are strings: ''100%'' on 366 rows and ''N/A'' on the 42
+        rows with zero construction applicants, bound to null. Some geographies hold a single homeowner (minimum homeowners_served
+        = 1); these are published aggregates and are passed through unchanged. Borough rows sum to 8,319 homeowners, 6,837
+        checks and $135,177,755.32, matching HRO''s 2026 10-Year Report.'
+      tags:
+      - Build It Back
+      parameters:
+      - name: geoType
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/GeoType
+      - name: geoValue
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/build-it-back-milestone.json
+  /cdbg-dr/sandy/programs:
+    get:
+      operationId: listCdbgDrProgramAllocations
+      summary: Sandy CDBG-DR program allocations, spending and reimbursement
+      description: '210 rows: 10 publications (2020-12-31 to 2026-10-01) x 21 programs; (pub_dt, prg) is unique (210 distinct).
+        No nulls. Allocations total $4,213,876,000 in every publication (Housing $2,997,832,882.28 in 2026-10-01, of which
+        Build It Back''s four programs are $2,680,832,882.28). Raw prg has 23 distinct strings because two Rebuild by Design
+        names carry a double space in some publications; the binding collapses whitespace. fisc_yr reads 2026 for all six
+        publications from 2025-08-01 to 2026-10-01. Quarterly, Automation: No. Sandy only; the Ida grant has no dataset.'
+      tags:
+      - CDBG-DR Sandy
+      parameters:
+      - name: publishedDate
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: programCategory
+        in: query
+        schema:
+          type: string
+          enum:
+          - housing
+          - business
+          - infrastructure-city-services
+          - coastal-resiliency
+          - planning-administration
+      - name: program
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/cdbg-dr-program-allocation.json
+  /cdbg-dr/sandy/reimbursements:
+    get:
+      operationId: listCdbgDrReimbursements
+      summary: Sandy CDBG-DR federal reimbursements by quarter
+      description: '274 rows across 6 publications (2025-09-11 to 2026-10-01); (pub_dt, yr, qurt) is unique (274 distinct).
+        No nulls, no negative amounts. The 2026-10-01 publication covers 2013 Q3 to 2026 Q3 and sums to $4,048,774,040.71.
+        The dataset notes its source moved from OMB''s grant system to HUD''s DRGR in September 2025 and that earlier pulls
+        ''may show substantially incorrect reimbursement numbers''; the pre-2025 publications are not in the table. Quarterly,
+        Automation: No.'
+      tags:
+      - CDBG-DR Sandy
+      parameters:
+      - name: publishedDate
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: year
+        in: query
+        schema:
+          type: integer
+      - name: quarter
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 4
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/cdbg-dr-reimbursement.json
+  /sandy/agency-costs:
+    get:
+      operationId: listSandyAgencyCosts
+      summary: Hurricane Sandy expense and capital estimates by agency
+      description: '23 rows: 13 agencies in the 2020-04-16 publication, 10 in 2021-04-30; (pub_dt, agy_nm) is unique (23 distinct).
+        No nulls. Totals $9,952,456,908 (2020) and $10,665,866,427 (2021) across expense, capital repair and capital mitigation.
+        The description says ''reviewed and updated quarterly''; it was last updated 2021-05-04 (2,066 days).'
+      tags:
+      - Sandy Costs
+      parameters:
+      - name: publishedDate
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: agency
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/sandy-agency-cost.json
+  /sandy/inundation-zone:
+    get:
+      operationId: listSandyInundationAreas
+      summary: Areas Hurricane Sandy flooded
+      description: 492 multipolygons, 'Historical data', last updated 2015-11-09. Every attribute is constant across all 492
+        rows (status 'Final Field-Verified High Resolution', verified 'Yes', USGS data through 2013-02-14) and id is 0 on
+        every row, so there is no item key. Listed under SBS, not HRO.
+      tags:
+      - Flood Risk
+      parameters:
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/sandy-inundation-area.json
+  /cdbg-dr/documents:
+    get:
+      operationId: listCdbgDrDocuments
+      summary: CDBG-DR Action Plan amendments and Quarterly Performance Reports
+      description: 'Not on Open Data. The Sandy Action Plan amendment and QPR pages render from a JavaScript array, /assets/cdbgdr/js/agencies/documents.js:
+        87 records (56 Quarterly Performance Report entries for 2013-2026, 31 Action Plan amendments, the latest ''Amendment
+        27 (Non-Substantial) - Program Reallocations'', 2026) with 203 distinct file links; a 30-link random sample all returned
+        200. Its header row orders the date columns Approved, Submitted, Acknowledged while quarterly-filter.js indexes column
+        6 as acknowledged and 7 as submitted (from the code; rendered effect not checked). Ida''s 12 QPRs (Q4 2023 to Q3 2026) are plain links. QPR PDFs are DRGR exports
+        (JasperReports).'
+      tags:
+      - Publications
+      parameters:
+      - name: grant
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/CdbgDrGrant
+      - name: documentType
+        in: query
+        schema:
+          type: string
+          enum:
+          - action-plan
+          - action-plan-amendment
+          - quarterly-performance-report
+          - environmental-record
+          - public-notice
+      - name: year
+        in: query
+        schema:
+          type: integer
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/cdbg-dr-document.json
+  /cdbg-dr/ida/programs:
+    get:
+      operationId: listIdaProgramBudgets
+      summary: Hurricane Ida CDBG-DR programs and budgets
+      description: Not on Open Data. The Ida Programs page lists program names under six categories; budgets are in the $310,817,000
+        Ida Action Plan PDF (Substantial Amendment 6, comment period 2026-09-15 to 2026-10-16). js7p-g9f6 and 38pn-tyf4 cover
+        Sandy only.
+      tags:
+      - CDBG-DR Ida
+      parameters:
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/ida-program-budget.json
+  /reports:
+    get:
+      operationId: listHroReports
+      summary: HRO reports and guides
+      description: 'Not on Open Data. 13 PDFs linked from HRO pages (all 200): the Build It Back 10-Year Report (4 pp, created
+        2026-02-12), progress updates 2013-2017, the 2019 attrition and retention study, three versions of the Back Home Tenant
+        Resource Guide, and the Jewel Streets subrecipient application.'
+      tags:
+      - Publications
+      parameters:
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/hro-report.json
+  /damage-reports:
+    post:
+      operationId: submitDamageReport
+      summary: Report damage to a home after a disaster
+      description: Mirrors reportdamage.nyc.gov, a Microsoft Dynamics 365 / Power Pages portal HRO runs with NYC Emergency
+        Management and activates after disasters. Form fields not read; not submitted.
+      tags:
+      - Recovery Services
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/damage-report.json
+      responses:
+        '201':
+          description: Received; status returned.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/damage-report.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /back-home/intakes:
+    post:
+      operationId: submitBackHomeIntake
+      summary: Back Home Unit intake for a displaced tenant
+      description: Mirrors the Intake Form on backhome.nyc.gov (Dynamics 365 / Power Pages) for tenants displaced by a fire
+        or vacate order. Form fields not read; not submitted.
+      tags:
+      - Recovery Services
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/back-home-intake.json
+      responses:
+        '201':
+          description: Received; status returned.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/back-home-intake.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /cdbg-dr/comments:
+    post:
+      operationId: submitActionPlanComment
+      summary: Comment on a CDBG-DR Action Plan amendment
+      description: Net-new. Today comments go to the OMB CDBG comments mailbox, by post, by voicemail, or at hearings (Citizen
+        Participation Plan). Not submitted.
+      tags:
+      - Participation
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/action-plan-comment.json
+      responses:
+        '201':
+          description: Received; status returned.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/action-plan-comment.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: NYC.ID-issued token (illustrative). Required for the three writes.
+  schemas:
+    BuildItBackMilestone:
+      $ref: ../schemas/build-it-back-milestone.json
+    CdbgDrProgramAllocation:
+      $ref: ../schemas/cdbg-dr-program-allocation.json
+    CdbgDrReimbursement:
+      $ref: ../schemas/cdbg-dr-reimbursement.json
+    SandyAgencyCost:
+      $ref: ../schemas/sandy-agency-cost.json
+    SandyInundationArea:
+      $ref: ../schemas/sandy-inundation-area.json
+    CdbgDrDocument:
+      $ref: ../schemas/cdbg-dr-document.json
+    IdaProgramBudget:
+      $ref: ../schemas/ida-program-budget.json
+    HroReport:
+      $ref: ../schemas/hro-report.json
+    DamageReport:
+      $ref: ../schemas/damage-report.json
+    BackHomeIntake:
+      $ref: ../schemas/back-home-intake.json
+    ActionPlanComment:
+      $ref: ../schemas/action-plan-comment.json
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            perPage:
+              type: integer
+            total:
+              type: integer
+            asOf:
+              type: string
+              description: Source data date.
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+      - error
+  parameters:
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    perPage:
+      name: perPage
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    NotFound:
+      description: Not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

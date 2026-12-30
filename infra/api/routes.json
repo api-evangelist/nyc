@@ -115818,6 +115818,522 @@
    }
   },
   {
+   "domain": "hro",
+   "operationId": "listBuildItBackMilestones",
+   "path": "/build-it-back/milestones",
+   "pattern": "^/hro/build\\-it\\-back/milestones$",
+   "kind": "list",
+   "params": [
+    "geoType",
+    "geoValue",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "HRO's only Open Data asset: 408 rows, one per (geo_type, geo_value) (408 distinct, so the pair is a natural key; no single-column ID, so no item route). Last updated 2022-10-14 (1,538 days before 2026-12-30), 'Historical data', Automation: No, although its description still reads 'Monthly update of key program milestones'. No nulls in any column. total_population equals homeowners_served on all 408 rows and total_const equals tot_ctm_const_apps, so neither is carried. ctm_const_starts and cm_const_comp are strings: '100%' on 366 rows and 'N/A' on the 42 rows with zero construction applicants, bound to null. Some geographies hold a single homeowner (minimum homeowners_served = 1); these are published aggregates and are passed through unchanged. Borough rows sum to 8,319 homeowners, 6,837 checks and $135,177,755.32, matching HRO's 2026 10-Year Report.",
+   "sources": [
+    {
+     "dataset": "ru7m-mpyz",
+     "datasetName": "Sandy Funding Tracker - Program Milestones",
+     "owner": "Mayor's Office of Housing Recovery Operations (HRO)",
+     "id": null,
+     "fields": {
+      "geoType": {
+       "$column": "geo_type",
+       "$map": {
+        "Borough": "borough",
+        "Neighborhood": "neighborhood",
+        "Zip Code": "zip-code",
+        "City Council District": "council-district",
+        "City Community District": "community-district",
+        "City Assembly District": "assembly-district",
+        "State Senate District": "state-senate-district",
+        "Congressional District": "congressional-district"
+       },
+       "$default": null
+      },
+      "geoValue": {
+       "$expr": "trim(geo_value)"
+      },
+      "homeownersServed": {
+       "$expr": "TRY_CAST(TRY_CAST(homeowners_served AS DOUBLE) AS INTEGER)"
+      },
+      "reimbursementChecksIssued": {
+       "$expr": "TRY_CAST(TRY_CAST(checks_issued AS DOUBLE) AS INTEGER)"
+      },
+      "reimbursementDollars": {
+       "$expr": "TRY_CAST(dollars_reimb AS DOUBLE)"
+      },
+      "constructionApplicants": {
+       "$expr": "TRY_CAST(TRY_CAST(tot_ctm_const_apps AS DOUBLE) AS INTEGER)"
+      },
+      "constructionStarts": {
+       "$expr": "TRY_CAST(TRY_CAST(const_starts AS DOUBLE) AS INTEGER)"
+      },
+      "constructionCompletions": {
+       "$expr": "TRY_CAST(TRY_CAST(const_comp AS DOUBLE) AS INTEGER)"
+      },
+      "constructionStartedPct": {
+       "$expr": "CASE WHEN trim(ctm_const_starts) = 'N/A' THEN NULL ELSE TRY_CAST(replace(trim(ctm_const_starts), '%', '') AS DOUBLE) END"
+      },
+      "constructionCompletedPct": {
+       "$expr": "CASE WHEN trim(cm_const_comp) = 'N/A' THEN NULL ELSE TRY_CAST(replace(trim(cm_const_comp), '%', '') AS DOUBLE) END"
+      }
+     },
+     "filters": {
+      "geoType": {
+       "$field": "geoType"
+      },
+      "geoValue": "geo_value"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "geoType": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "borough",
+       "neighborhood",
+       "zip-code",
+       "council-district",
+       "community-district",
+       "assembly-district",
+       "state-senate-district",
+       "congressional-district"
+      ]
+     },
+     "geoValue": {
+      "t": [
+       "string"
+      ]
+     },
+     "homeownersServed": {
+      "t": [
+       "integer"
+      ]
+     },
+     "reimbursementChecksIssued": {
+      "t": [
+       "integer"
+      ]
+     },
+     "reimbursementDollars": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "constructionApplicants": {
+      "t": [
+       "integer"
+      ]
+     },
+     "constructionStarts": {
+      "t": [
+       "integer"
+      ]
+     },
+     "constructionCompletions": {
+      "t": [
+       "integer"
+      ]
+     },
+     "constructionStartedPct": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "constructionCompletedPct": {
+      "t": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "hro",
+   "operationId": "listCdbgDrProgramAllocations",
+   "path": "/cdbg-dr/sandy/programs",
+   "pattern": "^/hro/cdbg\\-dr/sandy/programs$",
+   "kind": "list",
+   "params": [
+    "publishedDate",
+    "programCategory",
+    "program",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "210 rows: 10 publications (2020-12-31 to 2026-10-01) x 21 programs; (pub_dt, prg) is unique (210 distinct). No nulls. Allocations total $4,213,876,000 in every publication (Housing $2,997,832,882.28 in 2026-10-01, of which Build It Back's four programs are $2,680,832,882.28). Raw prg has 23 distinct strings because two Rebuild by Design names carry a double space in some publications; the binding collapses whitespace. fisc_yr reads 2026 for all six publications from 2025-08-01 to 2026-10-01. Quarterly, Automation: No. Sandy only; the Ida grant has no dataset.",
+   "sources": [
+    {
+     "dataset": "js7p-g9f6",
+     "datasetName": "CDBG-DR Program Categories",
+     "owner": "Mayor's Office of Management & Budget (OMB)",
+     "id": null,
+     "fields": {
+      "publishedDate": {
+       "$expr": "strftime(strptime(pub_dt, '%Y%m%d'), '%Y-%m-%d')"
+      },
+      "fiscalYear": {
+       "$expr": "TRY_CAST(TRY_CAST(fisc_yr AS DOUBLE) AS INTEGER)"
+      },
+      "programCategory": {
+       "$column": "prg_cat",
+       "$map": {
+        "Housing": "housing",
+        "Business": "business",
+        "Infrastructure and Other City Services": "infrastructure-city-services",
+        "Coastal Resiliency": "coastal-resiliency",
+        "Planning and Administration": "planning-administration"
+       },
+       "$default": null
+      },
+      "program": {
+       "$expr": "regexp_replace(trim(prg), '\\s+', ' ', 'g')"
+      },
+      "totalAllocation": {
+       "$expr": "TRY_CAST(ttl_allocation AS DOUBLE)"
+      },
+      "adjustedSpending": {
+       "$expr": "TRY_CAST(adj_spending AS DOUBLE)"
+      },
+      "federalReimbursement": {
+       "$expr": "TRY_CAST(fed_reimbursement AS DOUBLE)"
+      },
+      "grant": {
+       "$value": "sandy-cdbg-dr"
+      }
+     },
+     "filters": {
+      "publishedDate": {
+       "$field": "publishedDate"
+      },
+      "programCategory": {
+       "$field": "programCategory"
+      },
+      "program": "prg"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "publishedDate": {
+      "t": [
+       "string"
+      ]
+     },
+     "fiscalYear": {
+      "t": [
+       "integer"
+      ]
+     },
+     "programCategory": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "housing",
+       "business",
+       "infrastructure-city-services",
+       "coastal-resiliency",
+       "planning-administration"
+      ]
+     },
+     "program": {
+      "t": [
+       "string"
+      ]
+     },
+     "totalAllocation": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "adjustedSpending": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "federalReimbursement": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "grant": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "sandy-cdbg-dr",
+       "sandy-cdbg-ndr",
+       "ida-cdbg-dr"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "hro",
+   "operationId": "listCdbgDrReimbursements",
+   "path": "/cdbg-dr/sandy/reimbursements",
+   "pattern": "^/hro/cdbg\\-dr/sandy/reimbursements$",
+   "kind": "list",
+   "params": [
+    "publishedDate",
+    "year",
+    "quarter",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "274 rows across 6 publications (2025-09-11 to 2026-10-01); (pub_dt, yr, qurt) is unique (274 distinct). No nulls, no negative amounts. The 2026-10-01 publication covers 2013 Q3 to 2026 Q3 and sums to $4,048,774,040.71. The dataset notes its source moved from OMB's grant system to HUD's DRGR in September 2025 and that earlier pulls 'may show substantially incorrect reimbursement numbers'; the pre-2025 publications are not in the table. Quarterly, Automation: No.",
+   "sources": [
+    {
+     "dataset": "38pn-tyf4",
+     "datasetName": "CDBG-DR Reimbursements Over Time",
+     "owner": "Mayor's Office of Management & Budget (OMB)",
+     "id": null,
+     "fields": {
+      "publishedDate": {
+       "$expr": "strftime(strptime(pub_dt, '%Y%m%d'), '%Y-%m-%d')"
+      },
+      "year": {
+       "$expr": "TRY_CAST(TRY_CAST(yr AS DOUBLE) AS INTEGER)"
+      },
+      "quarter": {
+       "$expr": "TRY_CAST(TRY_CAST(qurt AS DOUBLE) AS INTEGER)"
+      },
+      "reimbursementAmount": {
+       "$expr": "TRY_CAST(reimbursement_amount AS DOUBLE)"
+      },
+      "grant": {
+       "$value": "sandy-cdbg-dr"
+      }
+     },
+     "filters": {
+      "publishedDate": {
+       "$field": "publishedDate"
+      },
+      "year": "yr",
+      "quarter": "qurt"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "publishedDate": {
+      "t": [
+       "string"
+      ]
+     },
+     "year": {
+      "t": [
+       "integer"
+      ]
+     },
+     "quarter": {
+      "t": [
+       "integer"
+      ]
+     },
+     "reimbursementAmount": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "grant": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "sandy-cdbg-dr",
+       "sandy-cdbg-ndr",
+       "ida-cdbg-dr"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "hro",
+   "operationId": "listSandyAgencyCosts",
+   "path": "/sandy/agency-costs",
+   "pattern": "^/hro/sandy/agency\\-costs$",
+   "kind": "list",
+   "params": [
+    "publishedDate",
+    "agency",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "23 rows: 13 agencies in the 2020-04-16 publication, 10 in 2021-04-30; (pub_dt, agy_nm) is unique (23 distinct). No nulls. Totals $9,952,456,908 (2020) and $10,665,866,427 (2021) across expense, capital repair and capital mitigation. The description says 'reviewed and updated quarterly'; it was last updated 2021-05-04 (2,066 days).",
+   "sources": [
+    {
+     "dataset": "h5f7-3btz",
+     "datasetName": "Hurricane Sandy Expense and Capital Estimate by Agency",
+     "owner": "Mayor's Office of Management & Budget (OMB)",
+     "id": null,
+     "fields": {
+      "publishedDate": {
+       "$expr": "strftime(strptime(pub_dt, '%Y%m%d'), '%Y-%m-%d')"
+      },
+      "fiscalYear": {
+       "$expr": "TRY_CAST(TRY_CAST(fisc_yr AS DOUBLE) AS INTEGER)"
+      },
+      "agency": {
+       "$expr": "trim(agy_nm)"
+      },
+      "expense": {
+       "$expr": "TRY_CAST(exp AS DOUBLE)"
+      },
+      "capitalRepair": {
+       "$expr": "TRY_CAST(cap_repr AS DOUBLE)"
+      },
+      "capitalMitigation": {
+       "$expr": "TRY_CAST(cap_mgtn AS DOUBLE)"
+      }
+     },
+     "filters": {
+      "publishedDate": {
+       "$field": "publishedDate"
+      },
+      "agency": "agy_nm"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "publishedDate": {
+      "t": [
+       "string"
+      ]
+     },
+     "fiscalYear": {
+      "t": [
+       "integer"
+      ]
+     },
+     "agency": {
+      "t": [
+       "string"
+      ]
+     },
+     "expense": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "capitalRepair": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "capitalMitigation": {
+      "t": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "hro",
+   "operationId": "listSandyInundationAreas",
+   "path": "/sandy/inundation-zone",
+   "pattern": "^/hro/sandy/inundation\\-zone$",
+   "kind": "list",
+   "params": [
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "492 multipolygons, 'Historical data', last updated 2015-11-09. Every attribute is constant across all 492 rows (status 'Final Field-Verified High Resolution', verified 'Yes', USGS data through 2013-02-14) and id is 0 on every row, so there is no item key. Listed under SBS, not HRO.",
+   "sources": [
+    {
+     "dataset": "5xsi-dfpx",
+     "datasetName": "Sandy Inundation Zone",
+     "owner": "Department of Small Business Services (SBS)",
+     "id": null,
+     "fields": {
+      "geometry": "the_geom",
+      "status": {
+       "$expr": "NULLIF(trim(status), '')"
+      },
+      "source": {
+       "$expr": "NULLIF(trim(sourcedata), '')"
+      },
+      "verified": {
+       "$expr": "CASE verified WHEN 'Yes' THEN true WHEN 'No' THEN false ELSE NULL END"
+      }
+     },
+     "filters": {},
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "geometry": {
+      "t": [
+       "string"
+      ]
+     },
+     "status": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "source": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "verified": {
+      "t": [
+       "boolean",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
    "domain": "ibo",
    "operationId": "listFiscalSeries",
    "path": "/fiscal-series",

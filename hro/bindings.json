@@ -1,0 +1,316 @@
+{
+ "domain": "hro",
+ "boundAt": "2026-12-30",
+ "operations": [
+  {
+   "operationId": "listBuildItBackMilestones",
+   "method": "GET",
+   "path": "/build-it-back/milestones",
+   "status": "bound",
+   "dataset": "ru7m-mpyz",
+   "datasetName": "Sandy Funding Tracker - Program Milestones",
+   "owner": "Mayor's Office of Housing Recovery Operations (HRO)",
+   "rowsUpdatedAt": "2022-10-14",
+   "id": null,
+   "fields": {
+    "geoType": {
+     "$column": "geo_type",
+     "$map": {
+      "Borough": "borough",
+      "Neighborhood": "neighborhood",
+      "Zip Code": "zip-code",
+      "City Council District": "council-district",
+      "City Community District": "community-district",
+      "City Assembly District": "assembly-district",
+      "State Senate District": "state-senate-district",
+      "Congressional District": "congressional-district"
+     },
+     "$default": null
+    },
+    "geoValue": {
+     "$expr": "trim(geo_value)"
+    },
+    "homeownersServed": {
+     "$expr": "TRY_CAST(TRY_CAST(homeowners_served AS DOUBLE) AS INTEGER)"
+    },
+    "reimbursementChecksIssued": {
+     "$expr": "TRY_CAST(TRY_CAST(checks_issued AS DOUBLE) AS INTEGER)"
+    },
+    "reimbursementDollars": {
+     "$expr": "TRY_CAST(dollars_reimb AS DOUBLE)"
+    },
+    "constructionApplicants": {
+     "$expr": "TRY_CAST(TRY_CAST(tot_ctm_const_apps AS DOUBLE) AS INTEGER)"
+    },
+    "constructionStarts": {
+     "$expr": "TRY_CAST(TRY_CAST(const_starts AS DOUBLE) AS INTEGER)"
+    },
+    "constructionCompletions": {
+     "$expr": "TRY_CAST(TRY_CAST(const_comp AS DOUBLE) AS INTEGER)"
+    },
+    "constructionStartedPct": {
+     "$expr": "CASE WHEN trim(ctm_const_starts) = 'N/A' THEN NULL ELSE TRY_CAST(replace(trim(ctm_const_starts), '%', '') AS DOUBLE) END"
+    },
+    "constructionCompletedPct": {
+     "$expr": "CASE WHEN trim(cm_const_comp) = 'N/A' THEN NULL ELSE TRY_CAST(replace(trim(cm_const_comp), '%', '') AS DOUBLE) END"
+    }
+   },
+   "filters": {
+    "geoType": {
+     "$field": "geoType"
+    },
+    "geoValue": "geo_value"
+   },
+   "where": null,
+   "note": "HRO's only Open Data asset: 408 rows, one per (geo_type, geo_value) (408 distinct, so the pair is a natural key; no single-column ID, so no item route). Last updated 2022-10-14 (1,538 days before 2026-12-30), 'Historical data', Automation: No, although its description still reads 'Monthly update of key program milestones'. No nulls in any column. total_population equals homeowners_served on all 408 rows and total_const equals tot_ctm_const_apps, so neither is carried. ctm_const_starts and cm_const_comp are strings: '100%' on 366 rows and 'N/A' on the 42 rows with zero construction applicants, bound to null. Some geographies hold a single homeowner (minimum homeowners_served = 1); these are published aggregates and are passed through unchanged. Borough rows sum to 8,319 homeowners, 6,837 checks and $135,177,755.32, matching HRO's 2026 10-Year Report."
+  },
+  {
+   "operationId": "listCdbgDrProgramAllocations",
+   "method": "GET",
+   "path": "/cdbg-dr/sandy/programs",
+   "status": "bound",
+   "dataset": "js7p-g9f6",
+   "datasetName": "CDBG-DR Program Categories",
+   "owner": "Mayor's Office of Management & Budget (OMB)",
+   "rowsUpdatedAt": "2026-10-13",
+   "id": null,
+   "fields": {
+    "publishedDate": {
+     "$expr": "strftime(strptime(pub_dt, '%Y%m%d'), '%Y-%m-%d')"
+    },
+    "fiscalYear": {
+     "$expr": "TRY_CAST(TRY_CAST(fisc_yr AS DOUBLE) AS INTEGER)"
+    },
+    "programCategory": {
+     "$column": "prg_cat",
+     "$map": {
+      "Housing": "housing",
+      "Business": "business",
+      "Infrastructure and Other City Services": "infrastructure-city-services",
+      "Coastal Resiliency": "coastal-resiliency",
+      "Planning and Administration": "planning-administration"
+     },
+     "$default": null
+    },
+    "program": {
+     "$expr": "regexp_replace(trim(prg), '\\s+', ' ', 'g')"
+    },
+    "totalAllocation": {
+     "$expr": "TRY_CAST(ttl_allocation AS DOUBLE)"
+    },
+    "adjustedSpending": {
+     "$expr": "TRY_CAST(adj_spending AS DOUBLE)"
+    },
+    "federalReimbursement": {
+     "$expr": "TRY_CAST(fed_reimbursement AS DOUBLE)"
+    },
+    "grant": {
+     "$value": "sandy-cdbg-dr"
+    }
+   },
+   "filters": {
+    "publishedDate": {
+     "$field": "publishedDate"
+    },
+    "programCategory": {
+     "$field": "programCategory"
+    },
+    "program": "prg"
+   },
+   "where": null,
+   "note": "210 rows: 10 publications (2020-12-31 to 2026-10-01) x 21 programs; (pub_dt, prg) is unique (210 distinct). No nulls. Allocations total $4,213,876,000 in every publication (Housing $2,997,832,882.28 in 2026-10-01, of which Build It Back's four programs are $2,680,832,882.28). Raw prg has 23 distinct strings because two Rebuild by Design names carry a double space in some publications; the binding collapses whitespace. fisc_yr reads 2026 for all six publications from 2025-08-01 to 2026-10-01. Quarterly, Automation: No. Sandy only; the Ida grant has no dataset."
+  },
+  {
+   "operationId": "listCdbgDrReimbursements",
+   "method": "GET",
+   "path": "/cdbg-dr/sandy/reimbursements",
+   "status": "bound",
+   "dataset": "38pn-tyf4",
+   "datasetName": "CDBG-DR Reimbursements Over Time",
+   "owner": "Mayor's Office of Management & Budget (OMB)",
+   "rowsUpdatedAt": "2026-10-13",
+   "id": null,
+   "fields": {
+    "publishedDate": {
+     "$expr": "strftime(strptime(pub_dt, '%Y%m%d'), '%Y-%m-%d')"
+    },
+    "year": {
+     "$expr": "TRY_CAST(TRY_CAST(yr AS DOUBLE) AS INTEGER)"
+    },
+    "quarter": {
+     "$expr": "TRY_CAST(TRY_CAST(qurt AS DOUBLE) AS INTEGER)"
+    },
+    "reimbursementAmount": {
+     "$expr": "TRY_CAST(reimbursement_amount AS DOUBLE)"
+    },
+    "grant": {
+     "$value": "sandy-cdbg-dr"
+    }
+   },
+   "filters": {
+    "publishedDate": {
+     "$field": "publishedDate"
+    },
+    "year": "yr",
+    "quarter": "qurt"
+   },
+   "where": null,
+   "note": "274 rows across 6 publications (2025-09-11 to 2026-10-01); (pub_dt, yr, qurt) is unique (274 distinct). No nulls, no negative amounts. The 2026-10-01 publication covers 2013 Q3 to 2026 Q3 and sums to $4,048,774,040.71. The dataset notes its source moved from OMB's grant system to HUD's DRGR in September 2025 and that earlier pulls 'may show substantially incorrect reimbursement numbers'; the pre-2025 publications are not in the table. Quarterly, Automation: No."
+  },
+  {
+   "operationId": "listSandyAgencyCosts",
+   "method": "GET",
+   "path": "/sandy/agency-costs",
+   "status": "bound",
+   "dataset": "h5f7-3btz",
+   "datasetName": "Hurricane Sandy Expense and Capital Estimate by Agency",
+   "owner": "Mayor's Office of Management & Budget (OMB)",
+   "rowsUpdatedAt": "2021-05-04",
+   "id": null,
+   "fields": {
+    "publishedDate": {
+     "$expr": "strftime(strptime(pub_dt, '%Y%m%d'), '%Y-%m-%d')"
+    },
+    "fiscalYear": {
+     "$expr": "TRY_CAST(TRY_CAST(fisc_yr AS DOUBLE) AS INTEGER)"
+    },
+    "agency": {
+     "$expr": "trim(agy_nm)"
+    },
+    "expense": {
+     "$expr": "TRY_CAST(exp AS DOUBLE)"
+    },
+    "capitalRepair": {
+     "$expr": "TRY_CAST(cap_repr AS DOUBLE)"
+    },
+    "capitalMitigation": {
+     "$expr": "TRY_CAST(cap_mgtn AS DOUBLE)"
+    }
+   },
+   "filters": {
+    "publishedDate": {
+     "$field": "publishedDate"
+    },
+    "agency": "agy_nm"
+   },
+   "where": null,
+   "note": "23 rows: 13 agencies in the 2020-04-16 publication, 10 in 2021-04-30; (pub_dt, agy_nm) is unique (23 distinct). No nulls. Totals $9,952,456,908 (2020) and $10,665,866,427 (2021) across expense, capital repair and capital mitigation. The description says 'reviewed and updated quarterly'; it was last updated 2021-05-04 (2,066 days)."
+  },
+  {
+   "operationId": "listSandyInundationAreas",
+   "method": "GET",
+   "path": "/sandy/inundation-zone",
+   "status": "bound",
+   "dataset": "5xsi-dfpx",
+   "datasetName": "Sandy Inundation Zone",
+   "owner": "Department of Small Business Services (SBS)",
+   "rowsUpdatedAt": "2015-11-09",
+   "id": null,
+   "fields": {
+    "geometry": "the_geom",
+    "status": {
+     "$expr": "NULLIF(trim(status), '')"
+    },
+    "source": {
+     "$expr": "NULLIF(trim(sourcedata), '')"
+    },
+    "verified": {
+     "$expr": "CASE verified WHEN 'Yes' THEN true WHEN 'No' THEN false ELSE NULL END"
+    }
+   },
+   "filters": {},
+   "where": null,
+   "note": "492 multipolygons, 'Historical data', last updated 2015-11-09. Every attribute is constant across all 492 rows (status 'Final Field-Verified High Resolution', verified 'Yes', USGS data through 2013-02-14) and id is 0 on every row, so there is no item key. Listed under SBS, not HRO."
+  },
+  {
+   "operationId": "listCdbgDrDocuments",
+   "method": "GET",
+   "path": "/cdbg-dr/documents",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not on Open Data. The Sandy Action Plan amendment and QPR pages render from a JavaScript array, /assets/cdbgdr/js/agencies/documents.js: 87 records (56 Quarterly Performance Report entries for 2013-2026, 31 Action Plan amendments, the latest 'Amendment 27 (Non-Substantial) - Program Reallocations', 2026) with 203 distinct file links; a 30-link random sample all returned 200. Its header row orders the date columns Approved, Submitted, Acknowledged while quarterly-filter.js indexes column 6 as acknowledged and 7 as submitted. Ida's 12 QPRs (Q4 2023 to Q3 2026) are plain links. QPR PDFs are DRGR exports (JasperReports)."
+  },
+  {
+   "operationId": "listIdaProgramBudgets",
+   "method": "GET",
+   "path": "/cdbg-dr/ida/programs",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not on Open Data. The Ida Programs page lists program names under six categories; budgets are in the $310,817,000 Ida Action Plan PDF (Substantial Amendment 6, comment period 2026-09-15 to 2026-10-16). js7p-g9f6 and 38pn-tyf4 cover Sandy only."
+  },
+  {
+   "operationId": "listHroReports",
+   "method": "GET",
+   "path": "/reports",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not on Open Data. 13 PDFs linked from HRO pages (all 200): the Build It Back 10-Year Report (4 pp, created 2026-02-12), progress updates 2013-2017, the 2019 attrition and retention study, three versions of the Back Home Tenant Resource Guide, and the Jewel Streets subrecipient application."
+  },
+  {
+   "operationId": "submitDamageReport",
+   "method": "POST",
+   "path": "/damage-reports",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Mirrors reportdamage.nyc.gov, a Microsoft Dynamics 365 / Power Pages portal HRO runs with NYC Emergency Management and activates after disasters. Form fields not read; not submitted."
+  },
+  {
+   "operationId": "submitBackHomeIntake",
+   "method": "POST",
+   "path": "/back-home/intakes",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Mirrors the Intake Form on backhome.nyc.gov (Dynamics 365 / Power Pages) for tenants displaced by a fire or vacate order. Form fields not read; not submitted."
+  },
+  {
+   "operationId": "submitActionPlanComment",
+   "method": "POST",
+   "path": "/cdbg-dr/comments",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Net-new. Today comments go to the OMB CDBG comments mailbox, by post, by voicemail, or at hearings (Citizen Participation Plan). Not submitted."
+  }
+ ]
+}

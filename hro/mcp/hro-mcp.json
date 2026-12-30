@@ -1,0 +1,494 @@
+{
+ "x-artifact": {
+  "kind": "mcp-server-definition",
+  "designFirst": true,
+  "deployed": false,
+  "note": "Design-first artifact only. It describes the MCP tool surface, not a running server. Tool input/output schemas $ref the same object schemas as the OpenAPI, and each tool maps to an OpenAPI operationId. Surfaces HRO's frozen Build It Back milestones, OMB's Sandy CDBG-DR allocation, reimbursement and agency cost tables, SBS's Sandy inundation zone, CDBG-DR documents, Ida programs and HRO reports, each attributed to its owner. Adds report_disaster_damage, request_back_home_help and comment_on_action_plan.",
+  "openapi": "../openapi/hro.yaml",
+  "schemas": "../schemas/"
+ },
+ "server": {
+  "name": "io.nyc.hro",
+  "title": "NYC Mayor's Office of Housing Recovery Operations / CDBG-DR",
+  "version": "0.1.0",
+  "description": "Agent-native access to New York City's disaster housing recovery: what Build It Back delivered by neighborhood, ZIP and district, how the $4.2 billion Sandy CDBG-DR grant was allocated, spent and reimbursed, what each agency estimated for Sandy, where Sandy flooded, the Action Plan amendments and quarterly reports, Ida programs, and HRO's reports. Adds a damage report, a Back Home intake and an Action Plan comment.",
+  "instructions": "HRO still exists: it ran Rapid Repairs and Build It Back after Sandy and since Executive Order 87 of 2021 handles housing recovery after any major disaster. Build It Back construction is finished; its milestones table was last updated 2022-10-14, so describe it as final, not live. Name the owner of each answer: milestones are HRO's, CDBG-DR allocations, reimbursements and agency costs are OMB's, the inundation zone is SBS's. Reimbursement figures before September 2025 came from a different source and the dataset warns they may be wrong. For someone displaced right now by a fire or vacate order, give the American Red Cross (1-877-733-2767) and 311 first, as HRO's own page does. The three write tools mutate state: confirm every field with the user, and never put a third party's personal details in a report."
+ },
+ "capabilities": {
+  "tools": {
+   "listChanged": false
+  },
+  "prompts": {
+   "listChanged": false
+  },
+  "resources": {
+   "listChanged": false,
+   "subscribe": false
+  }
+ },
+ "x-agent-skills": {
+  "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+  "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+ },
+ "prompts": [
+  {
+   "name": "explore_hro",
+   "domain": "hro",
+   "description": "Search and read disaster housing recovery records: Build It Back, CDBG-DR Sandy, CDBG-DR Ida, Sandy Costs, Flood Risk, Publications.",
+   "uses": [
+    "find_build_it_back_outcomes",
+    "find_cdbg_dr_program_spending",
+    "find_cdbg_dr_reimbursements",
+    "find_sandy_agency_costs",
+    "list_cdbg_dr_documents"
+   ]
+  },
+  {
+   "name": "apply_for_hro",
+   "domain": "hro",
+   "description": "DamageReport + BackHomeIntake + ActionPlanComment: report disaster damage and ask the Back Home Unit for help through an API instead of two Dynamics portals, and comment on a CDBG-DR Action Plan amendment as a structured record instead of an email",
+   "uses": [
+    "report_disaster_damage",
+    "request_back_home_help",
+    "comment_on_action_plan"
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "uri": "nyc://hro",
+   "name": "Housing Recovery Operations (HRO) — profile",
+   "description": "HRO: 11 operations, 11 tools, verb “closeout”.",
+   "mimeType": "application/json",
+   "backing": "hro/"
+  },
+  {
+   "uri": "nyc://hro/openapi",
+   "name": "HRO OpenAPI",
+   "description": "The agency's OpenAPI 3.1 contract (every operation).",
+   "mimeType": "application/yaml",
+   "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/hro/openapi/hro.yaml"
+  }
+ ],
+ "tools": [
+  {
+   "name": "find_build_it_back_outcomes",
+   "title": "Build It Back single-family outcomes by geography",
+   "description": "Build It Back single-family outcomes by geography. HRO's only Open Data asset: 408 rows, one per (geo_type, geo_value) (408 distinct, so the pair is a natural key; no single-column ID, so no item route).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "geoType": {
+      "$ref": "../schemas/_common.json#/$defs/GeoType"
+     },
+     "geoValue": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/build-it-back-milestone.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listBuildItBackMilestones",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_cdbg_dr_program_spending",
+   "title": "Sandy CDBG-DR program allocations, spending and reimbursement",
+   "description": "Sandy CDBG-DR program allocations, spending and reimbursement. 210 rows: 10 publications (2020-12-31 to 2026-10-01) x 21 programs; (pub_dt, prg) is unique (210 distinct).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "publishedDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "programCategory": {
+      "type": "string",
+      "enum": [
+       "housing",
+       "business",
+       "infrastructure-city-services",
+       "coastal-resiliency",
+       "planning-administration"
+      ]
+     },
+     "program": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/cdbg-dr-program-allocation.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listCdbgDrProgramAllocations",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_cdbg_dr_reimbursements",
+   "title": "Sandy CDBG-DR federal reimbursements by quarter",
+   "description": "Sandy CDBG-DR federal reimbursements by quarter. 274 rows across 6 publications (2025-09-11 to 2026-10-01); (pub_dt, yr, qurt) is unique (274 distinct).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "publishedDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "year": {
+      "type": "integer"
+     },
+     "quarter": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/cdbg-dr-reimbursement.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listCdbgDrReimbursements",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_sandy_agency_costs",
+   "title": "Hurricane Sandy expense and capital estimates by agency",
+   "description": "Hurricane Sandy expense and capital estimates by agency. 23 rows: 13 agencies in the 2020-04-16 publication, 10 in 2021-04-30; (pub_dt, agy_nm) is unique (23 distinct).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "publishedDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "agency": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/sandy-agency-cost.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listSandyAgencyCosts",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "get_sandy_inundation_zone",
+   "title": "Areas Hurricane Sandy flooded",
+   "description": "Areas Hurricane Sandy flooded. 492 multipolygons, 'Historical data', last updated 2015-11-09.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/sandy-inundation-area.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listSandyInundationAreas",
+   "x-agent-skill": "look-up-a-property-or-place"
+  },
+  {
+   "name": "list_cdbg_dr_documents",
+   "title": "CDBG-DR Action Plan amendments and Quarterly Performance Reports",
+   "description": "CDBG-DR Action Plan amendments and Quarterly Performance Reports. Not on Open Data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "grant": {
+      "$ref": "../schemas/_common.json#/$defs/CdbgDrGrant"
+     },
+     "documentType": {
+      "type": "string",
+      "enum": [
+       "action-plan",
+       "action-plan-amendment",
+       "quarterly-performance-report",
+       "environmental-record",
+       "public-notice"
+      ]
+     },
+     "year": {
+      "type": "integer"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/cdbg-dr-document.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listCdbgDrDocuments",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "list_ida_programs",
+   "title": "Hurricane Ida CDBG-DR programs and budgets",
+   "description": "Hurricane Ida CDBG-DR programs and budgets. Not on Open Data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/ida-program-budget.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listIdaProgramBudgets",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "list_hro_reports",
+   "title": "HRO reports and guides",
+   "description": "HRO reports and guides. Not on Open Data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/hro-report.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listHroReports",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "report_disaster_damage",
+   "title": "Report damage to a home after a disaster",
+   "description": "Report damage to a home after a disaster. Mirrors reportdamage.nyc.gov, a Microsoft Dynamics 365 / Power Pages portal HRO runs with NYC Emergency Management and activates after disasters. Mutates state: confirm every field with the user.",
+   "inputSchema": {
+    "$ref": "../schemas/damage-report.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/damage-report.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "submitDamageReport",
+   "x-agent-skill": "report-a-problem-or-file-a-complaint"
+  },
+  {
+   "name": "request_back_home_help",
+   "title": "Back Home Unit intake for a displaced tenant",
+   "description": "Back Home Unit intake for a displaced tenant. Mirrors the Intake Form on backhome.nyc.gov (Dynamics 365 / Power Pages) for tenants displaced by a fire or vacate order. Mutates state: confirm every field with the user.",
+   "inputSchema": {
+    "$ref": "../schemas/back-home-intake.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/back-home-intake.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "submitBackHomeIntake",
+   "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+  },
+  {
+   "name": "comment_on_action_plan",
+   "title": "Comment on a CDBG-DR Action Plan amendment",
+   "description": "Comment on a CDBG-DR Action Plan amendment. Net-new. Mutates state: confirm every field with the user.",
+   "inputSchema": {
+    "$ref": "../schemas/action-plan-comment.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/action-plan-comment.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "submitActionPlanComment",
+   "x-agent-skill": "report-a-problem-or-file-a-complaint"
+  }
+ ]
+}

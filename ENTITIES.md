@@ -1,6 +1,6 @@
 # Master Entity List
 
-Every object modeled across the **87 assessed domains** — 583 object schemas, **475 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
+Every object modeled across the **88 assessed domains** — 594 object schemas, **486 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
 
 ## Recurring entities (shared across domains)
 
@@ -115,6 +115,7 @@ Entities modeled in 2+ domains — the natural candidates for shared, citywide s
 - **NYC Housing Development Corp (HDC)** (`hdc`) — `BondIssue`, `Borrower`, `Development`, `FinancingApplication`, `FinancingProgram`
 - **NYC Health + Hospitals** (`hhc`) — `Appointment`, `AppointmentRequest`, `Facility`, `FinancialAssistance`, `Pharmacy`, `Provider`, `Service`
 - **NYC Social Services (HRA)** (`hra`) — `BenefitsApplication`, `BenefitsEligibility`, `CaseAction`, `CaseloadStatistic`, `Center`, `Program`
+- **Housing Recovery (HRO / CDBG-DR)** (`hro`) — `ActionPlanComment`, `BackHomeIntake`, `BuildItBackMilestone`, `CdbgDrDocument`, `CdbgDrProgramAllocation`, `CdbgDrReimbursement`, `DamageReport`, `HroReport`, `IdaProgramBudget`, `SandyAgencyCost`, `SandyInundationArea`
 - **NYC Independent Budget Office (IBO)** (`ibo`) — `DataRequest`, `FiscalDataTable`, `FiscalSeries`, `Publication`, `SchoolSpending`, `TaxDistribution`
 - **NYC Law Department** (`law`) — `LawInternshipApplication`, `LegalCase`, `LegalDivision`, `MwbeStatistic`, `Publication`, `PublicServiceProgram`
 - **NYC Landmarks (LPC)** (`lpc`) — `DesignatedBuilding`, `DesignationReport`, `HistoricDistrict`, `Landmark`, `LandmarkPermitApplication`, `PermitApplication`, `ViolationOrder`
