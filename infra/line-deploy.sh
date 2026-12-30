@@ -5,8 +5,9 @@
 #   infra/line-deploy.sh repos     # the ECR repository (NycApiLineRepos)
 #   infra/line-deploy.sh image     # ko-build the line (infra/line), push
 #   infra/line-deploy.sh stack     # NycApiLineStack (needs the certificate ISSUED and the image)
-#   infra/line-deploy.sh dns       # Cloudflare DNS-only CNAMEs: nyc-line-origin → ALB, api.nyc → CloudFront
-#   infra/line-deploy.sh cert-dns  # the ACM validation record for api.nyc.apievangelist.com
+#   infra/line-deploy.sh dns       # Cloudflare DNS-only CNAMEs: nyc-line-origin → ALB, api.nyc + api.cuny → CloudFront
+#   infra/line-deploy.sh cert-dns  # the ACM validation records for the CloudFront certificate (every name on it)
+#   infra/line-deploy.sh cuny-cert # request the certificate for api.nyc + api.cuny (once; then set CERT below)
 #   infra/line-deploy.sh verify    # smoke-test api.nyc
 #
 # The query Lambda itself ships with infra/deploy.sh deploy (NycApiMirrorStack), which also needs
@@ -25,7 +26,10 @@ for v in NYC_HUB_LINE_TOKEN NYC_LINE_IDENTITY_SECRET NYC_LINE_ORIGIN_SECRET NYC_
 done
 DOMAIN=apievangelist.com
 HOST=api.nyc.$DOMAIN
-# *.apievangelist.com (ACM) for the ALB's origin name; api.nyc's own certificate for CloudFront
+CUNY_HOST=api.cuny.$DOMAIN
+# *.apievangelist.com (ACM) for the ALB's origin name; CloudFront's certificate must cover every
+# name it answers: api.nyc and api.cuny. CERT is api.nyc's alone until 'cuny-cert' has issued its
+# replacement; put the new ARN here (CERT=) before 'stack', or CloudFront rejects api.cuny.
 WILDCARD="arn:aws:acm:us-east-1:007596076917:certificate/2bd21258-fffc-42b2-99a1-dffd1388734a"
 CERT="arn:aws:acm:us-east-1:007596076917:certificate/4d7bdacd-221a-4907-9bfc-2073f2d975cb"
 REG="007596076917.dkr.ecr.us-east-1.amazonaws.com"
@@ -73,16 +77,24 @@ case "${1:-}" in
     else npx cdk deploy --require-approval never "${CTX[@]}" NycApiLineStack 2>&1 | redact; fi ;;
   dns)
     cname nyc-line-origin "$(stack_output NycApiLineStack AlbDns)"
-    cname api.nyc "$(stack_output NycApiLineStack DistributionDomain)" ;;
+    cname api.nyc "$(stack_output NycApiLineStack DistributionDomain)"
+    cname api.cuny "$(stack_output NycApiLineStack DistributionDomain)" ;;
+  cuny-cert)
+    node -e '
+      const {ACMClient,RequestCertificateCommand}=require("@aws-sdk/client-acm");
+      new ACMClient({}).send(new RequestCertificateCommand({DomainName:process.argv[1],SubjectAlternativeNames:[process.argv[1],process.argv[2]],
+        ValidationMethod:"DNS",Tags:[{Key:"project",Value:"nyc-api"}]})).then(r=>console.log(r.CertificateArn));' "$HOST" "$CUNY_HOST" ;;
   cert-dns)
     rr=$(node -e '
       const {ACMClient,DescribeCertificateCommand}=require("@aws-sdk/client-acm");
       new ACMClient({}).send(new DescribeCertificateCommand({CertificateArn:process.argv[1]}))
-        .then(r=>{const x=r.Certificate.DomainValidationOptions[0].ResourceRecord;console.log(x.Name.replace(/\.apievangelist\.com\.$/,""),x.Value.replace(/\.$/,""));});' "$CERT")
-    # shellcheck disable=SC2086
-    cname $rr ;;
+        .then(r=>{for(const o of r.Certificate.DomainValidationOptions){const x=o.ResourceRecord;if(x)console.log(x.Name.replace(/\.apievangelist\.com\.$/,""),x.Value.replace(/\.$/,""));}});' "$CERT")
+    while read -r name value; do [[ -n "$name" ]] && cname "$name" "$value"; done <<< "$rr" ;;
   verify)
     for u in "https://$HOST/healthz" "https://$HOST/" "https://$HOST/keys" "https://$HOST/dob/certificates-of-occupancy?limit=1"; do
+      printf '%s  %s\n' "$(curl -s -o /dev/null -w '%{http_code}' "$u")" "$u"
+    done
+    for u in "https://$CUNY_HOST/healthz" "https://$CUNY_HOST/" "https://$CUNY_HOST/keys" "https://$CUNY_HOST/colleges/hunter/enrollment?limit=1"; do
       printf '%s  %s\n' "$(curl -s -o /dev/null -w '%{http_code}' "$u")" "$u"
     done ;;
   *) sed -n '2,15p' "$0"; exit 1 ;;

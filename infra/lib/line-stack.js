@@ -1,4 +1,6 @@
 // The NYC API line: api.nyc.apievangelist.com, phase 4 of API-PLAN.md.
+// Also api.cuny.apievangelist.com: the same line and data, where a CloudFront Function maps
+// api.cuny/<path> to /cuny/<path>, so CUNY gets its own address with nothing new to run.
 //
 //   api.nyc.<root> → CloudFront (WAF) → ALB (answers CloudFront only) → the line, Fargate ARM
 //   → the query Lambda's Function URL (NycApiMirrorStack), which answers only what the line signed.
@@ -41,6 +43,7 @@ class NycLineStack extends cdk.Stack {
       if (!v) throw new Error(`NycLineStack: ${k} is required`);
     }
     const host = 'api.nyc.apievangelist.com';
+    const cunyHost = 'api.cuny.apievangelist.com';
     const originHost = 'nyc-line-origin.apievangelist.com';
 
     const m = /^[^/]+\/([^@:]+)[@:](.+)$/.exec(lineImage);
@@ -81,7 +84,7 @@ class NycLineStack extends cdk.Stack {
     listener.addTargets('Line', {
       priority: 10,
       conditions: [elbv2.ListenerCondition.httpHeader('x-origin-secret', [originSecret]),
-                   elbv2.ListenerCondition.hostHeaders([host])],
+                   elbv2.ListenerCondition.hostHeaders([host, cunyHost])],
       port: 8080, protocol: elbv2.ApplicationProtocol.HTTP, targets: [svc],
       healthCheck: { path: '/healthz', healthyHttpCodes: '200' },
       deregistrationDelay: cdk.Duration.seconds(15),
@@ -97,10 +100,25 @@ class NycLineStack extends cdk.Stack {
         visibilityConfig: { cloudWatchMetricsEnabled: true, sampledRequestsEnabled: true, metricName: 'nycApiLineRateLimit' },
       }],
     });
+    // api.cuny/<path> → /cuny/<path>. Key sign-up, health and the sync log stay shared and
+    // unprefixed; a path already under /cuny is left alone. api.nyc requests pass through untouched.
+    const cunyPrefix = new cloudfront.Function(this, 'CunyPrefix', {
+      comment: 'api.cuny.apievangelist.com: serve /cuny/<path>',
+      runtime: cloudfront.FunctionRuntime.JS_2_0,
+      code: cloudfront.FunctionCode.fromInline(`function handler(event) {
+  var r = event.request, h = r.headers.host && r.headers.host.value;
+  if (h !== '${cunyHost}') return r;
+  var u = r.uri;
+  if (u === '/cuny' || u.indexOf('/cuny/') === 0 || u === '/healthz' || u === '/sync-log' || u === '/datasets'
+      || u === '/keys' || u.indexOf('/keys/') === 0) return r;
+  r.uri = u === '/' ? '/cuny' : '/cuny' + u;
+  return r;
+}`),
+    });
     const distribution = new cloudfront.Distribution(this, 'Distribution', {
-      comment: 'NYC API (api.nyc.apievangelist.com) → its line',
+      comment: 'NYC API (api.nyc.apievangelist.com, api.cuny.apievangelist.com) → its line',
       webAclId: webAcl.attrArn,
-      domainNames: [host],
+      domainNames: [host, cunyHost],
       certificate: acm.Certificate.fromCertificateArn(this, 'Cert', lineCert),
       defaultBehavior: {
         // CloudFront reaches the ALB by a name its certificate covers (a DNS-only CNAME to the ALB),
@@ -114,6 +132,7 @@ class NycLineStack extends cdk.Stack {
         allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
         cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
         originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER,
+        functionAssociations: [{ function: cunyPrefix, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST }],
       },
     });
 
