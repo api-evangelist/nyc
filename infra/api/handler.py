@@ -30,6 +30,25 @@ DOMAINS = sorted({r["domain"] for r in ROUTES})
 BUCKET = os.environ.get("BUCKET")
 LOCAL = os.environ.get("LOCAL_MIRROR")
 BASE = os.environ.get("PUBLIC_BASE", "https://api.nyc.apievangelist.com")
+# Other public names for parts of this API: host -> the path prefix it stands for. api.cuny/<path>
+# is /cuny/<path> (a CloudFront Function adds the prefix), so its links drop it again.
+ALIASES = {"api.cuny.apievangelist.com": "/cuny"}
+_alias = None   # (base, prefix) for the request being served; set per invocation by handler()
+
+
+def public_alias(h):
+    """The alias the caller used, from the LAST Forwarded element: the one the line appends with the
+    Host it received. Earlier elements come from the caller and are ignored. None when not an alias."""
+    m = re.findall(r'host="?([^";,\s]+)', (h.get("forwarded") or "").rsplit(",", 1)[-1])
+    host = m[-1].lower() if m else ""
+    return (f"https://{host}", ALIASES[host]) if host in ALIASES else None
+
+
+def link(path):
+    """A public URL for path: on the alias's own host when the caller used one and path is under it."""
+    if _alias and (path == _alias[1] or path.startswith(_alias[1] + "/")):
+        return _alias[0] + (path[len(_alias[1]):] or "/")
+    return BASE + path
 DEFAULT_LIMIT, MAX_LIMIT = 25, 1000
 GEOMETRY = {"point", "multipoint", "line", "multiline", "polygon", "multipolygon", "location"}
 PAGING = {"limit", "perPage", "per_page", "cursor", "page"}
@@ -494,7 +513,7 @@ def run_route(route, args, path, path_params, query):
     ign = ignored - applied if join else ignored
     if ign:
         meta["ignoredParameters"] = sorted(ign)
-    links = {"self": BASE + path + qs(query)}
+    links = {"self": link(path) + qs(query)}
 
     if item:
         if not data:
@@ -516,7 +535,7 @@ def run_route(route, args, path, path_params, query):
         nxt = dict(query)
         nxt.pop("page", None)
         nxt["cursor"] = base64.urlsafe_b64encode(str(offset + limit).encode()).decode().rstrip("=")
-        links["next"] = BASE + path + qs(nxt)
+        links["next"] = link(path) + qs(nxt)
     return {"data": data, "meta": meta, "links": links}
 
 
@@ -800,7 +819,7 @@ def domain_index(d):
                       "filters": sorted({k for s in r["sources"] for k, v in (s.get("filters") or {}).items() if v}),
                       "datasets": [s["dataset"] for s in r["sources"]]} for r in rs],
             "meta": {"domain": d, "operations": len(rs), "site": f"https://nyc.apievangelist.com/{d}/"},
-            "links": {"self": f"{BASE}/{d}", "up": BASE + "/"}}
+            "links": {"self": link(f"/{d}"), "up": BASE + "/"}}
 
 
 def sync_log(args):
@@ -1157,6 +1176,8 @@ def public_path(path):
 
 
 def handler(event, context=None):
+    global _alias
+    _alias = None
     if "requestContext" in event and "http" in event.get("requestContext", {}):
         # the Function URL: only the line may call it
         h = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
@@ -1164,6 +1185,7 @@ def handler(event, context=None):
         who = line_signed(h)
         if not who:
             return problem(403, "Forbidden", "This function answers only the NYC API line.", path)
+        _alias = public_alias(h)
         if path == "/healthz":
             return respond(200, {"status": "ok"})
         method = event["requestContext"]["http"].get("method", "GET").upper()
