@@ -1,6 +1,6 @@
 # Master Entity List
 
-Every object modeled across the **89 assessed domains** — 604 object schemas, **495 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
+Every object modeled across the **90 assessed domains** — 612 object schemas, **503 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
 
 ## Recurring entities (shared across domains)
 
@@ -137,6 +137,7 @@ Entities modeled in 2+ domains — the natural candidates for shared, citywide s
 - **NYC Admin Trials & Hearings (OATH)** (`oath`) — `Decision`, `Hearing`, `Summons`, `SummonsDispute`, `TrialCase`
 - **NYC Medical Examiner (OCME)** (`ocme`) — `CaseStatistics`, `DeathRecordRequest`, `FamilyServicesCenter`, `ForensicService`, `MissingPerson`, `MonthlyIndicator`
 - **NYC Community Safety (OCS)** (`ocs`) — `CommunityGrant`, `CommunityPartner`, `CrisisResponse`, `SafetyIndicator`, `ServiceLocation`, `SupportRequest`
+- **Labor Relations (OLR)** (`olr`) — `CollectiveBargainingAgreement`, `DcpFee`, `DcpPlanFinance`, `FsaEnrollment`, `HealthBenefitsChange`, `HealthPlan`, `MayoralPersonnelOrder`, `RepresentedTitle`
 - **NYC Management & Budget (OMB)** (`omb`) — `BudgetPublication`, `CapitalBudgetLine`, `CommunityBoardBudgetRequest`, `ExpenseBudgetLine`, `FinancialPlanLine`, `RevenueBudgetLine`
 - **Payroll (OPA)** (`opa`) — `AgencyPayrollSummary`, `AutoFringeBenefit`, `DirectDepositEnrollment`, `OpaForm`, `PayCalendar`, `PayrollRecord`, `RecordsRequest`, `TitlePaySummary`, `TrainingClass`, `W2DuplicateRequest`
 - **NYC Mayor's Office of Operations (OPS)** (`ops`) — `AgencyResource`, `AgencyServiceGoal`, `CapitalProject`, `CustomerServiceFeedback`, `FacilityInspection`, `PerformanceIndicator`

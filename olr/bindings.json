@@ -1,0 +1,218 @@
+{
+  "domain": "olr",
+  "boundAt": "2026-12-30",
+  "operations": [
+    {
+      "operationId": "listCollectiveBargainingAgreements",
+      "method": "GET",
+      "path": "/agreements",
+      "status": "no-source",
+      "dataset": null,
+      "datasetName": null,
+      "owner": null,
+      "rowsUpdatedAt": null,
+      "id": null,
+      "fields": {},
+      "filters": {},
+      "where": null,
+      "note": "Not published as data. OLR's Recent Agreements page (labor-recent-agreements.page) lists 47 '2021-2026 Agreements' and 47 '2021-2026 Prevailing Rate Consent Determinations' plus the 2001-2021 Citywide Agreement, linking 98 PDFs (all 98 returned 200 on HEAD, 2026-12-30). Term years are in link text only: bargaining-unit agreements end 2025 (1, the PBA MOU 2017-2025), 2026 (14), 2027 (24), 2028 (8); prevailing-rate entries end 2025 (7), 2026 (29), 2027 (8), 2028 (2), 2029 (1). Archived rounds sit on labor-past-agreements.page. Needs an index table (union, instrument, term, PDF URL)."
+    },
+    {
+      "operationId": "getCollectiveBargainingAgreement",
+      "method": "GET",
+      "path": "/agreements/{agreementId}",
+      "status": "no-source",
+      "dataset": null,
+      "datasetName": null,
+      "owner": null,
+      "rowsUpdatedAt": null,
+      "id": null,
+      "fields": {},
+      "filters": {},
+      "where": null,
+      "note": "No source: there is no agreement identifier anywhere OLR publishes; file names are inconsistent (e.g. cir-executed-contract-2021-2017.pdf for a 2021-2027 contract). Needs the same index table, with a stable id."
+    },
+    {
+      "operationId": "listRepresentedTitles",
+      "method": "GET",
+      "path": "/bargaining-units/titles",
+      "status": "bound",
+      "dataset": "nzjr-3966",
+      "datasetName": "NYC Civil Service Titles",
+      "owner": "Department of Citywide Administrative Services (DCAS)",
+      "rowsUpdatedAt": "2026-12-02",
+      "id": null,
+      "fields": {
+        "titleCode": "title",
+        "titleDescription": "descr",
+        "assignmentLevel": "asg_lvl",
+        "unionCode": "union_cd",
+        "unionDescription": "union_descr",
+        "bargainingUnitCode": "barg_unit",
+        "bargainingUnitDescription": "barg_descr",
+        "minimumSalaryRate": {
+          "$expr": "TRY_CAST(min_rate AS DOUBLE)"
+        },
+        "maximumSalaryRate": {
+          "$expr": "TRY_CAST(max_rate AS DOUBLE)"
+        },
+        "standardHours": {
+          "$expr": "TRY_CAST(std_hrs AS DOUBLE)"
+        }
+      },
+      "filters": {
+        "bargainingUnitCode": "barg_unit",
+        "unionCode": "union_cd",
+        "titleCode": "title",
+        "q": [
+          "descr",
+          "union_descr",
+          "barg_descr"
+        ]
+      },
+      "where": "barg_unit != 'N/U'",
+      "note": "DCAS's NYC Civil Service Titles (also bound in ../dcas/ as listCivilServiceTitles), filtered to represented rows: barg_unit != 'N/U' leaves 1,626 of 3,399 rows (131 union codes, 43 bargaining units); 1,773 rows are N/U (Non-Union). Rows updated 2026-12-02. All of title, descr, asg_lvl, union_cd, union_descr, barg_unit, barg_descr, min_rate, max_rate, std_hrs are populated on every row (count = 3,399 each for the union columns). No item route: title is not unique (2,643 distinct of 3,399) and neither is title+asg_lvl (3,166) or title+asg_lvl+barg_unit+union_cd (3,195); only the full row is distinct. Note ../dcas/ declares id 'title' on this table, which these counts contradict. Title-level only; no person data."
+    },
+    {
+      "operationId": "listHealthPlans",
+      "method": "GET",
+      "path": "/health-plans",
+      "status": "no-source",
+      "dataset": null,
+      "datasetName": null,
+      "owner": null,
+      "rowsUpdatedAt": null,
+      "id": null,
+      "fields": {},
+      "filters": {},
+      "where": null,
+      "note": "Not published as data. health/summaryofplans/summaryofplanshome.page links 11 'summary-of-plans-*' PDFs (employees and non-Medicare retirees) and 13 'medicare-*' PDFs; carriers' own sites are linked out. No premium/rate table was found on the pages crawled (a guessed health-active-rates URL returned 404). No Open Data asset found for the Health Benefits Program."
+    },
+    {
+      "operationId": "listMayoralPersonnelOrders",
+      "method": "GET",
+      "path": "/personnel-orders",
+      "status": "no-source",
+      "dataset": null,
+      "datasetName": null,
+      "owner": null,
+      "rowsUpdatedAt": null,
+      "id": null,
+      "fields": {},
+      "filters": {},
+      "where": null,
+      "note": "Not published as data. labor-mayoral-personnel-orders.page lists only 2015 items (orders 2015-1 and 2015-2, and 2015 PPME pay plan schedules I A-IV) as 11 PDFs; nothing later was found on the page."
+    },
+    {
+      "operationId": "listDcpPlanFinances",
+      "method": "GET",
+      "path": "/deferred-compensation/finances",
+      "status": "bound",
+      "dataset": "w65z-zif5",
+      "datasetName": "New York City Deferred Compensation Plan - Summary of Administrative Revenues and Expenses",
+      "owner": "Office of Labor Relations (OLR)",
+      "rowsUpdatedAt": "2025-04-30",
+      "id": null,
+      "fields": {
+        "id": {
+          "$hash": "year+plan"
+        },
+        "year": {
+          "$expr": "TRY_CAST(TRY_CAST(year AS DOUBLE) AS INTEGER)"
+        },
+        "plan": {
+          "$column": "plan",
+          "$map": {
+            "457": "457",
+            "401(k)": "401k",
+            "401(a)": "401a",
+            "NYCE IRA": "nyce-ira"
+          },
+          "$default": null
+        },
+        "revenues": {
+          "$expr": "TRY_CAST(revenues_1 AS DOUBLE)"
+        },
+        "salaries": {
+          "$expr": "TRY_CAST(salaries AS DOUBLE)"
+        },
+        "communicationExpenses": {
+          "$expr": "TRY_CAST(communication_expenses AS DOUBLE)"
+        },
+        "advisoryAndAuditingFees": {
+          "$expr": "TRY_CAST(advisory_and_auditing_fees AS DOUBLE)"
+        },
+        "rentAndCityOverhead": {
+          "$expr": "TRY_CAST(rent_reimbursement_to_the AS DOUBLE)"
+        },
+        "administrativeSupport": {
+          "$expr": "TRY_CAST(administrative_support AS DOUBLE)"
+        },
+        "recordkeepingAndLoanFees": {
+          "$expr": "TRY_CAST(recordkeeping_loan_fees_2 AS DOUBLE)"
+        },
+        "custodianFees": {
+          "$expr": "TRY_CAST(custodian_fees AS DOUBLE)"
+        },
+        "totalExpenses": {
+          "$expr": "TRY_CAST(total_expenses AS DOUBLE)"
+        }
+      },
+      "filters": {
+        "year": {
+          "$field": "year"
+        },
+        "plan": {
+          "$field": "plan"
+        }
+      },
+      "where": null,
+      "note": "OLR's only NYC Open Data asset (Discovery API agency facet 'Office of Labor Relations (OLR)': 1 asset). 40 rows on 2026-12-30: years 2014-2023 x plans 457, 401(k), 401(a), NYCE IRA, 10 rows each; year+plan distinct on all 40, so id hashes those two. Rows updated 2025-04-30 (609 days before 2026-12-30), 'Annually', Automation: No; no 2024 or 2025 row. Values are in thousands of dollars. No nulls in year, plan, revenues_1, recordkeeping_loan_fees_2, total_expenses; salaries, communication_expenses, advisory_and_auditing_fees, rent_reimbursement_to_the, administrative_support and custodian_fees are blank on 10 rows (every 401(a) row), so those are nullable. total_expenses exceeds revenues_1 on 17 of 40 rows. No personal data in the source."
+    },
+    {
+      "operationId": "listDcpFees",
+      "method": "GET",
+      "path": "/deferred-compensation/fees",
+      "status": "no-source",
+      "dataset": null,
+      "datasetName": null,
+      "owner": null,
+      "rowsUpdatedAt": null,
+      "id": null,
+      "fields": {},
+      "filters": {},
+      "where": null,
+      "note": "Prose only on deferred/dcp-fees.page: $20.00/quarter administrative charge; 0.0375% annualized asset-based fee (reduced from 0.04% effective 2026-01-01); $50.00 loan origination; $8.75 quarterly loan maintenance; $12.50 quarterly SDBO fee. No dataset."
+    },
+    {
+      "operationId": "submitFsaEnrollment",
+      "method": "POST",
+      "path": "/fsa/enrollments",
+      "status": "write",
+      "dataset": null,
+      "datasetName": null,
+      "owner": null,
+      "rowsUpdatedAt": null,
+      "id": null,
+      "fields": {},
+      "filters": {},
+      "where": null,
+      "note": "Mirrors the 2027 FSA enrollment/change PDF form (fsa/2027-fsa-enrollment-change-form.pdf). Net-new as an API. Nothing submitted."
+    },
+    {
+      "operationId": "submitHealthBenefitsChange",
+      "method": "POST",
+      "path": "/health/enrollment-changes",
+      "status": "write",
+      "dataset": null,
+      "datasetName": null,
+      "owner": null,
+      "rowsUpdatedAt": null,
+      "id": null,
+      "fields": {},
+      "filters": {},
+      "where": null,
+      "note": "Mirrors agency-HR health enrollment paperwork and the retiree LeapFile upload (nycemployeebenefits.leapfile.net). Not logged in; nothing submitted."
+    }
+  ]
+}

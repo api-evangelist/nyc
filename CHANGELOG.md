@@ -4,6 +4,13 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-30 — Office of Labor Relations (OLR): the 90th domain, assessed in full
+
+- The Office of Labor Relations is assessed with the full method (`olr/`: 8 schemas, a 9-operation OpenAPI, MCP, bindings). Verb: **index**.
+- Findings, spot-checked by hand: OLR's only Open Data set is the Deferred Compensation Plan's administrative revenues and expenses (`w65z-zif5`, 40 rows, 2014–2023 × 4 plans). It is labelled annual but has no 2024 row, and expenses exceed revenue on 17 of 40 plan-years. Labor agreements are 98 PDF links (47 bargaining-unit agreements, 47 prevailing-rate determinations, and the Citywide Agreement) with no index, ID or dataset; term years exist only in link text. Mayoral Personnel Orders list only 2015, the OLR Bulletin ends in 2017, and Bargaining Updates end in 2016. Health plans are summary PDFs with no premium table found. Services run through vendors (Voya, TIAA, TimeTap, LeapFile, Mailchimp).
+- Live: 2 read operations at `/olr` (represented titles from DCAS's civil service titles, 1,626 of 3,399 in a bargaining unit; DCP finances), 5 with no source, 2 writes (FSA enrollment, health enrollment change). Contract test: 2 of 2 pass on the first run.
+- Found in passing: `dcas/` declares `title` as the key on `nzjr-3966`, but only 2,643 of 3,399 titles are distinct, so `getCivilServiceTitle` is not unique. Not fixed yet.
+
 ## 2026-12-30 — Office of Payroll Administration (OPA): the 89th domain, assessed in full
 
 - The Office of Payroll Administration is assessed with the full method (`opa/`: schemas, a 10-operation OpenAPI, MCP, bindings). Verb: **aggregate**.

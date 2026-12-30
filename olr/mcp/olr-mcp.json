@@ -1,0 +1,407 @@
+{
+  "x-artifact": {
+    "kind": "mcp-server-definition",
+    "designFirst": true,
+    "deployed": false,
+    "note": "Design-first artifact only. It describes the MCP tool surface, not a running server. Tool input/output schemas $ref the same object schemas as the OpenAPI, and each tool maps to an OpenAPI operationId. Surfaces OLR's agreement index (proposed), represented titles, health plans, personnel orders and Deferred Compensation Plan finances and fees. Adds enroll_fsa and change_health_plan.",
+    "openapi": "../openapi/olr.yaml",
+    "schemas": "../schemas/"
+  },
+  "server": {
+    "name": "io.nyc.olr",
+    "title": "NYC Office of Labor Relations (OLR)",
+    "version": "0.1.0",
+    "description": "Agent-native access to New York City labor relations and employee benefits: which collective bargaining agreement covers which union and term, which civil service titles each union and bargaining unit represents, Health Benefits Program plans, Mayoral Personnel Orders, and Deferred Compensation Plan finances and fees. Adds a flexible spending account enrollment and a health plan change request.",
+    "instructions": "Never return or infer an individual employee, grievant or arbitration party; these tools are union-, unit- and title-level only. Agreement terms come from OLR's link text and PDFs: cite the PDF and say an agreement may be superseded or pending ratification (OLR says the 2021-2026 round is 'over 98% settled (subject to numerous union ratifications)'). Salary ranges in represented titles are DCAS title ranges, not anyone's pay. DCP finance values are in thousands of dollars and stop at 2023. The two write tools act for the signed-in employee or retiree only: confirm every field and never accept dependents' documents for someone else."
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    },
+    "resources": {
+      "listChanged": false,
+      "subscribe": false
+    }
+  },
+  "x-agent-skills": {
+    "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+    "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+  },
+  "prompts": [
+    {
+      "name": "explore_olr",
+      "domain": "olr",
+      "description": "Search City labor agreements, represented titles, health plans and deferred compensation.",
+      "uses": [
+        "find_labor_agreements",
+        "find_represented_titles",
+        "find_health_plans",
+        "find_dcp_plan_finances",
+        "list_dcp_fees"
+      ]
+    },
+    {
+      "name": "apply_for_olr",
+      "domain": "olr",
+      "description": "FsaEnrollment + HealthBenefitsChange: enroll in a flexible spending account or change a health plan through an API instead of a PDF form or LeapFile upload",
+      "uses": [
+        "enroll_fsa",
+        "change_health_plan"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "uri": "nyc://olr",
+      "name": "Office of Labor Relations (OLR) — profile",
+      "description": "OLR: 9 operations, 9 tools, verb “index”.",
+      "mimeType": "application/json",
+      "backing": "olr/"
+    },
+    {
+      "uri": "nyc://olr/openapi",
+      "name": "OLR OpenAPI",
+      "description": "The agency's OpenAPI 3.1 contract (every operation).",
+      "mimeType": "application/yaml",
+      "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/olr/openapi/olr.yaml"
+    }
+  ],
+  "tools": [
+    {
+      "name": "find_labor_agreements",
+      "title": "Collective bargaining agreements and prevailing-rate determinations",
+      "description": "Collective bargaining agreements and prevailing-rate determinations. OLR labor relations and benefits data; no personal data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "$ref": "../schemas/_common.json#/$defs/AgreementCategory"
+          },
+          "agreementType": {
+            "$ref": "../schemas/_common.json#/$defs/AgreementType"
+          },
+          "bargainingUnitCode": {
+            "type": "string"
+          },
+          "termEndYear": {
+            "type": "integer"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/collective-bargaining-agreement.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listCollectiveBargainingAgreements",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "get_labor_agreement",
+      "title": "One agreement",
+      "description": "One agreement. OLR labor relations and benefits data; no personal data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agreementId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "agreementId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "../schemas/collective-bargaining-agreement.json"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "getCollectiveBargainingAgreement",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_represented_titles",
+      "title": "Civil service titles by union and bargaining unit",
+      "description": "Civil service titles by union and bargaining unit. OLR labor relations and benefits data; no personal data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bargainingUnitCode": {
+            "type": "string"
+          },
+          "unionCode": {
+            "type": "string"
+          },
+          "titleCode": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/represented-title.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listRepresentedTitles",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_health_plans",
+      "title": "Health Benefits Program plans",
+      "description": "Health Benefits Program plans. OLR labor relations and benefits data; no personal data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "audience": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/health-plan.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listHealthPlans",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_personnel_orders",
+      "title": "Mayoral Personnel Orders and pay plan schedules",
+      "description": "Mayoral Personnel Orders and pay plan schedules. OLR labor relations and benefits data; no personal data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/personnel-order.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listMayoralPersonnelOrders",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "find_dcp_plan_finances",
+      "title": "Deferred Compensation Plan administrative revenues and expenses",
+      "description": "Deferred Compensation Plan administrative revenues and expenses. OLR labor relations and benefits data; no personal data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer"
+          },
+          "plan": {
+            "$ref": "../schemas/_common.json#/$defs/DcpPlan"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/dcp-plan-finance.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listDcpPlanFinances",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "list_dcp_fees",
+      "title": "Deferred Compensation Plan participant fees",
+      "description": "Deferred Compensation Plan participant fees. OLR labor relations and benefits data; no personal data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/dcp-fee.json"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "listDcpFees",
+      "x-agent-skill": "search-city-data-and-records"
+    },
+    {
+      "name": "enroll_fsa",
+      "title": "Enroll in or change a flexible spending account",
+      "description": "Enroll in or change a flexible spending account. Mutates state: confirm every field with the user.",
+      "inputSchema": {
+        "$ref": "../schemas/fsa-enrollment.json"
+      },
+      "outputSchema": {
+        "$ref": "../schemas/fsa-enrollment.json"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "submitFsaEnrollment",
+      "x-agent-skill": "register-or-enroll"
+    },
+    {
+      "name": "change_health_plan",
+      "title": "Request a health plan enrollment or change",
+      "description": "Request a health plan enrollment or change. Mutates state: confirm every field with the user.",
+      "inputSchema": {
+        "$ref": "../schemas/health-benefits-change.json"
+      },
+      "outputSchema": {
+        "$ref": "../schemas/health-benefits-change.json"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "x-openapi-operation": "submitHealthBenefitsChange",
+      "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+    }
+  ]
+}

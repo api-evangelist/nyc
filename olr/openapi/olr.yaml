@@ -1,0 +1,424 @@
+openapi: 3.1.0
+info:
+  title: NYC Office of Labor Relations (OLR) API (proposed)
+  version: 0.1.0
+  summary: 'One owned API for City labor relations and employee benefits: an index of collective bargaining agreements, which
+    titles each union represents, health plans, personnel orders, Deferred Compensation Plan finances and fees, plus FSA and
+    health-benefit enrollment writes.'
+  description: 'Proposed API-first surface for the NYC Office of Labor Relations (OLR), from the NYC Exploration low-hanging-fruit
+    assessment.
+
+
+    OLR publishes 94 current agreements as 98 PDF links and one 40-row Open Data table. This contract (1) models the agreement
+    index OLR could publish, (2) binds DCAS''s title table filtered to represented titles so a contract can be tied to the
+    titles it covers, (3) binds OLR''s Deferred Compensation Plan finances, (4) models health plans, personnel orders and
+    DCP fees now kept as PDFs and prose, and (5) adds two writes. It carries no names of employees, grievants or arbitration
+    parties.
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`, `../crosswalk.md`, `../tech-stack.md`,
+    and `../apis-observed.md`.'
+  contact:
+    name: API Evangelist — NYC Exploration
+    url: https://github.com/api-evangelist/nyc
+servers:
+- url: https://api.labor.nyc.gov/v1
+  description: Proposed production host (illustrative)
+tags:
+- name: Labor
+  description: Agreements, bargaining units, personnel orders.
+- name: Health Benefits
+  description: NYC Health Benefits Program.
+- name: Deferred Compensation
+  description: 457 / 401(k) / 401(a) / NYCE IRA.
+- name: Employee Benefits
+  description: Flexible spending accounts.
+paths:
+  /agreements:
+    get:
+      operationId: listCollectiveBargainingAgreements
+      summary: Collective bargaining agreements and prevailing-rate determinations
+      description: 'Not published as data. OLR''s Recent Agreements page (labor-recent-agreements.page) lists 47 ''2021-2026
+        Agreements'' and 47 ''2021-2026 Prevailing Rate Consent Determinations'' plus the 2001-2021 Citywide Agreement, linking
+        98 PDFs (all 98 returned 200 on HEAD, 2026-12-30). Term years are in link text only: bargaining-unit agreements end
+        2025 (1, the PBA MOU 2017-2025), 2026 (14), 2027 (24), 2028 (8); prevailing-rate entries end 2025 (7), 2026 (29),
+        2027 (8), 2028 (2), 2029 (1). Archived rounds sit on labor-past-agreements.page. Needs an index table (union, instrument,
+        term, PDF URL).'
+      tags:
+      - Labor
+      parameters:
+      - name: category
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/AgreementCategory
+      - name: agreementType
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/AgreementType
+      - name: bargainingUnitCode
+        in: query
+        schema:
+          type: string
+      - name: termEndYear
+        in: query
+        schema:
+          type: integer
+      - name: q
+        in: query
+        schema:
+          type: string
+        description: Free-text match.
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of records.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/collective-bargaining-agreement.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /agreements/{agreementId}:
+    get:
+      operationId: getCollectiveBargainingAgreement
+      summary: One agreement
+      description: 'No source: there is no agreement identifier anywhere OLR publishes; file names are inconsistent (e.g.
+        cir-executed-contract-2021-2017.pdf for a 2021-2027 contract). Needs the same index table, with a stable id.'
+      tags:
+      - Labor
+      parameters:
+      - name: agreementId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The record.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/collective-bargaining-agreement.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /bargaining-units/titles:
+    get:
+      operationId: listRepresentedTitles
+      summary: Civil service titles by union and bargaining unit
+      description: 'DCAS''s NYC Civil Service Titles (also bound in ../dcas/ as listCivilServiceTitles), filtered to represented
+        rows: barg_unit != ''N/U'' leaves 1,626 of 3,399 rows (131 union codes, 43 bargaining units); 1,773 rows are N/U (Non-Union).
+        Rows updated 2026-12-02. All of title, descr, asg_lvl, union_cd, union_descr, barg_unit, barg_descr, min_rate, max_rate,
+        std_hrs are populated on every row (count = 3,399 each for the union columns). No item route: title is not unique
+        (2,643 distinct of 3,399) and neither is title+asg_lvl (3,166) or title+asg_lvl+barg_unit+union_cd (3,195); only the
+        full row is distinct. Note ../dcas/ declares id ''title'' on this table, which these counts contradict. Title-level
+        only; no person data.'
+      tags:
+      - Labor
+      parameters:
+      - name: bargainingUnitCode
+        in: query
+        schema:
+          type: string
+      - name: unionCode
+        in: query
+        schema:
+          type: string
+      - name: titleCode
+        in: query
+        schema:
+          type: string
+      - name: q
+        in: query
+        schema:
+          type: string
+        description: Free-text match.
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of records.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/represented-title.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /health-plans:
+    get:
+      operationId: listHealthPlans
+      summary: Health Benefits Program plans
+      description: Not published as data. health/summaryofplans/summaryofplanshome.page links 11 'summary-of-plans-*' PDFs
+        (employees and non-Medicare retirees) and 13 'medicare-*' PDFs; carriers' own sites are linked out. No premium/rate
+        table was found on the pages crawled (a guessed health-active-rates URL returned 404). No Open Data asset found for
+        the Health Benefits Program.
+      tags:
+      - Health Benefits
+      parameters:
+      - name: audience
+        in: query
+        schema:
+          type: string
+      - name: q
+        in: query
+        schema:
+          type: string
+        description: Free-text match.
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of records.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/health-plan.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /personnel-orders:
+    get:
+      operationId: listMayoralPersonnelOrders
+      summary: Mayoral Personnel Orders and pay plan schedules
+      description: Not published as data. labor-mayoral-personnel-orders.page lists only 2015 items (orders 2015-1 and 2015-2,
+        and 2015 PPME pay plan schedules I A-IV) as 11 PDFs; nothing later was found on the page.
+      tags:
+      - Labor
+      parameters:
+      - name: year
+        in: query
+        schema:
+          type: integer
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of records.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/personnel-order.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /deferred-compensation/finances:
+    get:
+      operationId: listDcpPlanFinances
+      summary: Deferred Compensation Plan administrative revenues and expenses
+      description: 'OLR''s only NYC Open Data asset (Discovery API agency facet ''Office of Labor Relations (OLR)'': 1 asset).
+        40 rows on 2026-12-30: years 2014-2023 x plans 457, 401(k), 401(a), NYCE IRA, 10 rows each; year+plan distinct on
+        all 40, so id hashes those two. Rows updated 2025-04-30 (609 days before 2026-12-30), ''Annually'', Automation: No;
+        no 2024 or 2025 row. Values are in thousands of dollars. No nulls in year, plan, revenues_1, recordkeeping_loan_fees_2,
+        total_expenses; salaries, communication_expenses, advisory_and_auditing_fees, rent_reimbursement_to_the, administrative_support
+        and custodian_fees are blank on 10 rows (every 401(a) row), so those are nullable. total_expenses exceeds revenues_1
+        on 17 of 40 rows. No personal data in the source.'
+      tags:
+      - Deferred Compensation
+      parameters:
+      - name: year
+        in: query
+        schema:
+          type: integer
+      - name: plan
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/DcpPlan
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of records.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/dcp-plan-finance.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /deferred-compensation/fees:
+    get:
+      operationId: listDcpFees
+      summary: Deferred Compensation Plan participant fees
+      description: 'Prose only on deferred/dcp-fees.page: $20.00/quarter administrative charge; 0.0375% annualized asset-based
+        fee (reduced from 0.04% effective 2026-01-01); $50.00 loan origination; $8.75 quarterly loan maintenance; $12.50 quarterly
+        SDBO fee. No dataset.'
+      tags:
+      - Deferred Compensation
+      parameters:
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of records.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/dcp-fee.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /fsa/enrollments:
+    post:
+      operationId: submitFsaEnrollment
+      summary: Enroll in or change a flexible spending account
+      description: Mirrors the 2027 FSA enrollment/change PDF form (fsa/2027-fsa-enrollment-change-form.pdf). Net-new as an
+        API. Nothing submitted.
+      tags:
+      - Employee Benefits
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/fsa-enrollment.json
+      responses:
+        '201':
+          description: Received; status returned.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/fsa-enrollment.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /health/enrollment-changes:
+    post:
+      operationId: submitHealthBenefitsChange
+      summary: Request a health plan enrollment or change
+      description: Mirrors agency-HR health enrollment paperwork and the retiree LeapFile upload (nycemployeebenefits.leapfile.net).
+        Not logged in; nothing submitted.
+      tags:
+      - Health Benefits
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/health-benefits-change.json
+      responses:
+        '201':
+          description: Received; status returned.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/health-benefits-change.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: NYC.ID / NYCAPS-issued token (illustrative). Required for the two writes.
+  schemas:
+    CollectiveBargainingAgreement:
+      $ref: ../schemas/collective-bargaining-agreement.json
+    RepresentedTitle:
+      $ref: ../schemas/represented-title.json
+    HealthPlan:
+      $ref: ../schemas/health-plan.json
+    MayoralPersonnelOrder:
+      $ref: ../schemas/personnel-order.json
+    DcpPlanFinance:
+      $ref: ../schemas/dcp-plan-finance.json
+    DcpFee:
+      $ref: ../schemas/dcp-fee.json
+    FsaEnrollment:
+      $ref: ../schemas/fsa-enrollment.json
+    HealthBenefitsChange:
+      $ref: ../schemas/health-benefits-change.json
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            perPage:
+              type: integer
+            total:
+              type: integer
+            asOf:
+              type: string
+              description: Source data date.
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+      - error
+  parameters:
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    perPage:
+      name: perPage
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    NotFound:
+      description: Not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

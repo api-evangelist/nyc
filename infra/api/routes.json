@@ -148282,6 +148282,273 @@
    }
   },
   {
+   "domain": "olr",
+   "operationId": "listRepresentedTitles",
+   "path": "/bargaining-units/titles",
+   "pattern": "^/olr/bargaining\\-units/titles$",
+   "kind": "list",
+   "params": [
+    "bargainingUnitCode",
+    "unionCode",
+    "titleCode",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "DCAS's NYC Civil Service Titles (also bound in ../dcas/ as listCivilServiceTitles), filtered to represented rows: barg_unit != 'N/U' leaves 1,626 of 3,399 rows (131 union codes, 43 bargaining units); 1,773 rows are N/U (Non-Union). Rows updated 2026-12-02. All of title, descr, asg_lvl, union_cd, union_descr, barg_unit, barg_descr, min_rate, max_rate, std_hrs are populated on every row (count = 3,399 each for the union columns). No item route: title is not unique (2,643 distinct of 3,399) and neither is title+asg_lvl (3,166) or title+asg_lvl+barg_unit+union_cd (3,195); only the full row is distinct. Note ../dcas/ declares id 'title' on this table, which these counts contradict. Title-level only; no person data.",
+   "sources": [
+    {
+     "dataset": "nzjr-3966",
+     "datasetName": "NYC Civil Service Titles",
+     "owner": "Department of Citywide Administrative Services (DCAS)",
+     "id": null,
+     "fields": {
+      "titleCode": "title",
+      "titleDescription": "descr",
+      "assignmentLevel": "asg_lvl",
+      "unionCode": "union_cd",
+      "unionDescription": "union_descr",
+      "bargainingUnitCode": "barg_unit",
+      "bargainingUnitDescription": "barg_descr",
+      "minimumSalaryRate": {
+       "$expr": "TRY_CAST(min_rate AS DOUBLE)"
+      },
+      "maximumSalaryRate": {
+       "$expr": "TRY_CAST(max_rate AS DOUBLE)"
+      },
+      "standardHours": {
+       "$expr": "TRY_CAST(std_hrs AS DOUBLE)"
+      }
+     },
+     "filters": {
+      "bargainingUnitCode": "barg_unit",
+      "unionCode": "union_cd",
+      "titleCode": "title",
+      "q": [
+       "descr",
+       "union_descr",
+       "barg_descr"
+      ]
+     },
+     "where": "barg_unit != 'N/U'"
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "titleCode": {
+      "t": [
+       "string"
+      ]
+     },
+     "titleDescription": {
+      "t": [
+       "string"
+      ]
+     },
+     "assignmentLevel": {
+      "t": [
+       "string"
+      ]
+     },
+     "unionCode": {
+      "t": [
+       "string"
+      ]
+     },
+     "unionDescription": {
+      "t": [
+       "string"
+      ]
+     },
+     "bargainingUnitCode": {
+      "t": [
+       "string"
+      ]
+     },
+     "bargainingUnitDescription": {
+      "t": [
+       "string"
+      ]
+     },
+     "minimumSalaryRate": {
+      "t": [
+       "number"
+      ]
+     },
+     "maximumSalaryRate": {
+      "t": [
+       "number"
+      ]
+     },
+     "standardHours": {
+      "t": [
+       "number"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "olr",
+   "operationId": "listDcpPlanFinances",
+   "path": "/deferred-compensation/finances",
+   "pattern": "^/olr/deferred\\-compensation/finances$",
+   "kind": "list",
+   "params": [
+    "year",
+    "plan",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "OLR's only NYC Open Data asset (Discovery API agency facet 'Office of Labor Relations (OLR)': 1 asset). 40 rows on 2026-12-30: years 2014-2023 x plans 457, 401(k), 401(a), NYCE IRA, 10 rows each; year+plan distinct on all 40, so id hashes those two. Rows updated 2025-04-30 (609 days before 2026-12-30), 'Annually', Automation: No; no 2024 or 2025 row. Values are in thousands of dollars. No nulls in year, plan, revenues_1, recordkeeping_loan_fees_2, total_expenses; salaries, communication_expenses, advisory_and_auditing_fees, rent_reimbursement_to_the, administrative_support and custodian_fees are blank on 10 rows (every 401(a) row), so those are nullable. total_expenses exceeds revenues_1 on 17 of 40 rows. No personal data in the source.",
+   "sources": [
+    {
+     "dataset": "w65z-zif5",
+     "datasetName": "New York City Deferred Compensation Plan - Summary of Administrative Revenues and Expenses",
+     "owner": "Office of Labor Relations (OLR)",
+     "id": null,
+     "fields": {
+      "id": {
+       "$hash": "year+plan"
+      },
+      "year": {
+       "$expr": "TRY_CAST(TRY_CAST(year AS DOUBLE) AS INTEGER)"
+      },
+      "plan": {
+       "$column": "plan",
+       "$map": {
+        "457": "457",
+        "401(k)": "401k",
+        "401(a)": "401a",
+        "NYCE IRA": "nyce-ira"
+       },
+       "$default": null
+      },
+      "revenues": {
+       "$expr": "TRY_CAST(revenues_1 AS DOUBLE)"
+      },
+      "salaries": {
+       "$expr": "TRY_CAST(salaries AS DOUBLE)"
+      },
+      "communicationExpenses": {
+       "$expr": "TRY_CAST(communication_expenses AS DOUBLE)"
+      },
+      "advisoryAndAuditingFees": {
+       "$expr": "TRY_CAST(advisory_and_auditing_fees AS DOUBLE)"
+      },
+      "rentAndCityOverhead": {
+       "$expr": "TRY_CAST(rent_reimbursement_to_the AS DOUBLE)"
+      },
+      "administrativeSupport": {
+       "$expr": "TRY_CAST(administrative_support AS DOUBLE)"
+      },
+      "recordkeepingAndLoanFees": {
+       "$expr": "TRY_CAST(recordkeeping_loan_fees_2 AS DOUBLE)"
+      },
+      "custodianFees": {
+       "$expr": "TRY_CAST(custodian_fees AS DOUBLE)"
+      },
+      "totalExpenses": {
+       "$expr": "TRY_CAST(total_expenses AS DOUBLE)"
+      }
+     },
+     "filters": {
+      "year": {
+       "$field": "year"
+      },
+      "plan": {
+       "$field": "plan"
+      }
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "id": {
+      "t": [
+       "string"
+      ]
+     },
+     "year": {
+      "t": [
+       "integer"
+      ]
+     },
+     "plan": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "457",
+       "401k",
+       "401a",
+       "nyce-ira"
+      ]
+     },
+     "revenues": {
+      "t": [
+       "number"
+      ]
+     },
+     "salaries": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "communicationExpenses": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "advisoryAndAuditingFees": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "rentAndCityOverhead": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "administrativeSupport": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "recordkeepingAndLoanFees": {
+      "t": [
+       "number"
+      ]
+     },
+     "custodianFees": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "totalExpenses": {
+      "t": [
+       "number"
+      ]
+     }
+    }
+   }
+  },
+  {
    "domain": "omb",
    "operationId": "listExpenseBudgetLines",
    "path": "/expense-budget",
