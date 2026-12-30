@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/moecm/schemas/_common.json",
+  "title": "MOECM — Shared Definitions",
+  "description": "Reusable JSON Schema definitions shared across Mayor's Office of Ethnic and Community Media object schemas. Reconciles MOECM's three Open Data datasets (data.cityofnewyork.us — n56u-3hzv Local Law 83 City Agency Advertising Spend, gc4z-q69i Citywide Marketing Directory, 9tn4-3mgm LL83 FY2020-2022 Historical ECM Agency Ad Spend), the directory CSV behind the MOECM directory search (/assets/ethnicmedia/data/Citywide-Marketing-Directory.csv), the annual Advertising Spend Reports and per-agency dashboard PDFs (FY2020-FY2025), the Waived City Agencies page, and the Latin Media & Entertainment Commission's 9z9b-6hvk Latin Media Organizations. Only the LMEC list carries addresses, BBL/BIN or coordinates; MOECM's own data is keyed by agency acronym, outlet name and fiscal year.",
+  "x-nyc-commons": {
+    "role": "consumer",
+    "source": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/nyc-commons.json",
+    "version": "0.1.0",
+    "note": "Geography/address definitions are $ref'd from the canonical nyc-commons set; agency-specific definitions remain local."
+  },
+  "$defs": {
+    "Borough": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Borough",
+      "$comment": "Canonical definition provided by nyc-commons. 9z9b-6hvk spells Manhattan 'New York' (6 rows) and one Queens row 'Jackson Heights'; the directory's geographic_focus_standard uses borough names joined by ' | '."
+    },
+    "Coordinates": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Coordinates",
+      "$comment": "Only 9z9b-6hvk carries latitude/longitude (88 of 91 rows)."
+    },
+    "Address": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/address.json#/$defs/Address",
+      "$comment": "9z9b-6hvk street_address + apt_number + borough + postal_code; no MOECM dataset has an address."
+    },
+    "BBL": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BBL"
+    },
+    "BIN": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BIN"
+    },
+    "FiscalYear": {
+      "type": "integer",
+      "minimum": 2000,
+      "maximum": 2100,
+      "description": "NYC fiscal year (July 1 to June 30). n56u-3hzv publishes it as text 'FY 2025'; 9tn4-3mgm as a number."
+    },
+    "AgencyAcronym": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "ACS",
+        "BIC",
+        "CCHR",
+        "CCRB",
+        "CEC",
+        "CENSUS",
+        "CFB",
+        "CYBER",
+        "DCAS",
+        "DCLA",
+        "DCP",
+        "DCWP",
+        "DDC",
+        "DEMNYC",
+        "DEP",
+        "DFTA",
+        "DHS",
+        "DOB",
+        "DOC",
+        "DOF",
+        "DOHMH",
+        "DOI",
+        "DOITT",
+        "DOP",
+        "DORIS",
+        "DOT",
+        "DPR",
+        "DSNY",
+        "DSS",
+        "DVS",
+        "DYCD",
+        "EDC",
+        "ENDGBV",
+        "FDNY",
+        "H+H",
+        "HPD",
+        "LAW",
+        "MO",
+        "MOCEJ",
+        "MOCJ",
+        "MOCMH",
+        "MOCPP",
+        "MOCS",
+        "MOIA",
+        "MOME",
+        "MOPD",
+        "MOPT",
+        "MOS",
+        "MWBE",
+        "NYCDC",
+        "NYCEM",
+        "NYCHA",
+        "NYCPS",
+        "NYCS",
+        "NYPD",
+        "OATH",
+        "OCC",
+        "OCME",
+        "OLR",
+        "OMB",
+        "OTI",
+        "PEU",
+        "RJC",
+        "SBS",
+        "T2",
+        "TLC",
+        "YMI",
+        null
+      ],
+      "description": "Normalized acronym of the advertising City agency, the join key to the other domains in this project. n56u-3hzv uses 50 raw spellings for fewer agencies ('NYC Public Schools' and 'NYCPS'; 'DFTA' and 'NYC Aging'; 'OEM' and 'NYCEM'; 'LD' and 'NYC LAW'; 'NYCS' and 'NYC Service'); 9tn4-3mgm adds 'DOE' (mapped to NYCPS), 'DSS/HRA' (DSS) and 'OEM' (NYCEM). NYCDC = NYC Districting Commission; LAW = Law Department; MWBE = Mayor's Office of M/WBE."
+    },
+    "MediaType": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Print",
+        "Digital",
+        "Digital Publications",
+        "Radio",
+        "TV",
+        "Search",
+        "Social Media",
+        "Programmatic",
+        "Out of Home",
+        "Digital Out of Home",
+        "Job Posting",
+        "Sports",
+        "Promotional",
+        "Other",
+        null
+      ],
+      "description": "MOECM-standardized medium (n56u-3hzv media_type_standardized_). The vocabulary changes by year: FY2023-2024 use 'Digital' and 'Other'; FY2025 splits these into 'Digital Publications', 'Search', 'Social Media', 'Programmatic', 'Out of Home', 'Digital Out of Home', 'Job Posting', 'Sports' and 'Promotional'. One FY2024 row spells 'digital' (normalized)."
+    },
+    "CampaignPurposeCategory": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Recruitment",
+        "Public Health",
+        "Social Services & Benefits",
+        "Civic Engagement & Elections",
+        "Education",
+        "Awareness",
+        "Public Safety",
+        "Legal Notifications",
+        "Housing / Quality of Life",
+        "Public Notice",
+        "Other",
+        null
+      ],
+      "description": "The standard campaign_purpose categories. 138 distinct raw values exist; free-text purposes and misspellings ('Recruitmant', 'Awarness') map to the category where unambiguous, otherwise null (the raw text stays in campaignPurpose)."
+    },
+    "DirectoryMediaType": {
+      "type": "string",
+      "enum": [
+        "Print",
+        "Digital Publication",
+        "Radio",
+        "TV"
+      ],
+      "description": "Medium an outlet is approved for in the Citywide Marketing Directory (gc4z-q69i type_of_media, ' | '-joined)."
+    },
+    "GeographicFocus": {
+      "type": "string",
+      "enum": [
+        "Manhattan",
+        "Bronx",
+        "Brooklyn",
+        "Queens",
+        "Staten Island",
+        "Citywide"
+      ],
+      "description": "Borough focus of a directory outlet; 'NYC - Five Boroughs' becomes Citywide; 'N/A' (117 of 293 outlets) becomes an empty list."
+    },
+    "CommunityServed": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Hyper Local",
+        "Latino",
+        "South Asian",
+        "Jewish",
+        "Asian",
+        "NYC - Five Boroughs",
+        "African American",
+        "European",
+        "Caribbean",
+        "Russian",
+        "Arab",
+        "Family",
+        "African",
+        "BIPOC",
+        "Catholic",
+        "Older Adults",
+        "Muslim",
+        "LGBTQ+",
+        "Women",
+        null
+      ],
+      "description": "General community served (gc4z-q69i communities_standard, 19 values)."
+    },
+    "Money": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "US dollars. n56u-3hzv net_spend_amount_ is number-typed; 16 rows are negative (credits/adjustments)."
+    },
+    "ComplianceStandard": {
+      "type": "string",
+      "enum": [
+        "EO47",
+        "EO47+LL83",
+        "LL83"
+      ],
+      "description": "Which rule defined in-scope media: Executive Order 47 (print and digital, FY2020-FY2021 and FY2022 Q1-Q2) or Local Law 83 of 2021 (adds radio and TV; FY2022 Q3-Q4 onward)."
+    }
+  }
+}

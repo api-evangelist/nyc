@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-29 — Ethnic and Community Media (MOECM): the 84th domain, assessed in full
+
+- The Mayor's Office of Ethnic and Community Media is assessed with the full method (`moecm/`: 8 schemas, a 9-operation OpenAPI, MCP, bindings). Verb: **flag**.
+- Findings, spot-checked by hand: MOECM has exactly 3 Open Data sets. `n56u-3hzv` lists 23,680 City ad placements (FY2023–FY2025, updated 2025-12-31), and its yearly totals match MOECM's own dashboards to within $830. But no dataset says which placements went to ethnic and community media, the one fact Local Law 83's 50% goal turns on, so compliance can only be read from PDFs. From those PDFs' own columns, 19 of 29 agencies reached 50% in FY2025, with a 57% citywide share (self-reported, excluding waived spend). The FY2023 annual dashboard prints 62% in the compliance column for 23 agencies whose own figures give 0% to 59% (checked against the PDF: DOC $28,509 of $88,387 in scope shows 62%; DEP with no ECM spend shows 62%). Waivers are posted as names only, although the law asks for explanations. The directory application is closed until spring 2027.
+- Live: 5 read operations at `/moecm` (3 bound, 2 partial), 2 with no source, and 2 net-new writes (a directory application and a quarterly ad placement report that carries the ECM flag). Contract test: 5 of 5 pass on the first run. Registry: 911 operations (304 bound, 215 partial, 292 no-source, 100 write).
+
 ## 2026-12-29 — Food Policy (MOFP): the 83rd domain, assessed in full
 
 - The Mayor's Office of Food Policy is assessed with the full method (`mofp/`: 13 schemas, a 15-operation OpenAPI, MCP, bindings). Verb: **complete**.

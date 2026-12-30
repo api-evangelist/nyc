@@ -1,0 +1,450 @@
+{
+ "x-artifact": {
+  "kind": "mcp-server-definition",
+  "designFirst": true,
+  "deployed": false,
+  "note": "Design-first artifact only. It describes the MCP tool surface, not a running server. Tool input/output schemas $ref the same object schemas as the OpenAPI, and each tool maps to an OpenAPI operationId. Surfaces MOECM's ad placements (n56u-3hzv), historical ECM compliance (9tn4-3mgm), the Citywide Marketing Directory (gc4z-q69i), the PDF-only per-agency summaries and waivers, and LMEC's Latin Media Organizations (9z9b-6hvk). Adds submit_directory_application and submit_ad_placement_report, the net-new writes that today are a closed event-registration form and an unpublished quarterly collection.",
+  "openapi": "../openapi/moecm.yaml",
+  "schemas": "../schemas/"
+ },
+ "server": {
+  "name": "io.nyc.moecm",
+  "title": "Mayor's Office of Ethnic and Community Media",
+  "version": "0.1.0",
+  "description": "Agent-native access to New York City government advertising: what each agency spent, with which outlets and vendors, how each agency lines up against Local Law 83's goal of 50% of in-scope advertising with ethnic and community media, which agencies were waived, and the directory of qualifying outlets. Adds net-new writes for outlets applying to the directory and for agencies reporting placements.",
+  "instructions": "For 'did agency X meet Local Law 83?' use get_agency_ad_spend_summaries and quote computedCompliance with the fiscal year; the goal is measured on in-scope spend (print, digital publications, radio, TV) after waivers, it says agencies 'shall seek to' reach 50%, and all figures are self-reported. Never infer ECM status by matching outlet names from find_ad_placements to find_ecm_outlets: names differ between the two and the directory is a current edition. For FY2020-2021 use get_historical_ecm_compliance (Executive Order 47 scope: print and digital only). Name the owner: spend, directory and summaries are MOECM's; the Latin media list is LMEC's and dates from 2017. Do not reproduce outlet contact details beyond what the user asks for. The two submit_ tools mutate state: confirm every field with the user."
+ },
+ "capabilities": {
+  "tools": {
+   "listChanged": false
+  },
+  "prompts": {
+   "listChanged": false
+  },
+  "resources": {
+   "listChanged": false,
+   "subscribe": false
+  }
+ },
+ "x-agent-skills": {
+  "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+  "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+ },
+ "prompts": [
+  {
+   "name": "explore_moecm",
+   "domain": "moecm",
+   "description": "Search and read MOECM records: Ad Spend, Directory, Related.",
+   "uses": [
+    "find_ad_placements",
+    "get_agency_ad_spend_summaries",
+    "find_ecm_outlets",
+    "get_historical_ecm_compliance"
+   ]
+  },
+  {
+   "name": "apply_for_moecm",
+   "domain": "moecm",
+   "description": "DirectoryApplication + AdPlacementReport: outlets apply to the Citywide Marketing Directory, and agencies and placement vendors report quarterly placements with the ECM flag, via API instead of a closed event-registration form, mailed copies and an unpublished quarterly collection",
+   "uses": [
+    "submit_directory_application",
+    "submit_ad_placement_report"
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "uri": "nyc://moecm",
+   "name": "Ethnic & Community Media (MOECM) — profile",
+   "description": "MOECM: 9 operations, 9 tools, verb “flag”.",
+   "mimeType": "application/json",
+   "backing": "moecm/"
+  },
+  {
+   "uri": "nyc://moecm/openapi",
+   "name": "MOECM OpenAPI",
+   "description": "The agency's OpenAPI 3.1 contract (every operation).",
+   "mimeType": "application/yaml",
+   "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/moecm/openapi/moecm.yaml"
+  },
+  {
+   "uri": "nyc://moecm/directory/outlets/{name}",
+   "name": "Directory Outlet (templated)",
+   "description": "A single Citywide Marketing Directory outlet by name.",
+   "mimeType": "application/json",
+   "template": true
+  }
+ ],
+ "tools": [
+  {
+   "name": "find_ad_placements",
+   "title": "Find City Agency Ad Placements",
+   "description": "Paid ad placements by City agencies, FY2023-FY2025: agency, vendor, campaign, outlet, medium, language, run dates, net spend. Source: MOECM n56u-3hzv. Totals reconcile with MOECM's dashboards. Does NOT say whether an outlet was ECM (outletIsEcm is null); use get_agency_ad_spend_summaries for compliance.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "fiscalYear": {
+      "type": "integer"
+     },
+     "agency": {
+      "type": "string"
+     },
+     "mediaType": {
+      "type": "string"
+     },
+     "vendor": {
+      "type": "string"
+     },
+     "outlet": {
+      "type": "string"
+     },
+     "q": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/ad-placement.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listAdPlacements",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "submit_ad_placement_report",
+   "title": "Submit a Quarterly Ad Placement Report",
+   "description": "NET-NEW write for agency marketing staff and contracted placement vendors: report a quarter's placements, naming the directory outlet for each ECM line and any legal-mandate basis. Replaces the unpublished quarterly data collection.",
+   "inputSchema": {
+    "$ref": "../schemas/ad-placement-report.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/ad-placement-report.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "openWorldHint": true,
+    "destructiveHint": false,
+    "idempotentHint": false
+   },
+   "x-openapi-operation": "submitAdPlacementReport",
+   "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+  },
+  {
+   "name": "get_historical_ecm_compliance",
+   "title": "Get Historical Agency ECM Spend (FY2020-FY2022)",
+   "description": "Per-agency ECM spend, total spend and (FY2020-2021) ECM share under Executive Order 47. Source: MOECM 9tn4-3mgm. FY2022 has no share and its total includes out-of-scope media; do not compute an LL83 ratio from it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "fiscalYear": {
+      "type": "integer",
+      "enum": [
+       2020,
+       2021,
+       2022
+      ]
+     },
+     "agency": {
+      "type": "string"
+     },
+     "q": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/agency-ecm-compliance.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listAgencyEcmCompliance",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "get_agency_ad_spend_summaries",
+   "title": "Get Agency Local Law 83 Alignment",
+   "description": "Per-agency ECM, general, in-scope, out-of-scope and total ad spend with published and computed compliance, FY2023 onward. Source today: MOECM dashboard PDFs (not Open Data). The FY2023 PDF's compliance column is misprinted for 23 agencies; prefer computedCompliance.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "fiscalYear": {
+      "type": "integer"
+     },
+     "agency": {
+      "type": "string"
+     },
+     "meetsGoal": {
+      "type": "boolean"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/agency-ad-spend-summary.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listAgencyAdSpendSummaries",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "list_ad_spend_waivers",
+   "title": "List Waivers of the 50% ECM Goal",
+   "description": "Full Agency and Legal Mandate waivers by fiscal year. Source today: the Waived City Agencies page (names) and a FY2022 PDF (amounts, justifications).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "fiscalYear": {
+      "type": "integer"
+     },
+     "waiverType": {
+      "type": "string",
+      "enum": [
+       "Full Agency",
+       "Legal Mandate"
+      ]
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/ad-spend-waiver.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listAdSpendWaivers",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_ecm_outlets",
+   "title": "Find Ethnic and Community Media Outlets",
+   "description": "Search the Citywide Marketing Directory (293 outlets) by medium, community, language or name. Spend with these outlets counts toward Local Law 83's 50% goal. Source: MOECM gc4z-q69i.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "mediaType": {
+      "type": "string"
+     },
+     "community": {
+      "type": "string"
+     },
+     "language": {
+      "type": "string"
+     },
+     "q": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/directory-outlet.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listDirectoryOutlets",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "get_ecm_outlet",
+   "title": "Get a Directory Outlet",
+   "description": "One Citywide Marketing Directory outlet by its exact listed name.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "outputSchema": {
+    "$ref": "../schemas/directory-outlet.json"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "getDirectoryOutlet",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "submit_directory_application",
+   "title": "Apply to the Citywide Marketing Directory",
+   "description": "NET-NEW write for media outlets: apply to the directory with qualifying basis, languages, media types and document links (invoices, analytics, media kit, rate card, audience statistics). Replaces the closed IRM event-registration form and mailed copies.",
+   "inputSchema": {
+    "$ref": "../schemas/directory-application.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/directory-application.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "openWorldHint": true,
+    "destructiveHint": false,
+    "idempotentHint": false
+   },
+   "x-openapi-operation": "submitDirectoryApplication",
+   "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+  },
+  {
+   "name": "find_latin_media_organizations",
+   "title": "Find Latin Media Businesses (LMEC, 2017)",
+   "description": "Latin media, production and marketing businesses listed by the former Latin Media & Entertainment Commission; geocoded, frozen since 2017-09-16. Source: LMEC 9z9b-6hvk.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "businessType": {
+      "type": "string"
+     },
+     "q": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/latin-media-organization.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listLatinMediaOrganizations",
+   "x-agent-skill": "look-up-a-property-or-place"
+  }
+ ]
+}

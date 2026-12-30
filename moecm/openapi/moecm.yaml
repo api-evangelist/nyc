@@ -1,0 +1,383 @@
+openapi: 3.1.0
+info:
+  title: Mayor's Office of Ethnic and Community Media API (proposed)
+  version: 0.1.0
+  summary: >-
+    One owned, resource-oriented API for MOECM: every City agency ad placement, per-agency Local Law 83
+    alignment, waivers, the Citywide Marketing Directory of ethnic and community media outlets, and LMEC's
+    Latin media list, plus the two writes that run on a closed event-registration form and an unpublished
+    quarterly collection today.
+  description: >-
+    Proposed API-first surface for the Mayor's Office of Ethnic and Community Media (MOECM), from the NYC
+    Exploration low-hanging-fruit assessment of nyc.gov/site/ethnicmedia and the tools it links.
+
+
+    MOECM is a **flag** domain. Its placement-level spend is on Open Data (`n56u-3hzv`, 23,680 rows, FY2023-FY2025,
+    updated 2025-12-31) and reconciles with its own dashboards to within $795 a year, and its directory is on Open
+    Data (`gc4z-q69i`, 293 outlets). But no dataset says whether a placement went to an ethnic and community media
+    (ECM) outlet, which is the one fact Local Law 83's 50% goal turns on. Per-agency compliance for FY2023-FY2025
+    exists only as PDF dashboards, and the FY2023 one prints 62% for 23 agencies whose own figures give 0%-59%.
+    Waivers after FY2022 are posted as names only. The directory application is closed until spring 2027.
+
+
+    This contract (1) binds MOECM's three datasets and LMEC's Latin Media Organizations, naming each owner, (2)
+    models the PDF-only per-agency summaries and waivers, and (3) adds two net-new **writes**: an outlet
+    **DirectoryApplication** and an agency/vendor **AdPlacementReport** that carries the ECM flag per line.
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`,
+    `../crosswalk.md`, `../tech-stack.md`, and `../apis-observed.md`.
+  contact:
+    name: API Evangelist — NYC Exploration
+    url: https://github.com/api-evangelist/nyc
+servers:
+  - url: https://api.ethnicmedia.nyc.gov/v1
+    description: Proposed production host (illustrative)
+tags:
+  - name: Ad Spend
+    description: Agency ad placements, per-agency LL83 alignment and waivers.
+  - name: Directory
+    description: The Citywide Marketing Directory of ECM outlets and applications to it.
+  - name: Related
+    description: Ethnic media lists other offices own (LMEC).
+
+paths:
+  /ad-placements:
+    get:
+      operationId: listAdPlacements
+      summary: City agency ad placements
+      description: >-
+        One row per paid placement reported under Local Law 83 (FY2023-FY2025): agency, placement vendor,
+        campaign, outlet (as submitted and standardized), medium, language, run dates and net spend. Source: MOECM
+        `n56u-3hzv`. `inScope` says whether the medium counts toward the 50% goal (null for FY2024 'Digital').
+        `outletIsEcm` is always null today: the dataset does not carry it.
+      tags: [Ad Spend]
+      parameters:
+        - name: fiscalYear
+          in: query
+          schema: { type: integer, example: 2025 }
+        - name: agency
+          in: query
+          description: Agency as submitted (e.g. 'DOHMH', 'NYCPS', 'NYC Aging').
+          schema: { type: string }
+        - name: mediaType
+          in: query
+          schema: { $ref: '../schemas/_common.json#/$defs/MediaType' }
+        - name: vendor
+          in: query
+          schema: { type: string }
+        - name: outlet
+          in: query
+          description: Standardized outlet name.
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/ad-placement.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /ad-placement-reports:
+    post:
+      operationId: submitAdPlacementReport
+      summary: Submit a quarterly ad placement report (net-new)
+      description: >-
+        NET-NEW. Today agencies and contracted media placement vendors self-report placements to MOECM in a
+        quarterly data collection whose channel is not public, and request legal-mandate waivers in the same
+        cycle. This write takes the same lines as `n56u-3hzv` plus the directory outlet (the ECM flag) and any
+        legal-mandate basis, validates them at once, and lets the per-agency summary be computed rather than
+        typed into a spreadsheet and printed to PDF.
+      tags: [Ad Spend]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/ad-placement-report.json' }
+      responses:
+        '201':
+          description: Report received; status and any validation errors returned.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/ad-placement-report.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /ecm-compliance:
+    get:
+      operationId: listAgencyEcmCompliance
+      summary: Historical agency ECM spend, FY2020-FY2022
+      description: >-
+        One row per agency per fiscal year: ECM spend, total spend and (FY2020-2021 only) the ECM share under
+        Executive Order 47. Source: MOECM `9tn4-3mgm`. FY2022 has no share, and its total includes out-of-scope
+        media, so ECM / total is not the LL83 ratio for FY2022.
+      tags: [Ad Spend]
+      parameters:
+        - name: fiscalYear
+          in: query
+          schema: { type: integer, enum: [2020, 2021, 2022] }
+        - name: agency
+          in: query
+          description: Agency acronym as published (e.g. 'ACS').
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/agency-ecm-compliance.json' }
+  /ad-spend-summaries:
+    get:
+      operationId: listAgencyAdSpendSummaries
+      summary: Per-agency LL83 alignment, FY2023 onward
+      description: >-
+        ECM, general, in-scope, out-of-scope and total spend per agency per fiscal year, with the published and
+        the computed compliance share. Today: MOECM's dashboard PDFs only (FY2023 annual, FY2024, FY2025, and
+        quarterly preliminaries). Not on Open Data.
+      tags: [Ad Spend]
+      parameters:
+        - name: fiscalYear
+          in: query
+          schema: { type: integer }
+        - name: agency
+          in: query
+          schema: { type: string }
+        - name: meetsGoal
+          in: query
+          schema: { type: boolean }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/agency-ad-spend-summary.json' }
+  /waivers:
+    get:
+      operationId: listAdSpendWaivers
+      summary: Waivers of the 50% goal
+      description: >-
+        Full Agency and Legal Mandate waivers per fiscal year, with amount and justification where published.
+        Today: name lists on the Waived City Agencies page (FY2022-FY2025) and one FY2022 PDF with amounts and
+        justifications. Not on Open Data.
+      tags: [Ad Spend]
+      parameters:
+        - name: fiscalYear
+          in: query
+          schema: { type: integer }
+        - name: waiverType
+          in: query
+          schema: { type: string, enum: [Full Agency, Legal Mandate] }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/ad-spend-waiver.json' }
+  /directory/outlets:
+    get:
+      operationId: listDirectoryOutlets
+      summary: Search the Citywide Marketing Directory
+      description: >-
+        Ethnic and community media outlets approved for the directory; agency spend with them counts toward the
+        50% goal. Source: MOECM `gc4z-q69i` (293 outlets, updated 2025-09-30). Media types, languages and
+        geographic focus are arrays.
+      tags: [Directory]
+      parameters:
+        - name: mediaType
+          in: query
+          description: Raw type_of_media value (e.g. 'Print', 'Digital Publication | Print').
+          schema: { type: string }
+        - name: community
+          in: query
+          schema: { $ref: '../schemas/_common.json#/$defs/CommunityServed' }
+        - name: language
+          in: query
+          description: Raw languages_served value (e.g. 'Spanish', 'English | Spanish').
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/directory-outlet.json' }
+  /directory/outlets/{name}:
+    get:
+      operationId: getDirectoryOutlet
+      summary: One directory outlet by name
+      tags: [Directory]
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Outlet name exactly as listed, e.g. '(BQE Media) Brooklyn Downtown Star' (unique in the source).
+          schema: { type: string }
+      responses:
+        '200':
+          description: The outlet.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/directory-outlet.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /directory/applications:
+    post:
+      operationId: submitDirectoryApplication
+      summary: Apply to the Citywide Marketing Directory (net-new)
+      description: >-
+        NET-NEW. Today outlets apply through an IRM EventRegistration form (closed; the guidelines page says it
+        re-opens in spring 2027), upload every document from a 3-page checklist in one sitting with no save, mail
+        physical copies (print) to 253 Broadway, and hear back by email. This write accepts the application and
+        document links, can be saved and resumed, and returns a status the outlet can check.
+      tags: [Directory]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/directory-application.json' }
+      responses:
+        '201':
+          description: Application received; status returned.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/directory-application.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /latin-media-organizations:
+    get:
+      operationId: listLatinMediaOrganizations
+      summary: Latin media businesses (LMEC, 2017)
+      description: >-
+        Latin media, production and marketing businesses listed by the former Latin Media & Entertainment
+        Commission. Source: LMEC `9z9b-6hvk` (91 rows, frozen 2017-09-16). Geocoded; contact-person fields are not
+        exposed.
+      tags: [Related]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - name: businessType
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/latin-media-organization.json' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: NYC.ID-issued token (illustrative). Required for the two writes (outlets; agency staff and placement vendors).
+  schemas:
+    AdPlacement: { $ref: '../schemas/ad-placement.json' }
+    AdPlacementReport: { $ref: '../schemas/ad-placement-report.json' }
+    AgencyEcmCompliance: { $ref: '../schemas/agency-ecm-compliance.json' }
+    AgencyAdSpendSummary: { $ref: '../schemas/agency-ad-spend-summary.json' }
+    AdSpendWaiver: { $ref: '../schemas/ad-spend-waiver.json' }
+    DirectoryOutlet: { $ref: '../schemas/directory-outlet.json' }
+    DirectoryApplication: { $ref: '../schemas/directory-application.json' }
+    LatinMediaOrganization: { $ref: '../schemas/latin-media-organization.json' }
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page: { type: integer }
+            perPage: { type: integer }
+            total: { type: integer }
+            asOf: { type: string, description: Source data date. }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        message: { type: string }
+      required: [error]
+  parameters:
+    borough:
+      name: borough
+      in: query
+      schema: { type: string, enum: [Manhattan, Bronx, Brooklyn, Queens, Staten Island] }
+    q:
+      name: q
+      in: query
+      description: Free-text search (name).
+      schema: { type: string }
+    page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    perPage:
+      name: perPage
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+  responses:
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

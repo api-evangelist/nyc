@@ -122806,6 +122806,1424 @@
    }
   },
   {
+   "domain": "moecm",
+   "operationId": "listAdPlacements",
+   "path": "/ad-placements",
+   "pattern": "^/moecm/ad\\-placements$",
+   "kind": "list",
+   "params": [
+    "fiscalYear",
+    "agency",
+    "mediaType",
+    "vendor",
+    "outlet",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "partial",
+   "note": "23,680 rows (FY2023 10,793; FY2024 7,293; FY2025 5,594). Sums: FY2023 $70,398,276, FY2024 $28,809,453, FY2025 $31,700,064 (MOECM's FY2025 dashboard: $31,700,859; FY2024: $28,810,280; FY2023: $70,398,086). Partial because the one field LL83 turns on, whether the outlet counted as ECM, is not in the dataset: outletIsEcm stays null, and MOECM's ECM/general split exists only in the dashboard PDFs. inScope is derived from media_type_standardized_; FY2023 Print+Digital+Radio+TV equals the dashboard's in-scope total ($42,802,766 vs $42,802,512) and FY2025 Print+Digital Publications+Radio+TV does too ($13,654,436 vs $13,654,356), but FY2024 'Digital' mixes in- and out-of-scope (data $16,343,111 vs dashboard $14,200,060), so FY2024 Digital rows get inScope null. No row key: no item route. Dates are M/D/YYYY text; 2,223 blank and some multi-date run_start_date values give null dates (raw kept in runDatesText). 16 negative net spends.",
+   "sources": [
+    {
+     "dataset": "n56u-3hzv",
+     "datasetName": "Local Law 83 - City Agency Advertising Spend",
+     "owner": "Mayor's Office of Ethnic and Community Media (MOECM)",
+     "id": null,
+     "fields": {
+      "fiscalYear": {
+       "$expr": "TRY_CAST(regexp_extract(CAST(fiscal_year AS VARCHAR), '([0-9]{4})', 1) AS INTEGER)"
+      },
+      "quarter": {
+       "$expr": "TRY_CAST(TRY_CAST(quarter AS DOUBLE) AS INTEGER)"
+      },
+      "agency": "city_agency",
+      "agencyAcronym": {
+       "$column": "city_agency",
+       "$map": {
+        "NYC Public Schools": "NYCPS",
+        "NYCPS": "NYCPS",
+        "DOE": "NYCPS",
+        "NYC Aging": "DFTA",
+        "DFTA": "DFTA",
+        "OEM": "NYCEM",
+        "NYCEM": "NYCEM",
+        "NYC LAW": "LAW",
+        "LD": "LAW",
+        "NYC Service": "NYCS",
+        "NYCS": "NYCS",
+        "M/WBE": "MWBE",
+        "MWBE": "MWBE",
+        "NYC Districting Commission": "NYCDC",
+        "DSS/HRA": "DSS",
+        "ACS": "ACS",
+        "BIC": "BIC",
+        "CCHR": "CCHR",
+        "CCRB": "CCRB",
+        "CEC": "CEC",
+        "CENSUS": "CENSUS",
+        "CFB": "CFB",
+        "CYBER": "CYBER",
+        "DCAS": "DCAS",
+        "DCLA": "DCLA",
+        "DCP": "DCP",
+        "DCWP": "DCWP",
+        "DDC": "DDC",
+        "DEMNYC": "DEMNYC",
+        "DEP": "DEP",
+        "DHS": "DHS",
+        "DOB": "DOB",
+        "DOC": "DOC",
+        "DOF": "DOF",
+        "DOHMH": "DOHMH",
+        "DOI": "DOI",
+        "DOITT": "DOITT",
+        "DOP": "DOP",
+        "DORIS": "DORIS",
+        "DOT": "DOT",
+        "DPR": "DPR",
+        "DSNY": "DSNY",
+        "DSS": "DSS",
+        "DVS": "DVS",
+        "DYCD": "DYCD",
+        "EDC": "EDC",
+        "ENDGBV": "ENDGBV",
+        "FDNY": "FDNY",
+        "H+H": "H+H",
+        "HPD": "HPD",
+        "MO": "MO",
+        "MOCEJ": "MOCEJ",
+        "MOCJ": "MOCJ",
+        "MOCMH": "MOCMH",
+        "MOCPP": "MOCPP",
+        "MOCS": "MOCS",
+        "MOIA": "MOIA",
+        "MOME": "MOME",
+        "MOPD": "MOPD",
+        "MOPT": "MOPT",
+        "MOS": "MOS",
+        "NYCHA": "NYCHA",
+        "NYPD": "NYPD",
+        "OATH": "OATH",
+        "OCC": "OCC",
+        "OCME": "OCME",
+        "OLR": "OLR",
+        "OMB": "OMB",
+        "OTI": "OTI",
+        "PEU": "PEU",
+        "RJC": "RJC",
+        "SBS": "SBS",
+        "T2": "T2",
+        "TLC": "TLC",
+        "YMI": "YMI"
+       },
+       "$default": null
+      },
+      "placementVendor": "media_placement_vendor_name",
+      "campaignName": "ad_campaign_name",
+      "campaignPurpose": "campaign_purpose",
+      "campaignPurposeCategory": {
+       "$column": "campaign_purpose",
+       "$map": {
+        "Recruitment": "Recruitment",
+        "Public Health": "Public Health",
+        "Social Services & Benefits": "Social Services & Benefits",
+        "Civic Engagement & Elections": "Civic Engagement & Elections",
+        "Education": "Education",
+        "Awareness": "Awareness",
+        "Public Safety": "Public Safety",
+        "Legal Notifications": "Legal Notifications",
+        "Housing / Quality of Life": "Housing / Quality of Life",
+        "Public Notice": "Public Notice",
+        "Other": "Other",
+        "Recruitmant": "Recruitment",
+        "Awarness": "Awareness",
+        "Legal Notice": "Legal Notifications",
+        "Job Posting": "Recruitment"
+       },
+       "$default": null
+      },
+      "outletNameSubmitted": "media_outlet_name_city_agency_submission_",
+      "outletName": "media_outlet_name_standardized_",
+      "mediaTypeSubmitted": "media_type_agency_submission_",
+      "mediaType": {
+       "$column": "media_type_standardized_",
+       "$map": {
+        "Print": "Print",
+        "Digital": "Digital",
+        "Digital Publications": "Digital Publications",
+        "Radio": "Radio",
+        "TV": "TV",
+        "Search": "Search",
+        "Social Media": "Social Media",
+        "Programmatic": "Programmatic",
+        "Out of Home": "Out of Home",
+        "Digital Out of Home": "Digital Out of Home",
+        "Job Posting": "Job Posting",
+        "Sports": "Sports",
+        "Promotional": "Promotional",
+        "Other": "Other",
+        "digital": "Digital"
+       },
+       "$default": null
+      },
+      "inScope": {
+       "$expr": "CASE WHEN trim(media_type_standardized_) IN ('Print', 'Digital Publications', 'Radio', 'TV') THEN TRUE WHEN lower(trim(media_type_standardized_)) = 'digital' AND trim(fiscal_year) = 'FY 2023' THEN TRUE WHEN lower(trim(media_type_standardized_)) = 'digital' THEN NULL WHEN media_type_standardized_ IS NULL THEN NULL ELSE FALSE END"
+      },
+      "outletIsEcm": null,
+      "language": "language",
+      "runStartDate": {
+       "$expr": "CASE WHEN regexp_full_match(trim(CAST(run_start_date AS VARCHAR)), '[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}') THEN strftime(try_strptime(trim(CAST(run_start_date AS VARCHAR)), '%m/%d/%Y'), '%Y-%m-%d') ELSE NULL END"
+      },
+      "runEndDate": {
+       "$expr": "CASE WHEN regexp_full_match(trim(CAST(run_end_date AS VARCHAR)), '[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}') THEN strftime(try_strptime(trim(CAST(run_end_date AS VARCHAR)), '%m/%d/%Y'), '%Y-%m-%d') ELSE NULL END"
+      },
+      "runDatesText": "run_start_date",
+      "netSpend": {
+       "$expr": "TRY_CAST(replace(replace(trim(CAST(net_spend_amount_ AS VARCHAR)), '$', ''), ',', '') AS DOUBLE)"
+      }
+     },
+     "filters": {
+      "fiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "agency": "city_agency",
+      "mediaType": "media_type_standardized_",
+      "vendor": "media_placement_vendor_name",
+      "outlet": "media_outlet_name_standardized_",
+      "q": "ad_campaign_name"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "fiscalYear": {
+      "t": [
+       "integer"
+      ]
+     },
+     "quarter": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "agency": {
+      "t": [
+       "string"
+      ]
+     },
+     "agencyAcronym": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "ACS",
+       "BIC",
+       "CCHR",
+       "CCRB",
+       "CEC",
+       "CENSUS",
+       "CFB",
+       "CYBER",
+       "DCAS",
+       "DCLA",
+       "DCP",
+       "DCWP",
+       "DDC",
+       "DEMNYC",
+       "DEP",
+       "DFTA",
+       "DHS",
+       "DOB",
+       "DOC",
+       "DOF",
+       "DOHMH",
+       "DOI",
+       "DOITT",
+       "DOP",
+       "DORIS",
+       "DOT",
+       "DPR",
+       "DSNY",
+       "DSS",
+       "DVS",
+       "DYCD",
+       "EDC",
+       "ENDGBV",
+       "FDNY",
+       "H+H",
+       "HPD",
+       "LAW",
+       "MO",
+       "MOCEJ",
+       "MOCJ",
+       "MOCMH",
+       "MOCPP",
+       "MOCS",
+       "MOIA",
+       "MOME",
+       "MOPD",
+       "MOPT",
+       "MOS",
+       "MWBE",
+       "NYCDC",
+       "NYCEM",
+       "NYCHA",
+       "NYCPS",
+       "NYCS",
+       "NYPD",
+       "OATH",
+       "OCC",
+       "OCME",
+       "OLR",
+       "OMB",
+       "OTI",
+       "PEU",
+       "RJC",
+       "SBS",
+       "T2",
+       "TLC",
+       "YMI"
+      ]
+     },
+     "placementVendor": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "campaignName": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "campaignPurpose": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "campaignPurposeCategory": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Recruitment",
+       "Public Health",
+       "Social Services & Benefits",
+       "Civic Engagement & Elections",
+       "Education",
+       "Awareness",
+       "Public Safety",
+       "Legal Notifications",
+       "Housing / Quality of Life",
+       "Public Notice",
+       "Other"
+      ]
+     },
+     "outletNameSubmitted": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "outletName": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "mediaTypeSubmitted": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "mediaType": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Print",
+       "Digital",
+       "Digital Publications",
+       "Radio",
+       "TV",
+       "Search",
+       "Social Media",
+       "Programmatic",
+       "Out of Home",
+       "Digital Out of Home",
+       "Job Posting",
+       "Sports",
+       "Promotional",
+       "Other"
+      ]
+     },
+     "inScope": {
+      "t": [
+       "boolean",
+       "null"
+      ]
+     },
+     "outletIsEcm": {
+      "t": [
+       "boolean",
+       "null"
+      ]
+     },
+     "language": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "runStartDate": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "runEndDate": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "runDatesText": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "netSpend": {
+      "t": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "moecm",
+   "operationId": "listAgencyEcmCompliance",
+   "path": "/ecm-compliance",
+   "pattern": "^/moecm/ecm\\-compliance$",
+   "kind": "list",
+   "params": [
+    "fiscalYear",
+    "agency",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "partial",
+   "note": "142 rows: FY2020 51, FY2021 45, FY2022 46; (fiscal_year, agency_acronym) is unique but there is no single-column key, so no item route. ecm_spend (share) is null for all 46 FY2022 rows and for 11 FY2020 / 7 FY2021 rows. For FY2020-2021 ecm_spend equals ecm_spend_1 / total_ad_spend exactly, so total_ad_spend there behaves as in-scope spend despite its description ('both in-scope and out-of-scope'); for FY2022 it is all spend (sum $260,952,727, the FY2022 report's total) and no in-scope column exists, so the FY2022 LL83 ratio cannot be computed from Open Data. Partial: FY2023-FY2025 per-agency compliance is only in PDFs (see listAgencyAdSpendSummaries). Agency names vary in apostrophes ('Children\u2019s' / \"Children's\"); CFB appears as both 'Campaign Finance Board' and 'Consumer Finance Board'.",
+   "sources": [
+    {
+     "dataset": "9tn4-3mgm",
+     "datasetName": "Local Law 83 \u2013 FY 2020-2022 Historical Ethnic and Community Media Agency Ad Spend by Agency",
+     "owner": "Mayor's Office of Ethnic and Community Media (MOECM)",
+     "id": null,
+     "fields": {
+      "fiscalYear": {
+       "$expr": "TRY_CAST(TRY_CAST(fiscal_year AS DOUBLE) AS INTEGER)"
+      },
+      "agencyName": "agency_name",
+      "agencyAcronym": {
+       "$column": "agency_acronym",
+       "$map": {
+        "NYC Public Schools": "NYCPS",
+        "NYCPS": "NYCPS",
+        "DOE": "NYCPS",
+        "NYC Aging": "DFTA",
+        "DFTA": "DFTA",
+        "OEM": "NYCEM",
+        "NYCEM": "NYCEM",
+        "NYC LAW": "LAW",
+        "LD": "LAW",
+        "NYC Service": "NYCS",
+        "NYCS": "NYCS",
+        "M/WBE": "MWBE",
+        "MWBE": "MWBE",
+        "NYC Districting Commission": "NYCDC",
+        "DSS/HRA": "DSS",
+        "ACS": "ACS",
+        "BIC": "BIC",
+        "CCHR": "CCHR",
+        "CCRB": "CCRB",
+        "CEC": "CEC",
+        "CENSUS": "CENSUS",
+        "CFB": "CFB",
+        "CYBER": "CYBER",
+        "DCAS": "DCAS",
+        "DCLA": "DCLA",
+        "DCP": "DCP",
+        "DCWP": "DCWP",
+        "DDC": "DDC",
+        "DEMNYC": "DEMNYC",
+        "DEP": "DEP",
+        "DHS": "DHS",
+        "DOB": "DOB",
+        "DOC": "DOC",
+        "DOF": "DOF",
+        "DOHMH": "DOHMH",
+        "DOI": "DOI",
+        "DOITT": "DOITT",
+        "DOP": "DOP",
+        "DORIS": "DORIS",
+        "DOT": "DOT",
+        "DPR": "DPR",
+        "DSNY": "DSNY",
+        "DSS": "DSS",
+        "DVS": "DVS",
+        "DYCD": "DYCD",
+        "EDC": "EDC",
+        "ENDGBV": "ENDGBV",
+        "FDNY": "FDNY",
+        "H+H": "H+H",
+        "HPD": "HPD",
+        "MO": "MO",
+        "MOCEJ": "MOCEJ",
+        "MOCJ": "MOCJ",
+        "MOCMH": "MOCMH",
+        "MOCPP": "MOCPP",
+        "MOCS": "MOCS",
+        "MOIA": "MOIA",
+        "MOME": "MOME",
+        "MOPD": "MOPD",
+        "MOPT": "MOPT",
+        "MOS": "MOS",
+        "NYCHA": "NYCHA",
+        "NYPD": "NYPD",
+        "OATH": "OATH",
+        "OCC": "OCC",
+        "OCME": "OCME",
+        "OLR": "OLR",
+        "OMB": "OMB",
+        "OTI": "OTI",
+        "PEU": "PEU",
+        "RJC": "RJC",
+        "SBS": "SBS",
+        "T2": "T2",
+        "TLC": "TLC",
+        "YMI": "YMI"
+       },
+       "$default": null
+      },
+      "standard": {
+       "$expr": "CASE TRY_CAST(TRY_CAST(fiscal_year AS DOUBLE) AS INTEGER) WHEN 2022 THEN 'EO47+LL83' ELSE 'EO47' END"
+      },
+      "ecmShare": {
+       "$expr": "TRY_CAST(ecm_spend AS DOUBLE)"
+      },
+      "ecmSpend": {
+       "$expr": "TRY_CAST(replace(replace(trim(CAST(ecm_spend_1 AS VARCHAR)), '$', ''), ',', '') AS DOUBLE)"
+      },
+      "totalAdSpend": {
+       "$expr": "TRY_CAST(replace(replace(trim(CAST(total_ad_spend AS VARCHAR)), '$', ''), ',', '') AS DOUBLE)"
+      },
+      "meetsGoal": {
+       "$expr": "CASE WHEN TRY_CAST(ecm_spend AS DOUBLE) IS NULL THEN NULL WHEN TRY_CAST(ecm_spend AS DOUBLE) >= 0.5 THEN TRUE ELSE FALSE END"
+      }
+     },
+     "filters": {
+      "fiscalYear": "fiscal_year",
+      "agency": "agency_acronym",
+      "q": "agency_name"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "fiscalYear": {
+      "t": [
+       "integer"
+      ]
+     },
+     "agencyName": {
+      "t": [
+       "string"
+      ]
+     },
+     "agencyAcronym": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "ACS",
+       "BIC",
+       "CCHR",
+       "CCRB",
+       "CEC",
+       "CENSUS",
+       "CFB",
+       "CYBER",
+       "DCAS",
+       "DCLA",
+       "DCP",
+       "DCWP",
+       "DDC",
+       "DEMNYC",
+       "DEP",
+       "DFTA",
+       "DHS",
+       "DOB",
+       "DOC",
+       "DOF",
+       "DOHMH",
+       "DOI",
+       "DOITT",
+       "DOP",
+       "DORIS",
+       "DOT",
+       "DPR",
+       "DSNY",
+       "DSS",
+       "DVS",
+       "DYCD",
+       "EDC",
+       "ENDGBV",
+       "FDNY",
+       "H+H",
+       "HPD",
+       "LAW",
+       "MO",
+       "MOCEJ",
+       "MOCJ",
+       "MOCMH",
+       "MOCPP",
+       "MOCS",
+       "MOIA",
+       "MOME",
+       "MOPD",
+       "MOPT",
+       "MOS",
+       "MWBE",
+       "NYCDC",
+       "NYCEM",
+       "NYCHA",
+       "NYCPS",
+       "NYCS",
+       "NYPD",
+       "OATH",
+       "OCC",
+       "OCME",
+       "OLR",
+       "OMB",
+       "OTI",
+       "PEU",
+       "RJC",
+       "SBS",
+       "T2",
+       "TLC",
+       "YMI"
+      ]
+     },
+     "standard": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "EO47",
+       "EO47+LL83",
+       "LL83"
+      ]
+     },
+     "ecmShare": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "ecmSpend": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "totalAdSpend": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "meetsGoal": {
+      "t": [
+       "boolean",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "moecm",
+   "operationId": "listDirectoryOutlets",
+   "path": "/directory/outlets",
+   "pattern": "^/moecm/directory/outlets$",
+   "kind": "list",
+   "params": [
+    "mediaType",
+    "community",
+    "language",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "293 outlets; 289 rows dated 2025-04-01, 1 2025-07-01, 3 2025-10-01. Multi-valued columns are ' | '-joined and split into arrays. geographic_focus_standard is 'N/A' for 117 outlets (empty array) and one row lacks a pipe ('Bronx  Brooklyn | Queens'), mapped to both boroughs. The site's CSV copy has the same 293 outlets but 3 names differ only by encoding damage ('Haiti Libert\\ufffd') or a suffix.",
+   "sources": [
+    {
+     "dataset": "gc4z-q69i",
+     "datasetName": "Citywide Marketing Directory",
+     "owner": "Mayor's Office of Ethnic and Community Media (MOECM)",
+     "id": "outlet",
+     "fields": {
+      "name": "outlet",
+      "mediaTypes": {
+       "$split": "type_of_media",
+       "$sep": "|",
+       "$map": {
+        "Print": "Print",
+        "Digital Publication": "Digital Publication",
+        "Radio": "Radio",
+        "TV": "TV"
+       },
+       "$strict": true
+      },
+      "languages": {
+       "$split": "languages_served",
+       "$sep": "|"
+      },
+      "geographicFocus": {
+       "$split": "geographic_focus_standard",
+       "$sep": "|",
+       "$map": {
+        "N/A": null,
+        "NYC - Five Boroughs": "Citywide",
+        "Manhattan": "Manhattan",
+        "Bronx": "Bronx",
+        "Brooklyn": "Brooklyn",
+        "Queens": "Queens",
+        "Staten Island": "Staten Island",
+        "Bronx  Brooklyn": [
+         "Bronx",
+         "Brooklyn"
+        ]
+       },
+       "$default": null
+      },
+      "community": {
+       "$column": "communities_standard",
+       "$map": {
+        "Hyper Local": "Hyper Local",
+        "Latino": "Latino",
+        "South Asian": "South Asian",
+        "Jewish": "Jewish",
+        "Asian": "Asian",
+        "NYC - Five Boroughs": "NYC - Five Boroughs",
+        "African American": "African American",
+        "European": "European",
+        "Caribbean": "Caribbean",
+        "Russian": "Russian",
+        "Arab": "Arab",
+        "Family": "Family",
+        "African": "African",
+        "BIPOC": "BIPOC",
+        "Catholic": "Catholic",
+        "Older Adults": "Older Adults",
+        "Muslim": "Muslim",
+        "LGBTQ+": "LGBTQ+",
+        "Women": "Women"
+       },
+       "$default": null
+      },
+      "communitySpecific": {
+       "$column": "community_submission",
+       "$map": {
+        "N/A": null
+       }
+      },
+      "website": "outlet_website",
+      "email": "outlet_email",
+      "phone": "outlet_phone",
+      "directoryUpdated": {
+       "$expr": "substr(CAST(updated AS VARCHAR), 1, 10)"
+      }
+     },
+     "filters": {
+      "mediaType": "type_of_media",
+      "community": "communities_standard",
+      "language": "languages_served",
+      "q": "outlet"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "name": {
+      "t": [
+       "string"
+      ]
+     },
+     "mediaTypes": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "e": [
+        "Print",
+        "Digital Publication",
+        "Radio",
+        "TV"
+       ]
+      }
+     },
+     "languages": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ]
+      }
+     },
+     "geographicFocus": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "e": [
+        "Manhattan",
+        "Bronx",
+        "Brooklyn",
+        "Queens",
+        "Staten Island",
+        "Citywide"
+       ]
+      }
+     },
+     "community": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Hyper Local",
+       "Latino",
+       "South Asian",
+       "Jewish",
+       "Asian",
+       "NYC - Five Boroughs",
+       "African American",
+       "European",
+       "Caribbean",
+       "Russian",
+       "Arab",
+       "Family",
+       "African",
+       "BIPOC",
+       "Catholic",
+       "Older Adults",
+       "Muslim",
+       "LGBTQ+",
+       "Women"
+      ]
+     },
+     "communitySpecific": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "website": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "email": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "phone": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "directoryUpdated": {
+      "t": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "moecm",
+   "operationId": "getDirectoryOutlet",
+   "path": "/directory/outlets/{name}",
+   "pattern": "^/moecm/directory/outlets/(?P<name>[^/]+)$",
+   "kind": "item",
+   "params": [
+    "name"
+   ],
+   "status": "bound",
+   "note": "outlet is unique in all 293 rows (293 distinct of 293), e.g. '(BQE Media) Brooklyn Downtown Star'.",
+   "sources": [
+    {
+     "dataset": "gc4z-q69i",
+     "datasetName": "Citywide Marketing Directory",
+     "owner": "Mayor's Office of Ethnic and Community Media (MOECM)",
+     "id": "outlet",
+     "fields": {
+      "name": "outlet",
+      "mediaTypes": {
+       "$split": "type_of_media",
+       "$sep": "|",
+       "$map": {
+        "Print": "Print",
+        "Digital Publication": "Digital Publication",
+        "Radio": "Radio",
+        "TV": "TV"
+       },
+       "$strict": true
+      },
+      "languages": {
+       "$split": "languages_served",
+       "$sep": "|"
+      },
+      "geographicFocus": {
+       "$split": "geographic_focus_standard",
+       "$sep": "|",
+       "$map": {
+        "N/A": null,
+        "NYC - Five Boroughs": "Citywide",
+        "Manhattan": "Manhattan",
+        "Bronx": "Bronx",
+        "Brooklyn": "Brooklyn",
+        "Queens": "Queens",
+        "Staten Island": "Staten Island",
+        "Bronx  Brooklyn": [
+         "Bronx",
+         "Brooklyn"
+        ]
+       },
+       "$default": null
+      },
+      "community": {
+       "$column": "communities_standard",
+       "$map": {
+        "Hyper Local": "Hyper Local",
+        "Latino": "Latino",
+        "South Asian": "South Asian",
+        "Jewish": "Jewish",
+        "Asian": "Asian",
+        "NYC - Five Boroughs": "NYC - Five Boroughs",
+        "African American": "African American",
+        "European": "European",
+        "Caribbean": "Caribbean",
+        "Russian": "Russian",
+        "Arab": "Arab",
+        "Family": "Family",
+        "African": "African",
+        "BIPOC": "BIPOC",
+        "Catholic": "Catholic",
+        "Older Adults": "Older Adults",
+        "Muslim": "Muslim",
+        "LGBTQ+": "LGBTQ+",
+        "Women": "Women"
+       },
+       "$default": null
+      },
+      "communitySpecific": {
+       "$column": "community_submission",
+       "$map": {
+        "N/A": null
+       }
+      },
+      "website": "outlet_website",
+      "email": "outlet_email",
+      "phone": "outlet_phone",
+      "directoryUpdated": {
+       "$expr": "substr(CAST(updated AS VARCHAR), 1, 10)"
+      }
+     },
+     "filters": {
+      "name": "outlet"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "name": {
+      "t": [
+       "string"
+      ]
+     },
+     "mediaTypes": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "e": [
+        "Print",
+        "Digital Publication",
+        "Radio",
+        "TV"
+       ]
+      }
+     },
+     "languages": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ]
+      }
+     },
+     "geographicFocus": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "e": [
+        "Manhattan",
+        "Bronx",
+        "Brooklyn",
+        "Queens",
+        "Staten Island",
+        "Citywide"
+       ]
+      }
+     },
+     "community": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Hyper Local",
+       "Latino",
+       "South Asian",
+       "Jewish",
+       "Asian",
+       "NYC - Five Boroughs",
+       "African American",
+       "European",
+       "Caribbean",
+       "Russian",
+       "Arab",
+       "Family",
+       "African",
+       "BIPOC",
+       "Catholic",
+       "Older Adults",
+       "Muslim",
+       "LGBTQ+",
+       "Women"
+      ]
+     },
+     "communitySpecific": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "website": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "email": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "phone": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "directoryUpdated": {
+      "t": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "moecm",
+   "operationId": "listLatinMediaOrganizations",
+   "path": "/latin-media-organizations",
+   "pattern": "^/moecm/latin\\-media\\-organizations$",
+   "kind": "list",
+   "params": [
+    "borough",
+    "businessType",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "LMEC-owned, frozen since 2017-09-16 (91 rows; Open Data category 'Recreation'). Included because it is the only other City list of ethnic media businesses; none of its 91 names was checked against the Citywide Marketing Directory. Borough is spelled 'New York' (6) and 'Jackson Heights' (1) and is normalized. The source's contact_name, contact_title, contact_phone, business_phone and contact_fax columns are deliberately not exposed. company_name is unique (91 of 91).",
+   "sources": [
+    {
+     "dataset": "9z9b-6hvk",
+     "datasetName": "Latin Media Organizations",
+     "owner": "Latin Media & Entertainment Commission (LMEC)",
+     "id": "company_name",
+     "fields": {
+      "name": "company_name",
+      "businessType": "type_of_business",
+      "businessTypeOther": "business_type_other",
+      "description": "company_description",
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(street_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(regexp_replace(street_address, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+       },
+       "aptSuite": "apt_number",
+       "borough": {
+        "$column": "borough",
+        "$map": {
+         "Manhattan": "Manhattan",
+         "New York": "Manhattan",
+         "Bronx": "Bronx",
+         "Brooklyn": "Brooklyn",
+         "Queens": "Queens",
+         "Jackson Heights": "Queens",
+         "Staten Island": "Staten Island"
+        },
+        "$default": null
+       },
+       "city": "borough",
+       "state": {
+        "$value": "NY"
+       },
+       "zip": {
+        "$expr": "NULLIF(regexp_extract(CAST(postal_code AS VARCHAR), '([0-9]{5})', 1), '')"
+       },
+       "bbl": {
+        "$expr": "CASE WHEN regexp_full_match(CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR), '[1-5][0-9]{9}') THEN CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+       },
+       "bin": {
+        "$expr": "CASE WHEN regexp_full_match(CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR), '[1-5][0-9]{6}') THEN CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+       },
+       "coordinates": {
+        "latitude": {
+         "$expr": "TRY_CAST(latitude AS DOUBLE)"
+        },
+        "longitude": {
+         "$expr": "TRY_CAST(longitude AS DOUBLE)"
+        }
+       }
+      },
+      "borough": {
+       "$column": "borough",
+       "$map": {
+        "Manhattan": "Manhattan",
+        "New York": "Manhattan",
+        "Bronx": "Bronx",
+        "Brooklyn": "Brooklyn",
+        "Queens": "Queens",
+        "Jackson Heights": "Queens",
+        "Staten Island": "Staten Island"
+       },
+       "$default": null
+      },
+      "councilDistrict": {
+       "$expr": "TRY_CAST(TRY_CAST(community_council AS DOUBLE) AS INTEGER)"
+      },
+      "nta": {
+       "$expr": "NULLIF(trim(nta), '')"
+      },
+      "bbl": {
+       "$expr": "CASE WHEN regexp_full_match(CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR), '[1-5][0-9]{9}') THEN CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+      },
+      "bin": {
+       "$expr": "CASE WHEN regexp_full_match(CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR), '[1-5][0-9]{6}') THEN CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+      },
+      "coordinates": {
+       "latitude": {
+        "$expr": "TRY_CAST(latitude AS DOUBLE)"
+       },
+       "longitude": {
+        "$expr": "TRY_CAST(longitude AS DOUBLE)"
+       }
+      }
+     },
+     "filters": {
+      "borough": "borough",
+      "businessType": "type_of_business",
+      "q": "company_name"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "name": {
+      "t": [
+       "string"
+      ]
+     },
+     "businessType": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "businessTypeOther": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "description": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "address": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "houseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "lowHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "highHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "streetName": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "city": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[0-9]{5}(-[0-9]{4})?$"
+       },
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       }
+      }
+     },
+     "borough": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "councilDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "nta": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "bbl": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{9}$"
+     },
+     "bin": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{6}$"
+     },
+     "coordinates": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "latitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "longitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "xCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       },
+       "yCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       }
+      },
+      "c": true
+     }
+    }
+   }
+  },
+  {
    "domain": "moer",
    "operationId": "listEnvironmentalSites",
    "path": "/sites",
