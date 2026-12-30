@@ -4,6 +4,13 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-30 — Office of Payroll Administration (OPA): the 89th domain, assessed in full
+
+- The Office of Payroll Administration is assessed with the full method (`opa/`: schemas, a 10-operation OpenAPI, MCP, bindings). Verb: **aggregate**.
+- Findings, spot-checked by hand: Citywide Payroll (`k397-673e`, 7,337,410 rows, FY2014–FY2026, updated 2026-10-29) has a blank agency name on all 561,580 FY2026 rows, and payroll number is blank on every FY2015–FY2017 row, so no one column names the agency across all 13 years. OPA publishes no totals; aggregate queries give FY2026 regular gross pay of $30.94B and overtime of $3.02B. Only 567 of 1,557 FY2026 payroll titles match a DCAS title exactly (payroll has no title code). In the Auto Fringe table (`8k4x-9mp5`, 29,573 rows) the full name sits in `first_name` and `last_name` is empty on every row. Employee services are login portals (NYCAPS ESS on PeopleSoft, the Payee Information Portal, Edenred commuter benefits). The OPA home page shows "There was an error - check the logs for details"; `nyc.gov/site/fisa` returns 404.
+- Privacy: both sources name individual employees. No name field and no agency start date is bound, and there are no item routes. The payroll route returns name-free person-year rows, because the binding language has no GROUP BY. Agency and title summaries are modelled but have no source until a summary view exists.
+- Live: 2 read operations at `/opa` (payroll records, auto fringe), 5 with no source, 3 writes (duplicate W-2 request, direct deposit enrollment, records request). Contract test: 2 of 2 pass on the first run.
+
 ## 2026-12-30 — Housing Recovery Operations (HRO): the 88th domain, assessed in full
 
 - The Mayor's Office of Housing Recovery Operations is assessed with the full method (`hro/`: 12 schemas, an 11-operation OpenAPI, MCP, bindings). Verb: **closeout**. HRO still exists (EO 175 of 2012, widened to any disaster by EO 87 of 2021) and runs the Back Home Unit and Report Damage portals; `nyc.gov/site/builditback` returns 404. OMB manages the CDBG-DR grants.

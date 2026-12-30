@@ -150684,6 +150684,314 @@
    }
   },
   {
+   "domain": "opa",
+   "operationId": "listPayrollRecords",
+   "path": "/payroll/records",
+   "pattern": "^/opa/payroll/records$",
+   "kind": "list",
+   "params": [
+    "fiscalYear",
+    "payrollNumber",
+    "agencyName",
+    "titleDescription",
+    "borough",
+    "leaveStatus",
+    "payBasis",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "OPA's Citywide Payroll Data (Fiscal Year): 7,337,410 rows on 2026-12-30, FY2014-FY2026, one row per employee per fiscal year; updated 2026-10-29, 'Annually', Automation: No. PRIVACY: the source carries last_name, first_name and mid_init; none is bound, and agency_start_date is deliberately not bound either (a quasi-identifier alongside agency and title). There is no item route: a row is a person-year, and no column identifies a record without the name. agency_name is blank on all 561,580 FY2026 rows (payroll_number is present on all of them, 158 distinct); payroll_number is blank on all FY2015-FY2017 rows and 60,477 FY2014 rows (1,745,440 in all), so payrollNumber and agencyName are both nullable. work_location_borough mixes cases (MANHATTAN 4,899,286 and Manhattan 1,622), uses RICHMOND for Staten Island and holds OTHER (122,797), upstate counties and WASHINGTON DC; borough maps the five boroughs and is null otherwise (506,236 blank). title_description blank on 260 rows. regular_gross_paid is negative on 16,629 rows. No nulls in fiscal_year, leave_status_as_of_june_30, pay_basis, base_salary, regular_hours, regular_gross_paid, ot_hours, total_ot_paid, total_other_pay. OT hours from FY2023 use a de-duplicated method (dataset NOTE 1); OT dollars are comparable across years.",
+   "sources": [
+    {
+     "dataset": "k397-673e",
+     "datasetName": "Citywide Payroll Data (Fiscal Year)",
+     "owner": "Office of Payroll Administration (OPA)",
+     "id": null,
+     "fields": {
+      "fiscalYear": {
+       "$expr": "TRY_CAST(TRY_CAST(fiscal_year AS DOUBLE) AS INTEGER)"
+      },
+      "payrollNumber": {
+       "$expr": "TRY_CAST(TRY_CAST(payroll_number AS DOUBLE) AS INTEGER)"
+      },
+      "agencyName": {
+       "$expr": "NULLIF(trim(agency_name), '')"
+      },
+      "workLocation": {
+       "$expr": "NULLIF(upper(trim(work_location_borough)), '')"
+      },
+      "borough": {
+       "$column": "work_location_borough",
+       "$map": {
+        "MANHATTAN": "Manhattan",
+        "Manhattan": "Manhattan",
+        "BRONX": "Bronx",
+        "Bronx": "Bronx",
+        "BROOKLYN": "Brooklyn",
+        "Brooklyn": "Brooklyn",
+        "QUEENS": "Queens",
+        "Queens": "Queens",
+        "RICHMOND": "Staten Island",
+        "Richmond": "Staten Island"
+       },
+       "$default": null
+      },
+      "titleDescription": {
+       "$expr": "NULLIF(trim(title_description), '')"
+      },
+      "leaveStatus": {
+       "$column": "leave_status_as_of_june_30",
+       "$map": {
+        "ACTIVE": "active",
+        "CEASED": "ceased",
+        "ON LEAVE": "on-leave",
+        "ON SEPARATION LEAVE": "on-separation-leave",
+        "SEASONAL": "seasonal"
+       },
+       "$default": null
+      },
+      "payBasis": {
+       "$column": "pay_basis",
+       "$map": {
+        "per Annum": "per-annum",
+        "per Day": "per-day",
+        "per Hour": "per-hour",
+        "Prorated Annual": "prorated-annual"
+       },
+       "$default": null
+      },
+      "baseSalary": {
+       "$expr": "TRY_CAST(base_salary AS DOUBLE)"
+      },
+      "regularHours": {
+       "$expr": "TRY_CAST(regular_hours AS DOUBLE)"
+      },
+      "regularGrossPaid": {
+       "$expr": "TRY_CAST(regular_gross_paid AS DOUBLE)"
+      },
+      "overtimeHours": {
+       "$expr": "TRY_CAST(ot_hours AS DOUBLE)"
+      },
+      "overtimePaid": {
+       "$expr": "TRY_CAST(total_ot_paid AS DOUBLE)"
+      },
+      "otherPay": {
+       "$expr": "TRY_CAST(total_other_pay AS DOUBLE)"
+      }
+     },
+     "filters": {
+      "fiscalYear": {
+       "$field": "fiscalYear"
+      },
+      "payrollNumber": "payroll_number",
+      "agencyName": "agency_name",
+      "titleDescription": "title_description",
+      "borough": {
+       "$field": "borough"
+      },
+      "leaveStatus": {
+       "$field": "leaveStatus"
+      },
+      "payBasis": {
+       "$field": "payBasis"
+      }
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "fiscalYear": {
+      "t": [
+       "integer"
+      ]
+     },
+     "payrollNumber": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "agencyName": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "workLocation": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "borough": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "titleDescription": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "leaveStatus": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "active",
+       "ceased",
+       "on-leave",
+       "on-separation-leave",
+       "seasonal"
+      ]
+     },
+     "payBasis": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "per-annum",
+       "per-day",
+       "per-hour",
+       "prorated-annual"
+      ]
+     },
+     "baseSalary": {
+      "t": [
+       "number"
+      ]
+     },
+     "regularHours": {
+      "t": [
+       "number"
+      ]
+     },
+     "regularGrossPaid": {
+      "t": [
+       "number"
+      ]
+     },
+     "overtimeHours": {
+      "t": [
+       "number"
+      ]
+     },
+     "overtimePaid": {
+      "t": [
+       "number"
+      ]
+     },
+     "otherPay": {
+      "t": [
+       "number"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "opa",
+   "operationId": "listAutoFringeBenefits",
+   "path": "/payroll/auto-fringe",
+   "pattern": "^/opa/payroll/auto\\-fringe$",
+   "kind": "list",
+   "params": [
+    "calendarYear",
+    "agencyName",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "Citywide Auto Fringe Benefits: 29,573 rows, calendar 2014-2025, updated 2026-04-17 although marked 'Historical data'. PRIVACY: first_name holds the employee's full name on every row (0 nulls) and is never bound; last_name is null on every row despite the dictionary saying it is populated for 2014-15. No item route. cypayroll_num is blank on 22,043 rows (present only for 2014, 2015 and 2020), so payrollNumber is nullable. pyrl_desc (76 distinct), parking_fringe, automobile_fringe and total have no nulls; total has a minimum of -6.",
+   "sources": [
+    {
+     "dataset": "8k4x-9mp5",
+     "datasetName": "Citywide Auto Fringe Benefits",
+     "owner": "Office of Payroll Administration (OPA)",
+     "id": null,
+     "fields": {
+      "calendarYear": {
+       "$expr": "TRY_CAST(TRY_CAST(calendar_year AS DOUBLE) AS INTEGER)"
+      },
+      "payrollNumber": {
+       "$expr": "TRY_CAST(TRY_CAST(cypayroll_num AS DOUBLE) AS INTEGER)"
+      },
+      "agencyName": {
+       "$expr": "trim(pyrl_desc)"
+      },
+      "parkingFringe": {
+       "$expr": "TRY_CAST(parking_fringe AS DOUBLE)"
+      },
+      "automobileFringe": {
+       "$expr": "TRY_CAST(automobile_fringe AS DOUBLE)"
+      },
+      "total": {
+       "$expr": "TRY_CAST(total AS DOUBLE)"
+      }
+     },
+     "filters": {
+      "calendarYear": {
+       "$field": "calendarYear"
+      },
+      "agencyName": "pyrl_desc"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "calendarYear": {
+      "t": [
+       "integer"
+      ]
+     },
+     "payrollNumber": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "agencyName": {
+      "t": [
+       "string"
+      ]
+     },
+     "parkingFringe": {
+      "t": [
+       "number"
+      ]
+     },
+     "automobileFringe": {
+      "t": [
+       "number"
+      ]
+     },
+     "total": {
+      "t": [
+       "number"
+      ]
+     }
+    }
+   }
+  },
+  {
    "domain": "ops",
    "operationId": "listPerformanceIndicators",
    "path": "/indicators",

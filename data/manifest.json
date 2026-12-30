@@ -26443,6 +26443,342 @@
    ]
   },
   {
+   "id": "opa",
+   "agency": "NYC Office of Payroll Administration (FISA-OPA)",
+   "short": "Payroll (OPA)",
+   "verb": "aggregate",
+   "platform": "OPA's site is a classic nyc.gov Livesite site (Akamai, nginx, AWS ALB, Dynatrace). Employee services run on NYCAPS Employee Self-Service (Oracle PeopleSoft); vendors use the Payee Information Portal (Pi, a Java servlet app); DOE staff use a separate payroll portal behind DOE's identity service; commuter benefits run on Edenred. Payroll systems named on the site: NYCAPS/CHRMS, CityTime, Pi, FMS. Data on NYC Open Data (Socrata): two OPA tables, both one row per employee with names.",
+   "tagline": "The City's most-viewed payroll table has 7.3 million rows, one per employee per year, with names. FY2026 arrived without a single agency name. The aggregates everyone actually wants are not published.",
+   "accent": "#8a6d1f",
+   "netnew": "W2DuplicateRequest + DirectDepositEnrollment + RecordsRequest: request a duplicate W-2, set up direct deposit and request pay records through an API instead of PeopleSoft screens, PDF forms and notarized letters",
+   "findings": [
+    "OPA owns 2 Open Data assets (Discovery API agency facet): Citywide Payroll Data (Fiscal Year), k397-673e, 7,337,410 rows, FY2014-FY2026, 1,095,378 views and 82,164 downloads, updated 2026-10-29; and Citywide Auto Fringe Benefits, 8k4x-9mp5, 29,573 rows, 2014-2025, updated 2026-04-17.",
+    "FY2026 shipped without agency names: agency_name is blank on all 561,580 FY2026 rows, while payroll_number is present on all of them (158 distinct). Grouping FY2026 by agency name returns nothing; by payroll number it works (56: $1,054,296,967.70 overtime).",
+    "payroll_number is blank on every FY2015-FY2017 row and on 60,477 FY2014 rows (1,745,440 rows), so no single column keys agency across all 13 years. Two payroll numbers changed names (858 DoITT -> Technology & Innovation in FY2023; 866 Consumer Affairs -> Consumer and Worker Protection in FY2022).",
+    "The table is person-level and named. It carries last, first and middle names for every row; the dataset note says NYPD and District Attorney data are redacted under FOIL, with some redactions shown as XXX in the name columns. This assessment binds no name, middle initial or start date and offers no person lookup.",
+    "OPA publishes no aggregates. FY2026 totals computed with SoQL: regular gross $30,943,372,944.89, overtime $3,023,144,099.69, other pay $2,498,011,634.64. FY2025 overtime by agency: Police $1,087,616,024.57, Fire $568,017,988.31, Correction $363,358,738.68.",
+    "Overtime hours are not comparable across FY2023: the dataset's NOTE 1 says a new method removes double-counted 'companion code' hours from FY2023 on; dollars remain comparable.",
+    "Auto fringe names are in the wrong column: first_name holds the full name on all 29,573 rows and last_name is empty on all of them; cypayroll_num is present only for 2014, 2015 and 2020.",
+    "Employee services are PeopleSoft and PDFs: W-2s are in NYCAPS ESS (Oracle PeopleSoft sign-in), direct deposit is ESS or PDF form F240-009, records requests need a notarized letter; 1 of 23 linked PDFs (f420-036) returns 404."
+   ],
+   "apis_observed": [
+    {
+     "endpoint": "data.cityofnewyork.us (SODA): k397-673e",
+     "type": "Open Data API",
+     "owner": "OPA (on NYC Open Data / Socrata)",
+     "public": "yes, open",
+     "note": "Citywide Payroll, 7,337,410 rows, FY2014-FY2026, updated 2026-10-29; named rows."
+    },
+    {
+     "endpoint": "data.cityofnewyork.us (SODA): 8k4x-9mp5",
+     "type": "Open Data API",
+     "owner": "OPA",
+     "public": "yes, open",
+     "note": "Auto fringe benefits, 29,573 rows, 2014-2025; full names in first_name."
+    },
+    {
+     "endpoint": "a127-ess.nyc.gov/psp/prdess",
+     "type": "Oracle PeopleSoft portal",
+     "owner": "NYCAPS (DCAS/OPA)",
+     "public": "login",
+     "note": "Employee Self-Service: W-2s, direct deposit, commuter benefits. No documented API found."
+    },
+    {
+     "endpoint": "a127-pip.nyc.gov/webapp/PRDPCW/SelfService",
+     "type": "Java servlet portal",
+     "owner": "FISA-OPA",
+     "public": "login",
+     "note": "Payee Information Portal (Pi) for vendors/payees."
+    },
+    {
+     "endpoint": "payrollportal.nycboe.net",
+     "type": "Portal (OAuth redirect to idpcloud.nycenet.edu)",
+     "owner": "DOE",
+     "public": "login",
+     "note": "DOE employee payroll portal."
+    },
+    {
+     "endpoint": "www.nyc.gov/assets/opa/downloads/pdf/*",
+     "type": "Static PDF",
+     "owner": "OPA",
+     "public": "yes",
+     "note": "23 PDF links: calendars, forms, training schedules; 22 x 200, 1 x 404."
+    },
+    {
+     "endpoint": "www.commuterbenefitsnyc.com",
+     "type": "Vendor site",
+     "owner": "Edenred (for OPA)",
+     "public": "login",
+     "note": "Commuter benefits accounts. Not assessed."
+    }
+   ],
+   "counts": {
+    "fruit": 13,
+    "opendata": 5,
+    "schemas": 10,
+    "openapiOps": 10,
+    "mcpTools": 10,
+    "entities": 10
+   },
+   "entities": [
+    "PayrollRecord",
+    "AgencyPayrollSummary",
+    "TitlePaySummary",
+    "AutoFringeBenefit",
+    "PayCalendar",
+    "OpaForm",
+    "TrainingClass",
+    "W2DuplicateRequest",
+    "DirectDepositEnrollment",
+    "RecordsRequest"
+   ],
+   "files": {
+    "fruit": "opa/fruit.json",
+    "opendata": "opa/opendata-opa.json",
+    "docs": [
+     "apis-observed.md",
+     "crosswalk.md",
+     "low-hanging-fruit.md",
+     "opendata-opa.md",
+     "tech-stack.md"
+    ],
+    "openapi": "openapi/opa.yaml",
+    "mcp": "mcp/opa-mcp.json"
+   },
+   "schemas": [
+    {
+     "file": "schemas/_common.json",
+     "title": "OPA / NYC Citywide Payroll \u2014 Shared Definitions",
+     "shared": true,
+     "desc": "Reusable JSON Schema definitions shared across the NYC Office of Payroll Administration (FISA-OPA) object schemas. OPA pays City employees, "
+    },
+    {
+     "file": "schemas/agency-payroll-summary.json",
+     "title": "AgencyPayrollSummary",
+     "shared": false,
+     "desc": "Payroll totals for one agency in one fiscal year: headcount of payroll rows, regular gross, overtime hours and dollars, other pay. Not publi"
+    },
+    {
+     "file": "schemas/auto-fringe-benefit.json",
+     "title": "AutoFringeBenefit",
+     "shared": false,
+     "desc": "Taxable parking and automobile fringe benefit for one City employee in one calendar year, WITHOUT the name. Source: Citywide Auto Fringe Ben"
+    },
+    {
+     "file": "schemas/direct-deposit-enrollment.json",
+     "title": "DirectDepositEnrollment",
+     "shared": false,
+     "desc": "Enroll in or change payroll direct deposit. Today: NYCAPS ESS for most employees, or form F240-009 (PDF) submitted to the agency payroll off"
+    },
+    {
+     "file": "schemas/opa-form.json",
+     "title": "OpaForm",
+     "shared": false,
+     "desc": "A form OPA publishes (direct deposit enrollment, child-support direct deposit, withholding certification, W-2 duplicate request, copies of s"
+    },
+    {
+     "file": "schemas/pay-calendar.json",
+     "title": "PayCalendar",
+     "shared": false,
+     "desc": "A pay date and the period it covers, a City holiday, or a leave-processing date. Today: PDFs only (2026 holiday and pay calendar, pay dates "
+    },
+    {
+     "file": "schemas/payroll-record.json",
+     "title": "PayrollRecord",
+     "shared": false,
+     "desc": "One City employee's pay for one fiscal year, WITHOUT identity: no first, last or middle name and no agency start date. Source: OPA's Citywid"
+    },
+    {
+     "file": "schemas/records-request.json",
+     "title": "RecordsRequest",
+     "shared": false,
+     "desc": "Request copies of pay statements, checks or payroll reports from FISA-OPA. Today: a notarized, signed letter or the request-for-copies PDF, "
+    },
+    {
+     "file": "schemas/title-pay-summary.json",
+     "title": "TitlePaySummary",
+     "shared": false,
+     "desc": "Pay distribution for one civil service title in one agency and fiscal year: count, median and range of base salary, totals. Not published; c"
+    },
+    {
+     "file": "schemas/training-class.json",
+     "title": "TrainingClass",
+     "shared": false,
+     "desc": "A FISA-OPA class on a City financial, payroll or timekeeping system (CHRMS, CityTime, Pi Admin, FMS). Today: class schedules as PDFs on the "
+    },
+    {
+     "file": "schemas/w2-duplicate-request.json",
+     "title": "W2DuplicateRequest",
+     "shared": false,
+     "desc": "Request a duplicate IRS Form W-2. Today: NYCAPS Employee Self-Service (PeopleSoft) for most employees, or the w-2-duplicate-request-form.pdf"
+    }
+   ],
+   "openapiOps": [
+    {
+     "method": "GET",
+     "path": "/payroll/records",
+     "op": "listPayrollRecords",
+     "summary": "City employee pay by fiscal year (no names)",
+     "tags": [
+      "Payroll"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/payroll/agency-summaries",
+     "op": "listAgencyPayrollSummaries",
+     "summary": "Payroll totals by agency and fiscal year",
+     "tags": [
+      "Payroll"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/payroll/title-summaries",
+     "op": "listTitlePaySummaries",
+     "summary": "Pay distribution by title, agency and fiscal year",
+     "tags": [
+      "Payroll"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/payroll/auto-fringe",
+     "op": "listAutoFringeBenefits",
+     "summary": "Parking and automobile fringe benefits (no names)",
+     "tags": [
+      "Payroll"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/pay-calendar",
+     "op": "listPayCalendar",
+     "summary": "Pay dates, holidays and leave processing dates",
+     "tags": [
+      "Calendars"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/forms",
+     "op": "listOpaForms",
+     "summary": "OPA forms",
+     "tags": [
+      "Forms"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/training/classes",
+     "op": "listTrainingClasses",
+     "summary": "FISA-OPA system training classes",
+     "tags": [
+      "Calendars"
+     ],
+     "write": false
+    },
+    {
+     "method": "POST",
+     "path": "/w2/duplicate-requests",
+     "op": "requestW2Duplicate",
+     "summary": "Request a duplicate W-2",
+     "tags": [
+      "Employee Services"
+     ],
+     "write": true
+    },
+    {
+     "method": "POST",
+     "path": "/direct-deposit/enrollments",
+     "op": "submitDirectDepositEnrollment",
+     "summary": "Enroll in or change direct deposit",
+     "tags": [
+      "Employee Services"
+     ],
+     "write": true
+    },
+    {
+     "method": "POST",
+     "path": "/records-requests",
+     "op": "submitRecordsRequest",
+     "summary": "Request copies of pay records",
+     "tags": [
+      "Employee Services"
+     ],
+     "write": true
+    }
+   ],
+   "mcpTools": [
+    {
+     "name": "find_payroll_records",
+     "title": "City employee pay by fiscal year (no names)",
+     "desc": "City employee pay by fiscal year (no names). OPA Open Data, without names.",
+     "write": false
+    },
+    {
+     "name": "find_agency_payroll_totals",
+     "title": "Payroll totals by agency and fiscal year",
+     "desc": "Payroll totals by agency and fiscal year. Not on Open Data.",
+     "write": false
+    },
+    {
+     "name": "find_title_pay",
+     "title": "Pay distribution by title, agency and fiscal year",
+     "desc": "Pay distribution by title, agency and fiscal year. Not on Open Data.",
+     "write": false
+    },
+    {
+     "name": "find_auto_fringe_benefits",
+     "title": "Parking and automobile fringe benefits (no names)",
+     "desc": "Parking and automobile fringe benefits (no names). OPA Open Data, without names.",
+     "write": false
+    },
+    {
+     "name": "list_pay_dates",
+     "title": "Pay dates, holidays and leave processing dates",
+     "desc": "Pay dates, holidays and leave processing dates. Not on Open Data.",
+     "write": false
+    },
+    {
+     "name": "list_opa_forms",
+     "title": "OPA forms",
+     "desc": "OPA forms. Not on Open Data.",
+     "write": false
+    },
+    {
+     "name": "list_training_classes",
+     "title": "FISA-OPA system training classes",
+     "desc": "FISA-OPA system training classes. Not on Open Data.",
+     "write": false
+    },
+    {
+     "name": "request_w2_duplicate",
+     "title": "Request a duplicate W-2",
+     "desc": "Request a duplicate W-2. Mutates state: confirm every field with the user.",
+     "write": true
+    },
+    {
+     "name": "enroll_direct_deposit",
+     "title": "Enroll in or change direct deposit",
+     "desc": "Enroll in or change direct deposit. Mutates state: confirm every field with the user.",
+     "write": true
+    },
+    {
+     "name": "request_payroll_records",
+     "title": "Request copies of pay records",
+     "desc": "Request copies of pay records. Mutates state: confirm every field with the user.",
+     "write": true
+    }
+   ]
+  },
+  {
    "id": "ops",
    "agency": "New York City Mayor's Office of Operations (OPS)",
    "short": "NYC Mayor's Office of Operations (OPS)",

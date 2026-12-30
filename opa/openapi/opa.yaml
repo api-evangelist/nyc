@@ -1,0 +1,467 @@
+openapi: 3.1.0
+info:
+  title: NYC Office of Payroll Administration (FISA-OPA) API (proposed)
+  version: 0.1.0
+  summary: 'One owned API for City payroll: name-free pay records and auto fringe benefits from OPA''s Open Data, proposed
+    agency and title aggregates, pay calendars, forms and training, plus W-2 duplicate, direct deposit and records requests.'
+  description: 'Proposed API-first surface for the NYC Office of Payroll Administration (FISA-OPA), from the NYC Exploration
+    low-hanging-fruit assessment.
+
+
+    OPA publishes the City''s most-viewed payroll data (Citywide Payroll Data (Fiscal Year), k397-673e: 1,095,378 views, 82,164
+    downloads, 7,337,410 rows) one row per employee, with names. This contract **never carries a name, middle initial or agency
+    start date** and has no route keyed on a person. It (1) binds both OPA datasets name-free, (2) models the aggregates OPA
+    could publish instead (agency totals, title pay distributions with small-cell suppression), (3) models what OPA keeps
+    as PDFs (pay calendars, forms, training schedules), and (4) adds three **writes** that mirror NYCAPS Employee Self-Service
+    (PeopleSoft) and OPA''s PDF forms.
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`, `../crosswalk.md`, `../tech-stack.md`,
+    and `../apis-observed.md`.'
+  contact:
+    name: API Evangelist — NYC Exploration
+    url: https://github.com/api-evangelist/nyc
+servers:
+- url: https://api.payroll.nyc.gov/v1
+  description: Proposed production host (illustrative)
+tags:
+- name: Payroll
+  description: Citywide pay and fringe data (OPA Open Data), without names.
+- name: Calendars
+  description: Pay dates, holidays, leave processing and training.
+- name: Forms
+  description: OPA PDF forms.
+- name: Employee Services
+  description: W-2 duplicates, direct deposit, records requests.
+paths:
+  /payroll/records:
+    get:
+      operationId: listPayrollRecords
+      summary: City employee pay by fiscal year (no names)
+      description: 'OPA''s Citywide Payroll Data (Fiscal Year): 7,337,410 rows on 2026-12-30, FY2014-FY2026, one row per employee
+        per fiscal year; updated 2026-10-29, ''Annually'', Automation: No. PRIVACY: the source carries last_name, first_name
+        and mid_init; none is bound, and agency_start_date is deliberately not bound either (a quasi-identifier alongside
+        agency and title). There is no item route: a row is a person-year, and no column identifies a record without the name.
+        agency_name is blank on all 561,580 FY2026 rows (payroll_number is present on all of them, 158 distinct); payroll_number
+        is blank on all FY2015-FY2017 rows and 60,477 FY2014 rows (1,745,440 in all), so payrollNumber and agencyName are
+        both nullable. work_location_borough mixes cases (MANHATTAN 4,899,286 and Manhattan 1,622), uses RICHMOND for Staten
+        Island and holds OTHER (122,797), upstate counties and WASHINGTON DC; borough maps the five boroughs and is null otherwise
+        (506,236 blank). title_description blank on 260 rows. regular_gross_paid is negative on 16,629 rows. No nulls in fiscal_year,
+        leave_status_as_of_june_30, pay_basis, base_salary, regular_hours, regular_gross_paid, ot_hours, total_ot_paid, total_other_pay.
+        OT hours from FY2023 use a de-duplicated method (dataset NOTE 1); OT dollars are comparable across years.'
+      tags:
+      - Payroll
+      parameters:
+      - name: fiscalYear
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/FiscalYear
+      - name: payrollNumber
+        in: query
+        schema:
+          type: integer
+      - name: agencyName
+        in: query
+        schema:
+          type: string
+      - name: titleDescription
+        in: query
+        schema:
+          type: string
+      - name: borough
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/WorkBorough
+      - name: leaveStatus
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/LeaveStatus
+      - name: payBasis
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/PayBasis
+      - &id001
+        $ref: '#/components/parameters/page'
+      - &id002
+        $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of records.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/payroll-record.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /payroll/agency-summaries:
+    get:
+      operationId: listAgencyPayrollSummaries
+      summary: Payroll totals by agency and fiscal year
+      description: OPA publishes no aggregate table. The totals are computable from k397-673e (GROUP BY fiscal_year, payroll_number;
+        e.g. FY2026 regular gross $30,943,372,944.89, overtime $3,023,144,099.69, other pay $2,498,011,634.64 over 561,580
+        rows), but the mirror's binding language has no GROUP BY, and binding person-level rows here would defeat the point.
+        Needs a published or derived aggregate view.
+      tags:
+      - Payroll
+      parameters:
+      - name: fiscalYear
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/FiscalYear
+      - name: payrollNumber
+        in: query
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of records.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/agency-payroll-summary.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /payroll/title-summaries:
+    get:
+      operationId: listTitlePaySummaries
+      summary: Pay distribution by title, agency and fiscal year
+      description: Not published. Computable from k397-673e (1,566 distinct title_description values in FY2026), with small-cell
+        suppression so a title held by one person does not expose that person's pay. Title ranges by civil service title are
+        DCAS's nzjr-3966 (bound in ../dcas/); only 567 of 1,557 distinct FY2026 payroll titles (upper-cased) match a nzjr-3966
+        descr exactly.
+      tags:
+      - Payroll
+      parameters:
+      - name: fiscalYear
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/FiscalYear
+      - name: payrollNumber
+        in: query
+        schema:
+          type: integer
+      - name: titleDescription
+        in: query
+        schema:
+          type: string
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of records.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/title-pay-summary.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /payroll/auto-fringe:
+    get:
+      operationId: listAutoFringeBenefits
+      summary: Parking and automobile fringe benefits (no names)
+      description: 'Citywide Auto Fringe Benefits: 29,573 rows, calendar 2014-2025, updated 2026-04-17 although marked ''Historical
+        data''. PRIVACY: first_name holds the employee''s full name on every row (0 nulls) and is never bound; last_name is
+        null on every row despite the dictionary saying it is populated for 2014-15. No item route. cypayroll_num is blank
+        on 22,043 rows (present only for 2014, 2015 and 2020), so payrollNumber is nullable. pyrl_desc (76 distinct), parking_fringe,
+        automobile_fringe and total have no nulls; total has a minimum of -6.'
+      tags:
+      - Payroll
+      parameters:
+      - name: calendarYear
+        in: query
+        schema:
+          type: integer
+      - name: agencyName
+        in: query
+        schema:
+          type: string
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of records.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/auto-fringe-benefit.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /pay-calendar:
+    get:
+      operationId: listPayCalendar
+      summary: Pay dates, holidays and leave processing dates
+      description: 'PDF only: 2026-holiday-and-pay-calendar-final.pdf, pay-dates-covered-final-2026.pdf, three-year calendars
+        (25-26-27, 26-27-28), leave processing schedules 2026 and 2027, all 200 on 2026-12-30.'
+      tags:
+      - Calendars
+      parameters:
+      - name: year
+        in: query
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of records.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/pay-calendar.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /forms:
+    get:
+      operationId: listOpaForms
+      summary: OPA forms
+      description: PDF only under nyc.gov/assets/opa/downloads/pdf/. 23 distinct PDF links on the 21 OPA pages crawled; 22
+        return 200, f420-036_change_of_employee_address_fica_refund_claim.pdf returns 404.
+      tags:
+      - Forms
+      parameters:
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of records.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/opa-form.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /training/classes:
+    get:
+      operationId: listTrainingClasses
+      summary: FISA-OPA system training classes
+      description: PDF class schedules on the Training Calendar page (CHRMS, CityTime, Pi Admin, FMS workshops 2027).
+      tags:
+      - Calendars
+      parameters:
+      - name: system
+        in: query
+        schema:
+          type: string
+          enum:
+          - chrms
+          - citytime
+          - pi
+          - fms
+          - other
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of records.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/training-class.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /w2/duplicate-requests:
+    post:
+      operationId: requestW2Duplicate
+      summary: Request a duplicate W-2
+      description: Mirrors NYCAPS Employee Self-Service (Oracle PeopleSoft sign-in at a127-ess.nyc.gov) and w-2-duplicate-request-form.pdf.
+        Not logged in; nothing submitted.
+      tags:
+      - Employee Services
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/w2-duplicate-request.json
+      responses:
+        '201':
+          description: Received; status returned.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/w2-duplicate-request.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /direct-deposit/enrollments:
+    post:
+      operationId: submitDirectDepositEnrollment
+      summary: Enroll in or change direct deposit
+      description: Mirrors NYCAPS ESS and form F240-009 (PDF). Bank details write-only. Not submitted.
+      tags:
+      - Employee Services
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/direct-deposit-enrollment.json
+      responses:
+        '201':
+          description: Received; status returned.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/direct-deposit-enrollment.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /records-requests:
+    post:
+      operationId: submitRecordsRequest
+      summary: Request copies of pay records
+      description: Mirrors the notarized records-request letter and request-for-copies-of-statements-checks-reports.pdf. Net-new
+        as an API. Not submitted.
+      tags:
+      - Employee Services
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/records-request.json
+      responses:
+        '201':
+          description: Received; status returned.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/records-request.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: NYC.ID / NYCAPS-issued token (illustrative). Required for the three writes.
+  schemas:
+    PayrollRecord:
+      $ref: ../schemas/payroll-record.json
+    AgencyPayrollSummary:
+      $ref: ../schemas/agency-payroll-summary.json
+    TitlePaySummary:
+      $ref: ../schemas/title-pay-summary.json
+    AutoFringeBenefit:
+      $ref: ../schemas/auto-fringe-benefit.json
+    PayCalendar:
+      $ref: ../schemas/pay-calendar.json
+    OpaForm:
+      $ref: ../schemas/opa-form.json
+    TrainingClass:
+      $ref: ../schemas/training-class.json
+    W2DuplicateRequest:
+      $ref: ../schemas/w2-duplicate-request.json
+    DirectDepositEnrollment:
+      $ref: ../schemas/direct-deposit-enrollment.json
+    RecordsRequest:
+      $ref: ../schemas/records-request.json
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            perPage:
+              type: integer
+            total:
+              type: integer
+            asOf:
+              type: string
+              description: Source data date.
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+      - error
+  parameters:
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    perPage:
+      name: perPage
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    NotFound:
+      description: Not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

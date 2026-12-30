@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/opa/schemas/_common.json",
+  "title": "OPA / NYC Citywide Payroll — Shared Definitions",
+  "description": "Reusable JSON Schema definitions shared across the NYC Office of Payroll Administration (FISA-OPA) object schemas. OPA pays City employees, retirees and vendors, reports wages to tax authorities, administers commuter benefits and publishes two Open Data tables: Citywide Payroll Data (Fiscal Year) (k397-673e, 7,337,410 rows, FY2014-FY2026, updated 2026-10-29) and Citywide Auto Fringe Benefits (8k4x-9mp5, 29,573 rows, calendar 2014-2025, updated 2026-04-17). Both tables are one row per employee and carry names; no schema here carries a name, a middle initial or an agency start date.",
+  "x-nyc-commons": {
+    "role": "consumer",
+    "source": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/nyc-commons.json",
+    "version": "0.1.0",
+    "note": "Borough values follow the canonical nyc-commons Borough enum; payroll-specific definitions remain local."
+  },
+  "$defs": {
+    "Money": {
+      "type": "number",
+      "description": "US dollars."
+    },
+    "NullableMoney": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "US dollars, or null where the source is blank."
+    },
+    "FiscalYear": {
+      "type": "integer",
+      "minimum": 2014,
+      "maximum": 2026,
+      "description": "City fiscal year (July 1 - June 30), named for the year it ends. k397-673e holds FY2014-FY2026."
+    },
+    "PayrollNumber": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "OPA payroll (agency) number, e.g. 56 for the Police Department. Blank in k397-673e for all of FY2015-FY2017 and 60,477 FY2014 rows (1,745,440 rows in all); present on every FY2018-FY2026 row (155-159 distinct a year)."
+    },
+    "WorkBorough": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Manhattan",
+        "Bronx",
+        "Brooklyn",
+        "Queens",
+        "Staten Island",
+        null
+      ],
+      "$comment": "Values of https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Borough, made nullable. Mapped from work_location_borough, which mixes upper and title case and uses RICHMOND for Staten Island; null for the 506,236 blank rows and for locations outside the five boroughs."
+    },
+    "LeaveStatus": {
+      "type": "string",
+      "enum": [
+        "active",
+        "ceased",
+        "on-leave",
+        "on-separation-leave",
+        "seasonal"
+      ],
+      "description": "Status as of June 30 of the fiscal year. k397-673e: ACTIVE 6,238,163; CEASED 940,456; ON LEAVE 84,654; SEASONAL 60,902; ON SEPARATION LEAVE 13,235."
+    },
+    "PayBasis": {
+      "type": "string",
+      "enum": [
+        "per-annum",
+        "per-day",
+        "per-hour",
+        "prorated-annual"
+      ],
+      "description": "k397-673e pay_basis: per Annum 4,393,964; per Day 1,683,122; per Hour 1,229,156; Prorated Annual 31,168."
+    }
+  }
+}

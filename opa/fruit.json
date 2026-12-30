@@ -1,0 +1,257 @@
+{
+ "domain": "opa",
+ "agency": "NYC Office of Payroll Administration (FISA-OPA)",
+ "assessment_date": "2026-12-30",
+ "method": "Outside-in crawl (browser UA, paced). Fetched nyc.gov/site/opa (home plus 20 subpages, all 200); nyc.gov/site/fisa returns 404. HEAD-checked all 23 PDF links on those pages (22 x 200, 1 x 404). Fingerprinted NYCAPS ESS (a127-ess.nyc.gov), the Payee Information Portal (a127-pip.nyc.gov) and the DOE payroll portal from headers and page titles only (not logged in, nothing submitted). Verified the Open Data label via the Socrata Discovery API agency facet ('Office of Payroll Administration (OPA)': 2 assets), searched the catalog for payroll, and measured both datasets with aggregate SoQL only (counts, sums, null counts, distinct counts); no name-level rows were pulled.",
+ "related_domains": [
+  "www.nyc.gov/site/opa",
+  "www.nyc.gov/assets/opa",
+  "a127-ess.nyc.gov",
+  "a127-pip.nyc.gov",
+  "payrollportal.nycboe.net",
+  "www.commuterbenefitsnyc.com",
+  "data.cityofnewyork.us"
+ ],
+ "meta": {
+  "short": "Payroll (OPA)",
+  "verb": "aggregate",
+  "accent": "#8a6d1f",
+  "platform": "OPA's site is a classic nyc.gov Livesite site (Akamai, nginx, AWS ALB, Dynatrace). Employee services run on NYCAPS Employee Self-Service (Oracle PeopleSoft); vendors use the Payee Information Portal (Pi, a Java servlet app); DOE staff use a separate payroll portal behind DOE's identity service; commuter benefits run on Edenred. Payroll systems named on the site: NYCAPS/CHRMS, CityTime, Pi, FMS. Data on NYC Open Data (Socrata): two OPA tables, both one row per employee with names.",
+  "netnew": "W2DuplicateRequest + DirectDepositEnrollment + RecordsRequest: request a duplicate W-2, set up direct deposit and request pay records through an API instead of PeopleSoft screens, PDF forms and notarized letters",
+  "tagline": "The City's most-viewed payroll table has 7.3 million rows, one per employee per year, with names. FY2026 arrived without a single agency name. The aggregates everyone actually wants are not published.",
+  "headline": "Citywide Payroll Data (k397-673e) has 1,095,378 views and 7,337,410 rows (FY2014-FY2026), updated 2026-10-29. All 561,580 FY2026 rows have a blank agency_name, payroll_number is blank for FY2015-FY2017, and OPA publishes no agency or title totals, so every question about overtime or pay by agency is answered by scanning a named, person-level table."
+ },
+ "scorecard": {
+  "platform": 1,
+  "siteApi": 0,
+  "openData": 2,
+  "coreData": 1,
+  "writeApi": 1,
+  "agent": 0,
+  "ownership": 2
+ },
+ "scorecard_notes": {
+  "platform": "Brochure site on nyc.gov Livesite; services in PeopleSoft (NYCAPS ESS), Pi and a vendor commuter site.",
+  "siteApi": "No site API found; the Pay Rate Calculator is client-side JavaScript.",
+  "openData": "Two OPA tables, the payroll one heavily used and current to FY2026.",
+  "coreData": "Person-level and named; FY2026 has no agency names; payroll_number blank FY2015-2017; borough casing mixed; 260 blank titles; no aggregates.",
+  "writeApi": "W-2, direct deposit and commuter changes exist in ESS, but behind PeopleSoft screens and PDFs; no API found.",
+  "agent": "Nothing an agent can call, and the only data is named rows.",
+  "ownership": "OPA owns its datasets and names itself as owner on both."
+ },
+ "headline_findings": [
+  "OPA owns 2 Open Data assets (Discovery API agency facet): Citywide Payroll Data (Fiscal Year), k397-673e, 7,337,410 rows, FY2014-FY2026, 1,095,378 views and 82,164 downloads, updated 2026-10-29; and Citywide Auto Fringe Benefits, 8k4x-9mp5, 29,573 rows, 2014-2025, updated 2026-04-17.",
+  "FY2026 shipped without agency names: agency_name is blank on all 561,580 FY2026 rows, while payroll_number is present on all of them (158 distinct). Grouping FY2026 by agency name returns nothing; by payroll number it works (56: $1,054,296,967.70 overtime).",
+  "payroll_number is blank on every FY2015-FY2017 row and on 60,477 FY2014 rows (1,745,440 rows), so no single column keys agency across all 13 years. Two payroll numbers changed names (858 DoITT -> Technology & Innovation in FY2023; 866 Consumer Affairs -> Consumer and Worker Protection in FY2022).",
+  "The table is person-level and named. It carries last, first and middle names for every row; the dataset note says NYPD and District Attorney data are redacted under FOIL, with some redactions shown as XXX in the name columns. This assessment binds no name, middle initial or start date and offers no person lookup.",
+  "OPA publishes no aggregates. FY2026 totals computed with SoQL: regular gross $30,943,372,944.89, overtime $3,023,144,099.69, other pay $2,498,011,634.64. FY2025 overtime by agency: Police $1,087,616,024.57, Fire $568,017,988.31, Correction $363,358,738.68.",
+  "Overtime hours are not comparable across FY2023: the dataset's NOTE 1 says a new method removes double-counted 'companion code' hours from FY2023 on; dollars remain comparable.",
+  "Auto fringe names are in the wrong column: first_name holds the full name on all 29,573 rows and last_name is empty on all of them; cypayroll_num is present only for 2014, 2015 and 2020.",
+  "Employee services are PeopleSoft and PDFs: W-2s are in NYCAPS ESS (Oracle PeopleSoft sign-in), direct deposit is ESS or PDF form F240-009, records requests need a notarized letter; 1 of 23 linked PDFs (f420-036) returns 404."
+ ],
+ "apis_observed": [
+  {
+   "endpoint": "data.cityofnewyork.us (SODA): k397-673e",
+   "type": "Open Data API",
+   "owner": "OPA (on NYC Open Data / Socrata)",
+   "public": "yes, open",
+   "note": "Citywide Payroll, 7,337,410 rows, FY2014-FY2026, updated 2026-10-29; named rows."
+  },
+  {
+   "endpoint": "data.cityofnewyork.us (SODA): 8k4x-9mp5",
+   "type": "Open Data API",
+   "owner": "OPA",
+   "public": "yes, open",
+   "note": "Auto fringe benefits, 29,573 rows, 2014-2025; full names in first_name."
+  },
+  {
+   "endpoint": "a127-ess.nyc.gov/psp/prdess",
+   "type": "Oracle PeopleSoft portal",
+   "owner": "NYCAPS (DCAS/OPA)",
+   "public": "login",
+   "note": "Employee Self-Service: W-2s, direct deposit, commuter benefits. No documented API found."
+  },
+  {
+   "endpoint": "a127-pip.nyc.gov/webapp/PRDPCW/SelfService",
+   "type": "Java servlet portal",
+   "owner": "FISA-OPA",
+   "public": "login",
+   "note": "Payee Information Portal (Pi) for vendors/payees."
+  },
+  {
+   "endpoint": "payrollportal.nycboe.net",
+   "type": "Portal (OAuth redirect to idpcloud.nycenet.edu)",
+   "owner": "DOE",
+   "public": "login",
+   "note": "DOE employee payroll portal."
+  },
+  {
+   "endpoint": "www.nyc.gov/assets/opa/downloads/pdf/*",
+   "type": "Static PDF",
+   "owner": "OPA",
+   "public": "yes",
+   "note": "23 PDF links: calendars, forms, training schedules; 22 x 200, 1 x 404."
+  },
+  {
+   "endpoint": "www.commuterbenefitsnyc.com",
+   "type": "Vendor site",
+   "owner": "Edenred (for OPA)",
+   "public": "login",
+   "note": "Commuter benefits accounts. Not assessed."
+  }
+ ],
+ "fruit": [
+  {
+   "name": "Citywide Payroll Data (Open Data)",
+   "type": "dataset",
+   "entity": "PayrollRecord",
+   "url": "https://data.cityofnewyork.us/d/k397-673e",
+   "count": "7,337,410 rows; FY2014-FY2026; updated 2026-10-29",
+   "machine_readable": "SODA JSON/CSV",
+   "verified": true,
+   "opendata_match": [
+    "k397-673e"
+   ],
+   "notes": "Most-viewed payroll asset (1,095,378 views). Named rows; FY2026 has no agency names. Bound without names."
+  },
+  {
+   "name": "Agency payroll totals",
+   "type": "derived",
+   "entity": "AgencyPayrollSummary",
+   "url": null,
+   "count": "not published",
+   "machine_readable": "—",
+   "verified": false,
+   "opendata_match": [
+    "k397-673e"
+   ],
+   "notes": "Computable from k397-673e; no aggregate table exists."
+  },
+  {
+   "name": "Title pay distributions",
+   "type": "derived",
+   "entity": "TitlePaySummary",
+   "url": null,
+   "count": "not published",
+   "machine_readable": "—",
+   "verified": false,
+   "opendata_match": [
+    "k397-673e",
+    "nzjr-3966"
+   ],
+   "notes": "Computable; would need small-cell suppression. Only 567 of 1,557 FY2026 titles match DCAS title descriptions."
+  },
+  {
+   "name": "Citywide Auto Fringe Benefits (Open Data)",
+   "type": "dataset",
+   "entity": "AutoFringeBenefit",
+   "url": "https://data.cityofnewyork.us/d/8k4x-9mp5",
+   "count": "29,573 rows; 2014-2025; updated 2026-04-17",
+   "machine_readable": "SODA JSON/CSV",
+   "verified": true,
+   "opendata_match": [
+    "8k4x-9mp5"
+   ],
+   "notes": "first_name holds full names; labelled 'Historical data' but still updated."
+  },
+  {
+   "name": "Holiday and pay calendars",
+   "type": "pdf",
+   "entity": "PayCalendar",
+   "url": "https://www.nyc.gov/site/opa/my-pay/holiday-pay-calendar.page",
+   "count": "6 PDFs (2026 calendar, pay dates covered, two 3-year calendars, two leave schedules)",
+   "machine_readable": "PDF",
+   "verified": true,
+   "opendata_match": [],
+   "notes": "All 200."
+  },
+  {
+   "name": "OPA forms",
+   "type": "pdf",
+   "entity": "OpaForm",
+   "url": "https://www.nyc.gov/site/opa/forms/forms.page",
+   "count": "23 PDF links; 22 x 200, 1 x 404",
+   "machine_readable": "PDF",
+   "verified": true,
+   "opendata_match": [],
+   "notes": "f420-036 (change of address / FICA refund claim) 404."
+  },
+  {
+   "name": "Training calendar",
+   "type": "pdf",
+   "entity": "TrainingClass",
+   "url": "https://www.nyc.gov/site/opa/other-services/training-calendar.page",
+   "count": "CHRMS, CityTime, Pi Admin and FMS schedules",
+   "machine_readable": "PDF",
+   "verified": true,
+   "opendata_match": [],
+   "notes": "Class schedules as PDFs."
+  },
+  {
+   "name": "Pay Rate Calculator",
+   "type": "widget",
+   "entity": null,
+   "url": "https://www.nyc.gov/site/opa/my-pay/pay-rate-calculator.page",
+   "count": "4 calculators",
+   "machine_readable": "client-side JS",
+   "verified": true,
+   "opendata_match": [],
+   "notes": "Bi-weekly gross, annual, and 7- and 8-hour-day hourly/OT rates computed in the browser; formula not published as data."
+  },
+  {
+   "name": "NYCAPS Employee Self-Service (W-2, direct deposit, commuter)",
+   "type": "portal",
+   "entity": "W2DuplicateRequest",
+   "url": "https://a127-ess.nyc.gov/psp/prdess/?cmd=login",
+   "count": "login",
+   "machine_readable": "Oracle PeopleSoft",
+   "verified": true,
+   "opendata_match": [],
+   "notes": "Sign-in page titled 'Oracle | PeopleSoft Enterprise Sign-in'. Not logged in."
+  },
+  {
+   "name": "Direct deposit enrollment",
+   "type": "pdf+portal",
+   "entity": "DirectDepositEnrollment",
+   "url": "https://www.nyc.gov/site/opa/forms/enroll-in-direct-deposit.page",
+   "count": "F240-009 PDF + ESS",
+   "machine_readable": "PDF",
+   "verified": true,
+   "opendata_match": [],
+   "notes": "Write; not submitted."
+  },
+  {
+   "name": "Records requests",
+   "type": "letter",
+   "entity": "RecordsRequest",
+   "url": "https://www.nyc.gov/site/opa/about/record-requests.page",
+   "count": "notarized letter + PDF",
+   "machine_readable": "—",
+   "verified": true,
+   "opendata_match": [],
+   "notes": "Write; net-new as an API."
+  },
+  {
+   "name": "Payee Information Portal (Pi)",
+   "type": "portal",
+   "entity": null,
+   "url": "https://a127-pip.nyc.gov/webapp/PRDPCW/SelfService",
+   "count": "vendor/payee portal",
+   "machine_readable": "Servlet/3.1",
+   "verified": true,
+   "opendata_match": [],
+   "notes": "Linked from the home page for City vendors. Not logged in."
+  },
+  {
+   "name": "Commuter benefits (Edenred)",
+   "type": "vendor",
+   "entity": null,
+   "url": "https://www.nyc.gov/site/opa/commuters/commuters.page",
+   "count": "vendor site",
+   "machine_readable": "—",
+   "verified": true,
+   "opendata_match": [],
+   "notes": "Program administered by OPA, run on Edenred's commuterbenefitsnyc.com; enrollment blackout Dec 18, 2026 - Jan 4, 2027."
+  }
+ ]
+}

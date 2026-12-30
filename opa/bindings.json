@@ -1,0 +1,267 @@
+{
+ "domain": "opa",
+ "boundAt": "2026-12-30",
+ "operations": [
+  {
+   "operationId": "listPayrollRecords",
+   "method": "GET",
+   "path": "/payroll/records",
+   "status": "bound",
+   "dataset": "k397-673e",
+   "datasetName": "Citywide Payroll Data (Fiscal Year)",
+   "owner": "Office of Payroll Administration (OPA)",
+   "rowsUpdatedAt": "2026-10-29",
+   "id": null,
+   "fields": {
+    "fiscalYear": {
+     "$expr": "TRY_CAST(TRY_CAST(fiscal_year AS DOUBLE) AS INTEGER)"
+    },
+    "payrollNumber": {
+     "$expr": "TRY_CAST(TRY_CAST(payroll_number AS DOUBLE) AS INTEGER)"
+    },
+    "agencyName": {
+     "$expr": "NULLIF(trim(agency_name), '')"
+    },
+    "workLocation": {
+     "$expr": "NULLIF(upper(trim(work_location_borough)), '')"
+    },
+    "borough": {
+     "$column": "work_location_borough",
+     "$map": {
+      "MANHATTAN": "Manhattan",
+      "Manhattan": "Manhattan",
+      "BRONX": "Bronx",
+      "Bronx": "Bronx",
+      "BROOKLYN": "Brooklyn",
+      "Brooklyn": "Brooklyn",
+      "QUEENS": "Queens",
+      "Queens": "Queens",
+      "RICHMOND": "Staten Island",
+      "Richmond": "Staten Island"
+     },
+     "$default": null
+    },
+    "titleDescription": {
+     "$expr": "NULLIF(trim(title_description), '')"
+    },
+    "leaveStatus": {
+     "$column": "leave_status_as_of_june_30",
+     "$map": {
+      "ACTIVE": "active",
+      "CEASED": "ceased",
+      "ON LEAVE": "on-leave",
+      "ON SEPARATION LEAVE": "on-separation-leave",
+      "SEASONAL": "seasonal"
+     },
+     "$default": null
+    },
+    "payBasis": {
+     "$column": "pay_basis",
+     "$map": {
+      "per Annum": "per-annum",
+      "per Day": "per-day",
+      "per Hour": "per-hour",
+      "Prorated Annual": "prorated-annual"
+     },
+     "$default": null
+    },
+    "baseSalary": {
+     "$expr": "TRY_CAST(base_salary AS DOUBLE)"
+    },
+    "regularHours": {
+     "$expr": "TRY_CAST(regular_hours AS DOUBLE)"
+    },
+    "regularGrossPaid": {
+     "$expr": "TRY_CAST(regular_gross_paid AS DOUBLE)"
+    },
+    "overtimeHours": {
+     "$expr": "TRY_CAST(ot_hours AS DOUBLE)"
+    },
+    "overtimePaid": {
+     "$expr": "TRY_CAST(total_ot_paid AS DOUBLE)"
+    },
+    "otherPay": {
+     "$expr": "TRY_CAST(total_other_pay AS DOUBLE)"
+    }
+   },
+   "filters": {
+    "fiscalYear": {
+     "$field": "fiscalYear"
+    },
+    "payrollNumber": "payroll_number",
+    "agencyName": "agency_name",
+    "titleDescription": "title_description",
+    "borough": {
+     "$field": "borough"
+    },
+    "leaveStatus": {
+     "$field": "leaveStatus"
+    },
+    "payBasis": {
+     "$field": "payBasis"
+    }
+   },
+   "where": null,
+   "note": "OPA's Citywide Payroll Data (Fiscal Year): 7,337,410 rows on 2026-12-30, FY2014-FY2026, one row per employee per fiscal year; updated 2026-10-29, 'Annually', Automation: No. PRIVACY: the source carries last_name, first_name and mid_init; none is bound, and agency_start_date is deliberately not bound either (a quasi-identifier alongside agency and title). There is no item route: a row is a person-year, and no column identifies a record without the name. agency_name is blank on all 561,580 FY2026 rows (payroll_number is present on all of them, 158 distinct); payroll_number is blank on all FY2015-FY2017 rows and 60,477 FY2014 rows (1,745,440 in all), so payrollNumber and agencyName are both nullable. work_location_borough mixes cases (MANHATTAN 4,899,286 and Manhattan 1,622), uses RICHMOND for Staten Island and holds OTHER (122,797), upstate counties and WASHINGTON DC; borough maps the five boroughs and is null otherwise (506,236 blank). title_description blank on 260 rows. regular_gross_paid is negative on 16,629 rows. No nulls in fiscal_year, leave_status_as_of_june_30, pay_basis, base_salary, regular_hours, regular_gross_paid, ot_hours, total_ot_paid, total_other_pay. OT hours from FY2023 use a de-duplicated method (dataset NOTE 1); OT dollars are comparable across years."
+  },
+  {
+   "operationId": "listAgencyPayrollSummaries",
+   "method": "GET",
+   "path": "/payroll/agency-summaries",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "OPA publishes no aggregate table. The totals are computable from k397-673e (GROUP BY fiscal_year, payroll_number; e.g. FY2026 regular gross $30,943,372,944.89, overtime $3,023,144,099.69, other pay $2,498,011,634.64 over 561,580 rows), but the mirror's binding language has no GROUP BY, and binding person-level rows here would defeat the point. Needs a published or derived aggregate view."
+  },
+  {
+   "operationId": "listTitlePaySummaries",
+   "method": "GET",
+   "path": "/payroll/title-summaries",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not published. Computable from k397-673e (1,566 distinct title_description values in FY2026), with small-cell suppression so a title held by one person does not expose that person's pay. Title ranges by civil service title are DCAS's nzjr-3966 (bound in ../dcas/); only 567 of 1,557 distinct FY2026 payroll titles (upper-cased) match a nzjr-3966 descr exactly."
+  },
+  {
+   "operationId": "listAutoFringeBenefits",
+   "method": "GET",
+   "path": "/payroll/auto-fringe",
+   "status": "bound",
+   "dataset": "8k4x-9mp5",
+   "datasetName": "Citywide Auto Fringe Benefits",
+   "owner": "Office of Payroll Administration (OPA)",
+   "rowsUpdatedAt": "2026-04-17",
+   "id": null,
+   "fields": {
+    "calendarYear": {
+     "$expr": "TRY_CAST(TRY_CAST(calendar_year AS DOUBLE) AS INTEGER)"
+    },
+    "payrollNumber": {
+     "$expr": "TRY_CAST(TRY_CAST(cypayroll_num AS DOUBLE) AS INTEGER)"
+    },
+    "agencyName": {
+     "$expr": "trim(pyrl_desc)"
+    },
+    "parkingFringe": {
+     "$expr": "TRY_CAST(parking_fringe AS DOUBLE)"
+    },
+    "automobileFringe": {
+     "$expr": "TRY_CAST(automobile_fringe AS DOUBLE)"
+    },
+    "total": {
+     "$expr": "TRY_CAST(total AS DOUBLE)"
+    }
+   },
+   "filters": {
+    "calendarYear": {
+     "$field": "calendarYear"
+    },
+    "agencyName": "pyrl_desc"
+   },
+   "where": null,
+   "note": "Citywide Auto Fringe Benefits: 29,573 rows, calendar 2014-2025, updated 2026-04-17 although marked 'Historical data'. PRIVACY: first_name holds the employee's full name on every row (0 nulls) and is never bound; last_name is null on every row despite the dictionary saying it is populated for 2014-15. No item route. cypayroll_num is blank on 22,043 rows (present only for 2014, 2015 and 2020), so payrollNumber is nullable. pyrl_desc (76 distinct), parking_fringe, automobile_fringe and total have no nulls; total has a minimum of -6."
+  },
+  {
+   "operationId": "listPayCalendar",
+   "method": "GET",
+   "path": "/pay-calendar",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "PDF only: 2026-holiday-and-pay-calendar-final.pdf, pay-dates-covered-final-2026.pdf, three-year calendars (25-26-27, 26-27-28), leave processing schedules 2026 and 2027, all 200 on 2026-12-30."
+  },
+  {
+   "operationId": "listOpaForms",
+   "method": "GET",
+   "path": "/forms",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "PDF only under nyc.gov/assets/opa/downloads/pdf/. 23 distinct PDF links on the 21 OPA pages crawled; 22 return 200, f420-036_change_of_employee_address_fica_refund_claim.pdf returns 404."
+  },
+  {
+   "operationId": "listTrainingClasses",
+   "method": "GET",
+   "path": "/training/classes",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "PDF class schedules on the Training Calendar page (CHRMS, CityTime, Pi Admin, FMS workshops 2027)."
+  },
+  {
+   "operationId": "requestW2Duplicate",
+   "method": "POST",
+   "path": "/w2/duplicate-requests",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Mirrors NYCAPS Employee Self-Service (Oracle PeopleSoft sign-in at a127-ess.nyc.gov) and w-2-duplicate-request-form.pdf. Not logged in; nothing submitted."
+  },
+  {
+   "operationId": "submitDirectDepositEnrollment",
+   "method": "POST",
+   "path": "/direct-deposit/enrollments",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Mirrors NYCAPS ESS and form F240-009 (PDF). Bank details write-only. Not submitted."
+  },
+  {
+   "operationId": "submitRecordsRequest",
+   "method": "POST",
+   "path": "/records-requests",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Mirrors the notarized records-request letter and request-for-copies-of-statements-checks-reports.pdf. Net-new as an API. Not submitted."
+  }
+ ]
+}

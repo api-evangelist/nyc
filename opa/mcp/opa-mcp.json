@@ -1,0 +1,453 @@
+{
+ "x-artifact": {
+  "kind": "mcp-server-definition",
+  "designFirst": true,
+  "deployed": false,
+  "note": "Design-first artifact only. It describes the MCP tool surface, not a running server. Tool input/output schemas $ref the same object schemas as the OpenAPI, and each tool maps to an OpenAPI operationId. Surfaces OPA's citywide payroll and auto fringe data without names, proposed agency and title aggregates, pay calendars, forms and training. Adds request_w2_duplicate, enroll_direct_deposit and request_payroll_records.",
+  "openapi": "../openapi/opa.yaml",
+  "schemas": "../schemas/"
+ },
+ "server": {
+  "name": "io.nyc.opa",
+  "title": "NYC Office of Payroll Administration (FISA-OPA)",
+  "version": "0.1.0",
+  "description": "Agent-native access to New York City payroll: what the City paid its workforce by fiscal year, agency, title, borough and pay basis (salary, regular gross, overtime, other pay), parking and automobile fringe benefits, pay dates and holidays, OPA forms and training. Adds a W-2 duplicate request, a direct deposit enrollment and a records request.",
+  "instructions": "Never search for, return or infer an individual employee by name, even though OPA's source tables contain names; these tools carry none and have no person lookup. Prefer agency- or title-level totals; if asked about one named person, decline and point to the aggregate. FY2026 rows have no agency name: use payrollNumber (e.g. 56 = Police Department). Base salary is the June 30 rate, not the year's average. Do not compare overtime hours before FY2023 with later years; dollars are comparable. NYPD and District Attorney data are partly redacted under FOIL. The three write tools act for the signed-in employee only: confirm every field, and never accept bank details for someone else."
+ },
+ "capabilities": {
+  "tools": {
+   "listChanged": false
+  },
+  "prompts": {
+   "listChanged": false
+  },
+  "resources": {
+   "listChanged": false,
+   "subscribe": false
+  }
+ },
+ "x-agent-skills": {
+  "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+  "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+ },
+ "prompts": [
+  {
+   "name": "explore_opa",
+   "domain": "opa",
+   "description": "Search and read City payroll records: Payroll, Calendars, Forms.",
+   "uses": [
+    "find_payroll_records",
+    "find_agency_payroll_totals",
+    "find_title_pay",
+    "find_auto_fringe_benefits",
+    "list_pay_dates"
+   ]
+  },
+  {
+   "name": "apply_for_opa",
+   "domain": "opa",
+   "description": "W2DuplicateRequest + DirectDepositEnrollment + RecordsRequest: request a duplicate W-2, set up direct deposit and request pay records through an API instead of PeopleSoft screens, PDFs and notarized letters",
+   "uses": [
+    "request_w2_duplicate",
+    "enroll_direct_deposit",
+    "request_payroll_records"
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "uri": "nyc://opa",
+   "name": "Office of Payroll Administration (OPA) — profile",
+   "description": "OPA: 10 operations, 10 tools, verb “aggregate”.",
+   "mimeType": "application/json",
+   "backing": "opa/"
+  },
+  {
+   "uri": "nyc://opa/openapi",
+   "name": "OPA OpenAPI",
+   "description": "The agency's OpenAPI 3.1 contract (every operation).",
+   "mimeType": "application/yaml",
+   "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/opa/openapi/opa.yaml"
+  }
+ ],
+ "tools": [
+  {
+   "name": "find_payroll_records",
+   "title": "City employee pay by fiscal year (no names)",
+   "description": "City employee pay by fiscal year (no names). OPA Open Data, without names.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "fiscalYear": {
+      "$ref": "../schemas/_common.json#/$defs/FiscalYear"
+     },
+     "payrollNumber": {
+      "type": "integer"
+     },
+     "agencyName": {
+      "type": "string"
+     },
+     "titleDescription": {
+      "type": "string"
+     },
+     "borough": {
+      "$ref": "../schemas/_common.json#/$defs/WorkBorough"
+     },
+     "leaveStatus": {
+      "$ref": "../schemas/_common.json#/$defs/LeaveStatus"
+     },
+     "payBasis": {
+      "$ref": "../schemas/_common.json#/$defs/PayBasis"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/payroll-record.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listPayrollRecords",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_agency_payroll_totals",
+   "title": "Payroll totals by agency and fiscal year",
+   "description": "Payroll totals by agency and fiscal year. Not on Open Data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "fiscalYear": {
+      "$ref": "../schemas/_common.json#/$defs/FiscalYear"
+     },
+     "payrollNumber": {
+      "type": "integer"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/agency-payroll-summary.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listAgencyPayrollSummaries",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_title_pay",
+   "title": "Pay distribution by title, agency and fiscal year",
+   "description": "Pay distribution by title, agency and fiscal year. Not on Open Data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "fiscalYear": {
+      "$ref": "../schemas/_common.json#/$defs/FiscalYear"
+     },
+     "payrollNumber": {
+      "type": "integer"
+     },
+     "titleDescription": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/title-pay-summary.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listTitlePaySummaries",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_auto_fringe_benefits",
+   "title": "Parking and automobile fringe benefits (no names)",
+   "description": "Parking and automobile fringe benefits (no names). OPA Open Data, without names.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "calendarYear": {
+      "type": "integer"
+     },
+     "agencyName": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/auto-fringe-benefit.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listAutoFringeBenefits",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "list_pay_dates",
+   "title": "Pay dates, holidays and leave processing dates",
+   "description": "Pay dates, holidays and leave processing dates. Not on Open Data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "year": {
+      "type": "integer"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/pay-calendar.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listPayCalendar",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "list_opa_forms",
+   "title": "OPA forms",
+   "description": "OPA forms. Not on Open Data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/opa-form.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listOpaForms",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "list_training_classes",
+   "title": "FISA-OPA system training classes",
+   "description": "FISA-OPA system training classes. Not on Open Data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "system": {
+      "type": "string",
+      "enum": [
+       "chrms",
+       "citytime",
+       "pi",
+       "fms",
+       "other"
+      ]
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/training-class.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listTrainingClasses",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "request_w2_duplicate",
+   "title": "Request a duplicate W-2",
+   "description": "Request a duplicate W-2. Mutates state: confirm every field with the user.",
+   "inputSchema": {
+    "$ref": "../schemas/w2-duplicate-request.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/w2-duplicate-request.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "requestW2Duplicate",
+   "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+  },
+  {
+   "name": "enroll_direct_deposit",
+   "title": "Enroll in or change direct deposit",
+   "description": "Enroll in or change direct deposit. Mutates state: confirm every field with the user.",
+   "inputSchema": {
+    "$ref": "../schemas/direct-deposit-enrollment.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/direct-deposit-enrollment.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "submitDirectDepositEnrollment",
+   "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+  },
+  {
+   "name": "request_payroll_records",
+   "title": "Request copies of pay records",
+   "description": "Request copies of pay records. Mutates state: confirm every field with the user.",
+   "inputSchema": {
+    "$ref": "../schemas/records-request.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/records-request.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "submitRecordsRequest",
+   "x-agent-skill": "report-a-problem-or-file-a-complaint"
+  }
+ ]
+}

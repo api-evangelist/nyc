@@ -1,6 +1,6 @@
 # Master Entity List
 
-Every object modeled across the **88 assessed domains** — 594 object schemas, **486 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
+Every object modeled across the **89 assessed domains** — 604 object schemas, **495 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
 
 ## Recurring entities (shared across domains)
 
@@ -46,6 +46,7 @@ Entities modeled in 2+ domains — the natural candidates for shared, citywide s
 | `Program` | 9 | Bronx District Attorney, Brooklyn District Attorney, NYC Youth & Community Dev (DYCD), NYC End Domestic & Gender-Based Violence (ENDGBV), NYC Social Services (HRA), Manhattan District Attorney, NYC Criminal Justice (MOCJ), Queens District Attorney, Staten Island District Attorney |
 | `Provider` | 3 | NYC Children's Services (ACS), NYC Youth & Community Dev (DYCD), NYC Health + Hospitals |
 | `Publication` | 2 | NYC Independent Budget Office (IBO), NYC Law Department |
+| `RecordsRequest` | 2 | NYC Records (DORIS), Payroll (OPA) |
 | `Report` | 2 | Brooklyn Borough President, NYC Public Advocate |
 | `Resolution` | 2 | NYC Standards & Appeals (BSA), Staten Island Borough President |
 | `ServiceLocation` | 2 | NYC Community Safety (OCS), NYC Small Business Services (SBS) |
@@ -137,6 +138,7 @@ Entities modeled in 2+ domains — the natural candidates for shared, citywide s
 - **NYC Medical Examiner (OCME)** (`ocme`) — `CaseStatistics`, `DeathRecordRequest`, `FamilyServicesCenter`, `ForensicService`, `MissingPerson`, `MonthlyIndicator`
 - **NYC Community Safety (OCS)** (`ocs`) — `CommunityGrant`, `CommunityPartner`, `CrisisResponse`, `SafetyIndicator`, `ServiceLocation`, `SupportRequest`
 - **NYC Management & Budget (OMB)** (`omb`) — `BudgetPublication`, `CapitalBudgetLine`, `CommunityBoardBudgetRequest`, `ExpenseBudgetLine`, `FinancialPlanLine`, `RevenueBudgetLine`
+- **Payroll (OPA)** (`opa`) — `AgencyPayrollSummary`, `AutoFringeBenefit`, `DirectDepositEnrollment`, `OpaForm`, `PayCalendar`, `PayrollRecord`, `RecordsRequest`, `TitlePaySummary`, `TrainingClass`, `W2DuplicateRequest`
 - **NYC Mayor's Office of Operations (OPS)** (`ops`) — `AgencyResource`, `AgencyServiceGoal`, `CapitalProject`, `CustomerServiceFeedback`, `FacilityInspection`, `PerformanceIndicator`
 - **Special Enforcement (OSE)** (`ose`) — `ClassBMultipleDwelling`, `IllegalRentalComplaint`, `ListingVerification`, `ProhibitedBuilding`, `RegisteredListing`, `ShortTermRentalRegistration`, `ShortTermRentalRegistrationApplication`
 - **NYC Technology & Innovation (OTI)** (`oti`) — `APIGatewayService`, `BroadbandAsset`, `LinkNYCKiosk`, `OpenDataset`, `ServiceRequest`, `WiFiHotspot`
