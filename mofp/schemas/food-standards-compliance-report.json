@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/mofp/schemas/food-standards-compliance-report.json",
+  "title": "FoodStandardsComplianceReport",
+  "description": "NET-NEW write. An agency's annual NYC Food Standards compliance submission. Today, per the 2025 Compliance Report: 'Each July, agencies submit a data compliance report, along with one month of menus and corresponding nutrition analyses from the previous fiscal year, to the NYC Department of Health and Mental Hygiene'; MOFP and DOHMH publish the result as a PDF. MOFP's resource pages offer the spreadsheets used today (Food-Standards-Menu-Templates.xlsx, Nutrition-Analysis-Templates_2025.xlsx / nutrition-analysis-templates-2026.xlsx). Fields follow the report's appendix; the menu and nutrition-analysis attachments are carried as files.",
+  "type": "object",
+  "properties": {
+    "reportId": { "type": "string", "readOnly": true },
+    "fiscalYear": { "$ref": "_common.json#/$defs/FiscalYear" },
+    "agencyProgram": { "type": "string" },
+    "agencyAcronym": { "$ref": "_common.json#/$defs/AgencyAcronym" },
+    "programsServingFood": { "type": "integer", "minimum": 0 },
+    "programsReporting": { "type": "integer", "minimum": 0 },
+    "meals": {
+      "type": "object",
+      "properties": {
+        "breakfast": { "type": "integer", "minimum": 0 },
+        "lunch": { "type": "integer", "minimum": 0 },
+        "dinner": { "type": "integer", "minimum": 0 },
+        "snacks": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "standards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "standard": { "type": "string" },
+          "programsInCompliance": { "type": "integer", "minimum": 0 },
+          "programsOutOfCompliance": { "type": "integer", "minimum": 0 },
+          "programsNotApplicable": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["standard", "programsInCompliance", "programsOutOfCompliance"]
+      }
+    },
+    "attachments": {
+      "type": "array",
+      "description": "One month of menus and the matching nutrition analyses.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "enum": ["menu", "nutrition-analysis", "other"] },
+          "fileName": { "type": "string" },
+          "url": { "type": ["string", "null"], "format": "uri" }
+        },
+        "required": ["kind", "fileName"]
+      }
+    },
+    "status": { "type": "string", "enum": ["received", "under-review", "accepted", "returned"], "readOnly": true },
+    "submittedAt": { "type": "string", "format": "date-time", "readOnly": true }
+  },
+  "required": ["fiscalYear", "agencyProgram", "programsServingFood", "programsReporting", "standards"]
+}

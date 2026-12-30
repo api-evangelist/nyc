@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/mofp/schemas/food-help-site.json",
+  "title": "FoodHelpSite",
+  "description": "A Community Food Connection (CFC)-funded food pantry or community (soup) kitchen, as shown by Food Help NYC (finder.nyc.gov/foodhelp, linked from MOFP's home and Access Food pages). Sources today: the public ArcGIS Online feature layer Food_Help_Programs_PROD_view (531 points, all status 'Open', last data edit 2026-12-24) and HRA's CFC_ACTIVE.pdf ('as of 12/4/26', 20 pages, 580 program rows: FP=503, SK=77). Neither is on Open Data. CFC is run by DSS/HRA; MOFP links to it and co-runs the Supply Gap analysis that sizes it.",
+  "type": "object",
+  "properties": {
+    "siteId": { "type": ["string", "null"], "description": "Program ID as printed in CFC_ACTIVE.pdf (5 digits, e.g. '85670'). The ArcGIS layer exposes only an object ID (FID) and a GlobalID." },
+    "programName": { "type": "string", "description": "Layer 'program' / PDF 'PROGRAM'." },
+    "serviceTypes": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["food-pantry", "soup-kitchen"] },
+      "description": "From program_type ('FP' 459, 'SK' 30, 'FP,SK' 42 on the layer)."
+    },
+    "typeCodes": { "type": "array", "items": { "type": "string" }, "description": "Raw sub-type codes (FP, FPH, FPHA, FPK, FPM, FPV, SK, SKK, SKM). Not defined on the page or in the PDF; meanings unverified." },
+    "phone": { "type": ["string", "null"], "description": "As published ('212-256-9036', '(718) 333-1834', 'NONE PROVIDED')." },
+    "address": { "$ref": "_common.json#/$defs/Address" },
+    "borough": { "$ref": "_common.json#/$defs/Borough" },
+    "locationInfo": { "type": ["string", "null"], "description": "dist_location_info (entrance, floor)." },
+    "schedule": {
+      "type": "array",
+      "description": "Opening windows by service and weekday; the layer has up to three open/close pairs per day per service (fp_mon_open1 ... sk_sun_close3).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "service": { "type": "string", "enum": ["food-pantry", "soup-kitchen"] },
+          "day": { "type": "string", "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] },
+          "opens": { "type": ["string", "null"] },
+          "closes": { "type": ["string", "null"] }
+        },
+        "required": ["service", "day"]
+      }
+    },
+    "scheduleText": { "type": ["string", "null"], "description": "Original days/hours text ('SAT(1,3) 2-4PM'), which carries week-of-month rules the structured fields do not." },
+    "notes": { "type": ["string", "null"] },
+    "coordinates": { "$ref": "_common.json#/$defs/Coordinates" },
+    "status": { "type": ["string", "null"] },
+    "asOf": { "$ref": "_common.json#/$defs/AsOf" }
+  },
+  "required": ["programName", "address"]
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/mofp/schemas/_common.json",
+  "title": "MOFP — Shared Definitions",
+  "description": "Reusable JSON Schema definitions shared across Mayor's Office of Food Policy object schemas. Reconciles MOFP's two Open Data datasets (data.cityofnewyork.us — 4kc9-zrs2 Emergency Food Supply Gap, usrf-za7k City Agency Food Procurement), the Good Food Purchasing workbook behind the dashboard (Public-Dashboard-Data-for-Download-FY19-25.xlsx), the vendor GFP Data Template, the Food Standards Compliance and Food by the Numbers PDFs, the Food Help NYC ArcGIS feature layer and HRA's CFC_ACTIVE.pdf, and the food-adjacent datasets other agencies own (DSS mpqk-skis, HRA tc6u-8rnp and 5awp-wfkt, DOHMH 8vwk-6iz2). MOFP's own data is keyed by NTA (supply gap) or by agency name (procurement); only the other agencies' site lists carry addresses, BBL/BIN or coordinates.",
+  "x-nyc-commons": {
+    "role": "consumer",
+    "source": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/nyc-commons.json",
+    "version": "0.1.0",
+    "note": "Geography/address definitions are $ref'd from the canonical nyc-commons set; agency-specific definitions remain local."
+  },
+  "$defs": {
+    "Borough": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Borough",
+      "$comment": "Canonical definition provided by nyc-commons. HRA's 5awp-wfkt spells one value 'Staten_Island' (90 rows); the Food Help layer and CFC_ACTIVE.pdf use two-letter codes (BK, BX, NY, QN, SI)."
+    },
+    "Coordinates": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Coordinates",
+      "$comment": "Number-typed latitude/longitude in tc6u-8rnp and 8vwk-6iz2; lat/lon doubles on the Food Help ArcGIS layer."
+    },
+    "Address": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/address.json#/$defs/Address",
+      "$comment": "tc6u-8rnp street_address carries the floor ('1910 Monterey Avenue, 5th Fl.'); 8vwk-6iz2 streetaddress is often an intersection or park ('Marsh Ave. & Ring Rd.'); the Food Help layer has distadd/distboro/distzip."
+    },
+    "BBL": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BBL"
+    },
+    "BIN": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BIN"
+    },
+    "NtaCode": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}([0-9]{2}|[0-9]{4})$",
+      "description": "Neighborhood Tabulation Area code as published. 4kc9-zrs2 mixes two vintages: year 2022 uses 2010 NTA codes (4 characters, e.g. 'MN36'); 2023-2025 use 2020 NTA codes (6 characters, e.g. 'MN1201'). 392 distinct codes across 786 rows."
+    },
+    "NtaVintage": {
+      "type": "string",
+      "enum": ["2010", "2020"],
+      "description": "Which NTA boundary set the code belongs to (derived from code length)."
+    },
+    "FiscalYear": {
+      "type": "integer",
+      "minimum": 2000,
+      "maximum": 2100,
+      "description": "NYC fiscal year (July 1 to June 30). usrf-za7k 'time_period' is text ('2024'); the workbook's data dictionary says it is the fiscal year."
+    },
+    "AgencyName": {
+      "type": "string",
+      "description": "City agency or program name as MOFP publishes it in usrf-za7k (9 values, e.g. 'Health + Hospitals', 'Department for the Aging - Home Delivered Meals', 'NYC Public Schools - Office of Food and Nutrition Services'). Program-level suffixes make these more specific than an agency acronym."
+    },
+    "AgencyAcronym": {
+      "type": ["string", "null"],
+      "enum": ["ACS", "DFTA", "DHS", "DOC", "DOE", "DOHMH", "DPR", "DYCD", "H+H", "HRA", null],
+      "description": "Agency acronym, the join key to the other domains in this project (DOE = NYC Public Schools)."
+    },
+    "WriFoodType": {
+      "type": ["string", "null"],
+      "enum": ["Added sugars", "Dairy", "Eggs", "Fruits", "Grains", "Legumes/nuts/seeds", "Plant-based milk subs.", "Pork", "Poultry", "Roots/tubers", "Ruminant meats", "Seafood", "Stimulants, spices", "Vegetable oils", "Vegetables", null],
+      "description": "World Resources Institute food type. usrf-za7k publishes case variants ('vegetable oils' x2, 'Legumes/Nuts/Seeds' x301) and 'N/A' (1,533) / 'N/a' (1); those are normalized here and N/A becomes null."
+    },
+    "AsOf": {
+      "type": ["string", "null"],
+      "format": "date",
+      "description": "Date of the source file, page or dataset update."
+    }
+  }
+}

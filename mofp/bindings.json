@@ -1,0 +1,531 @@
+{
+ "domain": "mofp",
+ "boundAt": "2026-12-29",
+ "operations": [
+  {
+   "operationId": "listSupplyGapNeighborhoods",
+   "method": "GET",
+   "path": "/supply-gap",
+   "status": "bound",
+   "dataset": "4kc9-zrs2",
+   "datasetName": "Emergency Food Supply Gap",
+   "owner": "Mayor's Office of Food Policy (MOFP)",
+   "rowsUpdatedAt": "2026-01-02",
+   "id": null,
+   "fields": {
+    "year": {
+     "$expr": "TRY_CAST(year AS INTEGER)"
+    },
+    "ntaCode": "nta",
+    "ntaVintage": {
+     "$expr": "CASE length(trim(nta)) WHEN 4 THEN '2010' WHEN 6 THEN '2020' ELSE NULL END"
+    },
+    "ntaName": "nta_name",
+    "supplyGapLbs": "supply_gap_lbs",
+    "foodInsecurePercentage": "food_insecure_percentage",
+    "unemploymentRate": "unemployment_rate",
+    "vulnerablePopulationScore": "vulnerable_population",
+    "weightedScore": "weighted_score",
+    "rank": {
+     "$expr": "TRY_CAST(rank AS INTEGER)"
+    }
+   },
+   "filters": {
+    "year": "year",
+    "nta": "nta",
+    "q": "nta_name"
+   },
+   "where": null,
+   "note": "786 rows: 195 NTAs in 2022, 197 in each of 2023-2025. No row key: nta repeats across years, and the 2022 rows use 2010 NTA codes (4 characters, 'MN36') while 2023-2025 use 2020 codes ('MN1201'), so a neighborhood cannot be followed across the 2022/2023 boundary by code. 2022 also has 7 null weighted scores and 186 distinct ranks over 195 rows. No item route is offered because (year, nta) is the only unique key and the binding id is one column. Percentages are fractions (0.2629)."
+  },
+  {
+   "operationId": "listFoodPurchases",
+   "method": "GET",
+   "path": "/food-purchases",
+   "status": "partial",
+   "dataset": "usrf-za7k",
+   "datasetName": "City Agency Food Procurement (Good Food Purchasing Initiative)",
+   "owner": "Mayor's Office of Food Policy (MOFP)",
+   "rowsUpdatedAt": "2026-10-29",
+   "id": null,
+   "fields": {
+    "agency": "agency",
+    "agencyAcronym": {
+     "$column": "agency",
+     "$map": {
+      "Health + Hospitals": "H+H",
+      "Department of Homeless Services": "DHS",
+      "NYC Public Schools - Office of Food and Nutrition Services": "DOE",
+      "NYC Public Schools - Division of Early Childhood Education": "DOE",
+      "Department for the Aging - Home Delivered Meals": "DFTA",
+      "Administration for Children's Services": "ACS",
+      "Department of Correction": "DOC",
+      "Human Resources Administration": "HRA",
+      "Department of Youth and Community Development": "DYCD"
+     },
+     "$default": null
+    },
+    "fiscalYear": {
+     "$expr": "TRY_CAST(time_period AS INTEGER)"
+    },
+    "foodType": {
+     "$column": "food_type",
+     "$map": {
+      "Added sugars": "Added sugars",
+      "Dairy": "Dairy",
+      "Eggs": "Eggs",
+      "Fruits": "Fruits",
+      "Grains": "Grains",
+      "Legumes/nuts/seeds": "Legumes/nuts/seeds",
+      "Legumes/Nuts/Seeds": "Legumes/nuts/seeds",
+      "Plant-based milk subs.": "Plant-based milk subs.",
+      "Pork": "Pork",
+      "Poultry": "Poultry",
+      "Roots/tubers": "Roots/tubers",
+      "Ruminant meats": "Ruminant meats",
+      "Seafood": "Seafood",
+      "Stimulants, spices": "Stimulants, spices",
+      "Vegetable oils": "Vegetable oils",
+      "vegetable oils": "Vegetable oils",
+      "Vegetables": "Vegetables",
+      "N/A": null,
+      "N/a": null
+     },
+     "$default": null
+    },
+    "wriCategory": "wri_category",
+    "wriCategorySecondary": "wri_category_secondary",
+    "productType": "product_type",
+    "productName": {
+     "$column": "product_name",
+     "$map": {
+      "N/A": null
+     }
+    },
+    "brandName": "brand_name",
+    "distributor": "distributor",
+    "vendor": "vendor",
+    "mwbe": {
+     "$expr": "CASE upper(trim(mwbe)) WHEN 'Y' THEN TRUE WHEN 'N' THEN FALSE ELSE NULL END"
+    },
+    "mbe": {
+     "$expr": "CASE upper(trim(mbe)) WHEN 'Y' THEN TRUE WHEN 'N' THEN FALSE ELSE NULL END"
+    },
+    "wbe": {
+     "$expr": "CASE upper(trim(wbe)) WHEN 'Y' THEN TRUE WHEN 'N' THEN FALSE ELSE NULL END"
+    },
+    "nyStateSpend": {
+     "$expr": "CASE upper(trim(ny_state_spend)) WHEN 'Y' THEN TRUE WHEN 'N' THEN FALSE ELSE NULL END"
+    },
+    "units": "of_units",
+    "totalWeightLbs": "total_weight_in_lbs",
+    "originDetail": null,
+    "totalSpend": null
+   },
+   "filters": {
+    "agency": "agency",
+    "fiscalYear": "time_period",
+    "vendor": "vendor",
+    "distributor": "distributor",
+    "wriCategory": "wri_category",
+    "q": [
+     "product_type",
+     "brand_name"
+    ]
+   },
+   "where": null,
+   "note": "54,340 rows, FY2019-FY2025; identical row count to the dashboard workbook's two Citywide sheets (37,197 + 17,143). No row key (no line ID; identical lines repeat). Partial because Open Data drops two workbook fields: Origin Detail (supplier name/location, FY19-23) and all dollars (the workbook keeps spend only as agency x vendor totals; see listVendorSpend). wriCategory is null on every FY2019-FY2023 row (those years were categorized by the Center for Good Food Purchasing, a category Open Data does not carry); productName is 'N/A' on all FY2024-FY2025 rows. foodType normalizes case variants and N/A. totalWeightLbs sums to 238,238,128 lbs for FY2025. 57 rows have negative units and 28 negative weight (returns/credits); kept as published."
+  },
+  {
+   "operationId": "listVendorSpend",
+   "method": "GET",
+   "path": "/food-purchases/vendor-spend",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not on Open Data. Exists as the 'Spend Reported by Vendor' sheet (2,967 rows: Agency, Year, Vendor, Total Spend Reported ($)) of www.nyc.gov/assets/foodpolicy/downloads/excel/Public-Dashboard-Data-for-Download-FY19-25.xlsx (9.9 MB, Last-Modified 2026-06-09). Sums: FY19 $200,344,491; FY20 $222,915,104; FY21 $162,044,683; FY22 $215,036,198; FY23 $329,771,562; FY24 $332,318,230; FY25 $341,584,222. Adding this sheet (or a total_spend column) to usrf-za7k would bind it."
+  },
+  {
+   "operationId": "listFoodHelpSites",
+   "method": "GET",
+   "path": "/food-help-sites",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "No Open Data dataset of CFC food pantries and soup kitchens exists. The live list is an ArcGIS Online feature layer read by finder.nyc.gov/foodhelp (services6.arcgis.com/.../Food_Help_Programs_PROD_view/FeatureServer/0: 531 points, all 'Open', dataLastEditDate 2026-12-24, capabilities 'Query') and HRA's 20-page CFC_ACTIVE.pdf ('as of 12/4/26', 580 program rows). DSS publishes only quarterly totals (mpqk-skis). The mirror reads only data.cityofnewyork.us, so this stays no-source until DSS/HRA publishes the layer."
+  },
+  {
+   "operationId": "getFoodHelpSite",
+   "method": "GET",
+   "path": "/food-help-sites/{siteId}",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Same gap as listFoodHelpSites. The PDF's 5-digit program ID would be the key; the ArcGIS layer exposes only FID/GlobalID."
+  },
+  {
+   "operationId": "listEmergencyFoodServiceCounts",
+   "method": "GET",
+   "path": "/community-food-connection/service-counts",
+   "status": "bound",
+   "dataset": "mpqk-skis",
+   "datasetName": "Community Food Connection (Quarterly Report)",
+   "owner": "Department of Social Services (DSS)",
+   "rowsUpdatedAt": "2026-11-18",
+   "id": null,
+   "fields": {
+    "measure": {
+     "$column": "facility",
+     "$map": {
+      "Food Pantries (Individuals Served)": "individuals-served-food-pantries",
+      "Soup Kitchens ( meals served)": "meals-served-soup-kitchens"
+     },
+     "$match": [
+      [
+       "pantr",
+       "individuals-served-food-pantries"
+      ],
+      [
+       "soup",
+       "meals-served-soup-kitchens"
+      ]
+     ],
+     "$default": null
+    },
+    "periodStart": {
+     "$expr": "substr(CAST(report_start_date AS VARCHAR), 1, 10)"
+    },
+    "periodEnd": {
+     "$expr": "substr(CAST(report_end_date AS VARCHAR), 1, 10)"
+    },
+    "value": {
+     "$expr": "TRY_CAST(replace(CAST(number AS VARCHAR), ',', '') AS DOUBLE)"
+    },
+    "sourceLabel": "facility"
+   },
+   "filters": {
+    "from": "report_start_date",
+    "to": "report_end_date"
+   },
+   "where": null,
+   "note": "DSS-owned. 120 rows = 60 quarters x 2 measures (2011-10-01 to 2026-09-30). The count is text with thousands separators ('7,812,760'), cast to a number here. Counts are duplicated persons/meals. Quarter + measure is unique but there is no single key column. 8 rows (both measures for quarters starting 2012-01-01, 2012-04-01, 2013-01-01, 2013-04-01) publish 'N/A' and map to a null value."
+  },
+  {
+   "operationId": "listSnapCenters",
+   "method": "GET",
+   "path": "/snap-centers",
+   "status": "bound",
+   "dataset": "tc6u-8rnp",
+   "datasetName": "Directory of SNAP Centers",
+   "owner": "Human Resources Administration (HRA)",
+   "rowsUpdatedAt": "2026-07-01",
+   "id": "facility_name",
+   "fields": {
+    "name": "facility_name",
+    "address": {
+     "houseNumber": {
+      "$expr": "NULLIF(regexp_extract(street_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+     },
+     "streetName": {
+      "$expr": "NULLIF(trim(regexp_replace(regexp_replace(street_address, '^[0-9][0-9A-Za-z-]* +', ''), ',.*$', '')), '')"
+     },
+     "city": "city",
+     "state": "state",
+     "zip": {
+      "$expr": "NULLIF(regexp_extract(CAST(zip_code AS VARCHAR), '([0-9]{5})', 1), '')"
+     },
+     "borough": "borough",
+     "bbl": {
+      "$expr": "CAST(TRY_CAST(bbl AS BIGINT) AS VARCHAR)"
+     },
+     "bin": {
+      "$expr": "CAST(TRY_CAST(bin AS BIGINT) AS VARCHAR)"
+     },
+     "coordinates": {
+      "latitude": "latitude",
+      "longitude": "longitude"
+     }
+    },
+    "borough": "borough",
+    "hours": "comments",
+    "communityDistrict": {
+     "$expr": "CAST(TRY_CAST(community_board AS INTEGER) AS VARCHAR)"
+    },
+    "nta": "nta",
+    "bbl": {
+     "$expr": "CAST(TRY_CAST(bbl AS BIGINT) AS VARCHAR)"
+    },
+    "bin": {
+     "$expr": "CAST(TRY_CAST(bin AS BIGINT) AS VARCHAR)"
+    },
+    "coordinates": {
+     "latitude": "latitude",
+     "longitude": "longitude"
+    }
+   },
+   "filters": {
+    "borough": "borough",
+    "zip": "zip_code",
+    "q": "facility_name"
+   },
+   "where": null,
+   "note": "HRA-owned; 13 centers. The floor/suite after the comma in street_address ('1910 Monterey Avenue, 5th Fl.') is dropped from streetName. bbl/bin are number-typed in the source and recast to strings."
+  },
+  {
+   "operationId": "getSnapCenter",
+   "method": "GET",
+   "path": "/snap-centers/{name}",
+   "status": "bound",
+   "dataset": "tc6u-8rnp",
+   "datasetName": "Directory of SNAP Centers",
+   "owner": "Human Resources Administration (HRA)",
+   "rowsUpdatedAt": "2026-07-01",
+   "id": "facility_name",
+   "fields": {
+    "name": "facility_name",
+    "address": {
+     "houseNumber": {
+      "$expr": "NULLIF(regexp_extract(street_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+     },
+     "streetName": {
+      "$expr": "NULLIF(trim(regexp_replace(regexp_replace(street_address, '^[0-9][0-9A-Za-z-]* +', ''), ',.*$', '')), '')"
+     },
+     "city": "city",
+     "state": "state",
+     "zip": {
+      "$expr": "NULLIF(regexp_extract(CAST(zip_code AS VARCHAR), '([0-9]{5})', 1), '')"
+     },
+     "borough": "borough",
+     "bbl": {
+      "$expr": "CAST(TRY_CAST(bbl AS BIGINT) AS VARCHAR)"
+     },
+     "bin": {
+      "$expr": "CAST(TRY_CAST(bin AS BIGINT) AS VARCHAR)"
+     },
+     "coordinates": {
+      "latitude": "latitude",
+      "longitude": "longitude"
+     }
+    },
+    "borough": "borough",
+    "hours": "comments",
+    "communityDistrict": {
+     "$expr": "CAST(TRY_CAST(community_board AS INTEGER) AS VARCHAR)"
+    },
+    "nta": "nta",
+    "bbl": {
+     "$expr": "CAST(TRY_CAST(bbl AS BIGINT) AS VARCHAR)"
+    },
+    "bin": {
+     "$expr": "CAST(TRY_CAST(bin AS BIGINT) AS VARCHAR)"
+    },
+    "coordinates": {
+     "latitude": "latitude",
+     "longitude": "longitude"
+    }
+   },
+   "filters": {
+    "name": "facility_name"
+   },
+   "where": null,
+   "note": "facility_name is unique in all 13 rows (13 distinct of 13), e.g. 'Crotona SNAP Center'."
+  },
+  {
+   "operationId": "listSnapCaseloads",
+   "method": "GET",
+   "path": "/snap-caseloads",
+   "status": "bound",
+   "dataset": "5awp-wfkt",
+   "datasetName": "Cash Assistance, Medicaid, and SNAP - Borough/Community District Report",
+   "owner": "Human Resources Administration (HRA)",
+   "rowsUpdatedAt": "2026-12-08",
+   "id": null,
+   "fields": {
+    "month": {
+     "$expr": "substr(CAST(month AS VARCHAR), 1, 10)"
+    },
+    "borough": {
+     "$column": "borough",
+     "$map": {
+      "Bronx": "Bronx",
+      "Brooklyn": "Brooklyn",
+      "Manhattan": "Manhattan",
+      "Queens": "Queens",
+      "Staten Island": "Staten Island",
+      "Staten_Island": "Staten Island"
+     },
+     "$default": null
+    },
+    "communityDistrict": "community_district",
+    "snapRecipients": "bc_snap_recipients",
+    "snapHouseholds": "bc_snap_households",
+    "cashAssistanceRecipients": "bc_ca_recipients",
+    "cashAssistanceCases": "bc_ca_cases",
+    "medicaidOnlyEnrollees": "bc_ma_only_enrollees",
+    "medicaidTotalEnrollees": "bc_total_ma_enrollees"
+   },
+   "filters": {
+    "month": "month",
+    "borough": "borough",
+    "communityDistrict": "community_district",
+    "from": "month",
+    "to": "month"
+   },
+   "where": null,
+   "note": "HRA-owned. 1,947 rows = 59 community districts x 33 months. 90 Staten Island rows spell the borough 'Staten_Island'; mapped. Month + district is unique but there is no single key column."
+  },
+  {
+   "operationId": "listFarmersMarkets",
+   "method": "GET",
+   "path": "/farmers-markets",
+   "status": "bound",
+   "dataset": "8vwk-6iz2",
+   "datasetName": "NYC Farmers Markets",
+   "owner": "Department of Health and Mental Hygiene (DOHMH)",
+   "rowsUpdatedAt": "2026-12-10",
+   "id": null,
+   "fields": {
+    "year": {
+     "$expr": "TRY_CAST(year AS INTEGER)"
+    },
+    "name": "marketname",
+    "borough": "borough",
+    "address": {
+     "houseNumber": {
+      "$expr": "NULLIF(regexp_extract(streetaddress, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+     },
+     "streetName": {
+      "$expr": "NULLIF(trim(regexp_replace(streetaddress, '^[0-9][0-9A-Za-z-]* +', '')), '')"
+     },
+     "borough": "borough",
+     "coordinates": {
+      "latitude": "latitude",
+      "longitude": "longitude"
+     }
+    },
+    "communityDistrict": "community_district",
+    "coordinates": {
+     "latitude": "latitude",
+     "longitude": "longitude"
+    },
+    "daysOfOperation": "daysoperation",
+    "hours": "hoursoperations",
+    "seasonBegins": {
+     "$expr": "substr(CAST(season_begin AS VARCHAR), 1, 10)"
+    },
+    "acceptsEbt": {
+     "$expr": "CASE lower(trim(accepts_ebt)) WHEN 'yes' THEN TRUE WHEN 'no' THEN FALSE ELSE NULL END"
+    },
+    "openYearRound": {
+     "$expr": "CASE WHEN regexp_matches(lower(trim(open_year_round)), '^yes') THEN TRUE WHEN lower(trim(open_year_round)) = 'no' THEN FALSE ELSE NULL END"
+    },
+    "openYearRoundNote": "open_year_round",
+    "healthDepartmentCooking": {
+     "$expr": "CASE lower(trim(nyc_dept_of_health_cooking)) WHEN 'yes' THEN TRUE WHEN 'no' THEN FALSE ELSE NULL END"
+    },
+    "acceptsHealthBucks": null
+   },
+   "filters": {
+    "year": "year",
+    "borough": "borough",
+    "communityDistrict": "community_district",
+    "q": "marketname"
+   },
+   "where": null,
+   "note": "DOHMH-owned. 2,218 rows, one per market per season, 2009-2026 (103 in 2026). No market ID. Health Bucks acceptance is not in the data (MOFP's page asserts all markets accept them), so acceptsHealthBucks stays unbound. Flags are spelled 'Yes'/'yes'/'No'/'no'; open_year_round also has 'Yes (Wednesday only)', 'Yes (Sat only)' and 'TBD'. 853 rows (mostly pre-2016) leave the flags blank. One 2011 row has no name."
+  },
+  {
+   "operationId": "listFoodStandardsCompliance",
+   "method": "GET",
+   "path": "/food-standards/compliance",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Only in PDFs: NYC-Food-Standards-Compliance-2025.pdf (Canva, 57 pages; Table 2 = 13 agency programs x FY2024/FY2025 rates; appendix = per-agency programs, meals by type and standard-by-standard counts), and the 2023/2024 editions. A 13-row-per-year dataset would bind this."
+  },
+  {
+   "operationId": "listFoodMetrics",
+   "method": "GET",
+   "path": "/food-metrics",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Local Law 52 (2011) metrics are published as PDFs only: 'Food by the Numbers' 2023-2025 (2025: Canva, 16 pages) and Food Metrics Reports 2012-2022 (14 editions linked from food-metrics-report.page). No dataset."
+  },
+  {
+   "operationId": "listPlantPoweredSignatories",
+   "method": "GET",
+   "path": "/plant-powered-carbon-challenge/signatories",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "20 signatories exist only as linked logos on meet-the-signatories-page-all.page."
+  },
+  {
+   "operationId": "submitGoodFoodPurchasingReport",
+   "method": "POST",
+   "path": "/food-purchase-reports",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "NET-NEW. Replaces the quarterly Excel template exchange (GFP-Data-Template-Standard-Vendors.xlsx / -Self-Performing-Vendors.xlsx) required by the GFP contract attachment. Aggregates would refresh usrf-za7k; individual reports are not published."
+  },
+  {
+   "operationId": "submitFoodStandardsComplianceReport",
+   "method": "POST",
+   "path": "/food-standards/compliance-reports",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "NET-NEW. Replaces the annual July submission of a compliance data report plus one month of menus and nutrition analyses (spreadsheet templates) to DOHMH. Accepted reports would populate listFoodStandardsCompliance."
+  }
+ ]
+}

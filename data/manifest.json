@@ -20764,6 +20764,482 @@
    ]
   },
   {
+   "id": "mofp",
+   "agency": "Mayor's Office of Food Policy (MOFP)",
+   "short": "Food Policy (MOFP)",
+   "verb": "complete",
+   "platform": "NYC.gov Livesite (Akamai, Dynatrace, AWS ALB, Webtrends) for the MOFP site; dashboards on Power BI Government (Good Food Purchasing), commercial Power BI (FoodNav), an individual's Tableau Public profile (Supply Gap Map) and ArcGIS Experience (school kitchens); Food Help NYC is a React + ArcGIS JS app on Azure storage reading an ArcGIS Online feature layer; vendor reporting on Excel templates, an Airtable calendar and a MaetaData portal; reports as Canva/InDesign PDFs",
+   "tagline": "MOFP keeps both of its Open Data datasets current, but the procurement copy drops every dollar its own workbook holds, and the food-help map it sends people to is an ArcGIS layer no dataset mirrors.",
+   "accent": "#6f9a2f",
+   "netnew": "GoodFoodPurchasingReport + FoodStandardsComplianceReport: vendors and agencies report food sourcing and Food Standards compliance via API, instead of quarterly and annual Excel templates",
+   "findings": [
+    "MOFP is one of the rare offices whose Open Data is current. The Discovery API returns exactly 2 MOFP assets: usrf-za7k City Agency Food Procurement (54,340 rows, FY2019-FY2025, updated 2026-10-29, 61 days ago) and 4kc9-zrs2 Emergency Food Supply Gap (786 rows, 2022-2025, updated 2026-01-02, 361 days ago). Both are linked from MOFP's own pages, and both say 'Automation: No'.",
+    "The procurement copy leaves out what MOFP already holds. usrf-za7k matches the dashboard workbook (Public-Dashboard-Data-for-Download-FY19-25.xlsx) row for row (37,197 + 17,143 = 54,340), but drops the workbook's Origin Detail (FY19-23) and its 'Spend Reported by Vendor' sheet: 2,967 agency x vendor totals summing to $341,584,222 for FY25 and $200,344,491 for FY19. Open Data has pounds and units, and no dollars.",
+    "The supply gap changes its geography mid-series. 2022 rows use 2010 NTA codes ('MN36'), 2023-2025 rows use 2020 codes ('MN1201'): 392 distinct codes over 786 rows. 2022 also has 7 null scores and 186 distinct ranks over 195 rows. In 2025, 142 of 197 NTAs show a positive gap (78,783,748 lbs citywide); rank 1 is Washington Heights (South). The map is on an individual's Tableau Public profile.",
+    "Where to get free food is an ArcGIS layer and a PDF, both outside MOFP. MOFP's home page sends people to Food Help NYC (finder.nyc.gov/foodhelp), a React + ArcGIS app whose public feature layer holds 531 open pantries and soup kitchens (edited 2026-12-24). HRA's CFC_ACTIVE.pdf lists 580 program rows (FP=503, SK=77) as of 2026-12-04. No Open Data dataset carries either; DSS publishes only quarterly totals (mpqk-skis: 7,812,760 pantry individuals and 849,328 soup-kitchen meals in 2026-Q3).",
+    "Reporting runs on spreadsheets and PDFs. Food vendors return a 19-column Excel template quarterly (contract attachment: 'paper invoices, pdfs or scanned images are not an acceptable format'); agencies send DOHMH a compliance report plus one month of menus each July. The results are a 57-page Canva compliance PDF (13 agency programs, 220,587,668 meals and snacks, 95% compliance in FY25) and a 16-page Canva 'Food by the Numbers'. Net-new writes: submitGoodFoodPurchasingReport and submitFoodStandardsComplianceReport."
+   ],
+   "apis_observed": [
+    {
+     "endpoint": "data.cityofnewyork.us (SODA): usrf-za7k, 4kc9-zrs2",
+     "type": "Open Data API",
+     "owner": "MOFP (on NYC Open Data / Socrata)",
+     "public": "yes, open",
+     "note": "MOFP's only documented APIs. Both current (2026-10-29, 2026-01-02); both 'Automation: No'."
+    },
+    {
+     "endpoint": "www.nyc.gov/assets/foodpolicy/downloads/excel/Public-Dashboard-Data-for-Download-FY19-25.xlsx",
+     "type": "static XLSX",
+     "owner": "MOFP",
+     "public": "yes, undocumented",
+     "note": "The source behind the GFP dashboard; carries spend and origin that Open Data drops."
+    },
+    {
+     "endpoint": "app.powerbigov.us/view?r=\u2026 (GFP dashboard)",
+     "type": "Power BI Government embed",
+     "owner": "MOFP (tenant unverified)",
+     "public": "view only",
+     "note": "Iframe on citywidedata.page."
+    },
+    {
+     "endpoint": "app.powerbi.com/view?r=\u2026 (FoodNav)",
+     "type": "Power BI embed",
+     "owner": "MOFP / CUNY Urban Food Policy Institute (tenant unverified)",
+     "public": "view only",
+     "note": "Different tenant ID from the GFP dashboard."
+    },
+    {
+     "endpoint": "public.tableau.com/app/profile/claire.reynolds6296/viz/SupplyGap2025",
+     "type": "Tableau Public",
+     "owner": "individual profile",
+     "public": "view only",
+     "note": "Supply Gap Map."
+    },
+    {
+     "endpoint": "services6.arcgis.com/yG5s3afENB5iO9fj/arcgis/rest/services/Food_Help_Programs_PROD_view/FeatureServer/0",
+     "type": "ArcGIS REST FeatureServer",
+     "owner": "NYC ArcGIS Online org 'nyc1' (program: DSS/HRA CFC)",
+     "public": "yes, undocumented (Query only)",
+     "note": "531 points; read by finder.nyc.gov/foodhelp; a second PROD layer (EFAP_PFRED_Programs_PROD_view, org 'nyc2') and a TEST layer are listed in the runtime config."
+    },
+    {
+     "endpoint": "finder.nyc.gov/foodhelp/config/runtime-config.json",
+     "type": "static JSON config",
+     "owner": "Food Help NYC app",
+     "public": "yes",
+     "note": "Names dev/test/demo/stg/prod hosts (finder-*.nyc.aws.esri-ps.com, finder-*.nyc.gov) "
+    },
+    {
+     "endpoint": "api.nyc.gov/arcgis/rest/services/NYC_OTI_Locator/GeocodeServer",
+     "type": "geocoder (API gateway)",
+     "owner": "OTI",
+     "public": "config",
+     "note": "Used by Food Help NYC for address search."
+    },
+    {
+     "endpoint": "apps.nyc.gov/nyc-mailform/validation",
+     "type": "Form POST",
+     "owner": "NYC.gov",
+     "public": "form",
+     "note": "MOFP contact form. Not submitted."
+    },
+    {
+     "endpoint": "airtable.com/appuf1NBuDVuR5fXE/\u2026 and airtable.com/appNXQOhJImA3BVPc/\u2026",
+     "type": "Airtable shared views",
+     "owner": "unverified",
+     "public": "view",
+     "note": "Two Airtable shared views: the 'NYC Food Procurement Calendar' (GFP Resource Hub and CHEFS page) and the 'NY Food Product Database Airtable' (CHEFS page). Contents not read (JS-rendered)."
+    },
+    {
+     "endpoint": "reporting.sustainableinsights.net",
+     "type": "vendor portal (login)",
+     "owner": "Sustainable Insights (MaetaData)",
+     "public": "no",
+     "note": "'MaetaData Dashboard for City Agencies'. Not opened."
+    },
+    {
+     "endpoint": "passport.cityofnewyork.us (PantryLink Challenge)",
+     "type": "procurement portal",
+     "owner": "MOCS",
+     "public": "login for submissions",
+     "note": "Not opened beyond the link."
+    },
+    {
+     "endpoint": "data.cityofnewyork.us: mpqk-skis, tc6u-8rnp, 5awp-wfkt, 8vwk-6iz2",
+     "type": "Open Data API",
+     "owner": "DSS, HRA, HRA, DOHMH",
+     "public": "yes",
+     "note": "The food-access data MOFP's pages point to, owned by other agencies."
+    }
+   ],
+   "counts": {
+    "fruit": 27,
+    "opendata": 2,
+    "schemas": 13,
+    "openapiOps": 15,
+    "mcpTools": 15,
+    "entities": 13
+   },
+   "entities": [
+    "FoodPurchase",
+    "FoodPurchase / VendorSpend",
+    "GoodFoodPurchasingReport",
+    "\u2014",
+    "SupplyGapNeighborhood",
+    "FoodHelpSite",
+    "EmergencyFoodServiceCount",
+    "SnapCenter",
+    "FarmersMarket",
+    "FoodStandardsAgencyCompliance",
+    "FoodMetric",
+    "PlantPoweredSignatory",
+    "FoodStandardsComplianceReport"
+   ],
+   "files": {
+    "fruit": "mofp/fruit.json",
+    "opendata": "mofp/opendata-mofp.json",
+    "docs": [
+     "apis-observed.md",
+     "crosswalk.md",
+     "low-hanging-fruit.md",
+     "opendata-mofp.md",
+     "tech-stack.md"
+    ],
+    "openapi": "openapi/mofp.yaml",
+    "mcp": "mcp/mofp-mcp.json"
+   },
+   "schemas": [
+    {
+     "file": "schemas/_common.json",
+     "title": "MOFP \u2014 Shared Definitions",
+     "shared": true,
+     "desc": "Reusable JSON Schema definitions shared across Mayor's Office of Food Policy object schemas. Reconciles MOFP's two Open Data datasets (data."
+    },
+    {
+     "file": "schemas/emergency-food-service-count.json",
+     "title": "EmergencyFoodServiceCount",
+     "shared": false,
+     "desc": "A quarterly citywide count for the Community Food Connection program: individuals served at food pantries or meals served at soup kitchens ("
+    },
+    {
+     "file": "schemas/farmers-market.json",
+     "title": "FarmersMarket",
+     "shared": false,
+     "desc": "A farmers market in one season. Source: DOHMH's 8vwk-6iz2 NYC Farmers Markets (2,218 rows, 2009-2026; 103 markets in 2026; updated 2026-12-1"
+    },
+    {
+     "file": "schemas/food-help-site.json",
+     "title": "FoodHelpSite",
+     "shared": false,
+     "desc": "A Community Food Connection (CFC)-funded food pantry or community (soup) kitchen, as shown by Food Help NYC (finder.nyc.gov/foodhelp, linked"
+    },
+    {
+     "file": "schemas/food-metric.json",
+     "title": "FoodMetric",
+     "shared": false,
+     "desc": "One reported figure from MOFP's annual Local Law 52 (2011) food metrics reporting, now split into 'Food by the Numbers' and the Food Standar"
+    },
+    {
+     "file": "schemas/food-purchase.json",
+     "title": "FoodPurchase",
+     "shared": false,
+     "desc": "One food item line purchased by (or for) a City agency program in one fiscal year, collected under the Good Food Purchasing initiative (Exec"
+    },
+    {
+     "file": "schemas/food-standards-compliance-report.json",
+     "title": "FoodStandardsComplianceReport",
+     "shared": false,
+     "desc": "NET-NEW write. An agency's annual NYC Food Standards compliance submission. Today, per the 2025 Compliance Report: 'Each July, agencies subm"
+    },
+    {
+     "file": "schemas/food-standards-compliance.json",
+     "title": "FoodStandardsAgencyCompliance",
+     "shared": false,
+     "desc": "One agency program's compliance with the NYC Food Standards for Meals and Snacks Purchased and Served in one fiscal year. Source today: the "
+    },
+    {
+     "file": "schemas/gfp-purchase-report.json",
+     "title": "GoodFoodPurchasingReport",
+     "shared": false,
+     "desc": "NET-NEW write. A food vendor's quarterly Good Food Purchasing sourcing report for one City contract. Today: vendors download an Excel templa"
+    },
+    {
+     "file": "schemas/plant-powered-signatory.json",
+     "title": "PlantPoweredSignatory",
+     "shared": false,
+     "desc": "An organization that signed MOFP's Plant-Powered Carbon Challenge (a pledge to cut food-related emissions). Source today: logos with links o"
+    },
+    {
+     "file": "schemas/snap-caseload.json",
+     "title": "SnapCaseload",
+     "shared": false,
+     "desc": "Monthly SNAP (and companion Cash Assistance / Medicaid) enrollment for one community district, from HRA's Borough/Community District Report "
+    },
+    {
+     "file": "schemas/snap-center.json",
+     "title": "SnapCenter",
+     "shared": false,
+     "desc": "An HRA SNAP Center where people apply for SNAP in person or drop off documents (MOFP's Access Food page points SNAP households here). Source"
+    },
+    {
+     "file": "schemas/supply-gap-neighborhood.json",
+     "title": "SupplyGapNeighborhood",
+     "shared": false,
+     "desc": "One neighborhood (NTA) in one year of the Emergency Food Supply Gap analysis: pounds of emergency food needed minus pounds supplied, plus th"
+    },
+    {
+     "file": "schemas/vendor-spend.json",
+     "title": "VendorSpend",
+     "shared": false,
+     "desc": "Total dollars a City agency program reported spending with one food vendor in one fiscal year. Source today: the 'Spend Reported by Vendor' "
+    }
+   ],
+   "openapiOps": [
+    {
+     "method": "GET",
+     "path": "/supply-gap",
+     "op": "listSupplyGapNeighborhoods",
+     "summary": "Unmet emergency food need by neighborhood",
+     "tags": [
+      "Emergency Food"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/food-purchases",
+     "op": "listFoodPurchases",
+     "summary": "Food items bought by City agency programs (Good Food Purchasing)",
+     "tags": [
+      "Purchasing"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/food-purchases/vendor-spend",
+     "op": "listVendorSpend",
+     "summary": "Dollars each agency program spent with each food vendor",
+     "tags": [
+      "Purchasing"
+     ],
+     "write": false
+    },
+    {
+     "method": "POST",
+     "path": "/food-purchase-reports",
+     "op": "submitGoodFoodPurchasingReport",
+     "summary": "Submit a vendor's quarterly Good Food Purchasing report (net-new)",
+     "tags": [
+      "Purchasing"
+     ],
+     "write": true
+    },
+    {
+     "method": "GET",
+     "path": "/food-help-sites",
+     "op": "listFoodHelpSites",
+     "summary": "Find a food pantry or soup kitchen",
+     "tags": [
+      "Emergency Food"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/food-help-sites/{siteId}",
+     "op": "getFoodHelpSite",
+     "summary": "One food pantry or soup kitchen",
+     "tags": [
+      "Emergency Food"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/community-food-connection/service-counts",
+     "op": "listEmergencyFoodServiceCounts",
+     "summary": "Quarterly people and meals served by Community Food Connection",
+     "tags": [
+      "Emergency Food"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/snap-centers",
+     "op": "listSnapCenters",
+     "summary": "HRA SNAP Centers",
+     "tags": [
+      "Benefits"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/snap-centers/{name}",
+     "op": "getSnapCenter",
+     "summary": "One SNAP Center by name",
+     "tags": [
+      "Benefits"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/snap-caseloads",
+     "op": "listSnapCaseloads",
+     "summary": "Monthly SNAP recipients by community district",
+     "tags": [
+      "Benefits"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/farmers-markets",
+     "op": "listFarmersMarkets",
+     "summary": "Farmers markets by season",
+     "tags": [
+      "Markets"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/food-standards/compliance",
+     "op": "listFoodStandardsCompliance",
+     "summary": "NYC Food Standards compliance by agency program",
+     "tags": [
+      "Standards & Metrics"
+     ],
+     "write": false
+    },
+    {
+     "method": "POST",
+     "path": "/food-standards/compliance-reports",
+     "op": "submitFoodStandardsComplianceReport",
+     "summary": "Submit an agency's annual Food Standards compliance report (net-new)",
+     "tags": [
+      "Standards & Metrics"
+     ],
+     "write": true
+    },
+    {
+     "method": "GET",
+     "path": "/food-metrics",
+     "op": "listFoodMetrics",
+     "summary": "Local Law 52 food metrics",
+     "tags": [
+      "Standards & Metrics"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/plant-powered-carbon-challenge/signatories",
+     "op": "listPlantPoweredSignatories",
+     "summary": "Plant-Powered Carbon Challenge signatories",
+     "tags": [
+      "Standards & Metrics"
+     ],
+     "write": false
+    }
+   ],
+   "mcpTools": [
+    {
+     "name": "find_supply_gap_neighborhoods",
+     "title": "Find Neighborhoods with Unmet Emergency Food Need",
+     "desc": "Emergency Food Supply Gap by NTA and year (2022-2025): pounds needed minus supplied, food insecurity, weighted 1-10 score and rank (1 = highest need). Source: M",
+     "write": false
+    },
+    {
+     "name": "find_city_food_purchases",
+     "title": "Find City Food Purchases",
+     "desc": "Item-level food bought by City agency programs, FY2019-FY2025 (Good Food Purchasing): food type, product, brand, distributor, vendor, M/WBE and NY State flags, ",
+     "write": false
+    },
+    {
+     "name": "find_food_vendor_spend",
+     "title": "Find Food Spend by Vendor",
+     "desc": "Dollars each agency program reported spending with each food vendor per fiscal year. Today a sheet in MOFP's dashboard workbook (FY25 total $341,584,222); not o",
+     "write": false
+    },
+    {
+     "name": "submit_gfp_purchase_report",
+     "title": "Submit a Good Food Purchasing Report",
+     "desc": "NET-NEW. A food vendor's quarterly sourcing report for a City contract, replacing the Excel template exchange. Mutates state: confirm the contract, quarter and ",
+     "write": true
+    },
+    {
+     "name": "find_food_near_me",
+     "title": "Find a Food Pantry or Soup Kitchen",
+     "desc": "Community Food Connection-funded pantries and community kitchens with hours, by borough, ZIP, service type or day. Source today: the Food Help NYC ArcGIS layer ",
+     "write": false
+    },
+    {
+     "name": "get_food_help_site",
+     "title": "Get a Food Pantry or Soup Kitchen",
+     "desc": "One CFC site by its program ID.",
+     "write": false
+    },
+    {
+     "name": "get_emergency_food_service_counts",
+     "title": "Get Emergency Food Service Counts",
+     "desc": "Quarterly individuals served at food pantries and meals served at soup kitchens under Community Food Connection since 2011 (duplicated counts). Source: DSS mpqk",
+     "write": false
+    },
+    {
+     "name": "find_snap_centers",
+     "title": "Find SNAP Centers",
+     "desc": "The 13 HRA SNAP Centers with address and hours. Source: HRA tc6u-8rnp. Most SNAP tasks can also be done online through ACCESS HRA.",
+     "write": false
+    },
+    {
+     "name": "get_snap_center",
+     "title": "Get a SNAP Center",
+     "desc": "One HRA SNAP Center by name.",
+     "write": false
+    },
+    {
+     "name": "get_snap_caseloads",
+     "title": "Get SNAP Caseloads",
+     "desc": "Monthly SNAP recipients and households by community district. Source: HRA 5awp-wfkt.",
+     "write": false
+    },
+    {
+     "name": "find_farmers_markets",
+     "title": "Find Farmers Markets",
+     "desc": "Farmers markets by season, borough or community district, with days, hours and EBT acceptance. Source: DOHMH 8vwk-6iz2. The data has no Health Bucks flag; MOFP'",
+     "write": false
+    },
+    {
+     "name": "get_food_standards_compliance",
+     "title": "Get Food Standards Compliance",
+     "desc": "Self-reported NYC Food Standards compliance by agency program and fiscal year. Today only the annual Compliance Report PDF.",
+     "write": false
+    },
+    {
+     "name": "submit_food_standards_compliance_report",
+     "title": "Submit a Food Standards Compliance Report",
+     "desc": "NET-NEW. An agency's annual compliance figures plus one month of menus and nutrition analyses, replacing the July spreadsheet submission to DOHMH. Mutates state",
+     "write": true
+    },
+    {
+     "name": "find_food_metrics",
+     "title": "Find Food Metrics",
+     "desc": "Figures from MOFP's Local Law 52 reporting ('Food by the Numbers', Food Metrics Reports since 2012). Today PDFs only; cite the report year.",
+     "write": false
+    },
+    {
+     "name": "list_plant_powered_signatories",
+     "title": "List Plant-Powered Carbon Challenge Signatories",
+     "desc": "Organizations that signed MOFP's Plant-Powered Carbon Challenge (20 on the page). No dataset.",
+     "write": false
+    }
+   ]
+  },
+  {
    "id": "moia",
    "agency": "Mayor's Office of Immigrant Affairs (MOIA)",
    "short": "Immigrant Affairs (MOIA)",

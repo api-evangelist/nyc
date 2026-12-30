@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-29 — Food Policy (MOFP): the 83rd domain, assessed in full
+
+- The Mayor's Office of Food Policy is assessed with the full method (`mofp/`: 13 schemas, a 15-operation OpenAPI, MCP, bindings). Verb: **complete**.
+- Findings, spot-checked by hand: MOFP has exactly 2 Open Data sets, and both are current: `usrf-za7k` Good Food Purchasing (54,340 rows, FY2019–FY2025, updated 2026-10-29) and `4kc9-zrs2` Emergency Food Supply Gap (786 rows, updated 2026-01-02). The procurement dataset matches the rows of MOFP's own download workbook but drops its Origin Detail column and its "Spend Reported by Vendor" sheet ($341.6M in FY25). The supply gap mixes 2010 and 2020 neighborhood codes across years. The food-help list behind Food Help NYC is an ArcGIS layer (531 sites) plus an HRA PDF (580 programs), with no Open Data equivalent. Vendor and agency reporting runs on Excel templates; the output is Canva PDFs. `programs/buying-selling.page` is linked from the home page and returns 404.
+- Live: 7 read operations at `/mofp` (6 bound on MOFP, DSS, HRA and DOHMH data, 1 partial), 6 with no source, and 2 net-new writes (the quarterly Good Food Purchasing vendor report and the annual Food Standards compliance report). Contract test: 7 of 7 pass on the first run. Registry: 902 operations (301 bound, 213 partial, 290 no-source, 98 write). The home page's search index and data figures were rebuilt with it.
+
 ## 2026-12-29 — Home page: search everything, and how much data is here
 
 - A search box on the home page covers 7,295 resources: 82 domains, 776 live and 418 designed API operations, 2,434 mirrored Open Data datasets, 3,160 agency-file tables, 418 schemas and the blog. It runs in the browser on `data/search-index.json`, which loads when the box is first focused (about 170 KB compressed). Results can be filtered by type, and `?q=` links to a search.

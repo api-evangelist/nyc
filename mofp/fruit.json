@@ -1,0 +1,466 @@
+{
+  "domain": "mofp",
+  "agency": "Mayor's Office of Food Policy (MOFP)",
+  "assessment_date": "2026-12-29",
+  "method": "Outside-in crawl (browser UA, paced ~1 req/s). BFS over nyc.gov/site/foodpolicy/ from the home page: 66 URLs attempted, 64 returned 200, 1 returned 404 (programs/buying-selling.page, linked from the home page), 1 could not be requested (a link with literal spaces: 'reports-and-data/Food Education Roadmap.page'). 670 distinct links collected (259 to PDFs, 82 of them under /assets/foodpolicy/). Downloaded and parsed the GFP dashboard workbook and the vendor data template (openpyxl), the Supply Gap FAQ, Food by the Numbers 2025, the 2025 Food Standards Compliance Report, the FY2024-25 Food Forward progress report, the GFP contract attachment and HRA's CFC_ACTIVE.pdf (pdftotext). Fetched Food Help NYC's HTML, bundle and runtime config, and read the public ArcGIS feature layer's metadata and aggregate counts (read-only queries). Verified the Open Data label via the Socrata Discovery API (attribution and Dataset-Information_Agency both return exactly 2 assets) and searched the catalog for food, pantry, SNAP, farmers market, Health Bucks, GrowNYC, school food, Local Law 50, food scraps and related terms. Pulled /api/views/<id>.json and full rows for MOFP's 2 datasets and the 4 bound datasets other agencies own. Nothing was submitted, no login was attempted and no account was created.",
+  "related_domains": [
+    "www.nyc.gov/site/foodpolicy",
+    "www.nyc.gov/assets/foodpolicy",
+    "finder.nyc.gov/foodhelp",
+    "services6.arcgis.com",
+    "app.powerbigov.us",
+    "app.powerbi.com",
+    "public.tableau.com",
+    "experience.arcgis.com",
+    "airtable.com",
+    "reporting.sustainableinsights.net",
+    "passport.cityofnewyork.us",
+    "apps.nyc.gov/nyc-mailform",
+    "data.cityofnewyork.us"
+  ],
+  "meta": {
+    "short": "Food Policy (MOFP)",
+    "verb": "complete",
+    "platform": "NYC.gov Livesite (Akamai, Dynatrace, AWS ALB, Webtrends) for the MOFP site; dashboards on Power BI Government (Good Food Purchasing), commercial Power BI (FoodNav), an individual's Tableau Public profile (Supply Gap Map) and ArcGIS Experience (school kitchens); Food Help NYC is a React + ArcGIS JS app on Azure storage reading an ArcGIS Online feature layer; vendor reporting on Excel templates, an Airtable calendar and a MaetaData portal; reports as Canva/InDesign PDFs",
+    "netnew": "GoodFoodPurchasingReport + FoodStandardsComplianceReport: vendors and agencies report food sourcing and Food Standards compliance via API, instead of quarterly and annual Excel templates",
+    "accent": "#6f9a2f",
+    "tagline": "MOFP keeps both of its Open Data datasets current, but the procurement copy drops every dollar its own workbook holds, and the food-help map it sends people to is an ArcGIS layer no dataset mirrors.",
+    "headline": "MOFP's 2 Open Data datasets are current (usrf-za7k: 54,340 purchase lines, updated 2026-10-29; 4kc9-zrs2: 786 neighborhood-years, updated 2026-01-02), but Open Data omits the $341.6M FY25 vendor spend and supplier origin in MOFP's own dashboard workbook; Food Standards compliance (13 agency programs) and Local Law 52 metrics are PDFs, and the 531 food-help sites live in an ArcGIS layer and a 580-row HRA PDF."
+  },
+  "scorecard": {
+    "platform": 1,
+    "siteApi": 1,
+    "openData": 2,
+    "coreData": 1,
+    "writeApi": 0,
+    "agent": 0,
+    "ownership": 1
+  },
+  "scorecard_notes": {
+    "platform": "Standard nyc.gov Livesite brochure site, with dashboards spread across four BI platforms (Power BI, Power BI Government, Tableau Public, ArcGIS Experience) and reports as Canva/InDesign PDFs.",
+    "siteApi": "No MOFP API. The GFP workbook is a public XLSX; Food Help NYC reads a public, query-only ArcGIS FeatureServer (531 sites) that is undocumented and DSS/HRA's program.",
+    "openData": "2 MOFP datasets, both current and both linked from MOFP pages: usrf-za7k (54,340 rows, 2026-10-29, 61 days) and 4kc9-zrs2 (786 rows, 2026-01-02, 361 days). Gaps: no spend or origin in usrf-za7k; NTA vintages mixed in 4kc9-zrs2; compliance, metrics and food-help sites not on Open Data.",
+    "coreData": "No row keys in either dataset. Agencies appear as program names (9 values) rather than codes; food types have case variants; the supply gap changes NTA vintage between 2022 and 2023. Other agencies' food datasets carry BBL/BIN/coordinates; MOFP's carry none.",
+    "writeApi": "Vendor GFP reporting is a quarterly Excel template; agency Food Standards reporting is an annual spreadsheet submission to DOHMH; contact is nyc-mailform.",
+    "agent": "No agent-native surface; the OpenAPI + MCP here are proposals.",
+    "ownership": "Data files and pages are city-hosted. The Supply Gap Map sits on an individual's Tableau Public profile and the GFP agency dashboard on a vendor portal (MaetaData), so two of MOFP's public or staff-facing views depend on accounts outside City control."
+  },
+  "headline_findings": [
+    "MOFP is one of the rare offices whose Open Data is current. The Discovery API returns exactly 2 MOFP assets: usrf-za7k City Agency Food Procurement (54,340 rows, FY2019-FY2025, updated 2026-10-29, 61 days ago) and 4kc9-zrs2 Emergency Food Supply Gap (786 rows, 2022-2025, updated 2026-01-02, 361 days ago). Both are linked from MOFP's own pages, and both say 'Automation: No'.",
+    "The procurement copy leaves out what MOFP already holds. usrf-za7k matches the dashboard workbook (Public-Dashboard-Data-for-Download-FY19-25.xlsx) row for row (37,197 + 17,143 = 54,340), but drops the workbook's Origin Detail (FY19-23) and its 'Spend Reported by Vendor' sheet: 2,967 agency x vendor totals summing to $341,584,222 for FY25 and $200,344,491 for FY19. Open Data has pounds and units, and no dollars.",
+    "The supply gap changes its geography mid-series. 2022 rows use 2010 NTA codes ('MN36'), 2023-2025 rows use 2020 codes ('MN1201'): 392 distinct codes over 786 rows. 2022 also has 7 null scores and 186 distinct ranks over 195 rows. In 2025, 142 of 197 NTAs show a positive gap (78,783,748 lbs citywide); rank 1 is Washington Heights (South). The map is on an individual's Tableau Public profile.",
+    "Where to get free food is an ArcGIS layer and a PDF, both outside MOFP. MOFP's home page sends people to Food Help NYC (finder.nyc.gov/foodhelp), a React + ArcGIS app whose public feature layer holds 531 open pantries and soup kitchens (edited 2026-12-24). HRA's CFC_ACTIVE.pdf lists 580 program rows (FP=503, SK=77) as of 2026-12-04. No Open Data dataset carries either; DSS publishes only quarterly totals (mpqk-skis: 7,812,760 pantry individuals and 849,328 soup-kitchen meals in 2026-Q3).",
+    "Reporting runs on spreadsheets and PDFs. Food vendors return a 19-column Excel template quarterly (contract attachment: 'paper invoices, pdfs or scanned images are not an acceptable format'); agencies send DOHMH a compliance report plus one month of menus each July. The results are a 57-page Canva compliance PDF (13 agency programs, 220,587,668 meals and snacks, 95% compliance in FY25) and a 16-page Canva 'Food by the Numbers'. Net-new writes: submitGoodFoodPurchasingReport and submitFoodStandardsComplianceReport."
+  ],
+  "apis_observed": [
+    {
+      "endpoint": "data.cityofnewyork.us (SODA): usrf-za7k, 4kc9-zrs2",
+      "type": "Open Data API",
+      "owner": "MOFP (on NYC Open Data / Socrata)",
+      "public": "yes, open",
+      "note": "MOFP's only documented APIs. Both current (2026-10-29, 2026-01-02); both 'Automation: No'."
+    },
+    {
+      "endpoint": "www.nyc.gov/assets/foodpolicy/downloads/excel/Public-Dashboard-Data-for-Download-FY19-25.xlsx",
+      "type": "static XLSX",
+      "owner": "MOFP",
+      "public": "yes, undocumented",
+      "note": "The source behind the GFP dashboard; carries spend and origin that Open Data drops."
+    },
+    {
+      "endpoint": "app.powerbigov.us/view?r=… (GFP dashboard)",
+      "type": "Power BI Government embed",
+      "owner": "MOFP (tenant unverified)",
+      "public": "view only",
+      "note": "Iframe on citywidedata.page."
+    },
+    {
+      "endpoint": "app.powerbi.com/view?r=… (FoodNav)",
+      "type": "Power BI embed",
+      "owner": "MOFP / CUNY Urban Food Policy Institute (tenant unverified)",
+      "public": "view only",
+      "note": "Different tenant ID from the GFP dashboard."
+    },
+    {
+      "endpoint": "public.tableau.com/app/profile/claire.reynolds6296/viz/SupplyGap2025",
+      "type": "Tableau Public",
+      "owner": "individual profile",
+      "public": "view only",
+      "note": "Supply Gap Map."
+    },
+    {
+      "endpoint": "services6.arcgis.com/yG5s3afENB5iO9fj/arcgis/rest/services/Food_Help_Programs_PROD_view/FeatureServer/0",
+      "type": "ArcGIS REST FeatureServer",
+      "owner": "NYC ArcGIS Online org 'nyc1' (program: DSS/HRA CFC)",
+      "public": "yes, undocumented (Query only)",
+      "note": "531 points; read by finder.nyc.gov/foodhelp; a second PROD layer (EFAP_PFRED_Programs_PROD_view, org 'nyc2') and a TEST layer are listed in the runtime config."
+    },
+    {
+      "endpoint": "finder.nyc.gov/foodhelp/config/runtime-config.json",
+      "type": "static JSON config",
+      "owner": "Food Help NYC app",
+      "public": "yes",
+      "note": "Names dev/test/demo/stg/prod hosts (finder-*.nyc.aws.esri-ps.com, finder-*.nyc.gov) "
+    },
+    {
+      "endpoint": "api.nyc.gov/arcgis/rest/services/NYC_OTI_Locator/GeocodeServer",
+      "type": "geocoder (API gateway)",
+      "owner": "OTI",
+      "public": "config",
+      "note": "Used by Food Help NYC for address search."
+    },
+    {
+      "endpoint": "apps.nyc.gov/nyc-mailform/validation",
+      "type": "Form POST",
+      "owner": "NYC.gov",
+      "public": "form",
+      "note": "MOFP contact form. Not submitted."
+    },
+    {
+      "endpoint": "airtable.com/appuf1NBuDVuR5fXE/… and airtable.com/appNXQOhJImA3BVPc/…",
+      "type": "Airtable shared views",
+      "owner": "unverified",
+      "public": "view",
+      "note": "Two Airtable shared views: the 'NYC Food Procurement Calendar' (GFP Resource Hub and CHEFS page) and the 'NY Food Product Database Airtable' (CHEFS page). Contents not read (JS-rendered)."
+    },
+    {
+      "endpoint": "reporting.sustainableinsights.net",
+      "type": "vendor portal (login)",
+      "owner": "Sustainable Insights (MaetaData)",
+      "public": "no",
+      "note": "'MaetaData Dashboard for City Agencies'. Not opened."
+    },
+    {
+      "endpoint": "passport.cityofnewyork.us (PantryLink Challenge)",
+      "type": "procurement portal",
+      "owner": "MOCS",
+      "public": "login for submissions",
+      "note": "Not opened beyond the link."
+    },
+    {
+      "endpoint": "data.cityofnewyork.us: mpqk-skis, tc6u-8rnp, 5awp-wfkt, 8vwk-6iz2",
+      "type": "Open Data API",
+      "owner": "DSS, HRA, HRA, DOHMH",
+      "public": "yes",
+      "note": "The food-access data MOFP's pages point to, owned by other agencies."
+    }
+  ],
+  "fruit": [
+    {
+      "name": "City Agency Food Procurement (Open Data)",
+      "type": "dataset",
+      "entity": "FoodPurchase",
+      "url": "https://data.cityofnewyork.us/d/usrf-za7k",
+      "count": "54,340 rows; FY2019-FY2025; updated 2026-10-29",
+      "machine_readable": "SODA JSON/CSV",
+      "verified": true,
+      "opendata_match": [
+        "usrf-za7k"
+      ],
+      "notes": "9 agency programs, 1,497 vendors, 245 distributors. No dollars, no supplier origin, no row ID. FY2025: 9,470 rows, 238,238,128 lbs."
+    },
+    {
+      "name": "Good Food Purchasing dashboard workbook (XLSX)",
+      "type": "data file (XLSX)",
+      "entity": "FoodPurchase / VendorSpend",
+      "url": "https://www.nyc.gov/assets/foodpolicy/downloads/excel/Public-Dashboard-Data-for-Download-FY19-25.xlsx",
+      "count": "9.9 MB; Last-Modified 2026-06-09; Citywide sheets 37,197 + 17,143 rows; Spend Reported by Vendor 2,967 rows",
+      "machine_readable": "XLSX",
+      "verified": true,
+      "opendata_match": [
+        "usrf-za7k (items only)"
+      ],
+      "notes": "Carries what Open Data lacks: Origin Detail (FY19-23) and agency x vendor spend (FY25 $341,584,222). Also 'Sheet1'/'Sheet2' working tabs and a 20-field data dictionary that lists a 'Total Cost' field no item sheet contains."
+    },
+    {
+      "name": "Older GFP workbook (nycdashboard.xlsx)",
+      "type": "data file (XLSX)",
+      "entity": "FoodPurchase",
+      "url": "https://www.nyc.gov/assets/foodpolicy/downloads/pdf/nycdashboard.xlsx",
+      "count": "6.3 MB; Last-Modified 2024-02-15",
+      "machine_readable": "XLSX",
+      "verified": false,
+      "opendata_match": [],
+      "notes": "Still linked from agency-data.page (an .xlsx in the /pdf/ folder), via an Outlook SafeLinks-wrapped link to the dashboard. Not opened."
+    },
+    {
+      "name": "Good Food Purchasing dashboard",
+      "type": "dashboard (Power BI Government)",
+      "entity": "FoodPurchase",
+      "url": "https://www.nyc.gov/site/foodpolicy/good-food-purchasing/citywidedata.page",
+      "count": "FY2019-FY2025; 'Data last updated August 27, 2026'",
+      "machine_readable": "no (embedded app.powerbigov.us report)",
+      "verified": true,
+      "opendata_match": [
+        "usrf-za7k"
+      ],
+      "notes": "Executive Order 8 of 2022 requires MOFP to publish procurement data. Three different dates: dashboard 2026-08-27, workbook 2026-06-09, Open Data 2026-10-29."
+    },
+    {
+      "name": "GFP vendor data templates",
+      "type": "form (XLSX template)",
+      "entity": "GoodFoodPurchasingReport",
+      "url": "https://www.nyc.gov/assets/foodpolicy/downloads/excel/GFP-Data-Template-Standard-Vendors.xlsx",
+      "count": "19 columns (18 Required, 1 Optional); Last-Modified 2026-06-11; plus a Self-Performing variant",
+      "machine_readable": "XLSX",
+      "verified": true,
+      "opendata_match": [],
+      "notes": "Quarterly vendor reporting required by the GFP contract attachment; 'paper invoices, pdfs or scanned images are not an acceptable format'. Net-new write: submitGoodFoodPurchasingReport."
+    },
+    {
+      "name": "MaetaData Dashboard for City Agencies",
+      "type": "login portal (vendor)",
+      "entity": "FoodPurchase",
+      "url": "https://reporting.sustainableinsights.net/sign-in",
+      "count": "—",
+      "machine_readable": "no (sign-in)",
+      "verified": false,
+      "opendata_match": [],
+      "notes": "Linked for City agency staff from the GFP Resource Hub. Not opened (login)."
+    },
+    {
+      "name": "NYC Food Procurement Calendar",
+      "type": "Airtable shared view",
+      "entity": "—",
+      "url": "https://airtable.com/appuf1NBuDVuR5fXE/shrDIQmgy82bRfSB3/tblh7iJC9ADaFDfH9/viwIRGF6QzLhdeOct",
+      "count": "not counted (JS-rendered)",
+      "machine_readable": "no",
+      "verified": false,
+      "opendata_match": [],
+      "notes": "Linked from the GFP Resource Hub and CHEFS page for vendors. Contents not read."
+    },
+    {
+      "name": "NY Food Product Database (Airtable)",
+      "type": "Airtable shared view",
+      "entity": "—",
+      "url": "https://airtable.com/appNXQOhJImA3BVPc/shrCt48jrimPvahnI/tblvPix7krkd62thS/viwA2heBp5Qh9tAUa",
+      "count": "not counted (JS-rendered)",
+      "machine_readable": "no",
+      "verified": false,
+      "opendata_match": [],
+      "notes": "Linked from the CHEFS page under example product lists. Owner and contents not verified."
+    },
+    {
+      "name": "Emergency Food Supply Gap (Open Data)",
+      "type": "dataset",
+      "entity": "SupplyGapNeighborhood",
+      "url": "https://data.cityofnewyork.us/d/4kc9-zrs2",
+      "count": "786 rows; 2022-2025; updated 2026-01-02",
+      "machine_readable": "SODA JSON/CSV",
+      "verified": true,
+      "opendata_match": [
+        "4kc9-zrs2"
+      ],
+      "notes": "2022 uses 2010 NTA codes, 2023+ 2020 codes. 2025: 142 of 197 NTAs have a positive gap; rank 1 = Washington Heights (South), MN1201."
+    },
+    {
+      "name": "Supply Gap Map",
+      "type": "dashboard (Tableau Public)",
+      "entity": "SupplyGapNeighborhood",
+      "url": "https://public.tableau.com/app/profile/claire.reynolds6296/viz/SupplyGap2025/Dashboard1",
+      "count": "2025 edition",
+      "machine_readable": "no",
+      "verified": true,
+      "opendata_match": [
+        "4kc9-zrs2"
+      ],
+      "notes": "Hosted on an individual's Tableau Public profile, not a City account. Linked twice (reports-and-data/ and programs/ copies of the same page)."
+    },
+    {
+      "name": "Supply Gap FAQ",
+      "type": "PDF",
+      "entity": "SupplyGapNeighborhood",
+      "url": "https://www.nyc.gov/assets/foodpolicy/downloads/pdf/Supply-Gap-Analysis-FAQ.pdf",
+      "count": "2 pages; 'Updated: March 27, 2025'",
+      "machine_readable": "no",
+      "verified": true,
+      "opendata_match": [
+        "4kc9-zrs2"
+      ],
+      "notes": "Says the analysis is conducted by NYC Opportunity with MOFP, from FeedNYC supply data and Feeding America demand data, and informs CFC funding."
+    },
+    {
+      "name": "Food Help NYC finder",
+      "type": "web app (React + ArcGIS JS)",
+      "entity": "FoodHelpSite",
+      "url": "https://finder.nyc.gov/foodhelp/",
+      "count": "531 open sites on the PROD feature layer; data edited 2026-12-24",
+      "machine_readable": "yes, undocumented (ArcGIS FeatureServer, Query)",
+      "verified": true,
+      "opendata_match": [],
+      "notes": "Linked from MOFP's home, Access Food and CFC pages. CFC is HRA/DSS's program. Layer: services6.arcgis.com/.../Food_Help_Programs_PROD_view/FeatureServer/0 (120+ fields incl. per-day open/close windows)."
+    },
+    {
+      "name": "CFC Active Programs list",
+      "type": "PDF (Excel export)",
+      "entity": "FoodHelpSite",
+      "url": "https://www.nyc.gov/assets/hra/downloads/pdf/services/efap/CFC_ACTIVE.pdf",
+      "count": "20 pages; 'as of 12/4/26'; 580 program rows (FP=503, SK=77); Last-Modified 2026-12-29",
+      "machine_readable": "no",
+      "verified": true,
+      "opendata_match": [],
+      "notes": "HRA-owned, linked from MOFP's CFC page. Includes a 5-digit program ID the ArcGIS layer does not expose."
+    },
+    {
+      "name": "Community Food Connection service counts",
+      "type": "dataset (DSS)",
+      "entity": "EmergencyFoodServiceCount",
+      "url": "https://data.cityofnewyork.us/d/mpqk-skis",
+      "count": "120 rows; quarterly 2011-10 to 2026-09; updated 2026-11-18",
+      "machine_readable": "SODA",
+      "verified": true,
+      "opendata_match": [
+        "mpqk-skis"
+      ],
+      "notes": "DSS-owned. Counts are text with commas; 8 rows 'N/A'. 2026-Q3: 7,812,760 pantry individuals, 849,328 soup-kitchen meals."
+    },
+    {
+      "name": "PantryLink Challenge",
+      "type": "procurement (PASSport)",
+      "entity": "—",
+      "url": "https://www.nyc.gov/site/foodpolicy/programs/community-food-connection/pantrylink.page",
+      "count": "proposals due 2026-01-26",
+      "machine_readable": "no",
+      "verified": true,
+      "opendata_match": [],
+      "notes": "DSS + MOFP call for a voucher/credit-based food assistance pilot; runs on PASSport."
+    },
+    {
+      "name": "Access Food / SNAP pages",
+      "type": "HTML",
+      "entity": "SnapCenter",
+      "url": "https://www.nyc.gov/site/foodpolicy/programs/programs.page",
+      "count": "ABAWD medical statement form in 15 languages (HRA PDFs)",
+      "machine_readable": "no",
+      "verified": true,
+      "opendata_match": [
+        "tc6u-8rnp",
+        "5awp-wfkt"
+      ],
+      "notes": "Links HRA's SNAP Center list and ACCESS HRA. SNAP data is HRA's."
+    },
+    {
+      "name": "Farmers Markets page",
+      "type": "HTML + DOHMH PDF map",
+      "entity": "FarmersMarket",
+      "url": "https://www.nyc.gov/site/foodpolicy/programs/buying-food/farmers-market.page",
+      "count": "'over one hundred farmers markets'",
+      "machine_readable": "no",
+      "verified": true,
+      "opendata_match": [
+        "8vwk-6iz2"
+      ],
+      "notes": "States all markets accept Health Bucks; the DOHMH dataset (103 markets in 2026) has EBT but no Health Bucks field."
+    },
+    {
+      "name": "Food Standards Compliance Report 2025",
+      "type": "PDF (Canva)",
+      "entity": "FoodStandardsAgencyCompliance",
+      "url": "https://www.nyc.gov/assets/foodpolicy/downloads/pdf/NYC-Food-Standards-Compliance-2025.pdf",
+      "count": "57 pages; 13 agency programs; FY25 220,587,668 meals and snacks, 95% compliance",
+      "machine_readable": "no",
+      "verified": true,
+      "opendata_match": [],
+      "notes": "Self-reported; agencies submit each July to DOHMH. 2023-2024 editions also PDF. Net-new write: submitFoodStandardsComplianceReport."
+    },
+    {
+      "name": "Food by the Numbers 2025 (LL52 metrics)",
+      "type": "PDF (Canva)",
+      "entity": "FoodMetric",
+      "url": "https://www.nyc.gov/assets/foodpolicy/downloads/pdf/NYC-Food-by-the-Numbers-2025.pdf",
+      "count": "16 pages; created 2025-12-29",
+      "machine_readable": "no",
+      "verified": true,
+      "opendata_match": [],
+      "notes": "School meals 142.5M (SY2024-25), 580 school gardens, 1,796,300 SNAP recipients (June 2025), $5.1B SNAP FY25. 14 earlier editions (2012-2022) also PDF."
+    },
+    {
+      "name": "Food Forward NYC + progress reports",
+      "type": "PDF",
+      "entity": "—",
+      "url": "https://www.nyc.gov/site/foodpolicy/reports-and-data/food-forward.page",
+      "count": "10-year plan (Feb 2021) + FY22-23 and FY24-25 2-year reports (2025: 24 pages, InDesign)",
+      "machine_readable": "no",
+      "verified": true,
+      "opendata_match": [],
+      "notes": "Five goals to 2031. Progress is narrative; no indicator table."
+    },
+    {
+      "name": "NYC Foodscape Navigator (FoodNav)",
+      "type": "dashboard (Power BI)",
+      "entity": "FoodMetric",
+      "url": "https://www.nyc.gov/site/foodpolicy/reports-and-data/foodnav.page",
+      "count": "—",
+      "machine_readable": "no (embedded app.powerbi.com report)",
+      "verified": false,
+      "opendata_match": [],
+      "notes": "Built with the CUNY Urban Food Policy Institute; a different Power BI tenant from the GFP dashboard (tenant IDs in the embed tokens differ). Not opened."
+    },
+    {
+      "name": "School Kitchens Dashboard",
+      "type": "dashboard (ArcGIS Experience)",
+      "entity": "—",
+      "url": "https://experience.arcgis.com/experience/2c9dcc1de1e04155a14657db25ee10c9",
+      "count": "—",
+      "machine_readable": "no",
+      "verified": false,
+      "opendata_match": [],
+      "notes": "NYCPS, linked from MOFP's school food page. Not opened."
+    },
+    {
+      "name": "Plant-Powered Carbon Challenge signatories",
+      "type": "HTML logos",
+      "entity": "PlantPoweredSignatory",
+      "url": "https://www.nyc.gov/site/foodpolicy/environment/plant-powered-carbon-challenge/meet-the-signatories-page-all.page",
+      "count": "20 organizations",
+      "machine_readable": "no",
+      "verified": true,
+      "opendata_match": [],
+      "notes": "Logos with outbound links only."
+    },
+    {
+      "name": "Contact the Office of the Director of Food Policy",
+      "type": "form (nyc-mailform)",
+      "entity": "—",
+      "url": "https://www.nyc.gov/site/foodpolicy/about/contact.page",
+      "count": "5 fields + reCAPTCHA",
+      "machine_readable": "form",
+      "verified": true,
+      "opendata_match": [],
+      "notes": "Posts to apps.nyc.gov/nyc-mailform/validation. Not submitted. Correctly private."
+    },
+    {
+      "name": "Food Standards menu and nutrition templates",
+      "type": "form (XLSX template)",
+      "entity": "FoodStandardsComplianceReport",
+      "url": "https://www.nyc.gov/assets/foodpolicy/downloads/excel/Food-Standards-Menu-Templates.xlsx",
+      "count": "3 spreadsheets (menu template; nutrition analysis 2025 and 2026)",
+      "machine_readable": "XLSX",
+      "verified": false,
+      "opendata_match": [],
+      "notes": "Used by agencies for the annual compliance submission. Not opened."
+    },
+    {
+      "name": "Submit a Good Food Purchasing report",
+      "type": "net-new write",
+      "entity": "GoodFoodPurchasingReport",
+      "url": "—",
+      "count": "—",
+      "machine_readable": "—",
+      "verified": true,
+      "opendata_match": [],
+      "notes": "NET-NEW: replaces the quarterly Excel exchange."
+    },
+    {
+      "name": "Submit a Food Standards compliance report",
+      "type": "net-new write",
+      "entity": "FoodStandardsComplianceReport",
+      "url": "—",
+      "count": "—",
+      "machine_readable": "—",
+      "verified": true,
+      "opendata_match": [],
+      "notes": "NET-NEW: replaces the July spreadsheet submission to DOHMH."
+    }
+  ]
+}

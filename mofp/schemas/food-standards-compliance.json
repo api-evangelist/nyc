@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/mofp/schemas/food-standards-compliance.json",
+  "title": "FoodStandardsAgencyCompliance",
+  "description": "One agency program's compliance with the NYC Food Standards for Meals and Snacks Purchased and Served in one fiscal year. Source today: the Food Standards Compliance Report PDF (2025 edition: Canva, 57 pages). Table 2 gives 13 agency programs' compliance rates for FY2024 and FY2025 (e.g. Department of Correction 100%/100%, HRA - Community Food Connection 100%/82%); the appendix gives programs, meals by type and standard-by-standard counts per agency. Citywide FY2025: 220,587,668 meals and snacks, 2,688 programs serving food, 2,227 reporting, 95% weighted compliance. All figures self-reported. Not on Open Data.",
+  "type": "object",
+  "properties": {
+    "fiscalYear": { "$ref": "_common.json#/$defs/FiscalYear" },
+    "agencyProgram": { "type": "string", "description": "As printed ('Aging - Home-Delivered Meals', 'Human Resources Administration - Community Food Connection')." },
+    "agencyAcronym": { "$ref": "_common.json#/$defs/AgencyAcronym" },
+    "complianceRate": { "type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "Fraction; 'N/A' in the PDF becomes null (DPR FY2024)." },
+    "programsServingFood": { "type": ["integer", "null"] },
+    "programsReporting": { "type": ["integer", "null"] },
+    "mealsAndSnacks": { "type": ["integer", "null"] },
+    "breakfasts": { "type": ["integer", "null"] },
+    "lunches": { "type": ["integer", "null"] },
+    "dinners": { "type": ["integer", "null"] },
+    "snacks": { "type": ["integer", "null"] },
+    "standards": {
+      "type": "array",
+      "description": "Appendix rows: one per standard.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "section": { "type": ["string", "null"] },
+          "standard": { "type": "string" },
+          "programsInCompliance": { "type": ["integer", "null"] },
+          "programsOutOfCompliance": { "type": ["integer", "null"] },
+          "programsNotApplicable": { "type": ["integer", "null"] }
+        },
+        "required": ["standard"]
+      }
+    },
+    "selfReported": { "type": "boolean", "const": true },
+    "sourceUrl": { "type": ["string", "null"], "format": "uri" }
+  },
+  "required": ["fiscalYear", "agencyProgram"]
+}

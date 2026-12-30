@@ -1,0 +1,533 @@
+openapi: 3.1.0
+info:
+  title: Mayor's Office of Food Policy API (proposed)
+  version: 0.1.0
+  summary: >-
+    One owned, resource-oriented API for MOFP: the Emergency Food Supply Gap by neighborhood, City food
+    purchasing under Good Food Purchasing (items and vendor spend), Community Food Connection sites and service
+    counts, SNAP centers and caseloads, farmers markets, Food Standards compliance and the annual food metrics,
+    plus the two reporting writes that run on spreadsheets today.
+  description: >-
+    Proposed API-first surface for the Mayor's Office of Food Policy (MOFP), from the NYC Exploration
+    low-hanging-fruit assessment of nyc.gov/site/foodpolicy and the tools it links.
+
+
+    MOFP is a **complete** domain. It is one of the few mayoral offices whose two Open Data datasets are current
+    (`usrf-za7k` updated 2026-10-29, `4kc9-zrs2` updated 2026-01-02), but each copy is missing something the
+    office already holds: the procurement dataset drops every dollar and the supplier origin that its own
+    dashboard workbook carries, and the supply gap mixes 2010 and 2020 NTA codes. Everything else MOFP reports
+    (Food Standards compliance for 13 agency programs, Local Law 52 food metrics, Plant-Powered Carbon Challenge
+    signatories) is PDF or HTML, and its dashboards sit on four BI platforms (Power BI, Power BI Government,
+    Tableau Public, ArcGIS). The food-help site list that MOFP's home page sends people to is an ArcGIS layer and
+    an HRA PDF, not a dataset.
+
+
+    This contract (1) binds MOFP's two datasets and the food datasets other agencies own (DSS, HRA, DOHMH),
+    naming each owner, (2) models what is still PDF-only, and (3) adds two net-new **writes** that replace
+    spreadsheet exchanges: a vendor **GoodFoodPurchasingReport** and an agency **FoodStandardsComplianceReport**.
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`,
+    `../crosswalk.md`, `../tech-stack.md`, and `../apis-observed.md`.
+  contact:
+    name: API Evangelist — NYC Exploration
+    url: https://github.com/api-evangelist/nyc
+servers:
+  - url: https://api.foodpolicy.nyc.gov/v1
+    description: Proposed production host (illustrative)
+tags:
+  - name: Emergency Food
+    description: Supply Gap analysis, Community Food Connection sites and service counts.
+  - name: Purchasing
+    description: Good Food Purchasing item data, vendor spend and vendor reporting.
+  - name: Benefits
+    description: SNAP centers and SNAP caseloads (HRA data).
+  - name: Markets
+    description: Farmers markets (DOHMH data).
+  - name: Standards & Metrics
+    description: NYC Food Standards compliance, Local Law 52 food metrics, Plant-Powered Carbon Challenge.
+
+paths:
+  /supply-gap:
+    get:
+      operationId: listSupplyGapNeighborhoods
+      summary: Unmet emergency food need by neighborhood
+      description: >-
+        One row per NTA per analysis year (2022-2025): pounds of emergency food needed minus supplied, food
+        insecurity, unemployment, vulnerable-population score, weighted 1-10 score and rank. Source: MOFP
+        `4kc9-zrs2`. 2022 uses 2010 NTA codes; 2023-2025 use 2020 codes (see ntaVintage).
+      tags: [Emergency Food]
+      parameters:
+        - name: year
+          in: query
+          schema: { type: integer }
+        - name: nta
+          in: query
+          description: NTA code ('MN1201' for 2023+, 'MN36' for 2022).
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/supply-gap-neighborhood.json' } }
+  /food-purchases:
+    get:
+      operationId: listFoodPurchases
+      summary: Food items bought by City agency programs (Good Food Purchasing)
+      description: >-
+        Item lines by agency program and fiscal year (FY2019-FY2025): food type, WRI category, product, brand,
+        distributor, vendor, M/WBE and New York State flags, units and pounds. Source: MOFP `usrf-za7k`. Spend and
+        supplier origin are in MOFP's workbook but not on Open Data, so totalSpend and originDetail are empty.
+      tags: [Purchasing]
+      parameters:
+        - name: agency
+          in: query
+          schema: { type: string }
+        - name: fiscalYear
+          in: query
+          schema: { type: integer }
+        - name: vendor
+          in: query
+          schema: { type: string }
+        - name: distributor
+          in: query
+          schema: { type: string }
+        - name: wriCategory
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/food-purchase.json' } }
+  /food-purchases/vendor-spend:
+    get:
+      operationId: listVendorSpend
+      summary: Dollars each agency program spent with each food vendor
+      description: >-
+        Agency x fiscal year x vendor totals (2,967 rows; FY25 sum $341,584,222). Today only a sheet in
+        Public-Dashboard-Data-for-Download-FY19-25.xlsx; not on Open Data.
+      tags: [Purchasing]
+      parameters:
+        - name: agency
+          in: query
+          schema: { type: string }
+        - name: fiscalYear
+          in: query
+          schema: { type: integer }
+        - name: vendor
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/vendor-spend.json' } }
+  /food-purchase-reports:
+    post:
+      operationId: submitGoodFoodPurchasingReport
+      summary: Submit a vendor's quarterly Good Food Purchasing report (net-new)
+      description: >-
+        NET-NEW. Today vendors fill in an Excel template (GFP-Data-Template-Standard-Vendors.xlsx or the
+        Self-Performing variant; 19 columns, 18 required) and return it quarterly, as the GFP contract attachment
+        requires ("machine-readable format including but not limited to Excel"; no PDFs or scans). This write
+        validates the same fields line by line and returns errors at once instead of after review. Reports are not
+        published individually; accepted lines refresh the aggregated FoodPurchase data.
+      tags: [Purchasing]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/gfp-purchase-report.json' }
+      responses:
+        '201':
+          description: Report received; status and any validation errors returned.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/gfp-purchase-report.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /food-help-sites:
+    get:
+      operationId: listFoodHelpSites
+      summary: Find a food pantry or soup kitchen
+      description: >-
+        Community Food Connection-funded pantries and community kitchens with hours. Today: the Food Help NYC
+        ArcGIS layer (531 open points) and HRA's CFC_ACTIVE.pdf (580 program rows, as of 2026-12-04); not on Open
+        Data. CFC is a DSS/HRA program.
+      tags: [Emergency Food]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - name: zip
+          in: query
+          schema: { type: string, pattern: '^[0-9]{5}$' }
+        - name: serviceType
+          in: query
+          schema: { type: string, enum: [food-pantry, soup-kitchen] }
+        - name: day
+          in: query
+          schema: { type: string, enum: [mon, tue, wed, thu, fri, sat, sun] }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/food-help-site.json' } }
+  /food-help-sites/{siteId}:
+    get:
+      operationId: getFoodHelpSite
+      summary: One food pantry or soup kitchen
+      tags: [Emergency Food]
+      parameters:
+        - name: siteId
+          in: path
+          required: true
+          description: CFC program ID (5 digits, as printed in CFC_ACTIVE.pdf).
+          schema: { type: string }
+      responses:
+        '200':
+          description: The site.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/food-help-site.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /community-food-connection/service-counts:
+    get:
+      operationId: listEmergencyFoodServiceCounts
+      summary: Quarterly people and meals served by Community Food Connection
+      description: >-
+        Individuals served at food pantries and meals served at soup kitchens, per quarter since 2011-10 (duplicated
+        counts). Source: DSS `mpqk-skis`.
+      tags: [Emergency Food]
+      parameters:
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/emergency-food-service-count.json' } }
+  /snap-centers:
+    get:
+      operationId: listSnapCenters
+      summary: HRA SNAP Centers
+      description: "The 13 HRA SNAP Centers with address, hours and geography. Source: HRA `tc6u-8rnp`."
+      tags: [Benefits]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - name: zip
+          in: query
+          schema: { type: string, pattern: '^[0-9]{5}$' }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/snap-center.json' } }
+  /snap-centers/{name}:
+    get:
+      operationId: getSnapCenter
+      summary: One SNAP Center by name
+      tags: [Benefits]
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Center name, e.g. 'Crotona SNAP Center' (unique in the source).
+          schema: { type: string }
+      responses:
+        '200':
+          description: The center.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/snap-center.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /snap-caseloads:
+    get:
+      operationId: listSnapCaseloads
+      summary: Monthly SNAP recipients by community district
+      description: >-
+        SNAP recipients and households (with Cash Assistance and Medicaid companions) per community district per
+        month. Source: HRA `5awp-wfkt`.
+      tags: [Benefits]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - name: communityDistrict
+          in: query
+          description: HRA code, e.g. 'B01', 'K14'.
+          schema: { type: string }
+        - name: month
+          in: query
+          schema: { type: string, format: date }
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/snap-caseload.json' } }
+  /farmers-markets:
+    get:
+      operationId: listFarmersMarkets
+      summary: Farmers markets by season
+      description: >-
+        Market name, location, days, hours, season start and EBT acceptance, one row per market per year
+        (2009-2026). Source: DOHMH `8vwk-6iz2`. Health Bucks acceptance is not in the data.
+      tags: [Markets]
+      parameters:
+        - name: year
+          in: query
+          schema: { type: integer }
+        - $ref: '#/components/parameters/borough'
+        - name: communityDistrict
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/farmers-market.json' } }
+  /food-standards/compliance:
+    get:
+      operationId: listFoodStandardsCompliance
+      summary: NYC Food Standards compliance by agency program
+      description: >-
+        Compliance rate, programs, meals by type and standard-by-standard counts per agency program per fiscal
+        year (self-reported). Today only the annual Compliance Report PDF (2025: 57 pages, 13 programs).
+      tags: [Standards & Metrics]
+      parameters:
+        - name: fiscalYear
+          in: query
+          schema: { type: integer }
+        - name: agency
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/food-standards-compliance.json' } }
+  /food-standards/compliance-reports:
+    post:
+      operationId: submitFoodStandardsComplianceReport
+      summary: Submit an agency's annual Food Standards compliance report (net-new)
+      description: >-
+        NET-NEW. Today agencies send DOHMH a compliance data report each July with one month of menus and nutrition
+        analyses (spreadsheet templates on MOFP's resource pages); MOFP and DOHMH then publish a PDF. This write
+        takes the same figures as structured data, with the menus attached, so the compliance table is generated
+        rather than retyped.
+      tags: [Standards & Metrics]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/food-standards-compliance-report.json' }
+      responses:
+        '201':
+          description: Report received.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/food-standards-compliance-report.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /food-metrics:
+    get:
+      operationId: listFoodMetrics
+      summary: Local Law 52 food metrics
+      description: >-
+        Figures from 'Food by the Numbers' and earlier Food Metrics Reports (school meals, salad bars, SNAP,
+        food insecurity, lifestyle medicine...). Today Canva/InDesign PDFs back to 2012.
+      tags: [Standards & Metrics]
+      parameters:
+        - name: reportYear
+          in: query
+          schema: { type: integer }
+        - name: section
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/food-metric.json' } }
+  /plant-powered-carbon-challenge/signatories:
+    get:
+      operationId: listPlantPoweredSignatories
+      summary: Plant-Powered Carbon Challenge signatories
+      description: "The 20 organizations shown as logos on MOFP's signatories page. No dataset."
+      tags: [Standards & Metrics]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '../schemas/plant-powered-signatory.json' } }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: NYC.ID-issued token (illustrative). Required for the two reporting writes (vendors and agency staff).
+  schemas:
+    SupplyGapNeighborhood: { $ref: '../schemas/supply-gap-neighborhood.json' }
+    FoodPurchase: { $ref: '../schemas/food-purchase.json' }
+    VendorSpend: { $ref: '../schemas/vendor-spend.json' }
+    GoodFoodPurchasingReport: { $ref: '../schemas/gfp-purchase-report.json' }
+    FoodHelpSite: { $ref: '../schemas/food-help-site.json' }
+    EmergencyFoodServiceCount: { $ref: '../schemas/emergency-food-service-count.json' }
+    SnapCenter: { $ref: '../schemas/snap-center.json' }
+    SnapCaseload: { $ref: '../schemas/snap-caseload.json' }
+    FarmersMarket: { $ref: '../schemas/farmers-market.json' }
+    FoodStandardsAgencyCompliance: { $ref: '../schemas/food-standards-compliance.json' }
+    FoodStandardsComplianceReport: { $ref: '../schemas/food-standards-compliance-report.json' }
+    FoodMetric: { $ref: '../schemas/food-metric.json' }
+    PlantPoweredSignatory: { $ref: '../schemas/plant-powered-signatory.json' }
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page: { type: integer }
+            perPage: { type: integer }
+            total: { type: integer }
+            asOf: { type: string, description: Source data date. }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        message: { type: string }
+      required: [error]
+  parameters:
+    borough:
+      name: borough
+      in: query
+      schema: { type: string, enum: [Manhattan, Bronx, Brooklyn, Queens, Staten Island] }
+    q:
+      name: q
+      in: query
+      description: Free-text search (name).
+      schema: { type: string }
+    page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    perPage:
+      name: perPage
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+  responses:
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
