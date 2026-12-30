@@ -1,0 +1,835 @@
+openapi: 3.1.0
+info:
+  title: NYC Civic Engagement Commission API (proposed)
+  version: 0.1.0
+  summary: 'One owned, resource-oriented API for the CEC: limited English proficiency by community district, Voter
+    Language Assistance poll sites and languages, The People''s Money (cycles, ideas, ballots, results, projects,
+    voting sites), Commission meetings, community board trainings and TRIE neighborhoods, plus two writes that run
+    on paper and email today.'
+  description: 'Proposed API-first surface for the NYC Civic Engagement Commission (CEC), from the NYC Exploration
+    low-hanging-fruit assessment of nyc.gov/site/civicengagement, participate.nyc.gov and the tools they link.
+
+
+    CEC is a **tabulate** domain. It counts things constantly (134,418 People''s Money ballots in 2026, 1,559 voters
+    given an interpreter in November 2025, 360 community board training attendances) and publishes almost none of
+    it as a table. Its two Open Data datasets are 2015-2019 ACS language estimates last touched 2022-04-25, while
+    its own methodology moved to 2019-2023 data. The poll sites that get interpreters are images in a Canva PDF.
+    The participatory budgeting ideas live in Decidim (which has a public GraphQL API nobody documents), the votes
+    on a vendor results site that serves zeros, and the voting sites in an Airtable base.
+
+
+    This contract (1) binds CEC''s two datasets and the related feeds other owners publish (CFB turnout, BOE poll
+    sites, Council PBNYC ballots), naming each owner, (2) models what is still page text, PDF or image, and (3)
+    adds two net-new **writes**: a PB idea submission that replaces re-keyed paper worksheets, and a language assistance
+    request that replaces email.
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`, `../crosswalk.md`,
+    `../tech-stack.md`, and `../apis-observed.md`.'
+  contact:
+    name: API Evangelist — NYC Exploration
+    url: https://github.com/api-evangelist/nyc
+servers:
+- url: https://api.civicengagement.nyc.gov/v1
+  description: Proposed production host (illustrative)
+tags:
+- name: Language Access
+  description: LEP and CVALEP populations by community district and language (CEC's Open Data).
+- name: Voter Language Assistance
+  description: 'Poll-site interpreters: languages, allotments, sites served, BOE poll sites, turnout.'
+- name: The People's Money
+  description: 'Citywide participatory budgeting: cycles, ideas, ballots, results, projects, voting sites; Council
+    PBNYC history.'
+- name: Commission
+  description: Public meetings and hearings.
+- name: Community Boards
+  description: Trainings for community board members and staff.
+paths:
+  /lep/community-districts:
+    get:
+      operationId: listLepCommunityDistricts
+      summary: Limited English proficient residents by community district
+      description: 'LEP residents and LEP citizens of voting age (CVALEP) in each of the 59 community districts,
+        ACS 2015-2019. Source: CEC `9ji4-nien` (updated 2022-04-25). cvalepPercent is normalized to 0-100 (the source
+        publishes it as a fraction).'
+      tags:
+      - Language Access
+      parameters:
+      - $ref: '#/components/parameters/borough'
+      - name: communityDistrict
+        in: query
+        description: Borough digit + district, e.g. 407.
+        schema:
+          type: integer
+      - $ref: '#/components/parameters/q'
+      - &id001
+        $ref: '#/components/parameters/page'
+      - &id002
+        $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/lep-community-district.json
+  /lep/community-districts/{communityDistrict}:
+    get:
+      operationId: getLepCommunityDistrict
+      summary: One community district's LEP profile
+      description: 'Source: CEC `9ji4-nien`; borough_cd_code is unique in all 59 rows.'
+      tags:
+      - Language Access
+      parameters:
+      - name: communityDistrict
+        in: path
+        required: true
+        description: Borough digit + district (101-503), e.g. 407 = Flushing, Bay Terrace.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: The record.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/lep-community-district.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /lep/languages:
+    get:
+      operationId: listLepLanguageEstimates
+      summary: LEP speakers by language and community district
+      description: '59 districts x 136 ACS languages (8,024 rows, ACS 2015-2019). Source: CEC `ajin-gkbp`. vlaLanguage
+        names the Voter Language Assistance language a row corresponds to, if any.'
+      tags:
+      - Language Access
+      parameters:
+      - $ref: '#/components/parameters/borough'
+      - name: communityDistrict
+        in: query
+        schema:
+          type: integer
+      - name: language
+        in: query
+        description: ACS language label, e.g. 'Russian', 'Haitian'.
+        schema:
+          type: string
+      - name: vlaLanguage
+        in: query
+        schema:
+          type: string
+          enum:
+          - Albanian
+          - Arabic
+          - Bengali
+          - Chinese
+          - French
+          - Greek
+          - Haitian Creole
+          - Italian
+          - Korean
+          - Polish
+          - Russian
+          - Urdu
+          - Yiddish
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/lep-language-estimate.json
+  /language-services:
+    get:
+      operationId: listPollSiteLanguageServices
+      summary: Interpreter services CEC provided at poll sites
+      description: 'Each language offered at each poll site per election and voting period, with voters served.
+        Today: image tables in the 2026 Annual Report (Appendix C/D); no dataset.'
+      tags:
+      - Voter Language Assistance
+      parameters:
+      - name: election
+        in: query
+        description: '''2025 General'', ''2026 Primary''.'
+        schema:
+          type: string
+      - name: votingPeriod
+        in: query
+        schema:
+          type: string
+          enum:
+          - early-voting
+          - election-day
+      - name: language
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/borough'
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/poll-site-language-service.json
+  /language-assistance-requests:
+    post:
+      operationId: submitLanguageAssistanceRequest
+      summary: Ask for an interpreter language or poll site (net-new)
+      description: 'NET-NEW. Today requests to add languages or poll sites reach CEC by email or the contact mail
+        form, with no structured intake; interpreter applicants email resumes to the vendor. This write records
+        the request with its language, place and election so CEC can weigh it against the CVALEP ranking. It does
+        not guarantee service: the methodology decides.'
+      tags:
+      - Voter Language Assistance
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/language-assistance-request.json
+      responses:
+        '201':
+          description: Received; status returned.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/language-assistance-request.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /vla/languages:
+    get:
+      operationId: listVlaLanguageAllotments
+      summary: Program languages and their share of served poll sites
+      description: '13 program-eligible languages with CVALEP counts (2019-2023 ACS) and poll-site shares, per the
+        methodology as amended 2026-04-30. Today: a PDF table; not on Open Data.'
+      tags:
+      - Voter Language Assistance
+      parameters:
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/vla-language-allotment.json
+  /poll-sites:
+    get:
+      operationId: listPollSites
+      summary: Election Day poll sites
+      description: 'BOE''s poll site list. Source: BOE `mifw-tguq` (1,231 sites, updated 2018-10-29). languageServices
+        is empty: CEC''s interpreter assignments are not published as data.'
+      tags:
+      - Voter Language Assistance
+      parameters:
+      - $ref: '#/components/parameters/borough'
+      - name: zip
+        in: query
+        schema:
+          type: string
+          pattern: ^[0-9]{5}$
+      - name: councilDistrict
+        in: query
+        schema:
+          type: integer
+      - $ref: '#/components/parameters/q'
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/poll-site.json
+  /poll-sites/{siteNumber}:
+    get:
+      operationId: getPollSite
+      summary: One poll site by BOE site number
+      description: 'Source: BOE `mifw-tguq`; site_number is unique in all 1,231 rows.'
+      tags:
+      - Voter Language Assistance
+      parameters:
+      - name: siteNumber
+        in: path
+        required: true
+        description: BOE site number, e.g. '11537'.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The record.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/poll-site.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /turnout:
+    get:
+      operationId: listVoterTurnout
+      summary: Voter turnout by election and geography
+      description: 'Votes cast, non-voters and ineligible residents for 21 elections (2017-2025) at citywide, borough,
+        community district, council, assembly, senate, congressional and election district level. Source: CFB `rixx-fc37`
+        (updated 2026-12-17). communityDistrict joins CEC''s LEP data.'
+      tags:
+      - Voter Language Assistance
+      parameters:
+      - name: geoLevel
+        in: query
+        schema:
+          type: string
+          enum:
+          - All
+          - Borough
+          - Community District
+          - Council District
+          - Assembly District
+          - Senatorial District
+          - Congressional District
+          - Election District
+      - name: geoUnit
+        in: query
+        schema:
+          type: string
+      - name: election
+        in: query
+        description: '''2025 General''.'
+        schema:
+          type: string
+      - name: year
+        in: query
+        schema:
+          type: integer
+      - name: communityDistrict
+        in: query
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/voter-turnout.json
+  /pb/processes:
+    get:
+      operationId: listPbProcesses
+      summary: The People's Money cycles
+      description: 'Five citywide participatory budgeting cycles (2022-2028) with phase dates and totals. Today:
+        participate.nyc.gov (Decidim GraphQL) and Annual Report text; not on Open Data.'
+      tags:
+      - The People's Money
+      parameters:
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/pb-process.json
+  /pb/ideas:
+    get:
+      operationId: listPbIdeas
+      summary: Ideas New Yorkers submitted
+      description: 'Submitted ideas per cycle with borough and topic. Today: Decidim proposals on participate.nyc.gov;
+        not on Open Data.'
+      tags:
+      - The People's Money
+      parameters:
+      - name: cycle
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/borough'
+      - name: topic
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/q'
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/pb-idea.json
+    post:
+      operationId: submitPbIdea
+      summary: Submit an idea to The People's Money (net-new)
+      description: NET-NEW. Today ideas are written on paper Idea Worksheets at Idea Generation workshops and re-keyed
+        into participate.nyc.gov by partner organizations, or posted by residents with a Decidim account. This write
+        accepts the worksheet fields directly, singly or in bulk from a partner.
+      tags:
+      - The People's Money
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pb-idea-submission.json
+      responses:
+        '201':
+          description: Received; status returned.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/pb-idea-submission.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /pb/ideas/{ideaId}:
+    get:
+      operationId: getPbIdea
+      summary: One submitted idea
+      description: Decidim proposal by id.
+      tags:
+      - The People's Money
+      parameters:
+      - name: ideaId
+        in: path
+        required: true
+        description: Decidim proposal id, e.g. '24410'.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The record.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/pb-idea.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /pb/results:
+    get:
+      operationId: listPbBallotResults
+      summary: Ballot items, votes and winners
+      description: 'Per-borough ballot items with votes, share, rank and winner flag. Today: winners and borough
+        totals are page text and Annual Report text; the vendor''s per-item results pages serve zeros. Not on Open
+        Data.'
+      tags:
+      - The People's Money
+      parameters:
+      - name: cycle
+        in: query
+        schema:
+          type: string
+      - name: voteYear
+        in: query
+        schema:
+          type: integer
+      - $ref: '#/components/parameters/borough'
+      - name: winner
+        in: query
+        schema:
+          type: boolean
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/pb-ballot-result.json
+  /pb/projects:
+    get:
+      operationId: listPbProjects
+      summary: Funded projects being implemented
+      description: 'Winning ideas implemented by community-based organizations. Today: Decidim ''4.1 All Projects''
+        and Annual Report tables.'
+      tags:
+      - The People's Money
+      parameters:
+      - name: cycle
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/borough'
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/pb-project.json
+  /pb/voting-sites:
+    get:
+      operationId: listPbVotingSites
+      summary: Where to vote in The People's Money
+      description: 'Ballot-box locations and voting events. Today: an Airtable base proxied by an Azure Static Web
+        App map; not on Open Data.'
+      tags:
+      - The People's Money
+      parameters:
+      - name: kind
+        in: query
+        schema:
+          type: string
+          enum:
+          - ballot-box
+          - voting-event
+      - $ref: '#/components/parameters/borough'
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/pb-voting-site.json
+  /pb/council-ballot-items:
+    get:
+      operationId: listCouncilPbBallotItems
+      summary: City Council PBNYC ballot items (2012-2017)
+      description: 'The Council''s district-level participatory budgeting ballots with votes and winners. Source:
+        City Council `wwhr-5ven` (1,491 items, frozen 2017-05-12). Not CEC''s program; the only PB vote counts on
+        Open Data.'
+      tags:
+      - The People's Money
+      parameters:
+      - name: voteYear
+        in: query
+        schema:
+          type: integer
+      - name: councilDistrict
+        in: query
+        schema:
+          type: integer
+      - name: category
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/q'
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/council-pb-ballot-item.json
+  /meetings:
+    get:
+      operationId: listCommissionMeetings
+      summary: Commission public meetings and hearings
+      description: '50 public meetings (2019-2026) and 3 hearings with agenda, minutes, transcript and slide links.
+        Today: nyc.gov pages and documents.'
+      tags:
+      - Commission
+      parameters:
+      - name: year
+        in: query
+        schema:
+          type: integer
+      - name: kind
+        in: query
+        schema:
+          type: string
+          enum:
+          - public-meeting
+          - public-hearing
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/commission-meeting.json
+  /community-board-trainings:
+    get:
+      operationId: listCommunityBoardTrainings
+      summary: Trainings for community board members
+      description: 'CEC training sessions with registration links and attendance by borough. Today: the Community
+        Boards page and Annual Report Appendix F.'
+      tags:
+      - Community Boards
+      parameters:
+      - name: topic
+        in: query
+        schema:
+          type: string
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/community-board-training.json
+  /trie-neighborhoods:
+    get:
+      operationId: listTrieNeighborhoods
+      summary: TRIE neighborhoods and ZIP codes
+      description: 'Neighborhoods prioritized under the Taskforce for Racial Inclusion and Equity, with ZIP codes
+        and funded organizers. Today: Google Docs PDFs.'
+      tags:
+      - The People's Money
+      parameters:
+      - $ref: '#/components/parameters/borough'
+      - name: zip
+        in: query
+        schema:
+          type: string
+          pattern: ^[0-9]{5}$
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/trie-neighborhood.json
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: NYC.ID-issued token (illustrative). Required for the two writes; a partner organization's token
+        can submit ideas in bulk.
+  schemas:
+    LepCommunityDistrict:
+      $ref: ../schemas/lep-community-district.json
+    LepLanguageEstimate:
+      $ref: ../schemas/lep-language-estimate.json
+    PollSiteLanguageService:
+      $ref: ../schemas/poll-site-language-service.json
+    LanguageAssistanceRequest:
+      $ref: ../schemas/language-assistance-request.json
+    VlaLanguageAllotment:
+      $ref: ../schemas/vla-language-allotment.json
+    PollSite:
+      $ref: ../schemas/poll-site.json
+    VoterTurnout:
+      $ref: ../schemas/voter-turnout.json
+    PbProcess:
+      $ref: ../schemas/pb-process.json
+    PbIdea:
+      $ref: ../schemas/pb-idea.json
+    PbIdeaSubmission:
+      $ref: ../schemas/pb-idea-submission.json
+    PbBallotResult:
+      $ref: ../schemas/pb-ballot-result.json
+    PbProject:
+      $ref: ../schemas/pb-project.json
+    PbVotingSite:
+      $ref: ../schemas/pb-voting-site.json
+    CouncilPbBallotItem:
+      $ref: ../schemas/council-pb-ballot-item.json
+    CommissionMeeting:
+      $ref: ../schemas/commission-meeting.json
+    CommunityBoardTraining:
+      $ref: ../schemas/community-board-training.json
+    TrieNeighborhood:
+      $ref: ../schemas/trie-neighborhood.json
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            perPage:
+              type: integer
+            total:
+              type: integer
+            asOf:
+              type: string
+              description: Source data date.
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+      - error
+  parameters:
+    borough:
+      name: borough
+      in: query
+      schema:
+        type: string
+        enum:
+        - Manhattan
+        - Bronx
+        - Brooklyn
+        - Queens
+        - Staten Island
+    q:
+      name: q
+      in: query
+      description: Free-text search (name/title).
+      schema:
+        type: string
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    perPage:
+      name: perPage
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

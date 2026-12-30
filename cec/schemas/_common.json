@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/cec/schemas/_common.json",
+  "title": "CEC — Shared Definitions",
+  "description": "Reusable JSON Schema definitions shared across the NYC Civic Engagement Commission (CEC) object schemas. Reconciles CEC's two Open Data datasets (data.cityofnewyork.us — 9ji4-nien Population of LEP Speakers by Community District and ajin-gkbp Population and Languages of LEP Speakers by Community District, both ACS 2015-2019, last updated 2022-04-25), the Voter Language Assistance (VLA) methodology (Appendix A, as amended 2026-04-30) and the poll-site tables in the 2026 Annual Report, The People's Money participatory budgeting platform on participate.nyc.gov (Decidim), its vote tallies (Blueberry Pop results pages and the Annual Report) and voting-site map (an Airtable base behind an Azure Static Web App), the Commission's meeting pages, and the related feeds other owners publish: CFB's Historical Voter Turnout (rixx-fc37), the Board of Elections' Voting/Poll Sites (mifw-tguq) and the City Council's PBNYC ballot items (wwhr-5ven). CEC's own data is keyed by community district (borocd) and language; only the other owners' poll-site and PB tables carry addresses, BBL/BIN or coordinates.",
+  "x-nyc-commons": {
+    "role": "consumer",
+    "source": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/nyc-commons.json",
+    "version": "0.1.0",
+    "note": "Geography/address definitions are $ref'd from the canonical nyc-commons set; agency-specific definitions remain local."
+  },
+  "$defs": {
+    "Borough": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Borough",
+      "$comment": "Canonical definition provided by nyc-commons. 9ji4-nien/ajin-gkbp spell it in full; mifw-tguq upper-cases it and writes 'STATEN IS' (3 rows blank); wwhr-5ven carries a numeric borough_code 1-5; the VLA poll-site tables group by borough heading."
+    },
+    "Coordinates": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Coordinates",
+      "$comment": "mifw-tguq latitude/longitude (124 of 1,231 rows empty); wwhr-5ven latitude is text and 683 of 1,491 rows are empty."
+    },
+    "Address": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/address.json#/$defs/Address",
+      "$comment": "mifw-tguq street_number + street_name + city + zip_code + bbl/bin + coordinates; the VLA poll-site tables carry Site Address + Zipcode only (as images)."
+    },
+    "BBL": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BBL"
+    },
+    "BIN": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BIN"
+    },
+    "CouncilDistrict": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/CouncilDistrict"
+    },
+    "BoroCD": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 101,
+      "maximum": 595,
+      "description": "Community district as borough digit + 2-digit district (101 = Manhattan CD 1). 9ji4-nien/ajin-gkbp borough_cd_code; 59 values. CFB's rixx-fc37 names community districts by 2020 CDTA ('BK01 Williamsburg-Greenpoint (CD 1 Equivalent)'), which the bindings convert to this code; most CDTAs are labelled 'Approximation', not 'Equivalent'."
+    },
+    "AcsPeriod": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{4}$",
+      "description": "American Community Survey 5-year period. Both CEC datasets hold only '2015-2019'; the VLA methodology now uses 2019-2023."
+    },
+    "Percent": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100,
+      "description": "A percentage on a 0-100 scale. 9ji4-nien publishes of_population_that_is_lep as a whole percent (4-50) but of_population_that_is_cvalep as a fraction (0.02-0.31); the bindings multiply the fraction by 100 so both read the same way."
+    },
+    "VlaLanguage": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Albanian",
+        "Arabic",
+        "Bengali",
+        "Chinese",
+        "French",
+        "Greek",
+        "Haitian Creole",
+        "Italian",
+        "Korean",
+        "Polish",
+        "Russian",
+        "Urdu",
+        "Yiddish",
+        null
+      ],
+      "description": "A Voter Language Assistance program-eligible language (methodology paragraph 4, as amended 2026-04-30: 11 citywide plus Greek and Albanian from June 2026). 'Chinese' covers Cantonese and Mandarin; the methodology table spells Bengali 'Bangla'."
+    },
+    "PbCycle": {
+      "type": "string",
+      "enum": [
+        "Citywidepb",
+        "Citywidepb2023",
+        "Citywidepb2024",
+        "Citywidepb2025",
+        "Citywidepb2026"
+      ],
+      "description": "The People's Money process slug on participate.nyc.gov (Decidim participatory process). Citywidepb = 1st cycle (2022-2024), Citywidepb2023 = 2nd, Citywidepb2024 = 3rd (vote 2025), Citywidepb2025 = 4th (vote 2026), Citywidepb2026 = 5th (vote 2027)."
+    },
+    "AsOf": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "Date of the source file, page or dataset update."
+    }
+  }
+}

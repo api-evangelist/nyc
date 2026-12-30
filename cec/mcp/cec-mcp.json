@@ -1,0 +1,1004 @@
+{
+ "x-artifact": {
+  "kind": "mcp-server-definition",
+  "designFirst": true,
+  "deployed": false,
+  "note": "Design-first artifact only. It describes the MCP tool surface, not a running server. Tool input/output schemas $ref the same object schemas as the OpenAPI, and each tool maps to an OpenAPI operationId. Surfaces CEC's limited English proficiency data, the Voter Language Assistance program (languages, allotments, poll sites served), The People's Money (cycles, ideas, results, projects, voting sites), the Council's PBNYC history, Commission meetings, community board trainings and TRIE neighborhoods, with CFB turnout and BOE poll sites attributed to their owners. Adds submit_pb_idea and request_language_assistance, the net-new writes that today are paper worksheets and email.",
+  "openapi": "../openapi/cec.yaml",
+  "schemas": "../schemas/"
+ },
+ "server": {
+  "name": "io.nyc.cec",
+  "title": "NYC Civic Engagement Commission",
+  "version": "0.1.0",
+  "description": "Agent-native access to New York City's Civic Engagement Commission: where limited English proficient New Yorkers live and what languages they speak, which poll sites get interpreters, and The People's Money citywide participatory budgeting (ideas, ballots, results, projects and where to vote). Adds net-new writes to submit a PB idea and to request language assistance.",
+  "instructions": "Stay neutral on elections, candidates and ballot questions: report data, never advise how to vote. For 'will there be an interpreter at my poll site?' use find_poll_site_interpreters and say that CEC publishes its site list per election (often only shortly before it) and that every voter may bring an interpreter of their choice; BOE separately serves Spanish, Chinese, Bengali, Korean, Urdu and other languages in covered boroughs. LEP figures are ACS 2015-2019 and stale; the VLA program itself uses 2019-2023 data. Name the owner of each answer: LEP data, VLA and The People's Money are CEC's; turnout is CFB's; the poll site list is BOE's (2018); PBNYC ballot items are the City Council's. For People's Money results quote the borough totals and winning ideas CEC announced; do not quote per-item counts from the vendor results pages, which serve zeros. The two submit_/request_ tools mutate state: confirm every field with the user."
+ },
+ "capabilities": {
+  "tools": {
+   "listChanged": false
+  },
+  "prompts": {
+   "listChanged": false
+  },
+  "resources": {
+   "listChanged": false,
+   "subscribe": false
+  }
+ },
+ "x-agent-skills": {
+  "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+  "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+ },
+ "prompts": [
+  {
+   "name": "explore_cec",
+   "domain": "cec",
+   "description": "Search and read CEC records: Language Access, Voter Language Assistance, The People's Money, Commission, Community Boards.",
+   "uses": [
+    "find_lep_community_districts",
+    "find_poll_site_interpreters",
+    "find_pb_ideas",
+    "get_pb_results",
+    "list_commission_meetings"
+   ]
+  },
+  {
+   "name": "apply_for_cec",
+   "domain": "cec",
+   "description": "PbIdeaSubmission + LanguageAssistanceRequest: residents and partner organizations submit People's Money ideas, and voters, organizations and officials request interpreter languages or poll sites, via API instead of re-keyed paper worksheets and email",
+   "uses": [
+    "submit_pb_idea",
+    "request_language_assistance"
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "uri": "nyc://cec",
+   "name": "Civic Engagement Commission (CEC) — profile",
+   "description": "CEC: 20 operations, 20 tools, verb “tabulate”.",
+   "mimeType": "application/json",
+   "backing": "cec/"
+  },
+  {
+   "uri": "nyc://cec/openapi",
+   "name": "CEC OpenAPI",
+   "description": "The agency's OpenAPI 3.1 contract (every operation).",
+   "mimeType": "application/yaml",
+   "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/cec/openapi/cec.yaml"
+  },
+  {
+   "uri": "nyc://cec/lep/community-districts/{communityDistrict}",
+   "name": "LEP community district (templated)",
+   "description": "One community district's LEP and CVALEP profile.",
+   "mimeType": "application/json",
+   "template": true
+  },
+  {
+   "uri": "nyc://cec/poll-sites/{siteNumber}",
+   "name": "Poll site (templated)",
+   "description": "One BOE poll site by site number.",
+   "mimeType": "application/json",
+   "template": true
+  }
+ ],
+ "tools": [
+  {
+   "name": "find_lep_community_districts",
+   "title": "Find Limited English Proficient Populations by Community District",
+   "description": "LEP residents and LEP citizens of voting age (CVALEP) in each of the 59 community districts, ACS 2015-2019. Source: CEC `9ji4-nien` (updated 2022-04-25). cvalepPercent is normalized to 0-100 (the source publishes it as a fraction).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "communityDistrict": {
+      "type": "integer"
+     },
+     "q": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/lep-community-district.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listLepCommunityDistricts",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "get_lep_community_district",
+   "title": "Get One Community District's LEP Profile",
+   "description": "Source: CEC `9ji4-nien`; borough_cd_code is unique in all 59 rows.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "communityDistrict": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "communityDistrict"
+    ]
+   },
+   "outputSchema": {
+    "$ref": "../schemas/lep-community-district.json"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "getLepCommunityDistrict",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_lep_languages",
+   "title": "Find LEP Speakers by Language and District",
+   "description": "59 districts x 136 ACS languages (8,024 rows, ACS 2015-2019). Source: CEC `ajin-gkbp`. vlaLanguage names the Voter Language Assistance language a row corresponds to, if any.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "communityDistrict": {
+      "type": "integer"
+     },
+     "language": {
+      "type": "string"
+     },
+     "vlaLanguage": {
+      "type": "string",
+      "enum": [
+       "Albanian",
+       "Arabic",
+       "Bengali",
+       "Chinese",
+       "French",
+       "Greek",
+       "Haitian Creole",
+       "Italian",
+       "Korean",
+       "Polish",
+       "Russian",
+       "Urdu",
+       "Yiddish"
+      ]
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/lep-language-estimate.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listLepLanguageEstimates",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_poll_site_interpreters",
+   "title": "Find Poll Sites with CEC Interpreters",
+   "description": "Each language offered at each poll site per election and voting period, with voters served. Today: image tables in the 2026 Annual Report (Appendix C/D); no dataset.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "election": {
+      "type": "string"
+     },
+     "votingPeriod": {
+      "type": "string",
+      "enum": [
+       "early-voting",
+       "election-day"
+      ]
+     },
+     "language": {
+      "type": "string"
+     },
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/poll-site-language-service.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listPollSiteLanguageServices",
+   "x-agent-skill": "look-up-a-property-or-place"
+  },
+  {
+   "name": "request_language_assistance",
+   "title": "Request an Interpreter Language or Poll Site",
+   "description": "NET-NEW. Today requests to add languages or poll sites reach CEC by email or the contact mail form, with no structured intake; interpreter applicants email resumes to the vendor. This write records the request with its language, place and election so CEC can weigh it against the CVALEP ranking. It does not guarantee service: the methodology decides. Mutates state: confirm every field with the user before submitting.",
+   "inputSchema": {
+    "$ref": "../schemas/language-assistance-request.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/language-assistance-request.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "openWorldHint": true,
+    "destructiveHint": false,
+    "idempotentHint": false
+   },
+   "x-openapi-operation": "submitLanguageAssistanceRequest",
+   "x-agent-skill": "report-a-problem-or-file-a-complaint"
+  },
+  {
+   "name": "list_vla_languages",
+   "title": "List Voter Language Assistance Languages",
+   "description": "13 program-eligible languages with CVALEP counts (2019-2023 ACS) and poll-site shares, per the methodology as amended 2026-04-30. Today: a PDF table; not on Open Data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/vla-language-allotment.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listVlaLanguageAllotments",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_poll_sites",
+   "title": "Find Poll Sites",
+   "description": "BOE's poll site list. Source: BOE `mifw-tguq` (1,231 sites, updated 2018-10-29). languageServices is empty: CEC's interpreter assignments are not published as data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "zip": {
+      "type": "string",
+      "pattern": "^[0-9]{5}$"
+     },
+     "councilDistrict": {
+      "type": "integer"
+     },
+     "q": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/poll-site.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listPollSites",
+   "x-agent-skill": "look-up-a-property-or-place"
+  },
+  {
+   "name": "get_poll_site",
+   "title": "Get a Poll Site",
+   "description": "Source: BOE `mifw-tguq`; site_number is unique in all 1,231 rows.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "siteNumber": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "siteNumber"
+    ]
+   },
+   "outputSchema": {
+    "$ref": "../schemas/poll-site.json"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "getPollSite",
+   "x-agent-skill": "look-up-a-property-or-place"
+  },
+  {
+   "name": "get_voter_turnout",
+   "title": "Get Voter Turnout",
+   "description": "Votes cast, non-voters and ineligible residents for 21 elections (2017-2025) at citywide, borough, community district, council, assembly, senate, congressional and election district level. Source: CFB `rixx-fc37` (updated 2026-12-17). communityDistrict joins CEC's LEP data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "geoLevel": {
+      "type": "string",
+      "enum": [
+       "All",
+       "Borough",
+       "Community District",
+       "Council District",
+       "Assembly District",
+       "Senatorial District",
+       "Congressional District",
+       "Election District"
+      ]
+     },
+     "geoUnit": {
+      "type": "string"
+     },
+     "election": {
+      "type": "string"
+     },
+     "year": {
+      "type": "integer"
+     },
+     "communityDistrict": {
+      "type": "integer"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/voter-turnout.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listVoterTurnout",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "list_peoples_money_cycles",
+   "title": "List The People's Money Cycles",
+   "description": "Five citywide participatory budgeting cycles (2022-2028) with phase dates and totals. Today: participate.nyc.gov (Decidim GraphQL) and Annual Report text; not on Open Data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/pb-process.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listPbProcesses",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_pb_ideas",
+   "title": "Find Participatory Budgeting Ideas",
+   "description": "Submitted ideas per cycle with borough and topic. Today: Decidim proposals on participate.nyc.gov; not on Open Data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "cycle": {
+      "type": "string"
+     },
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "topic": {
+      "type": "string"
+     },
+     "q": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/pb-idea.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listPbIdeas",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "submit_pb_idea",
+   "title": "Submit an Idea to The People's Money",
+   "description": "NET-NEW. Today ideas are written on paper Idea Worksheets at Idea Generation workshops and re-keyed into participate.nyc.gov by partner organizations, or posted by residents with a Decidim account. This write accepts the worksheet fields directly, singly or in bulk from a partner. Mutates state: confirm every field with the user before submitting.",
+   "inputSchema": {
+    "$ref": "../schemas/pb-idea-submission.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/pb-idea-submission.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "openWorldHint": true,
+    "destructiveHint": false,
+    "idempotentHint": false
+   },
+   "x-openapi-operation": "submitPbIdea",
+   "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+  },
+  {
+   "name": "get_pb_idea",
+   "title": "Get a Participatory Budgeting Idea",
+   "description": "Decidim proposal by id.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "ideaId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "ideaId"
+    ]
+   },
+   "outputSchema": {
+    "$ref": "../schemas/pb-idea.json"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "getPbIdea",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "get_pb_results",
+   "title": "Get People's Money Ballot Results",
+   "description": "Per-borough ballot items with votes, share, rank and winner flag. Today: winners and borough totals are page text and Annual Report text; the vendor's per-item results pages serve zeros. Not on Open Data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "cycle": {
+      "type": "string"
+     },
+     "voteYear": {
+      "type": "integer"
+     },
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "winner": {
+      "type": "boolean"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/pb-ballot-result.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listPbBallotResults",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_pb_projects",
+   "title": "Find Funded People's Money Projects",
+   "description": "Winning ideas implemented by community-based organizations. Today: Decidim '4.1 All Projects' and Annual Report tables.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "cycle": {
+      "type": "string"
+     },
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/pb-project.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listPbProjects",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_pb_voting_sites",
+   "title": "Find Where to Vote in The People's Money",
+   "description": "Ballot-box locations and voting events. Today: an Airtable base proxied by an Azure Static Web App map; not on Open Data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "ballot-box",
+       "voting-event"
+      ]
+     },
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/pb-voting-site.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listPbVotingSites",
+   "x-agent-skill": "look-up-a-property-or-place"
+  },
+  {
+   "name": "find_council_pb_ballot_items",
+   "title": "Find City Council PBNYC Ballot Items (2012-2017)",
+   "description": "The Council's district-level participatory budgeting ballots with votes and winners. Source: City Council `wwhr-5ven` (1,491 items, frozen 2017-05-12). Not CEC's program; the only PB vote counts on Open Data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "voteYear": {
+      "type": "integer"
+     },
+     "councilDistrict": {
+      "type": "integer"
+     },
+     "category": {
+      "type": "string"
+     },
+     "q": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/council-pb-ballot-item.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listCouncilPbBallotItems",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "list_commission_meetings",
+   "title": "List Commission Meetings",
+   "description": "50 public meetings (2019-2026) and 3 hearings with agenda, minutes, transcript and slide links. Today: nyc.gov pages and documents.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "year": {
+      "type": "integer"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "public-meeting",
+       "public-hearing"
+      ]
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/commission-meeting.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listCommissionMeetings",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_community_board_trainings",
+   "title": "Find Community Board Trainings",
+   "description": "CEC training sessions with registration links and attendance by borough. Today: the Community Boards page and Annual Report Appendix F.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "topic": {
+      "type": "string"
+     },
+     "from": {
+      "type": "string",
+      "format": "date"
+     },
+     "to": {
+      "type": "string",
+      "format": "date"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/community-board-training.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listCommunityBoardTrainings",
+   "x-agent-skill": "schedule-or-reserve"
+  },
+  {
+   "name": "list_trie_neighborhoods",
+   "title": "List TRIE Neighborhoods",
+   "description": "Neighborhoods prioritized under the Taskforce for Racial Inclusion and Equity, with ZIP codes and funded organizers. Today: Google Docs PDFs.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "zip": {
+      "type": "string",
+      "pattern": "^[0-9]{5}$"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/trie-neighborhood.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listTrieNeighborhoods",
+   "x-agent-skill": "search-city-data-and-records"
+  }
+ ]
+}

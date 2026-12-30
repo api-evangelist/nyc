@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-29 — Civic Engagement Commission (CEC): the 86th domain, assessed in full
+
+- The Civic Engagement Commission is assessed with the full method (`cec/`: 17 schemas, a 20-operation OpenAPI, MCP, bindings). Verb: **tabulate**.
+- Findings, spot-checked by hand: the CEC's 2 Open Data sets (`ajin-gkbp`, 8,024 rows; `9ji4-nien`, 59 rows) are 2015–2019 language estimates last updated 2022-04-25, not linked from its site, though its own method moved to 2019–2023 data. The poll sites that get interpreters (1,559 voters served in November 2025) are published only as images in the Annual Report. The People's Money runs on Decidim at participate.nyc.gov, with an undocumented public GraphQL API (15,106 ideas and projects across 5 cycles). Ballot totals (134,418 in 2026) are page and report text. Per-item vote counts are not published as data: the linked vendor breakdown is a script-rendered page. The voting-site map reads a 292-record Airtable feed. The CEC's own report gives two different workshop counts.
+- Live: 7 read operations at `/cec` (5 bound, 2 partial: LEP estimates, CFB turnout, BOE poll sites from 2018, the Council's 2012–2017 PB ballots), 11 with no source, and 2 net-new writes (a PB idea submission and a language assistance request). Contract test: 7 of 7 pass on the first run. Registry: 948 operations (315 bound, 218 partial, 309 no-source, 106 write).
+
 ## 2026-12-29 — Citywide Event Coordination (CECM): the 85th domain, assessed in full
 
 - The Office of Citywide Event Coordination and Management is assessed with the full method (`cecm/`: 11 schemas, a 17-operation OpenAPI, MCP, bindings). Verb: **convene**.

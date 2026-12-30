@@ -58595,6 +58595,2053 @@
    }
   },
   {
+   "domain": "cec",
+   "operationId": "listLepCommunityDistricts",
+   "path": "/lep/community-districts",
+   "pattern": "^/cec/lep/community\\-districts$",
+   "kind": "list",
+   "params": [
+    "borough",
+    "communityDistrict",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "CEC's own dataset: 59 community districts, ACS 2015-2019, last updated 2022-04-25 (1,709 days before 2026-12-29) although it says 'Annually'. of_population_that_is_lep is a whole percent (4-50) and of_population_that_is_cvalep a fraction (0.02-0.31); cvalepPercent multiplies the fraction by 100. The VLA methodology moved to 2019-2023 ACS on 2026-04-30; this dataset was not refreshed with it.",
+   "sources": [
+    {
+     "dataset": "9ji4-nien",
+     "datasetName": "Population of the Limited English Proficient (LEP) Speakers by Community District",
+     "owner": "Civic Engagement Commission (CEC)",
+     "id": null,
+     "fields": {
+      "communityDistrict": {
+       "$expr": "TRY_CAST(TRY_CAST(borough_cd_code AS DOUBLE) AS INTEGER)"
+      },
+      "borough": {
+       "$column": "borough",
+       "$map": {
+        "Manhattan": "Manhattan",
+        "Bronx": "Bronx",
+        "Brooklyn": "Brooklyn",
+        "Queens": "Queens",
+        "Staten Island": "Staten Island"
+       },
+       "$default": null
+      },
+      "name": "community_district_name",
+      "acsPeriod": "acs_5_year_data_time_period",
+      "population": {
+       "$expr": "TRY_CAST(TRY_CAST(community_district_population AS DOUBLE) AS BIGINT)"
+      },
+      "lepPopulation": {
+       "$expr": "TRY_CAST(TRY_CAST(total_lep_population_estimate AS DOUBLE) AS BIGINT)"
+      },
+      "lepPercent": {
+       "$expr": "TRY_CAST(of_population_that_is_lep AS DOUBLE)"
+      },
+      "cvalepPopulation": {
+       "$expr": "TRY_CAST(TRY_CAST(total_cvalep_population AS DOUBLE) AS BIGINT)"
+      },
+      "cvalepPercent": {
+       "$expr": "round(TRY_CAST(of_population_that_is_cvalep AS DOUBLE) * 100, 2)"
+      }
+     },
+     "filters": {
+      "borough": {
+       "$field": "borough"
+      },
+      "communityDistrict": "borough_cd_code",
+      "q": "community_district_name"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "communityDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "borough": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "name": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "acsPeriod": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{4}$"
+     },
+     "population": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "lepPopulation": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "lepPercent": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "cvalepPopulation": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "cvalepPercent": {
+      "t": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "cec",
+   "operationId": "getLepCommunityDistrict",
+   "path": "/lep/community-districts/{communityDistrict}",
+   "pattern": "^/cec/lep/community\\-districts/(?P<communityDistrict>[^/]+)$",
+   "kind": "item",
+   "params": [
+    "communityDistrict"
+   ],
+   "status": "bound",
+   "note": "borough_cd_code is unique in all 59 rows (59 distinct of 59), e.g. 407 = Flushing, Bay Terrace (121,215 LEP residents, the most of any district).",
+   "sources": [
+    {
+     "dataset": "9ji4-nien",
+     "datasetName": "Population of the Limited English Proficient (LEP) Speakers by Community District",
+     "owner": "Civic Engagement Commission (CEC)",
+     "id": "borough_cd_code",
+     "fields": {
+      "communityDistrict": {
+       "$expr": "TRY_CAST(TRY_CAST(borough_cd_code AS DOUBLE) AS INTEGER)"
+      },
+      "borough": {
+       "$column": "borough",
+       "$map": {
+        "Manhattan": "Manhattan",
+        "Bronx": "Bronx",
+        "Brooklyn": "Brooklyn",
+        "Queens": "Queens",
+        "Staten Island": "Staten Island"
+       },
+       "$default": null
+      },
+      "name": "community_district_name",
+      "acsPeriod": "acs_5_year_data_time_period",
+      "population": {
+       "$expr": "TRY_CAST(TRY_CAST(community_district_population AS DOUBLE) AS BIGINT)"
+      },
+      "lepPopulation": {
+       "$expr": "TRY_CAST(TRY_CAST(total_lep_population_estimate AS DOUBLE) AS BIGINT)"
+      },
+      "lepPercent": {
+       "$expr": "TRY_CAST(of_population_that_is_lep AS DOUBLE)"
+      },
+      "cvalepPopulation": {
+       "$expr": "TRY_CAST(TRY_CAST(total_cvalep_population AS DOUBLE) AS BIGINT)"
+      },
+      "cvalepPercent": {
+       "$expr": "round(TRY_CAST(of_population_that_is_cvalep AS DOUBLE) * 100, 2)"
+      }
+     },
+     "filters": {
+      "communityDistrict": "borough_cd_code"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "communityDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "borough": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "name": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "acsPeriod": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{4}$"
+     },
+     "population": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "lepPopulation": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "lepPercent": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "cvalepPopulation": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "cvalepPercent": {
+      "t": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "cec",
+   "operationId": "listLepLanguageEstimates",
+   "path": "/lep/languages",
+   "pattern": "^/cec/lep/languages$",
+   "kind": "list",
+   "params": [
+    "borough",
+    "communityDistrict",
+    "language",
+    "vlaLanguage",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "8,024 rows = 59 districts x 136 ACS languages (25 languages have zero LEP speakers citywide). borough_cd_code + language is unique, but there is no single-column key, so no item route. vlaLanguage maps the 13 Voter Language Assistance languages onto the ACS labels ('Haitian' -> 'Haitian Creole', 'Chinese (incl. Mandarin, Cantonese)' -> 'Chinese'); other languages (Spanish included, which BOE serves) map to null.",
+   "sources": [
+    {
+     "dataset": "ajin-gkbp",
+     "datasetName": "Population and Languages of the Limited English Proficient (LEP) Speakers by Community District",
+     "owner": "Civic Engagement Commission (CEC)",
+     "id": null,
+     "fields": {
+      "communityDistrict": {
+       "$expr": "TRY_CAST(TRY_CAST(borough_cd_code AS DOUBLE) AS INTEGER)"
+      },
+      "borough": {
+       "$column": "borough",
+       "$map": {
+        "Manhattan": "Manhattan",
+        "Bronx": "Bronx",
+        "Brooklyn": "Brooklyn",
+        "Queens": "Queens",
+        "Staten Island": "Staten Island"
+       },
+       "$default": null
+      },
+      "name": "community_district_name",
+      "acsPeriod": "acs_5_year_data_time_period",
+      "language": "language",
+      "vlaLanguage": {
+       "$column": "language",
+       "$map": {
+        "Albanian": "Albanian",
+        "Arabic": "Arabic",
+        "Bengali": "Bengali",
+        "Chinese (incl. Mandarin, Cantonese)": "Chinese",
+        "French": "French",
+        "Greek": "Greek",
+        "Haitian": "Haitian Creole",
+        "Italian": "Italian",
+        "Korean": "Korean",
+        "Polish": "Polish",
+        "Russian": "Russian",
+        "Urdu": "Urdu",
+        "Yiddish": "Yiddish"
+       },
+       "$default": null
+      },
+      "lepPopulation": {
+       "$expr": "TRY_CAST(TRY_CAST(lep_population_estimate AS DOUBLE) AS BIGINT)"
+      },
+      "lepShare": {
+       "$expr": "TRY_CAST(of_lep_population AS DOUBLE)"
+      },
+      "cvalepPopulation": {
+       "$expr": "TRY_CAST(TRY_CAST(cvalep_population_estimate AS DOUBLE) AS BIGINT)"
+      },
+      "cvalepShare": {
+       "$expr": "TRY_CAST(of_cvalep_population AS DOUBLE)"
+      }
+     },
+     "filters": {
+      "borough": {
+       "$field": "borough"
+      },
+      "communityDistrict": "borough_cd_code",
+      "language": "language",
+      "vlaLanguage": {
+       "$field": "vlaLanguage"
+      }
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "communityDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "borough": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "name": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "acsPeriod": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{4}$"
+     },
+     "language": {
+      "t": [
+       "string"
+      ]
+     },
+     "vlaLanguage": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Albanian",
+       "Arabic",
+       "Bengali",
+       "Chinese",
+       "French",
+       "Greek",
+       "Haitian Creole",
+       "Italian",
+       "Korean",
+       "Polish",
+       "Russian",
+       "Urdu",
+       "Yiddish"
+      ]
+     },
+     "lepPopulation": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "lepShare": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "cvalepPopulation": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "cvalepShare": {
+      "t": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "cec",
+   "operationId": "listVoterTurnout",
+   "path": "/turnout",
+   "pattern": "^/cec/turnout$",
+   "kind": "list",
+   "params": [
+    "geoLevel",
+    "geoUnit",
+    "election",
+    "year",
+    "communityDistrict",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "CFB's data, not CEC's: 107,447 rows, 21 elections 2017 City Primary to 2025 General. geo_level + geo_unit + election is unique, but there is no single-column key. Counts are text and 'NA' where suppressed; they are cast to integers (NA -> null). communityDistrict is derived from the CDTA prefix ('BK01 ...' -> 301) so turnout joins CEC's LEP districts; most CDTAs are approximations of community districts.",
+   "sources": [
+    {
+     "dataset": "rixx-fc37",
+     "datasetName": "Historical Voter Turnout",
+     "owner": "Campaign Finance Board (CFB)",
+     "id": null,
+     "fields": {
+      "geoLevel": {
+       "$column": "geo_level",
+       "$map": {
+        "All": "All",
+        "Borough": "Borough",
+        "Community District": "Community District",
+        "Council District": "Council District",
+        "Assembly District": "Assembly District",
+        "Senatorial District": "Senatorial District",
+        "Congressional District": "Congressional District",
+        "Election District": "Election District"
+       },
+       "$default": null
+      },
+      "geoUnit": "geo_unit",
+      "communityDistrict": {
+       "$expr": "CASE WHEN geo_level = 'Community District' AND regexp_matches(geo_unit, '^(MN|BX|BK|QN|SI)[0-9]{2} ') THEN (CASE substr(geo_unit, 1, 2) WHEN 'MN' THEN 100 WHEN 'BX' THEN 200 WHEN 'BK' THEN 300 WHEN 'QN' THEN 400 WHEN 'SI' THEN 500 END) + TRY_CAST(substr(geo_unit, 3, 2) AS INTEGER) ELSE NULL END"
+      },
+      "election": "election",
+      "electionType": {
+       "$column": "election",
+       "$match": [
+        [
+         "general$",
+         "general"
+        ],
+        [
+         "primary$",
+         "primary"
+        ]
+       ],
+       "$default": null
+      },
+      "electionDate": {
+       "$expr": "strftime(TRY_CAST(election_date AS TIMESTAMP), '%Y-%m-%d')"
+      },
+      "year": {
+       "$expr": "TRY_CAST(TRY_CAST(year AS DOUBLE) AS BIGINT)"
+      },
+      "voted": {
+       "$expr": "TRY_CAST(TRY_CAST(voted AS DOUBLE) AS BIGINT)"
+      },
+      "didNotVote": {
+       "$expr": "TRY_CAST(TRY_CAST(did_not_vote AS DOUBLE) AS BIGINT)"
+      },
+      "notEligibleToVote": {
+       "$expr": "TRY_CAST(TRY_CAST(not_eligible_to_vote AS DOUBLE) AS BIGINT)"
+      },
+      "turnout": {
+       "$expr": "TRY_CAST(turnout AS DOUBLE)"
+      }
+     },
+     "filters": {
+      "geoLevel": "geo_level",
+      "geoUnit": "geo_unit",
+      "election": "election",
+      "year": "year",
+      "communityDistrict": {
+       "$field": "communityDistrict"
+      }
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "geoLevel": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "All",
+       "Borough",
+       "Community District",
+       "Council District",
+       "Assembly District",
+       "Senatorial District",
+       "Congressional District",
+       "Election District"
+      ]
+     },
+     "geoUnit": {
+      "t": [
+       "string"
+      ]
+     },
+     "communityDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "election": {
+      "t": [
+       "string"
+      ]
+     },
+     "electionType": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "general",
+       "primary"
+      ]
+     },
+     "electionDate": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "year": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "voted": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "didNotVote": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "notEligibleToVote": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "turnout": {
+      "t": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "cec",
+   "operationId": "listPollSites",
+   "path": "/poll-sites",
+   "pattern": "^/cec/poll\\-sites$",
+   "kind": "list",
+   "params": [
+    "borough",
+    "zip",
+    "councilDistrict",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "partial",
+   "note": "BOE's poll site list, last updated 2018-10-29 (1,231 sites). Partial: languageServices (which CEC interpreter languages a site gets, and how many voters were served) has no machine-readable source; CEC publishes it only as images in its Annual Report (Appendix C/D), with no BOE site number. community_board is a borough-local board number ('55' on 2 rows is dropped).",
+   "sources": [
+    {
+     "dataset": "mifw-tguq",
+     "datasetName": "Voting/Poll Sites",
+     "owner": "Board of Elections (BOENY)",
+     "id": null,
+     "fields": {
+      "siteNumber": "site_number",
+      "name": "site_name",
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(trim(street_number), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(street_name), '')"
+       },
+       "city": "city",
+       "state": {
+        "$value": "NY"
+       },
+       "zip": {
+        "$expr": "NULLIF(regexp_extract(CAST(zip_code AS VARCHAR), '^([0-9]{5})', 1), '')"
+       },
+       "borough": {
+        "$column": "borough",
+        "$map": {
+         "MANHATTAN": "Manhattan",
+         "BRONX": "Bronx",
+         "BROOKLYN": "Brooklyn",
+         "QUEENS": "Queens",
+         "STATEN IS": "Staten Island",
+         "STATEN ISLAND": "Staten Island"
+        },
+        "$default": null
+       },
+       "bbl": {
+        "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{9}$') THEN CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+       },
+       "bin": {
+        "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{6}$') THEN CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+       },
+       "coordinates": {
+        "latitude": {
+         "$expr": "TRY_CAST(latitude AS DOUBLE)"
+        },
+        "longitude": {
+         "$expr": "TRY_CAST(longitude AS DOUBLE)"
+        }
+       }
+      },
+      "borough": {
+       "$column": "borough",
+       "$map": {
+        "MANHATTAN": "Manhattan",
+        "BRONX": "Bronx",
+        "BROOKLYN": "Brooklyn",
+        "QUEENS": "Queens",
+        "STATEN IS": "Staten Island",
+        "STATEN ISLAND": "Staten Island"
+       },
+       "$default": null
+      },
+      "voterEntrance": "voter_entrance",
+      "accessibleEntrance": "handicap_entrance",
+      "communityDistrict": {
+       "$expr": "CASE WHEN TRY_CAST(TRY_CAST(community_board AS DOUBLE) AS INTEGER) BETWEEN 1 AND 18 THEN (CASE upper(trim(borough)) WHEN 'MANHATTAN' THEN 100 WHEN 'BRONX' THEN 200 WHEN 'BROOKLYN' THEN 300 WHEN 'QUEENS' THEN 400 WHEN 'STATEN IS' THEN 500 WHEN 'STATEN ISLAND' THEN 500 END) + TRY_CAST(TRY_CAST(community_board AS DOUBLE) AS INTEGER) ELSE NULL END"
+      },
+      "councilDistrict": {
+       "$expr": "CASE WHEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) BETWEEN 1 AND 51 THEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) ELSE NULL END"
+      },
+      "censusTract": {
+       "$expr": "CAST(TRY_CAST(TRY_CAST(census_tract AS DOUBLE) AS BIGINT) AS VARCHAR)"
+      },
+      "nta": "nta",
+      "bbl": {
+       "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{9}$') THEN CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+      },
+      "bin": {
+       "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{6}$') THEN CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+      },
+      "coordinates": {
+       "latitude": {
+        "$expr": "TRY_CAST(latitude AS DOUBLE)"
+       },
+       "longitude": {
+        "$expr": "TRY_CAST(longitude AS DOUBLE)"
+       }
+      },
+      "languageServices": null
+     },
+     "filters": {
+      "borough": {
+       "$field": "borough"
+      },
+      "zip": "zip_code",
+      "councilDistrict": "council_district",
+      "q": "site_name"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "siteNumber": {
+      "t": [
+       "string"
+      ]
+     },
+     "name": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "address": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "houseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "lowHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "highHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "streetName": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "city": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[0-9]{5}(-[0-9]{4})?$"
+       },
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       }
+      }
+     },
+     "borough": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "voterEntrance": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "accessibleEntrance": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "communityDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "councilDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "censusTract": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "nta": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "bbl": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{9}$"
+     },
+     "bin": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{6}$"
+     },
+     "coordinates": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "latitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "longitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "xCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       },
+       "yCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       }
+      },
+      "c": true
+     },
+     "languageServices": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "object"
+       ],
+       "p": {
+        "election": {
+         "t": [
+          "string"
+         ]
+        },
+        "votingPeriod": {
+         "t": [
+          "string"
+         ],
+         "e": [
+          "early-voting",
+          "election-day"
+         ]
+        },
+        "language": {
+         "t": [
+          "string",
+          "null"
+         ],
+         "e": [
+          "Albanian",
+          "Arabic",
+          "Bengali",
+          "Chinese",
+          "French",
+          "Greek",
+          "Haitian Creole",
+          "Italian",
+          "Korean",
+          "Polish",
+          "Russian",
+          "Urdu",
+          "Yiddish"
+         ]
+        },
+        "siteName": {
+         "t": [
+          "string"
+         ]
+        },
+        "siteAddress": {
+         "t": [
+          "object"
+         ],
+         "p": {
+          "houseNumber": {
+           "t": [
+            "string",
+            "null"
+           ]
+          },
+          "lowHouseNumber": {
+           "t": [
+            "string",
+            "null"
+           ]
+          },
+          "highHouseNumber": {
+           "t": [
+            "string",
+            "null"
+           ]
+          },
+          "streetName": {
+           "t": [
+            "string",
+            "null"
+           ]
+          },
+          "borough": {
+           "t": [
+            "string"
+           ],
+           "e": [
+            "Manhattan",
+            "Bronx",
+            "Brooklyn",
+            "Queens",
+            "Staten Island"
+           ]
+          },
+          "city": {
+           "t": [
+            "string",
+            "null"
+           ]
+          },
+          "state": {
+           "t": [
+            "string",
+            "null"
+           ]
+          },
+          "zip": {
+           "t": [
+            "string",
+            "null"
+           ],
+           "x": "^[0-9]{5}(-[0-9]{4})?$"
+          },
+          "bbl": {
+           "t": [
+            "string",
+            "null"
+           ],
+           "x": "^[1-5][0-9]{9}$"
+          },
+          "bin": {
+           "t": [
+            "string",
+            "null"
+           ],
+           "x": "^[1-5][0-9]{6}$"
+          },
+          "coordinates": {
+           "t": [
+            "object"
+           ],
+           "p": {
+            "latitude": {
+             "t": [
+              "number",
+              "null"
+             ]
+            },
+            "longitude": {
+             "t": [
+              "number",
+              "null"
+             ]
+            },
+            "xCoordinate": {
+             "t": [
+              "number",
+              "string",
+              "null"
+             ]
+            },
+            "yCoordinate": {
+             "t": [
+              "number",
+              "string",
+              "null"
+             ]
+            }
+           },
+           "c": true
+          }
+         }
+        },
+        "borough": {
+         "t": [
+          "string",
+          "null"
+         ],
+         "e": [
+          "Manhattan",
+          "Bronx",
+          "Brooklyn",
+          "Queens",
+          "Staten Island"
+         ]
+        },
+        "siteNumber": {
+         "t": [
+          "string",
+          "null"
+         ]
+        },
+        "votersServed": {
+         "t": [
+          "integer",
+          "null"
+         ]
+        },
+        "asOf": {
+         "t": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "domain": "cec",
+   "operationId": "getPollSite",
+   "path": "/poll-sites/{siteNumber}",
+   "pattern": "^/cec/poll\\-sites/(?P<siteNumber>[^/]+)$",
+   "kind": "item",
+   "params": [
+    "siteNumber"
+   ],
+   "status": "partial",
+   "note": "site_number is unique in all 1,231 rows (1,231 distinct). Partial for the same reason as listPollSites: languageServices stays null.",
+   "sources": [
+    {
+     "dataset": "mifw-tguq",
+     "datasetName": "Voting/Poll Sites",
+     "owner": "Board of Elections (BOENY)",
+     "id": "site_number",
+     "fields": {
+      "siteNumber": "site_number",
+      "name": "site_name",
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(trim(street_number), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(street_name), '')"
+       },
+       "city": "city",
+       "state": {
+        "$value": "NY"
+       },
+       "zip": {
+        "$expr": "NULLIF(regexp_extract(CAST(zip_code AS VARCHAR), '^([0-9]{5})', 1), '')"
+       },
+       "borough": {
+        "$column": "borough",
+        "$map": {
+         "MANHATTAN": "Manhattan",
+         "BRONX": "Bronx",
+         "BROOKLYN": "Brooklyn",
+         "QUEENS": "Queens",
+         "STATEN IS": "Staten Island",
+         "STATEN ISLAND": "Staten Island"
+        },
+        "$default": null
+       },
+       "bbl": {
+        "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{9}$') THEN CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+       },
+       "bin": {
+        "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{6}$') THEN CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+       },
+       "coordinates": {
+        "latitude": {
+         "$expr": "TRY_CAST(latitude AS DOUBLE)"
+        },
+        "longitude": {
+         "$expr": "TRY_CAST(longitude AS DOUBLE)"
+        }
+       }
+      },
+      "borough": {
+       "$column": "borough",
+       "$map": {
+        "MANHATTAN": "Manhattan",
+        "BRONX": "Bronx",
+        "BROOKLYN": "Brooklyn",
+        "QUEENS": "Queens",
+        "STATEN IS": "Staten Island",
+        "STATEN ISLAND": "Staten Island"
+       },
+       "$default": null
+      },
+      "voterEntrance": "voter_entrance",
+      "accessibleEntrance": "handicap_entrance",
+      "communityDistrict": {
+       "$expr": "CASE WHEN TRY_CAST(TRY_CAST(community_board AS DOUBLE) AS INTEGER) BETWEEN 1 AND 18 THEN (CASE upper(trim(borough)) WHEN 'MANHATTAN' THEN 100 WHEN 'BRONX' THEN 200 WHEN 'BROOKLYN' THEN 300 WHEN 'QUEENS' THEN 400 WHEN 'STATEN IS' THEN 500 WHEN 'STATEN ISLAND' THEN 500 END) + TRY_CAST(TRY_CAST(community_board AS DOUBLE) AS INTEGER) ELSE NULL END"
+      },
+      "councilDistrict": {
+       "$expr": "CASE WHEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) BETWEEN 1 AND 51 THEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) ELSE NULL END"
+      },
+      "censusTract": {
+       "$expr": "CAST(TRY_CAST(TRY_CAST(census_tract AS DOUBLE) AS BIGINT) AS VARCHAR)"
+      },
+      "nta": "nta",
+      "bbl": {
+       "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{9}$') THEN CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+      },
+      "bin": {
+       "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{6}$') THEN CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+      },
+      "coordinates": {
+       "latitude": {
+        "$expr": "TRY_CAST(latitude AS DOUBLE)"
+       },
+       "longitude": {
+        "$expr": "TRY_CAST(longitude AS DOUBLE)"
+       }
+      },
+      "languageServices": null
+     },
+     "filters": {
+      "siteNumber": "site_number"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "siteNumber": {
+      "t": [
+       "string"
+      ]
+     },
+     "name": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "address": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "houseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "lowHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "highHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "streetName": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "city": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[0-9]{5}(-[0-9]{4})?$"
+       },
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       }
+      }
+     },
+     "borough": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "voterEntrance": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "accessibleEntrance": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "communityDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "councilDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "censusTract": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "nta": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "bbl": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{9}$"
+     },
+     "bin": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{6}$"
+     },
+     "coordinates": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "latitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "longitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "xCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       },
+       "yCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       }
+      },
+      "c": true
+     },
+     "languageServices": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "object"
+       ],
+       "p": {
+        "election": {
+         "t": [
+          "string"
+         ]
+        },
+        "votingPeriod": {
+         "t": [
+          "string"
+         ],
+         "e": [
+          "early-voting",
+          "election-day"
+         ]
+        },
+        "language": {
+         "t": [
+          "string",
+          "null"
+         ],
+         "e": [
+          "Albanian",
+          "Arabic",
+          "Bengali",
+          "Chinese",
+          "French",
+          "Greek",
+          "Haitian Creole",
+          "Italian",
+          "Korean",
+          "Polish",
+          "Russian",
+          "Urdu",
+          "Yiddish"
+         ]
+        },
+        "siteName": {
+         "t": [
+          "string"
+         ]
+        },
+        "siteAddress": {
+         "t": [
+          "object"
+         ],
+         "p": {
+          "houseNumber": {
+           "t": [
+            "string",
+            "null"
+           ]
+          },
+          "lowHouseNumber": {
+           "t": [
+            "string",
+            "null"
+           ]
+          },
+          "highHouseNumber": {
+           "t": [
+            "string",
+            "null"
+           ]
+          },
+          "streetName": {
+           "t": [
+            "string",
+            "null"
+           ]
+          },
+          "borough": {
+           "t": [
+            "string"
+           ],
+           "e": [
+            "Manhattan",
+            "Bronx",
+            "Brooklyn",
+            "Queens",
+            "Staten Island"
+           ]
+          },
+          "city": {
+           "t": [
+            "string",
+            "null"
+           ]
+          },
+          "state": {
+           "t": [
+            "string",
+            "null"
+           ]
+          },
+          "zip": {
+           "t": [
+            "string",
+            "null"
+           ],
+           "x": "^[0-9]{5}(-[0-9]{4})?$"
+          },
+          "bbl": {
+           "t": [
+            "string",
+            "null"
+           ],
+           "x": "^[1-5][0-9]{9}$"
+          },
+          "bin": {
+           "t": [
+            "string",
+            "null"
+           ],
+           "x": "^[1-5][0-9]{6}$"
+          },
+          "coordinates": {
+           "t": [
+            "object"
+           ],
+           "p": {
+            "latitude": {
+             "t": [
+              "number",
+              "null"
+             ]
+            },
+            "longitude": {
+             "t": [
+              "number",
+              "null"
+             ]
+            },
+            "xCoordinate": {
+             "t": [
+              "number",
+              "string",
+              "null"
+             ]
+            },
+            "yCoordinate": {
+             "t": [
+              "number",
+              "string",
+              "null"
+             ]
+            }
+           },
+           "c": true
+          }
+         }
+        },
+        "borough": {
+         "t": [
+          "string",
+          "null"
+         ],
+         "e": [
+          "Manhattan",
+          "Bronx",
+          "Brooklyn",
+          "Queens",
+          "Staten Island"
+         ]
+        },
+        "siteNumber": {
+         "t": [
+          "string",
+          "null"
+         ]
+        },
+        "votersServed": {
+         "t": [
+          "integer",
+          "null"
+         ]
+        },
+        "asOf": {
+         "t": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "domain": "cec",
+   "operationId": "listCouncilPbBallotItems",
+   "path": "/pb/council-ballot-items",
+   "pattern": "^/cec/pb/council\\-ballot\\-items$",
+   "kind": "list",
+   "params": [
+    "voteYear",
+    "councilDistrict",
+    "category",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "The City Council's PBNYC ballots, not CEC's People's Money: 1,491 items, vote years 2012-2017, frozen since 2017-05-12 (Socrata attribution blank; agency field City Council). The only Open Data with PB vote counts (votes empty on 372 rows). No unique key (vote_year + council_district + project_number repeats 27 times), so no item route. address is free text ('136 W. 20th St. (Chelsea)'), kept whole in address.oneLine. Titles carry mojibake from the source.",
+   "sources": [
+    {
+     "dataset": "wwhr-5ven",
+     "datasetName": "Participatory Budgeting Projects",
+     "owner": "City Council (NYCC)",
+     "id": null,
+     "fields": {
+      "voteYear": {
+       "$expr": "TRY_CAST(TRY_CAST(vote_year AS DOUBLE) AS BIGINT)"
+      },
+      "councilDistrict": {
+       "$expr": "CASE WHEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) BETWEEN 1 AND 51 THEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) ELSE NULL END"
+      },
+      "borough": {
+       "$column": "borough_code",
+       "$map": {
+        "1": "Manhattan",
+        "2": "Bronx",
+        "3": "Brooklyn",
+        "4": "Queens",
+        "5": "Staten Island",
+        "1.0": "Manhattan",
+        "2.0": "Bronx",
+        "3.0": "Brooklyn",
+        "4.0": "Queens",
+        "5.0": "Staten Island"
+       },
+       "$default": null
+      },
+      "category": "category",
+      "projectNumber": {
+       "$expr": "TRY_CAST(TRY_CAST(project_number AS DOUBLE) AS BIGINT)"
+      },
+      "title": "title",
+      "description": "description",
+      "address": {
+       "oneLine": {
+        "$expr": "NULLIF(trim(address), '')"
+       },
+       "zip": {
+        "$expr": "NULLIF(regexp_extract(CAST(postcode AS VARCHAR), '^([0-9]{5})', 1), '')"
+       },
+       "borough": {
+        "$column": "borough_code",
+        "$map": {
+         "1": "Manhattan",
+         "2": "Bronx",
+         "3": "Brooklyn",
+         "4": "Queens",
+         "5": "Staten Island",
+         "1.0": "Manhattan",
+         "2.0": "Bronx",
+         "3.0": "Brooklyn",
+         "4.0": "Queens",
+         "5.0": "Staten Island"
+        },
+        "$default": null
+       },
+       "bbl": {
+        "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{9}$') THEN CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+       },
+       "bin": {
+        "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{6}$') THEN CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+       },
+       "coordinates": {
+        "latitude": {
+         "$expr": "TRY_CAST(latitude AS DOUBLE)"
+        },
+        "longitude": {
+         "$expr": "TRY_CAST(longitude AS DOUBLE)"
+        }
+       }
+      },
+      "votes": {
+       "$expr": "TRY_CAST(TRY_CAST(votes AS DOUBLE) AS BIGINT)"
+      },
+      "winner": {
+       "$expr": "CASE TRY_CAST(TRY_CAST(winner AS DOUBLE) AS INTEGER) WHEN 1 THEN TRUE WHEN 0 THEN FALSE ELSE NULL END"
+      },
+      "cost": {
+       "$expr": "TRY_CAST(cost AS DOUBLE)"
+      },
+      "boroughPresidentFunding": {
+       "$expr": "TRY_CAST(bp_funding AS DOUBLE)"
+      },
+      "communityBoard": {
+       "$expr": "NULLIF(trim(community_board), '')"
+      },
+      "nta": "nta",
+      "bbl": {
+       "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{9}$') THEN CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+      },
+      "bin": {
+       "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{6}$') THEN CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+      },
+      "coordinates": {
+       "latitude": {
+        "$expr": "TRY_CAST(latitude AS DOUBLE)"
+       },
+       "longitude": {
+        "$expr": "TRY_CAST(longitude AS DOUBLE)"
+       }
+      }
+     },
+     "filters": {
+      "voteYear": "vote_year",
+      "councilDistrict": "council_district",
+      "category": "category",
+      "q": "title"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "voteYear": {
+      "t": [
+       "integer"
+      ]
+     },
+     "councilDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "borough": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "category": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "projectNumber": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "title": {
+      "t": [
+       "string"
+      ]
+     },
+     "description": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "address": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "houseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "lowHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "highHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "streetName": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "city": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[0-9]{5}(-[0-9]{4})?$"
+       },
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       }
+      }
+     },
+     "votes": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "winner": {
+      "t": [
+       "boolean",
+       "null"
+      ]
+     },
+     "cost": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "boroughPresidentFunding": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "communityBoard": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "nta": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "bbl": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{9}$"
+     },
+     "bin": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[1-5][0-9]{6}$"
+     },
+     "coordinates": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "latitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "longitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "xCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       },
+       "yCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       }
+      },
+      "c": true
+     }
+    }
+   }
+  },
+  {
    "domain": "cecm",
    "operationId": "listPermittedEvents",
    "path": "/events",

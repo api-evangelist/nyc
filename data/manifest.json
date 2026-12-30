@@ -7993,6 +7993,578 @@
    ]
   },
   {
+   "id": "cec",
+   "agency": "NYC Civic Engagement Commission (CEC)",
+   "short": "Civic Engagement Commission (CEC)",
+   "verb": "tabulate",
+   "platform": "NYC.gov Livesite (Akamai, Dynatrace, AWS ALB, Webtrends) for the CEC site; The People's Money on Decidim (Ruby on Rails, decidim_awesome) behind an AWS load balancer at participate.nyc.gov with an undocumented public GraphQL API; vendor vote and results sites (Decision21 on Firebase for earlier cycles, Blueberry Pop on Next.js/Google Cloud for 2025-2026); a voting-site map on Azure Static Web Apps reading Airtable; Airtable, Microsoft Forms, Google Forms, Mailchimp, Zoom and WebEx; reports as Canva PDFs with the poll-site tables as images; data on NYC Open Data (Socrata)",
+   "tagline": "CEC counts everything (134,418 People's Money ballots, 1,559 voters given a poll-site interpreter, 360 community board trainees) and publishes almost none of it as a table: its two Open Data sets are 2015-2019 language estimates last touched in 2022, the interpreter sites are images in a PDF, and the vote breakdown it links to is a script-rendered page, not data.",
+   "accent": "#a8577e",
+   "netnew": "PbIdeaSubmission + LanguageAssistanceRequest: residents and partner organizations submit People's Money ideas, and voters, organizations and officials ask for interpreter languages or poll sites, via API instead of re-keyed paper worksheets and email",
+   "findings": [
+    "CEC's Open Data is stale and orphaned. The Discovery API returns exactly 2 CEC assets: ajin-gkbp (8,024 rows, 59 community districts x 136 languages) and 9ji4-nien (59 rows). Both are ACS 2015-2019, updated 2022-04-25 (1,709 days) though they say 'Annually', and neither is linked from CEC's 172 pages. CEC's own methodology adopted 2019-2023 data on 2026-04-30 and promises a refresh every three years.",
+    "The interpreter site list is a picture. Which poll sites got which languages, and how many voters each served, is published only as image tables in the 2026 Annual Report (Appendix C/D): Nov 2025, 42 early-voting sites (63 services) and 88 Election Day sites (90 services), 1,559 voters; June 2026, 50 and 100 sites, 365 voters. The program page says next-election sites 'will be posted on this page when available'. The tables have no BOE site number, and BOE's own poll-site dataset (mifw-tguq) was last updated 2018-10-29.",
+    "The People's Money has an API nobody documents. participate.nyc.gov is Decidim, and its GraphQL endpoint answers public read queries: 5 processes, and 15,106 ideas and projects across 9 components (cycle 5: 2,789 ideas so far; cycle 4: 2,162; cycle 3: 3,886; cycle 2: 1,962; cycle 1: 2,095 borough + 2,126 equity-neighborhood ideas). Every voteCount is 0: voting happens elsewhere. Cycles 1-3 were loaded in bulk (each component's ideas share one publishedAt date in 2025).",
+    "Per-item People's Money vote counts are not published as data. The 'detailed breakdown of the voting results' links go to cec.blueberrypop.com (2026) and cec2025.blueberrypop.com (2025), script-rendered pages whose served HTML is a placeholder template until Firebase client code runs. CEC's announced totals (134,418 ballots in 2026; 131,527 in 2025) and winners are page text and Annual Report text.",
+    "CEC's own numbers do not agree with each other. The 2026 Annual Report gives 460 Idea Generation workshops and 9,355 residents on one page, and 473 workshops and 11,479 residents on another; it reports 2,213 cycle-4 ideas and 413 sent to assemblies, while Decidim holds 2,162 ideas and 366 marked advanced_to_assemblies; it counts 292 'voting events' where the voting-site data has 155 ballot boxes plus 137 events (292 records). Borough ballot totals do sum to 134,418.",
+    "Paper and email are the write path. Ideas from 470-odd workshops are written on worksheets and uploaded by partners (370 cycle-5 ideas are 'official', i.e. posted by the organization); requests to add interpreter languages or poll sites arrive by email ('continues to receive requests from elected officials and members of the public'); interpreter applicants email resumes to the vendor; organizations request engagement through an Airtable form.",
+    "The trainings and meetings are well documented but only as documents: 33 community board sessions with 360 attendances (Bronx 94, Brooklyn 109, Manhattan 100, Queens 44, Staten Island 13) sit in a PDF appendix, and 50 Commission meetings since 2019 have minutes, transcripts and decks spread across PDF, DOCX, RTF, TXT and PPTX."
+   ],
+   "apis_observed": [
+    {
+     "endpoint": "data.cityofnewyork.us (SODA): ajin-gkbp, 9ji4-nien",
+     "type": "Open Data API",
+     "owner": "CEC (on NYC Open Data / Socrata)",
+     "public": "yes, open",
+     "note": "CEC's only documented APIs. Both ACS 2015-2019, last updated 2022-04-25, 'Annually', 'Automation: No'. Not linked from CEC's site."
+    },
+    {
+     "endpoint": "www.participate.nyc.gov/api",
+     "type": "GraphQL (Decidim)",
+     "owner": "CEC",
+     "public": "yes, undocumented",
+     "note": "Read queries answer without login; introspection disabled. participatoryProcesses, components, proposals (ideas, projects) with taxonomies and states. No budgets/votes component."
+    },
+    {
+     "endpoint": "black-bay-0df4d080f.4.azurestaticapps.net/api/GetAirtableData",
+     "type": "JSON (Azure Functions proxy to Airtable)",
+     "owner": "CEC (vendor unverified)",
+     "public": "yes, undocumented",
+     "note": "Backs the voting-locations map embedded on participate.nyc.gov; 292 raw Airtable records for 2026. /api/GeocodeAddress not called."
+    },
+    {
+     "endpoint": "cec.blueberrypop.com, cec2025.blueberrypop.com",
+     "type": "Next.js results site (Google Cloud)",
+     "owner": "Blueberry Pop (vendor)",
+     "public": "yes",
+     "note": "Linked as the detailed voting breakdown; script-rendered; served HTML is a placeholder template."
+    },
+    {
+     "endpoint": "cecpb.decision21.org",
+     "type": "React SPA (Firebase Hosting, Firebase RTDB)",
+     "owner": "Decision 21 (vendor)",
+     "public": "vote (verification)",
+     "note": "Online ballot for earlier cycles; not used."
+    },
+    {
+     "endpoint": "airtable.com (embeds and forms)",
+     "type": "Airtable",
+     "owner": "CEC (unverified)",
+     "public": "view / form",
+     "note": "embedded views (e.g. cycle 5 IG workshops) and the Request for Engagement form. Not submitted."
+    },
+    {
+     "endpoint": "apps.nyc.gov/nyc-mailform/validation",
+     "type": "Form POST",
+     "owner": "NYC.gov",
+     "public": "form",
+     "note": "Contact and Identifying Information complaint forms. Not submitted."
+    },
+    {
+     "endpoint": "www.nyc.gov/assets/civicengagement/downloads/*",
+     "type": "static PDF/DOCX/RTF/TXT/PPTX",
+     "owner": "CEC",
+     "public": "yes",
+     "note": "181 PDFs plus 73 DOC/DOCX/RTF/TXT/PPTX files: annual reports, methodology, minutes, transcripts, Know Your Rights in 16 languages."
+    },
+    {
+     "endpoint": "data.cityofnewyork.us/resource/rixx-fc37.json",
+     "type": "Open Data API",
+     "owner": "Campaign Finance Board (CFB)",
+     "public": "yes",
+     "note": "Historical Voter Turnout (107,447 rows, updated 2026-12-17)."
+    },
+    {
+     "endpoint": "data.cityofnewyork.us/resource/mifw-tguq.json",
+     "type": "Open Data API",
+     "owner": "Board of Elections (BOENY)",
+     "public": "yes",
+     "note": "Voting/Poll Sites (1,231, updated 2018-10-29)."
+    },
+    {
+     "endpoint": "data.cityofnewyork.us/resource/wwhr-5ven.json",
+     "type": "Open Data API",
+     "owner": "City Council (NYCC)",
+     "public": "yes",
+     "note": "PBNYC ballot items 2012-2017 (1,491)."
+    }
+   ],
+   "counts": {
+    "fruit": 29,
+    "opendata": 2,
+    "schemas": 17,
+    "openapiOps": 20,
+    "mcpTools": 20,
+    "entities": 17
+   },
+   "entities": [
+    "LepLanguageEstimate",
+    "LepCommunityDistrict",
+    "PollSiteLanguageService",
+    "VlaLanguageAllotment",
+    "PollSite",
+    "VoterTurnout",
+    "LanguageAssistanceRequest",
+    "PbProcess",
+    "PbIdea",
+    "PbBallotResult",
+    "PbVotingSite",
+    "PbProject",
+    "CouncilPbBallotItem",
+    "TrieNeighborhood",
+    "CommissionMeeting",
+    "CommunityBoardTraining",
+    "PbIdeaSubmission"
+   ],
+   "files": {
+    "fruit": "cec/fruit.json",
+    "opendata": "cec/opendata-cec.json",
+    "docs": [
+     "apis-observed.md",
+     "crosswalk.md",
+     "low-hanging-fruit.md",
+     "opendata-cec.md",
+     "tech-stack.md"
+    ],
+    "openapi": "openapi/cec.yaml",
+    "mcp": "mcp/cec-mcp.json"
+   },
+   "schemas": [
+    {
+     "file": "schemas/_common.json",
+     "title": "CEC \u2014 Shared Definitions",
+     "shared": true,
+     "desc": "Reusable JSON Schema definitions shared across the NYC Civic Engagement Commission (CEC) object schemas. Reconciles CEC's two Open Data data"
+    },
+    {
+     "file": "schemas/commission-meeting.json",
+     "title": "CommissionMeeting",
+     "shared": false,
+     "desc": "A public meeting or hearing of the Civic Engagement Commission. Source: nyc.gov/site/civicengagement/meetings pages (50 meetings listed 2019"
+    },
+    {
+     "file": "schemas/community-board-training.json",
+     "title": "CommunityBoardTraining",
+     "shared": false,
+     "desc": "One CEC training session for community board members and staff, with attendance by borough. Source: the Community Boards page (sessions with"
+    },
+    {
+     "file": "schemas/council-pb-ballot-item.json",
+     "title": "CouncilPbBallotItem",
+     "shared": false,
+     "desc": "A project on a City Council PBNYC ballot (the Council's district-level participatory budgeting, separate from CEC's citywide People's Money)"
+    },
+    {
+     "file": "schemas/language-assistance-request.json",
+     "title": "LanguageAssistanceRequest",
+     "shared": false,
+     "desc": "NET-NEW write. Ask CEC to add an interpreter language or a poll site to the Voter Language Assistance program, or ask for in-language voter "
+    },
+    {
+     "file": "schemas/lep-community-district.json",
+     "title": "LepCommunityDistrict",
+     "shared": false,
+     "desc": "Limited English proficient (LEP) residents and LEP citizens of voting age (CVALEP) in one community district. Source: CEC 9ji4-nien (59 rows"
+    },
+    {
+     "file": "schemas/lep-language-estimate.json",
+     "title": "LepLanguageEstimate",
+     "shared": false,
+     "desc": "LEP and CVALEP residents who speak one language in one community district. Source: CEC ajin-gkbp (8,024 rows = 59 districts x 136 languages,"
+    },
+    {
+     "file": "schemas/pb-ballot-result.json",
+     "title": "PbBallotResult",
+     "shared": false,
+     "desc": "One ballot item in one borough for one cycle's vote, with its votes and whether it won. Today: the winning ideas and borough ballot totals a"
+    },
+    {
+     "file": "schemas/pb-idea-submission.json",
+     "title": "PbIdeaSubmission",
+     "shared": false,
+     "desc": "NET-NEW write. Submit an idea to The People's Money. Today: residents fill in a paper Idea Worksheet at one of ~470 Idea Generation workshop"
+    },
+    {
+     "file": "schemas/pb-idea.json",
+     "title": "PbIdea",
+     "shared": false,
+     "desc": "An idea submitted to The People's Money (a Decidim 'proposal'). Source: participate.nyc.gov GraphQL (component '1.3 Submitted Ideas' per cyc"
+    },
+    {
+     "file": "schemas/pb-process.json",
+     "title": "PbProcess",
+     "shared": false,
+     "desc": "One cycle of The People's Money, CEC's citywide participatory budgeting. Source: participate.nyc.gov (Decidim) participatoryProcesses via it"
+    },
+    {
+     "file": "schemas/pb-project.json",
+     "title": "PbProject",
+     "shared": false,
+     "desc": "A winning idea being implemented by a community-based organization (Implementation phase). Source: participate.nyc.gov component '4.1 All Pr"
+    },
+    {
+     "file": "schemas/pb-voting-site.json",
+     "title": "PbVotingSite",
+     "shared": false,
+     "desc": "A ballot box location or community voting event for a People's Money vote. Source: the 'Voting Locations' map embedded on participate.nyc.go"
+    },
+    {
+     "file": "schemas/poll-site-language-service.json",
+     "title": "PollSiteLanguageService",
+     "shared": false,
+     "desc": "One Voter Language Assistance interpreter service: a language offered at a poll site for one election and voting period, with the number of "
+    },
+    {
+     "file": "schemas/poll-site.json",
+     "title": "PollSite",
+     "shared": false,
+     "desc": "An Election Day poll site as the Board of Elections last published it on Open Data. Source: BOE mifw-tguq Voting/Poll Sites (1,231 rows, upd"
+    },
+    {
+     "file": "schemas/trie-neighborhood.json",
+     "title": "TrieNeighborhood",
+     "shared": false,
+     "desc": "A Taskforce for Racial Inclusion and Equity (TRIE) neighborhood and its ZIP codes, where CEC funds TRIE Neighborhood Organizers for The Peop"
+    },
+    {
+     "file": "schemas/vla-language-allotment.json",
+     "title": "VlaLanguageAllotment",
+     "shared": false,
+     "desc": "A program-eligible language's CVALEP population and its share of the poll sites CEC serves (methodology paragraph 7). Source: Appendix A Fin"
+    },
+    {
+     "file": "schemas/voter-turnout.json",
+     "title": "VoterTurnout",
+     "shared": false,
+     "desc": "Votes cast, non-voters and ineligible residents for one election at one geography. Source: Campaign Finance Board (CFB) rixx-fc37 Historical"
+    }
+   ],
+   "openapiOps": [
+    {
+     "method": "GET",
+     "path": "/lep/community-districts",
+     "op": "listLepCommunityDistricts",
+     "summary": "Limited English proficient residents by community district",
+     "tags": [
+      "Language Access"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/lep/community-districts/{communityDistrict}",
+     "op": "getLepCommunityDistrict",
+     "summary": "One community district's LEP profile",
+     "tags": [
+      "Language Access"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/lep/languages",
+     "op": "listLepLanguageEstimates",
+     "summary": "LEP speakers by language and community district",
+     "tags": [
+      "Language Access"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/language-services",
+     "op": "listPollSiteLanguageServices",
+     "summary": "Interpreter services CEC provided at poll sites",
+     "tags": [
+      "Voter Language Assistance"
+     ],
+     "write": false
+    },
+    {
+     "method": "POST",
+     "path": "/language-assistance-requests",
+     "op": "submitLanguageAssistanceRequest",
+     "summary": "Ask for an interpreter language or poll site (net-new)",
+     "tags": [
+      "Voter Language Assistance"
+     ],
+     "write": true
+    },
+    {
+     "method": "GET",
+     "path": "/vla/languages",
+     "op": "listVlaLanguageAllotments",
+     "summary": "Program languages and their share of served poll sites",
+     "tags": [
+      "Voter Language Assistance"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/poll-sites",
+     "op": "listPollSites",
+     "summary": "Election Day poll sites",
+     "tags": [
+      "Voter Language Assistance"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/poll-sites/{siteNumber}",
+     "op": "getPollSite",
+     "summary": "One poll site by BOE site number",
+     "tags": [
+      "Voter Language Assistance"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/turnout",
+     "op": "listVoterTurnout",
+     "summary": "Voter turnout by election and geography",
+     "tags": [
+      "Voter Language Assistance"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/pb/processes",
+     "op": "listPbProcesses",
+     "summary": "The People's Money cycles",
+     "tags": [
+      "The People's Money"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/pb/ideas",
+     "op": "listPbIdeas",
+     "summary": "Ideas New Yorkers submitted",
+     "tags": [
+      "The People's Money"
+     ],
+     "write": false
+    },
+    {
+     "method": "POST",
+     "path": "/pb/ideas",
+     "op": "submitPbIdea",
+     "summary": "Submit an idea to The People's Money (net-new)",
+     "tags": [
+      "The People's Money"
+     ],
+     "write": true
+    },
+    {
+     "method": "GET",
+     "path": "/pb/ideas/{ideaId}",
+     "op": "getPbIdea",
+     "summary": "One submitted idea",
+     "tags": [
+      "The People's Money"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/pb/results",
+     "op": "listPbBallotResults",
+     "summary": "Ballot items, votes and winners",
+     "tags": [
+      "The People's Money"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/pb/projects",
+     "op": "listPbProjects",
+     "summary": "Funded projects being implemented",
+     "tags": [
+      "The People's Money"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/pb/voting-sites",
+     "op": "listPbVotingSites",
+     "summary": "Where to vote in The People's Money",
+     "tags": [
+      "The People's Money"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/pb/council-ballot-items",
+     "op": "listCouncilPbBallotItems",
+     "summary": "City Council PBNYC ballot items (2012-2017)",
+     "tags": [
+      "The People's Money"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/meetings",
+     "op": "listCommissionMeetings",
+     "summary": "Commission public meetings and hearings",
+     "tags": [
+      "Commission"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/community-board-trainings",
+     "op": "listCommunityBoardTrainings",
+     "summary": "Trainings for community board members",
+     "tags": [
+      "Community Boards"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/trie-neighborhoods",
+     "op": "listTrieNeighborhoods",
+     "summary": "TRIE neighborhoods and ZIP codes",
+     "tags": [
+      "The People's Money"
+     ],
+     "write": false
+    }
+   ],
+   "mcpTools": [
+    {
+     "name": "find_lep_community_districts",
+     "title": "Find Limited English Proficient Populations by Community District",
+     "desc": "LEP residents and LEP citizens of voting age (CVALEP) in each of the 59 community districts, ACS 2015-2019. Source: CEC `9ji4-nien` (updated 2022-04-25). cvalep",
+     "write": false
+    },
+    {
+     "name": "get_lep_community_district",
+     "title": "Get One Community District's LEP Profile",
+     "desc": "Source: CEC `9ji4-nien`; borough_cd_code is unique in all 59 rows.",
+     "write": false
+    },
+    {
+     "name": "find_lep_languages",
+     "title": "Find LEP Speakers by Language and District",
+     "desc": "59 districts x 136 ACS languages (8,024 rows, ACS 2015-2019). Source: CEC `ajin-gkbp`. vlaLanguage names the Voter Language Assistance language a row correspond",
+     "write": false
+    },
+    {
+     "name": "find_poll_site_interpreters",
+     "title": "Find Poll Sites with CEC Interpreters",
+     "desc": "Each language offered at each poll site per election and voting period, with voters served. Today: image tables in the 2026 Annual Report (Appendix C/D); no dat",
+     "write": false
+    },
+    {
+     "name": "request_language_assistance",
+     "title": "Request an Interpreter Language or Poll Site",
+     "desc": "NET-NEW. Today requests to add languages or poll sites reach CEC by email or the contact mail form, with no structured intake; interpreter applicants email resu",
+     "write": true
+    },
+    {
+     "name": "list_vla_languages",
+     "title": "List Voter Language Assistance Languages",
+     "desc": "13 program-eligible languages with CVALEP counts (2019-2023 ACS) and poll-site shares, per the methodology as amended 2026-04-30. Today: a PDF table; not on Ope",
+     "write": false
+    },
+    {
+     "name": "find_poll_sites",
+     "title": "Find Poll Sites",
+     "desc": "BOE's poll site list. Source: BOE `mifw-tguq` (1,231 sites, updated 2018-10-29). languageServices is empty: CEC's interpreter assignments are not published as d",
+     "write": false
+    },
+    {
+     "name": "get_poll_site",
+     "title": "Get a Poll Site",
+     "desc": "Source: BOE `mifw-tguq`; site_number is unique in all 1,231 rows.",
+     "write": false
+    },
+    {
+     "name": "get_voter_turnout",
+     "title": "Get Voter Turnout",
+     "desc": "Votes cast, non-voters and ineligible residents for 21 elections (2017-2025) at citywide, borough, community district, council, assembly, senate, congressional ",
+     "write": false
+    },
+    {
+     "name": "list_peoples_money_cycles",
+     "title": "List The People's Money Cycles",
+     "desc": "Five citywide participatory budgeting cycles (2022-2028) with phase dates and totals. Today: participate.nyc.gov (Decidim GraphQL) and Annual Report text; not o",
+     "write": false
+    },
+    {
+     "name": "find_pb_ideas",
+     "title": "Find Participatory Budgeting Ideas",
+     "desc": "Submitted ideas per cycle with borough and topic. Today: Decidim proposals on participate.nyc.gov; not on Open Data.",
+     "write": false
+    },
+    {
+     "name": "submit_pb_idea",
+     "title": "Submit an Idea to The People's Money",
+     "desc": "NET-NEW. Today ideas are written on paper Idea Worksheets at Idea Generation workshops and re-keyed into participate.nyc.gov by partner organizations, or posted",
+     "write": true
+    },
+    {
+     "name": "get_pb_idea",
+     "title": "Get a Participatory Budgeting Idea",
+     "desc": "Decidim proposal by id.",
+     "write": false
+    },
+    {
+     "name": "get_pb_results",
+     "title": "Get People's Money Ballot Results",
+     "desc": "Per-borough ballot items with votes, share, rank and winner flag. Today: winners and borough totals are page text and Annual Report text; the vendor's per-item ",
+     "write": false
+    },
+    {
+     "name": "find_pb_projects",
+     "title": "Find Funded People's Money Projects",
+     "desc": "Winning ideas implemented by community-based organizations. Today: Decidim '4.1 All Projects' and Annual Report tables.",
+     "write": false
+    },
+    {
+     "name": "find_pb_voting_sites",
+     "title": "Find Where to Vote in The People's Money",
+     "desc": "Ballot-box locations and voting events. Today: an Airtable base proxied by an Azure Static Web App map; not on Open Data.",
+     "write": false
+    },
+    {
+     "name": "find_council_pb_ballot_items",
+     "title": "Find City Council PBNYC Ballot Items (2012-2017)",
+     "desc": "The Council's district-level participatory budgeting ballots with votes and winners. Source: City Council `wwhr-5ven` (1,491 items, frozen 2017-05-12). Not CEC'",
+     "write": false
+    },
+    {
+     "name": "list_commission_meetings",
+     "title": "List Commission Meetings",
+     "desc": "50 public meetings (2019-2026) and 3 hearings with agenda, minutes, transcript and slide links. Today: nyc.gov pages and documents.",
+     "write": false
+    },
+    {
+     "name": "find_community_board_trainings",
+     "title": "Find Community Board Trainings",
+     "desc": "CEC training sessions with registration links and attendance by borough. Today: the Community Boards page and Annual Report Appendix F.",
+     "write": false
+    },
+    {
+     "name": "list_trie_neighborhoods",
+     "title": "List TRIE Neighborhoods",
+     "desc": "Neighborhoods prioritized under the Taskforce for Racial Inclusion and Equity, with ZIP codes and funded organizers. Today: Google Docs PDFs.",
+     "write": false
+    }
+   ]
+  },
+  {
    "id": "cecm",
    "agency": "Mayor's Office of Citywide Event Coordination and Management (CECM), including the Street Activity Permit Office (SAPO)",
    "short": "Citywide Event Coordination (CECM)",
