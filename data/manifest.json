@@ -7993,6 +7993,488 @@
    ]
   },
   {
+   "id": "cecm",
+   "agency": "Mayor's Office of Citywide Event Coordination and Management (CECM), including the Street Activity Permit Office (SAPO)",
+   "short": "Citywide Event Coordination (CECM)",
+   "verb": "convene",
+   "platform": "NYC.gov Livesite (Akamai, Dynatrace, Webtrends) for the CECM site, with a jQuery + PapaParse plaza table over a static CSV; the in-house Citywide Event Management System (CEMS) on ASP.NET MVC 5.2 / IIS 10 at nyceventpermits.nyc.gov for E-Apply and Find Events (undocumented JSON search); CityPay (nginx, Play) for fees; nyc-mailform with reCAPTCHA for contact; data on NYC Open Data (Socrata), fed automatically from CEMS",
+   "tagline": "CECM's own system already pushes every approved street fair, block party, parade and Parks permit to Open Data every day, but nothing from before approval leaves its login (not applications, community board recommendations, five-day appeals or residents' complaints), and the historical feed stalled on 2026-07-28, so events since then are in neither dataset.",
+   "accent": "#c58b1f",
+   "netnew": "PermitApplication + PermitReview + ApplicantResponse + EventConcern: organizers apply, community boards recommend, applicants respond or appeal, and residents report concerns about a specific permitted event, via API instead of an E-Apply login, CEMS-internal reviews, letters to 253 Broadway and a mail form",
+   "findings": [
+    "CECM publishes on Open Data straight from its own system. The Discovery API returns exactly 2 CECM assets, both automated from CEMS: tvpp-9vvx NYC Permitted Event Information (5,737 occurrences of 2,081 events, refreshed 2026-12-29) and bkfu-528j Historical (2,906,868 occurrences of 425,694 events since 2008). They cover Parks, SAPO, NYPD parades, MOME film permits that affect streets 5+ days, HRPT, Governors Island, EDC and BBP.",
+    "The two sets are complementary, not cumulative, and there is a gap. They share only 2 row keys. tvpp-9vvx keeps only occurrences that have not ended (its description says 'within the next month', but rows run to 2027-12-30). bkfu-528j stopped refreshing on 2026-07-28 despite 'Automation: Yes': Sep-Nov 2026 holds 1,087 rows against 83,520 for Sep-Nov 2025. Events approved after late July 2026 that have already ended are in neither dataset.",
+    "event_id is not a key. An event spans many occurrences (5,737 rows, 2,081 ids). event_id + start_date_time is unique in both sets (checked server-side over all 2,906,868 historical rows) and is the occurrenceId the bindings use. 26,082 historical rows (13,876 of them in 2025) and 156 current rows end before they start.",
+    "Nothing before approval is public. Applications, community board and plaza partner recommendations and agency sign-offs live in CEMS behind a login (50 RCNY \u00a7 1-04(g)-(j)). Boards must notify applicants 'in writing', and applicants have five business days to answer by letter or to appeal to CECM's Executive Director at 253 Broadway. A resident can see a street fair only once it is permitted.",
+    "Complaints do not reach the permit. The FAQ sends event complaints to 311 or a mail form. 311 has no CECM or SAPO agency code; its only street-event category, 'Street Fair Vendor' (2,574 since 2020, 838 in 2025), goes to DCWP and carries no event_id.",
+    "The site's rules disagree with each other and with time. The plazas page counts 52 permit-ready plazas (4/20/21/7), while CECM's own plazas.csv has 90 (7/30/36/17) and DOT has 93. The Street Festival page limits applications to events held 'in 2016'. The E-Apply login still shows 2021 COVID-19 limits. The executive-order page shows 2021's Key to NYC. The fees page caps production events at $1,000, which the rules table does not. Title 50 is still headed 'Community Assistance Unit'.",
+    "CECM's own figures reconcile with its data: the FY2026 Local Law 80 report's 23 Open Culture permits match the 23 distinct SAPO Open Culture events in bkfu-528j, and its 'over 6,400' SAPO permits compare with 6,352 distinct SAPO events."
+   ],
+   "apis_observed": [
+    {
+     "endpoint": "data.cityofnewyork.us (SODA): tvpp-9vvx, bkfu-528j",
+     "type": "Open Data API",
+     "owner": "CECM (on NYC Open Data / Socrata)",
+     "public": "yes, open",
+     "note": "CECM's only documented APIs. tvpp-9vvx updated daily (2026-12-29); bkfu-528j last updated 2026-07-28. Both 'Automation: Yes'."
+    },
+    {
+     "endpoint": "nyceventpermits.nyc.gov/cems/api/web/FindEvents",
+     "type": "JSON (POST, ASP.NET MVC 5.2 on IIS 10)",
+     "owner": "CECM (CEMS)",
+     "public": "yes, undocumented",
+     "note": "Backs the Find Events page; 55 events for 2026-12-29; EventId = Open Data event_id; excludes sports permits."
+    },
+    {
+     "endpoint": "nyceventpermits.nyc.gov/cems/GetEventById",
+     "type": "HTML fragment (POST)",
+     "owner": "CECM (CEMS)",
+     "public": "yes, undocumented",
+     "note": "Event detail popup; not called."
+    },
+    {
+     "endpoint": "nyceventpermits.nyc.gov/cems/Login",
+     "type": "ASP.NET MVC web app",
+     "owner": "CECM (CEMS E-Apply)",
+     "public": "login",
+     "note": "SAPO applications, status, permit download; shared accounts with DCAS, NYPD, Parks, MOME. Not logged in."
+    },
+    {
+     "endpoint": "www.nyc.gov/assets/cecm/data/plazas.csv",
+     "type": "static CSV",
+     "owner": "CECM",
+     "public": "yes, undocumented",
+     "note": "90 plazas with level A-D and availability; CORS *; Last-Modified 2026-12-02."
+    },
+    {
+     "endpoint": "a836-citypay.nyc.gov/citypay/NYCSAPO",
+     "type": "payment web app",
+     "owner": "NYC (CityPay)",
+     "public": "form",
+     "note": "SAPO invoice payment; nginx/1.19.5; not used."
+    },
+    {
+     "endpoint": "apps.nyc.gov/nyc-mailform/validation",
+     "type": "Form POST (multipart)",
+     "owner": "NYC.gov",
+     "public": "form",
+     "note": "Contact CECM with photo upload and reCAPTCHA. Not submitted."
+    },
+    {
+     "endpoint": "www.nyc.gov/assets/cecm/downloads/pdf/*",
+     "type": "static PDF",
+     "owner": "CECM",
+     "public": "yes",
+     "note": "Permitting guide, SAPO rules, Open Culture report, embargo memo, community-notice PDFs; 19 newsletters."
+    },
+    {
+     "endpoint": "data.cityofnewyork.us/resource/c5vm-g2dk.json",
+     "type": "Open Data API",
+     "owner": "Department of Parks and Recreation (DPR)",
+     "public": "yes",
+     "note": "CEMS permit areas (3,370)."
+    },
+    {
+     "endpoint": "data.cityofnewyork.us/resource/k5k6-6jex.json",
+     "type": "Open Data API",
+     "owner": "Department of Transportation (DOT)",
+     "public": "yes",
+     "note": "Pedestrian plazas (93); no permit level."
+    },
+    {
+     "endpoint": "data.cityofnewyork.us/resource/erm2-nwe9.json",
+     "type": "Open Data API",
+     "owner": "311 / OTI",
+     "public": "yes",
+     "note": "'Street Fair Vendor' complaints (2,574), routed to DCWP."
+    }
+   ],
+   "counts": {
+    "fruit": 27,
+    "opendata": 5,
+    "schemas": 11,
+    "openapiOps": 17,
+    "mcpTools": 17,
+    "entities": 11
+   },
+   "entities": [
+    "PermittedEventOccurrence",
+    "PermitApplication",
+    "PermitReview",
+    "EventType",
+    "PedestrianPlaza",
+    "PermitArea",
+    "CommunityNotice",
+    "PermitEmbargo",
+    "EventConcern",
+    "StreetFairVendorComplaint",
+    "ApplicantResponse"
+   ],
+   "files": {
+    "fruit": "cecm/fruit.json",
+    "opendata": "cecm/opendata-cecm.json",
+    "docs": [
+     "apis-observed.md",
+     "crosswalk.md",
+     "low-hanging-fruit.md",
+     "opendata-cecm.md",
+     "tech-stack.md"
+    ],
+    "openapi": "openapi/cecm.yaml",
+    "mcp": "mcp/cecm-mcp.json"
+   },
+   "schemas": [
+    {
+     "file": "schemas/_common.json",
+     "title": "CECM \u2014 Shared Definitions",
+     "shared": true,
+     "desc": "Reusable JSON Schema definitions shared across the Office of Citywide Event Coordination and Management (CECM) object schemas. Reconciles CE"
+    },
+    {
+     "file": "schemas/applicant-response.json",
+     "title": "ApplicantResponse",
+     "shared": false,
+     "desc": "An applicant's written comments on a community board or plaza partner recommendation (50 RCNY \u00a7 1-04(h)(1), (i)(1)) or a written appeal of a"
+    },
+    {
+     "file": "schemas/community-notice.json",
+     "title": "CommunityNotice",
+     "shared": false,
+     "desc": "A CECM notice to residents and businesses about a major event (street closures, entry points, prohibited items, transit). Today HTML section"
+    },
+    {
+     "file": "schemas/event-concern.json",
+     "title": "EventConcern",
+     "shared": false,
+     "desc": "A resident's concern or complaint about an event in their area. NET-NEW write replacing the Contact CECM nyc-mailform (message type, topic, "
+    },
+    {
+     "file": "schemas/event-type.json",
+     "title": "EventType",
+     "shared": false,
+     "desc": "A SAPO permit type with its fee and application deadline. No public machine-readable source: HTML fee and deadline tables and the 50 RCNY \u00a7 "
+    },
+    {
+     "file": "schemas/pedestrian-plaza.json",
+     "title": "PedestrianPlaza",
+     "shared": false,
+     "desc": "A DOT pedestrian plaza that SAPO permits for Plaza events. Source: DOT k5k6-6jex (93 rows, updated 2026-12-02). The permit level (A-D) and a"
+    },
+    {
+     "file": "schemas/permit-application.json",
+     "title": "PermitApplication",
+     "shared": false,
+     "desc": "A street activity permit application to SAPO. NET-NEW write (submitPermitApplication) replacing E-Apply's account + questionnaire + uploads "
+    },
+    {
+     "file": "schemas/permit-area.json",
+     "title": "PermitArea",
+     "shared": false,
+     "desc": "A Parks property area that can be requested as an event location in CEMS. Source: Parks c5vm-g2dk (3,370 rows, updated 2026-12-14). Owned by"
+    },
+    {
+     "file": "schemas/permit-embargo.json",
+     "title": "PermitEmbargo",
+     "shared": false,
+     "desc": "A period during which CECM asks permitting agencies not to issue permits for listed areas (e.g. the 2026/2027 holiday embargo, 2026-11-25 to"
+    },
+    {
+     "file": "schemas/permit-review.json",
+     "title": "PermitReview",
+     "shared": false,
+     "desc": "A recommendation on a SAPO application by a community board, plaza partner, BID, NYPD or other agency. NET-NEW write (submitCommunityBoardRe"
+    },
+    {
+     "file": "schemas/permitted-event-occurrence.json",
+     "title": "PermittedEventOccurrence",
+     "shared": false,
+     "desc": "One approved event occurrence: one row of CECM's NYC Permitted Event Information (tvpp-9vvx, 5,737 rows, events not yet ended) or its Histor"
+    },
+    {
+     "file": "schemas/street-fair-vendor-complaint.json",
+     "title": "StreetFairVendorComplaint",
+     "shared": false,
+     "desc": "A 311 service request with descriptor 'Street Fair Vendor' (complaint type Consumer Complaint), routed to DCWP or DCA. Source: 311 erm2-nwe9"
+    }
+   ],
+   "openapiOps": [
+    {
+     "method": "GET",
+     "path": "/events",
+     "op": "listPermittedEvents",
+     "summary": "Approved event occurrences that have not yet ended",
+     "tags": [
+      "Events"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/events/historical",
+     "op": "listHistoricalEvents",
+     "summary": "Historical approved event occurrences, 2008 onward",
+     "tags": [
+      "Events"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/events/{occurrenceId}",
+     "op": "getEventOccurrence",
+     "summary": "One current event occurrence",
+     "tags": [
+      "Events"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/permit-areas",
+     "op": "listPermitAreas",
+     "summary": "Parks areas that can be requested in CEMS",
+     "tags": [
+      "Places"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/plazas",
+     "op": "listPedestrianPlazas",
+     "summary": "Pedestrian plazas SAPO permits",
+     "tags": [
+      "Places"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/applications",
+     "op": "listPermitApplications",
+     "summary": "Pending SAPO applications (no public source today)",
+     "tags": [
+      "Applications"
+     ],
+     "write": false
+    },
+    {
+     "method": "POST",
+     "path": "/applications",
+     "op": "submitPermitApplication",
+     "summary": "Apply for a street activity permit (net-new)",
+     "tags": [
+      "Applications"
+     ],
+     "write": true
+    },
+    {
+     "method": "GET",
+     "path": "/applications/{applicationId}",
+     "op": "getPermitApplication",
+     "summary": "One application and its status (no public source today)",
+     "tags": [
+      "Applications"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/applications/{applicationId}/reviews",
+     "op": "listPermitReviews",
+     "summary": "Recommendations on an application (no public source today)",
+     "tags": [
+      "Applications"
+     ],
+     "write": false
+    },
+    {
+     "method": "POST",
+     "path": "/applications/{applicationId}/reviews",
+     "op": "submitCommunityBoardRecommendation",
+     "summary": "Record a community board or plaza partner recommendation (net-new)",
+     "tags": [
+      "Applications"
+     ],
+     "write": true
+    },
+    {
+     "method": "POST",
+     "path": "/applications/{applicationId}/responses",
+     "op": "submitApplicantResponse",
+     "summary": "File written comments or an appeal (net-new)",
+     "tags": [
+      "Applications"
+     ],
+     "write": true
+    },
+    {
+     "method": "GET",
+     "path": "/event-types",
+     "op": "listEventTypes",
+     "summary": "SAPO permit types with fees and deadlines (no public source today)",
+     "tags": [
+      "Applications"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/community-notices",
+     "op": "listCommunityNotices",
+     "summary": "Notices to residents about major events (no public source today)",
+     "tags": [
+      "Community"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/embargoes",
+     "op": "listPermitEmbargoes",
+     "summary": "Permit embargo periods and areas (no public source today)",
+     "tags": [
+      "Community"
+     ],
+     "write": false
+    },
+    {
+     "method": "POST",
+     "path": "/event-concerns",
+     "op": "submitEventConcern",
+     "summary": "Report a concern about an event (net-new)",
+     "tags": [
+      "Community"
+     ],
+     "write": true
+    },
+    {
+     "method": "GET",
+     "path": "/complaints/street-fair-vendors",
+     "op": "listStreetFairVendorComplaints",
+     "summary": "311 complaints about street fair vendors (DCWP)",
+     "tags": [
+      "Related"
+     ],
+     "write": false
+    },
+    {
+     "method": "GET",
+     "path": "/complaints/street-fair-vendors/{serviceRequestId}",
+     "op": "getStreetFairVendorComplaint",
+     "summary": "One street fair vendor complaint",
+     "tags": [
+      "Related"
+     ],
+     "write": false
+    }
+   ],
+   "mcpTools": [
+    {
+     "name": "find_permitted_events",
+     "title": "Find Permitted Events",
+     "desc": "Approved event occurrences that have not yet ended, across Parks, SAPO (street fairs, block parties, plaza and street events), NYPD parades, MOME film permits a",
+     "write": false
+    },
+    {
+     "name": "get_event_occurrence",
+     "title": "Get One Event Occurrence",
+     "desc": "One current occurrence by occurrenceId (eventId-YYYYMMDDTHHMM). Source: CECM tvpp-9vvx.",
+     "write": false
+    },
+    {
+     "name": "find_historical_events",
+     "title": "Find Historical Permitted Events",
+     "desc": "Approved event occurrences since 2008 (2,906,868 rows). Source: CECM bkfu-528j, last refreshed 2026-07-28: events that ran after that date and have ended are in",
+     "write": false
+    },
+    {
+     "name": "find_permit_areas",
+     "title": "Find Parks Event Permit Areas",
+     "desc": "Parks areas that can be requested as event locations in CEMS (3,370), with property, borough, community district, council district and precinct. Source: Parks c",
+     "write": false
+    },
+    {
+     "name": "find_pedestrian_plazas",
+     "title": "Find Pedestrian Plazas",
+     "desc": "DOT pedestrian plazas SAPO permits for Plaza events (93), with partner and districts. Source: DOT k5k6-6jex. permitLevel (A-D) is null: it lives only in a CECM ",
+     "write": false
+    },
+    {
+     "name": "find_pending_applications",
+     "title": "Find Pending Event Applications",
+     "desc": "Applications under review, by community board. No public source today: returns nothing until CEMS publishes them.",
+     "write": false
+    },
+    {
+     "name": "get_application_status",
+     "title": "Get Application Status",
+     "desc": "An applicant's own SAPO application and status. No public source today (E-Apply login only).",
+     "write": false
+    },
+    {
+     "name": "list_application_reviews",
+     "title": "List Application Reviews",
+     "desc": "Community board, plaza partner and agency recommendations on an application. No public source today (CEMS internal).",
+     "write": false
+    },
+    {
+     "name": "list_event_types",
+     "title": "List SAPO Event Types, Fees and Deadlines",
+     "desc": "SAPO permit types with processing fee, event fee and application deadline. No machine-readable source today; quote 50 RCNY \u00a7 1-08(c) when the HTML tables disagr",
+     "write": false
+    },
+    {
+     "name": "list_community_notices",
+     "title": "List Community Notices",
+     "desc": "CECM notices to residents about major events (e.g. Times Square New Year's Eve, Dyker Heights Lights). No machine-readable source today.",
+     "write": false
+    },
+    {
+     "name": "list_permit_embargoes",
+     "title": "List Permit Embargoes",
+     "desc": "Periods and areas where CECM asks agencies not to issue permits (holiday embargo 2026-11-25 to 2027-01-03). No machine-readable source today.",
+     "write": false
+    },
+    {
+     "name": "find_street_fair_vendor_complaints",
+     "title": "Find Street Fair Vendor Complaints",
+     "desc": "311 complaints with descriptor 'Street Fair Vendor' (2,574 since 2020), routed to DCWP. Source: 311 erm2-nwe9. The only 311 category about street events; not li",
+     "write": false
+    },
+    {
+     "name": "get_street_fair_vendor_complaint",
+     "title": "Get One Street Fair Vendor Complaint",
+     "desc": "One 311 'Street Fair Vendor' service request by its number. Source: 311 erm2-nwe9.",
+     "write": false
+    },
+    {
+     "name": "submit_permit_application",
+     "title": "Apply for a Street Activity Permit",
+     "desc": "NET-NEW write for event organizers: apply to SAPO for a block party, street event, plaza event, farmers market or other street activity. Replaces the E-Apply ac",
+     "write": true
+    },
+    {
+     "name": "submit_community_board_recommendation",
+     "title": "Record a Community Board Recommendation",
+     "desc": "NET-NEW write for community boards and plaza partners: approve, approve with conditions or deny a SAPO application, notifying the applicant and starting the 5-b",
+     "write": true
+    },
+    {
+     "name": "submit_applicant_response",
+     "title": "File Comments or an Appeal",
+     "desc": "NET-NEW write for applicants: written comments on a community board or plaza partner recommendation, or an appeal of a SAPO denial to the Executive Director of ",
+     "write": true
+    },
+    {
+     "name": "submit_event_concern",
+     "title": "Report a Concern About an Event",
+     "desc": "NET-NEW write for residents: report an event that seems unpermitted or out of compliance, tied to its occurrenceId when known, with photos. Replaces the Contact",
+     "write": true
+    }
+   ]
+  },
+  {
    "id": "cfb",
    "agency": "NYC Campaign Finance Board (CFB)",
    "short": "NYC Campaign Finance Board (CFB)",

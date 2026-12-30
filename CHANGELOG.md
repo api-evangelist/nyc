@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-29 — Citywide Event Coordination (CECM): the 85th domain, assessed in full
+
+- The Office of Citywide Event Coordination and Management is assessed with the full method (`cecm/`: 11 schemas, a 17-operation OpenAPI, MCP, bindings). Verb: **convene**.
+- Findings, spot-checked by hand: CECM's own permit system (CEMS, ASP.NET at nyceventpermits.nyc.gov) feeds 2 Open Data sets automatically. `tvpp-9vvx` has 5,737 current occurrences and is updated daily; `bkfu-528j` has 2,906,868 historical rows since 2008. The two barely overlap, and the historical set was last refreshed 2026-07-28: Sep–Nov 2026 has 1,086 rows, against 83,248 for Sep–Nov 2025, so recent past events are in neither dataset. `event_id` isn't a key (one row per day or time slot), so the API keys occurrences on event id + start time. Nothing before approval is public: not applications, community board recommendations, appeals or complaints. 311's only event category, "Street Fair Vendor", goes to DCWP with no event id. CECM's plaza page lists 52 plazas, its own CSV 90, and DOT's dataset 93. CEMS also has an undocumented JSON event search.
+- Live: 7 read operations at `/cecm` (6 bound, 1 partial), 6 with no source, and 4 net-new writes (a permit application, a community board recommendation, an applicant response or appeal, and an event concern tied to the permit). Contract test: 7 of 7 pass on the first run. Registry: 928 operations (310 bound, 216 partial, 298 no-source, 104 write).
+
 ## 2026-12-29 — Ethnic and Community Media (MOECM): the 84th domain, assessed in full
 
 - The Mayor's Office of Ethnic and Community Media is assessed with the full method (`moecm/`: 8 schemas, a 9-operation OpenAPI, MCP, bindings). Verb: **flag**.

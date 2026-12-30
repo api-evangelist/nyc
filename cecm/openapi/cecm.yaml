@@ -1,0 +1,570 @@
+openapi: 3.1.0
+info:
+  title: Office of Citywide Event Coordination and Management API (proposed)
+  version: 0.1.0
+  summary: >-
+    One owned, resource-oriented API for CECM and its Street Activity Permit Office (SAPO): every permitted event
+    occurrence, current and historical, the places events can be permitted, the complaints that reach 311 about
+    street fairs, and the application, review, response and concern writes that run today on E-Apply logins,
+    CEMS-internal reviews, letters and a mail form.
+  description: >-
+    Proposed API-first surface for the Mayor's Office of Citywide Event Coordination and Management (CECM), from the
+    NYC Exploration low-hanging-fruit assessment of nyc.gov/site/cecm, the Citywide Event Management System (CEMS) at
+    nyceventpermits.nyc.gov and the SAPO rules (50 RCNY Chapter 1).
+
+
+    CECM is a **convene** domain. CEMS is already the City's shared event hub: Parks, SAPO, NYPD, MOME, Hudson River
+    Park Trust and others put their approved events into it, and it feeds two Open Data datasets that refresh
+    automatically (`tvpp-9vvx`, 5,737 occurrences not yet ended, updated daily; `bkfu-528j`, 2,906,868 historical
+    occurrences since 2008). What CEMS does not open is the part where people meet: applications before approval,
+    community board and agency recommendations, the applicant's five-day written comments and appeals, and
+    residents' concerns about a specific event. Those run inside a login, on paper or through a mail form, and the
+    historical set stopped refreshing on 2026-07-28, so events that ran since then are in neither dataset.
+
+
+    This contract (1) binds CECM's two datasets with a verified row key (`occurrenceId`), (2) binds the related feeds
+    other owners publish (Parks permit areas, DOT pedestrian plazas, 311 street fair vendor complaints), naming each
+    owner, (3) models the application, review, fee and notice resources that have no public source, and (4) adds four
+    net-new **writes**: a permit application, a community board recommendation, an applicant response or appeal, and
+    an event concern tied to the permit it is about.
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`,
+    `../crosswalk.md`, `../tech-stack.md`, and `../apis-observed.md`.
+  contact:
+    name: API Evangelist — NYC Exploration
+    url: https://github.com/api-evangelist/nyc
+servers:
+  - url: https://api.cecm.nyc.gov/v1
+    description: Proposed production host (illustrative)
+tags:
+  - name: Events
+    description: Approved event occurrences from CEMS (current and historical).
+  - name: Places
+    description: Where events can be permitted (Parks permit areas, DOT pedestrian plazas).
+  - name: Applications
+    description: SAPO permit applications, reviews and responses.
+  - name: Community
+    description: Notices, embargoes and residents' concerns.
+  - name: Related
+    description: Records other offices own (311 street fair vendor complaints).
+
+paths:
+  /events:
+    get:
+      operationId: listPermittedEvents
+      summary: Approved event occurrences that have not yet ended
+      description: >-
+        One row per permitted event per day or time slot, across Parks, SAPO, NYPD (parades), MOME (film permits
+        affecting streets five days or more), HRPT and others. Source: CECM `tvpp-9vvx` (refreshed daily). A bare
+        `eventId` repeats across occurrences; `occurrenceId` is the row key.
+      tags: [Events]
+      parameters:
+        - name: eventId
+          in: query
+          schema: { type: integer }
+        - name: agency
+          in: query
+          description: Permitting agency as published (e.g. 'Street Activity Permit Office', 'Parks Department').
+          schema: { type: string }
+        - name: eventType
+          in: query
+          schema: { $ref: '../schemas/_common.json#/$defs/EventType' }
+        - $ref: '#/components/parameters/borough'
+        - name: communityBoard
+          in: query
+          description: Community board number within the borough (e.g. '5').
+          schema: { type: string }
+        - name: precinct
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/from'
+        - $ref: '#/components/parameters/to'
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/permitted-event-occurrence.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /events/historical:
+    get:
+      operationId: listHistoricalEvents
+      summary: Historical approved event occurrences, 2008 onward
+      description: >-
+        Source: CECM `bkfu-528j` (2,906,868 rows, last refreshed 2026-07-28). Same shape as `/events`. Events that
+        ran after the last refresh are missing from both datasets until it runs again.
+      tags: [Events]
+      parameters:
+        - name: eventId
+          in: query
+          schema: { type: integer }
+        - name: agency
+          in: query
+          schema: { type: string }
+        - name: eventType
+          in: query
+          schema: { $ref: '../schemas/_common.json#/$defs/EventType' }
+        - $ref: '#/components/parameters/borough'
+        - name: communityBoard
+          in: query
+          schema: { type: string }
+        - name: precinct
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/from'
+        - $ref: '#/components/parameters/to'
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/permitted-event-occurrence.json' }
+  /events/{occurrenceId}:
+    get:
+      operationId: getEventOccurrence
+      summary: One current event occurrence
+      tags: [Events]
+      parameters:
+        - name: occurrenceId
+          in: path
+          required: true
+          description: eventId + '-' + start as YYYYMMDDTHHMM, e.g. '987482-20261231T1300' (unique in the source).
+          schema: { type: string, pattern: '^[0-9]+-[0-9]{8}T[0-9]{4}$' }
+      responses:
+        '200':
+          description: The occurrence.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/permitted-event-occurrence.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /permit-areas:
+    get:
+      operationId: listPermitAreas
+      summary: Parks areas that can be requested in CEMS
+      description: >-
+        Source: Parks `c5vm-g2dk` (3,370 areas). Event occurrences reference these by `cemsIds`.
+      tags: [Places]
+      parameters:
+        - name: cemsId
+          in: query
+          schema: { type: integer }
+        - name: areaType
+          in: query
+          schema: { type: string, example: Playground }
+        - $ref: '#/components/parameters/borough'
+        - name: gisPropNum
+          in: query
+          schema: { type: string, example: M010 }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/permit-area.json' }
+  /plazas:
+    get:
+      operationId: listPedestrianPlazas
+      summary: Pedestrian plazas SAPO permits
+      description: >-
+        Source: DOT `k5k6-6jex` (93 plazas). The permit level (A-D) that sets SAPO's fee and deadline, and the
+        availability note, exist only in CECM's undocumented plazas.csv and are null here.
+      tags: [Places]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/pedestrian-plaza.json' }
+  /applications:
+    get:
+      operationId: listPermitApplications
+      summary: Pending SAPO applications (no public source today)
+      description: >-
+        Applications under review, so residents and community boards can see a proposed event before it is
+        permitted. Today they exist only inside CEMS; Open Data carries approved events only.
+      tags: [Applications]
+      parameters:
+        - name: communityBoard
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/borough'
+        - name: status
+          in: query
+          schema: { $ref: '../schemas/_common.json#/$defs/ApplicationStatus' }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/permit-application.json' }
+    post:
+      operationId: submitPermitApplication
+      summary: Apply for a street activity permit (net-new)
+      description: >-
+        NET-NEW. Today applicants create an E-Apply account on nyceventpermits.nyc.gov, answer an event-type
+        questionnaire, upload documents and pay a $25 non-refundable processing fee through CityPay; the application
+        then goes to SAPO, NYPD, the community board and any plaza partner. This write takes the same content as one
+        request, returns the support permits the elements trigger, and gives a status the applicant can read back.
+      tags: [Applications]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/permit-application.json' }
+      responses:
+        '201':
+          description: Application received; status returned.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/permit-application.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /applications/{applicationId}:
+    get:
+      operationId: getPermitApplication
+      summary: One application and its status (no public source today)
+      tags: [Applications]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/applicationId'
+      responses:
+        '200':
+          description: The application.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/permit-application.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /applications/{applicationId}/reviews:
+    get:
+      operationId: listPermitReviews
+      summary: Recommendations on an application (no public source today)
+      description: >-
+        Community board, plaza partner, BID, NYPD and other agency recommendations recorded in CEMS
+        (50 RCNY § 1-04(g)-(j)).
+      tags: [Applications]
+      parameters:
+        - $ref: '#/components/parameters/applicationId'
+      responses:
+        '200':
+          description: The reviews.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '../schemas/permit-review.json' }
+    post:
+      operationId: submitCommunityBoardRecommendation
+      summary: Record a community board or plaza partner recommendation (net-new)
+      description: >-
+        NET-NEW. The rules require the board to forward its recommendation to SAPO and notify the applicant in
+        writing, and boards may first require an in-person presentation and neighbor signatures. This write records
+        the recommendation once, notifies the applicant and starts the five-business-day comment clock.
+      tags: [Applications]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/applicationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/permit-review.json' }
+      responses:
+        '201':
+          description: Recommendation recorded.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/permit-review.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /applications/{applicationId}/responses:
+    post:
+      operationId: submitApplicantResponse
+      summary: File written comments or an appeal (net-new)
+      description: >-
+        NET-NEW. Replaces the written comments an applicant must file within five business days of a community board
+        or plaza partner recommendation to deny or condition (§ 1-04(h)-(i)), and the written appeal to the Executive
+        Director of CECM at 253 Broadway within five business days of a SAPO denial (§ 1-06).
+      tags: [Applications]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/applicationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/applicant-response.json' }
+      responses:
+        '201':
+          description: Response filed.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/applicant-response.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /event-types:
+    get:
+      operationId: listEventTypes
+      summary: SAPO permit types with fees and deadlines (no public source today)
+      description: >-
+        Today an HTML fee table, an HTML deadline table and the 50 RCNY § 1-08(c) table in a rules PDF, which differ
+        in places.
+      tags: [Applications]
+      responses:
+        '200':
+          description: The event types.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '../schemas/event-type.json' }
+  /community-notices:
+    get:
+      operationId: listCommunityNotices
+      summary: Notices to residents about major events (no public source today)
+      tags: [Community]
+      parameters:
+        - $ref: '#/components/parameters/borough'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/community-notice.json' }
+  /embargoes:
+    get:
+      operationId: listPermitEmbargoes
+      summary: Permit embargo periods and areas (no public source today)
+      tags: [Community]
+      responses:
+        '200':
+          description: The embargoes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '../schemas/permit-embargo.json' }
+  /event-concerns:
+    post:
+      operationId: submitEventConcern
+      summary: Report a concern about an event (net-new)
+      description: >-
+        NET-NEW. Today a resident uses the Contact CECM mail form (with a photo upload and reCAPTCHA) or calls 311,
+        which has no CECM or SAPO complaint routing. This write ties the concern to the occurrence it is about, so it
+        reaches the permit and SAPO's audit list.
+      tags: [Community]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/event-concern.json' }
+      responses:
+        '201':
+          description: Concern received.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/event-concern.json' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /complaints/street-fair-vendors:
+    get:
+      operationId: listStreetFairVendorComplaints
+      summary: 311 complaints about street fair vendors (DCWP)
+      description: >-
+        Source: 311 `erm2-nwe9`, descriptor 'Street Fair Vendor' (2,574 since 2020), routed to DCWP or DCA. The only
+        311 category about street events.
+      tags: [Related]
+      parameters:
+        - $ref: '#/components/parameters/from'
+        - $ref: '#/components/parameters/to'
+        - name: borough
+          in: query
+          description: As 311 publishes it (e.g. 'MANHATTAN').
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '../schemas/street-fair-vendor-complaint.json' }
+  /complaints/street-fair-vendors/{serviceRequestId}:
+    get:
+      operationId: getStreetFairVendorComplaint
+      summary: One street fair vendor complaint
+      tags: [Related]
+      parameters:
+        - name: serviceRequestId
+          in: path
+          required: true
+          description: The 311 service request number (unique_key).
+          schema: { type: string }
+      responses:
+        '200':
+          description: The complaint.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/street-fair-vendor-complaint.json' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: NYC.ID-issued token (illustrative). Required for applications (applicants), reviews (community boards, plaza partners, agencies) and responses.
+  schemas:
+    PermittedEventOccurrence: { $ref: '../schemas/permitted-event-occurrence.json' }
+    PermitArea: { $ref: '../schemas/permit-area.json' }
+    PedestrianPlaza: { $ref: '../schemas/pedestrian-plaza.json' }
+    StreetFairVendorComplaint: { $ref: '../schemas/street-fair-vendor-complaint.json' }
+    PermitApplication: { $ref: '../schemas/permit-application.json' }
+    PermitReview: { $ref: '../schemas/permit-review.json' }
+    ApplicantResponse: { $ref: '../schemas/applicant-response.json' }
+    EventConcern: { $ref: '../schemas/event-concern.json' }
+    EventType: { $ref: '../schemas/event-type.json' }
+    CommunityNotice: { $ref: '../schemas/community-notice.json' }
+    PermitEmbargo: { $ref: '../schemas/permit-embargo.json' }
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page: { type: integer }
+            perPage: { type: integer }
+            total: { type: integer }
+            asOf: { type: string, description: Source data date. }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        message: { type: string }
+      required: [error]
+  parameters:
+    borough:
+      name: borough
+      in: query
+      schema: { type: string, enum: [Manhattan, Bronx, Brooklyn, Queens, Staten Island] }
+    applicationId:
+      name: applicationId
+      in: path
+      required: true
+      schema: { type: string }
+    from:
+      name: from
+      in: query
+      description: Start on or after (YYYY-MM-DD).
+      schema: { type: string, format: date }
+    to:
+      name: to
+      in: query
+      description: Start on or before (YYYY-MM-DD).
+      schema: { type: string, format: date }
+    q:
+      name: q
+      in: query
+      description: Free-text search (name).
+      schema: { type: string }
+    page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    perPage:
+      name: perPage
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+  responses:
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

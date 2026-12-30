@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/cecm/schemas/permit-application.json",
+  "title": "PermitApplication",
+  "description": "A street activity permit application to SAPO. NET-NEW write (submitPermitApplication) replacing E-Apply's account + questionnaire + uploads + $25 CityPay fee; read side (listPermitApplications, getPermitApplication) has no public source. Fields follow the permit process page (event type, dates, sponsor and producer, location, questionnaire elements, documents) and 50 RCNY § 1-03 (processing fee, insurance, deadlines). Sponsor/producer contacts are write-only and never published.",
+  "type": "object",
+  "properties": {
+    "applicationId": {
+      "type": "string",
+      "readOnly": true
+    },
+    "eventType": {
+      "$ref": "_common.json#/$defs/SapoEventType"
+    },
+    "eventName": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "dates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ]
+      },
+      "description": "Rain or make-up dates are not accepted (§ 1-04(e))."
+    },
+    "locations": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "segment": {
+            "$ref": "_common.json#/$defs/StreetSegment"
+          },
+          "plazaName": {
+            "type": "string"
+          },
+          "closureType": {
+            "$ref": "_common.json#/$defs/StreetClosureType"
+          },
+          "streetSide": {
+            "$ref": "_common.json#/$defs/StreetSide"
+          }
+        }
+      }
+    },
+    "sponsor": {
+      "type": "object",
+      "writeOnly": true,
+      "properties": {
+        "organization": {
+          "type": "string"
+        },
+        "nonprofit": {
+          "type": "boolean"
+        },
+        "contactEmail": {
+          "type": "string",
+          "format": "email"
+        },
+        "contactPhone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "organization",
+        "contactEmail"
+      ]
+    },
+    "producer": {
+      "type": "object",
+      "writeOnly": true,
+      "properties": {
+        "organization": {
+          "type": "string"
+        },
+        "contactEmail": {
+          "type": "string",
+          "format": "email"
+        }
+      }
+    },
+    "elements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "stage",
+          "tent",
+          "vendors",
+          "food",
+          "rides or inflatables",
+          "amplified sound",
+          "generator",
+          "animals",
+          "games of chance",
+          "raffle",
+          "alcohol",
+          "vehicles",
+          "red carpet",
+          "banners",
+          "other"
+        ]
+      },
+      "description": "Questionnaire elements that trigger support permits (DOB, DOHMH, NYPD sound, FDNY, DEP, DCWP, HRA)."
+    },
+    "supportPermits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "agency": {
+            "type": "string"
+          },
+          "permitType": {
+            "type": "string"
+          },
+          "documentUrl": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "agency",
+          "permitType"
+        ]
+      }
+    },
+    "insurance": {
+      "type": "object",
+      "properties": {
+        "perOccurrence": {
+          "type": "number",
+          "minimum": 0
+        },
+        "certificateUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "waiverRequested": {
+          "type": "boolean"
+        }
+      },
+      "description": "$1,000,000 per occurrence naming the City as additional insured, except block parties and press conferences/rallies (§ 1-08(b))."
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "site plan",
+              "production schedule",
+              "insurance certificate",
+              "nonprofit status",
+              "community signatures",
+              "other"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "kind",
+          "url"
+        ]
+      }
+    },
+    "processingFeePaid": {
+      "type": "boolean",
+      "description": "$25 non-refundable (§ 1-04(d))."
+    },
+    "status": {
+      "$ref": "_common.json#/$defs/ApplicationStatus",
+      "readOnly": true
+    },
+    "communityBoards": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "readOnly": true
+    }
+  },
+  "required": [
+    "eventType",
+    "eventName",
+    "dates",
+    "locations",
+    "sponsor",
+    "processingFeePaid"
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/cecm/schemas/permitted-event-occurrence.json",
+  "title": "PermittedEventOccurrence",
+  "description": "One approved event occurrence: one row of CECM's NYC Permitted Event Information (tvpp-9vvx, 5,737 rows, events not yet ended) or its Historical companion (bkfu-528j, 2,906,868 rows, 2008-2026). An event (eventId) runs over many occurrences, one per day or time slot; occurrenceId = eventId + start time is the row key. Covers permits from Parks, SAPO, NYPD (parades), MOME (film permits impacting streets five days or more), HRPT, TGI, EDC and BBP, all exchanged through CEMS.",
+  "type": "object",
+  "properties": {
+    "occurrenceId": {
+      "type": "string",
+      "pattern": "^[0-9]+-[0-9]{8}T[0-9]{4}$"
+    },
+    "eventId": {
+      "type": "integer"
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "startDateTime": {
+      "$ref": "_common.json#/$defs/LocalDateTime"
+    },
+    "endDateTime": {
+      "$ref": "_common.json#/$defs/LocalDateTime"
+    },
+    "endsBeforeStart": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "True where the published end precedes the start (156 current rows, 26,082 historical)."
+    },
+    "permittingAgency": {
+      "$ref": "_common.json#/$defs/PermittingAgency"
+    },
+    "permittingAgencyName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "eventType": {
+      "$ref": "_common.json#/$defs/EventType"
+    },
+    "borough": {
+      "anyOf": [
+        {
+          "$ref": "_common.json#/$defs/Borough"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "locationText": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "locations": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "event_location split on commas: one entry per permitted space."
+    },
+    "streetSegment": {
+      "$ref": "_common.json#/$defs/StreetSegment"
+    },
+    "streetSide": {
+      "$ref": "_common.json#/$defs/StreetSide"
+    },
+    "streetClosureType": {
+      "$ref": "_common.json#/$defs/StreetClosureType"
+    },
+    "communityBoards": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]{1,3}$"
+      },
+      "description": "Community board numbers within the borough ('64' = Central Park in Parks data); a few historical rows use 3-digit borough+district codes ('112')."
+    },
+    "policePrecincts": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]{1,3}$"
+      }
+    },
+    "cemsIds": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      },
+      "description": "CEMS location ids; Parks permit areas join on cemsId (c5vm-g2dk)."
+    }
+  },
+  "required": [
+    "occurrenceId",
+    "eventId",
+    "startDateTime",
+    "permittingAgencyName",
+    "eventType"
+  ]
+}

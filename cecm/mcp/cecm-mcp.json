@@ -1,0 +1,735 @@
+{
+ "x-artifact": {
+  "kind": "mcp-server-definition",
+  "designFirst": true,
+  "deployed": false,
+  "note": "Design-first artifact only. It describes the MCP tool surface, not a running server. Tool input/output schemas $ref the same object schemas as the OpenAPI, and each tool maps to an OpenAPI operationId. Surfaces CECM's permitted events (tvpp-9vvx current, bkfu-528j historical), Parks' CEMS permit areas (c5vm-g2dk), DOT's pedestrian plazas (k5k6-6jex) and 311's street fair vendor complaints (erm2-nwe9), plus the application, review, fee, notice and embargo resources that have no public source. Adds four net-new writes: submit_permit_application, submit_community_board_recommendation, submit_applicant_response and submit_event_concern.",
+  "openapi": "../openapi/cecm.yaml",
+  "schemas": "../schemas/"
+ },
+ "server": {
+  "name": "io.nyc.cecm",
+  "title": "Office of Citywide Event Coordination and Management",
+  "version": "0.1.0",
+  "description": "Agent-native access to New York City's permitted events: what is approved on a street, plaza or park, by whom and when; where events can be held; and the rules, fees and deadlines for a street activity permit. Adds net-new writes for applying, for community boards recommending, for applicants responding or appealing, and for residents reporting a concern about a specific event.",
+  "instructions": "For 'what is happening on my block' use find_permitted_events with borough plus communityBoard or precinct, and quote startDateTime/endDateTime as local NYC time; an event spans many occurrences, so group by eventId. Rows only cover approved events: say so if the user asks about a proposed street fair. For past events use find_historical_events and warn that it was last refreshed 2026-07-28. Name the owner: events are CECM's (CEMS), permit areas are Parks', plazas are DOT's, street fair vendor complaints are 311/DCWP's. Some rows end before they start (endsBeforeStart); do not compute durations from them. Never expose organizer contact details (they are not in the data). Deadlines and fees come from 50 RCNY § 1-08(c). The four submit_ tools mutate state: confirm every field with the user."
+ },
+ "capabilities": {
+  "tools": {
+   "listChanged": false
+  },
+  "prompts": {
+   "listChanged": false
+  },
+  "resources": {
+   "listChanged": false,
+   "subscribe": false
+  }
+ },
+ "x-agent-skills": {
+  "index": "https://nyc.apievangelist.com/experience/skills/index.json",
+  "note": "Each tool maps to one of the ten NYC common government-process Agent Skills via x-agent-skill."
+ },
+ "prompts": [
+  {
+   "name": "explore_cecm",
+   "domain": "cecm",
+   "description": "Search and read CECM records: Events, Places, Applications, Community, Related.",
+   "uses": [
+    "find_permitted_events",
+    "find_historical_events",
+    "find_permit_areas",
+    "find_pedestrian_plazas"
+   ]
+  },
+  {
+   "name": "apply_for_cecm",
+   "domain": "cecm",
+   "description": "PermitApplication + PermitReview + ApplicantResponse + EventConcern: organizers apply, community boards recommend, applicants respond or appeal, and residents report concerns about a specific permitted event, via API instead of an E-Apply login, CEMS-internal reviews, letters to 253 Broadway and a mail form",
+   "uses": [
+    "submit_permit_application",
+    "submit_community_board_recommendation",
+    "submit_applicant_response",
+    "submit_event_concern"
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "uri": "nyc://cecm",
+   "name": "Citywide Event Coordination (CECM) — profile",
+   "description": "CECM: 17 operations, 17 tools, verb “convene”.",
+   "mimeType": "application/json",
+   "backing": "cecm/"
+  },
+  {
+   "uri": "nyc://cecm/openapi",
+   "name": "CECM OpenAPI",
+   "description": "The agency's OpenAPI 3.1 contract (every operation).",
+   "mimeType": "application/yaml",
+   "url": "https://raw.githubusercontent.com/api-evangelist/nyc/main/cecm/openapi/cecm.yaml"
+  },
+  {
+   "uri": "nyc://cecm/events/{occurrenceId}",
+   "name": "Event Occurrence (templated)",
+   "description": "A single current permitted event occurrence by occurrenceId.",
+   "mimeType": "application/json",
+   "template": true
+  }
+ ],
+ "tools": [
+  {
+   "name": "find_permitted_events",
+   "title": "Find Permitted Events",
+   "description": "Approved event occurrences that have not yet ended, across Parks, SAPO (street fairs, block parties, plaza and street events), NYPD parades, MOME film permits affecting streets 5+ days and HRPT. Source: CECM tvpp-9vvx, refreshed daily. One row per event per day or slot; use occurrenceId as the key. Filter by communityBoard or precinct to answer 'what is permitted on my block'.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "eventId": {
+      "type": "integer"
+     },
+     "agency": {
+      "type": "string"
+     },
+     "eventType": {
+      "type": "string"
+     },
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "communityBoard": {
+      "type": "string"
+     },
+     "precinct": {
+      "type": "string"
+     },
+     "from": {
+      "type": "string",
+      "format": "date"
+     },
+     "to": {
+      "type": "string",
+      "format": "date"
+     },
+     "q": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/permitted-event-occurrence.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listPermittedEvents",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "get_event_occurrence",
+   "title": "Get One Event Occurrence",
+   "description": "One current occurrence by occurrenceId (eventId-YYYYMMDDTHHMM). Source: CECM tvpp-9vvx.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "occurrenceId": {
+      "type": "string",
+      "pattern": "^[0-9]+-[0-9]{8}T[0-9]{4}$"
+     }
+    },
+    "required": [
+     "occurrenceId"
+    ]
+   },
+   "outputSchema": {
+    "$ref": "../schemas/permitted-event-occurrence.json"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "getEventOccurrence",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_historical_events",
+   "title": "Find Historical Permitted Events",
+   "description": "Approved event occurrences since 2008 (2,906,868 rows). Source: CECM bkfu-528j, last refreshed 2026-07-28: events that ran after that date and have ended are in neither dataset, so say so for questions about late 2026.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "eventId": {
+      "type": "integer"
+     },
+     "agency": {
+      "type": "string"
+     },
+     "eventType": {
+      "type": "string"
+     },
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "communityBoard": {
+      "type": "string"
+     },
+     "precinct": {
+      "type": "string"
+     },
+     "from": {
+      "type": "string",
+      "format": "date"
+     },
+     "to": {
+      "type": "string",
+      "format": "date"
+     },
+     "q": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/permitted-event-occurrence.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listHistoricalEvents",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_permit_areas",
+   "title": "Find Parks Event Permit Areas",
+   "description": "Parks areas that can be requested as event locations in CEMS (3,370), with property, borough, community district, council district and precinct. Source: Parks c5vm-g2dk. Joins event cemsIds.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "cemsId": {
+      "type": "integer"
+     },
+     "areaType": {
+      "type": "string"
+     },
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "gisPropNum": {
+      "type": "string"
+     },
+     "q": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/permit-area.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listPermitAreas",
+   "x-agent-skill": "look-up-a-property-or-place"
+  },
+  {
+   "name": "find_pedestrian_plazas",
+   "title": "Find Pedestrian Plazas",
+   "description": "DOT pedestrian plazas SAPO permits for Plaza events (93), with partner and districts. Source: DOT k5k6-6jex. permitLevel (A-D) is null: it lives only in a CECM CSV.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "q": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/pedestrian-plaza.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listPedestrianPlazas",
+   "x-agent-skill": "look-up-a-property-or-place"
+  },
+  {
+   "name": "find_pending_applications",
+   "title": "Find Pending Event Applications",
+   "description": "Applications under review, by community board. No public source today: returns nothing until CEMS publishes them.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "communityBoard": {
+      "type": "string"
+     },
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "status": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/permit-application.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listPermitApplications",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "get_application_status",
+   "title": "Get Application Status",
+   "description": "An applicant's own SAPO application and status. No public source today (E-Apply login only).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "applicationId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "applicationId"
+    ]
+   },
+   "outputSchema": {
+    "$ref": "../schemas/permit-application.json"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "getPermitApplication",
+   "x-agent-skill": "check-application-or-case-status"
+  },
+  {
+   "name": "list_application_reviews",
+   "title": "List Application Reviews",
+   "description": "Community board, plaza partner and agency recommendations on an application. No public source today (CEMS internal).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "applicationId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "applicationId"
+    ]
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/permit-review.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listPermitReviews",
+   "x-agent-skill": "check-application-or-case-status"
+  },
+  {
+   "name": "list_event_types",
+   "title": "List SAPO Event Types, Fees and Deadlines",
+   "description": "SAPO permit types with processing fee, event fee and application deadline. No machine-readable source today; quote 50 RCNY § 1-08(c) when the HTML tables disagree.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/event-type.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listEventTypes",
+   "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+  },
+  {
+   "name": "list_community_notices",
+   "title": "List Community Notices",
+   "description": "CECM notices to residents about major events (e.g. Times Square New Year's Eve, Dyker Heights Lights). No machine-readable source today.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "borough": {
+      "type": "string",
+      "enum": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/community-notice.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listCommunityNotices",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "list_permit_embargoes",
+   "title": "List Permit Embargoes",
+   "description": "Periods and areas where CECM asks agencies not to issue permits (holiday embargo 2026-11-25 to 2027-01-03). No machine-readable source today.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/permit-embargo.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listPermitEmbargoes",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "find_street_fair_vendor_complaints",
+   "title": "Find Street Fair Vendor Complaints",
+   "description": "311 complaints with descriptor 'Street Fair Vendor' (2,574 since 2020), routed to DCWP. Source: 311 erm2-nwe9. The only 311 category about street events; not linked to a permit.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "from": {
+      "type": "string",
+      "format": "date"
+     },
+     "to": {
+      "type": "string",
+      "format": "date"
+     },
+     "borough": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "q": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+     },
+     "perPage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 50
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "../schemas/street-fair-vendor-complaint.json"
+      }
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "listStreetFairVendorComplaints",
+   "x-agent-skill": "search-city-data-and-records"
+  },
+  {
+   "name": "get_street_fair_vendor_complaint",
+   "title": "Get One Street Fair Vendor Complaint",
+   "description": "One 311 'Street Fair Vendor' service request by its number. Source: 311 erm2-nwe9.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "serviceRequestId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "serviceRequestId"
+    ]
+   },
+   "outputSchema": {
+    "$ref": "../schemas/street-fair-vendor-complaint.json"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "x-openapi-operation": "getStreetFairVendorComplaint",
+   "x-agent-skill": "check-application-or-case-status"
+  },
+  {
+   "name": "submit_permit_application",
+   "title": "Apply for a Street Activity Permit",
+   "description": "NET-NEW write for event organizers: apply to SAPO for a block party, street event, plaza event, farmers market or other street activity. Replaces the E-Apply account, questionnaire, uploads and $25 CityPay fee. Check list_event_types for the deadline first.",
+   "inputSchema": {
+    "$ref": "../schemas/permit-application.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/permit-application.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "openWorldHint": true,
+    "destructiveHint": false,
+    "idempotentHint": false
+   },
+   "x-openapi-operation": "submitPermitApplication",
+   "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+  },
+  {
+   "name": "submit_community_board_recommendation",
+   "title": "Record a Community Board Recommendation",
+   "description": "NET-NEW write for community boards and plaza partners: approve, approve with conditions or deny a SAPO application, notifying the applicant and starting the 5-business-day comment period. Replaces the CEMS entry plus a written letter.",
+   "inputSchema": {
+    "$ref": "../schemas/permit-review.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/permit-review.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "openWorldHint": true,
+    "destructiveHint": false,
+    "idempotentHint": false
+   },
+   "x-openapi-operation": "submitCommunityBoardRecommendation",
+   "x-agent-skill": "apply-for-a-permit-license-or-benefit"
+  },
+  {
+   "name": "submit_applicant_response",
+   "title": "File Comments or an Appeal",
+   "description": "NET-NEW write for applicants: written comments on a community board or plaza partner recommendation, or an appeal of a SAPO denial to the Executive Director of CECM, within five business days. Replaces letters.",
+   "inputSchema": {
+    "$ref": "../schemas/applicant-response.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/applicant-response.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "openWorldHint": true,
+    "destructiveHint": false,
+    "idempotentHint": false
+   },
+   "x-openapi-operation": "submitApplicantResponse",
+   "x-agent-skill": "dispute-or-appeal"
+  },
+  {
+   "name": "submit_event_concern",
+   "title": "Report a Concern About an Event",
+   "description": "NET-NEW write for residents: report an event that seems unpermitted or out of compliance, tied to its occurrenceId when known, with photos. Replaces the Contact CECM mail form and an untraceable 311 call.",
+   "inputSchema": {
+    "$ref": "../schemas/event-concern.json"
+   },
+   "outputSchema": {
+    "$ref": "../schemas/event-concern.json"
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "openWorldHint": true,
+    "destructiveHint": false,
+    "idempotentHint": false
+   },
+   "x-openapi-operation": "submitEventConcern",
+   "x-agent-skill": "report-a-problem-or-file-a-complaint"
+  }
+ ]
+}

@@ -58595,6 +58595,2491 @@
    }
   },
   {
+   "domain": "cecm",
+   "operationId": "listPermittedEvents",
+   "path": "/events",
+   "pattern": "^/cecm/events$",
+   "kind": "list",
+   "params": [
+    "eventId",
+    "agency",
+    "eventType",
+    "borough",
+    "communityBoard",
+    "precinct",
+    "from",
+    "to",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "5,737 rows / 2,081 distinct event_id (one row per event per day or time slot), start 2024-06-30 to 2027-12-30, refreshed daily (Automation: Yes). event_id is NOT unique: the row key is event_id + start_date_time (5,737 of 5,737 distinct), exposed as occurrenceId. Rows: Parks Department 5,562, SAPO 150, MOME 14, NYPD 10, Hudson River Park Trust 1. Holds approved events that have not yet ended (description says 'within the next month', but rows run to 2027-12-30). community_board, police_precinct and cemsid are comma-terminated lists ('03,', '25, 28,') split into arrays ('N/A' dropped; a few historical rows carry 3-digit borough+district codes such as '112'); cemsid is null on 127 rows (117 SAPO). streetSegment is parsed from SAPO-style 'STREET between A and B' locations (129 of 150 current SAPO rows; 4,910 of 5,389 SAPO rows in a 200,000-row historical sample) and is null for Parks 'Park: Facility' locations and for plaza names that run into the street name. 156 rows end before they start (endsBeforeStart). Event-organizer contact data is not in the dataset and is not exposed.",
+   "sources": [
+    {
+     "dataset": "tvpp-9vvx",
+     "datasetName": "NYC Permitted Event Information",
+     "owner": "Office of Citywide Event Coordination and Management (CECM)",
+     "id": null,
+     "fields": {
+      "occurrenceId": {
+       "$expr": "CAST(TRY_CAST(TRY_CAST(event_id AS DOUBLE) AS BIGINT) AS VARCHAR) || '-' || strftime(TRY_CAST(start_date_time AS TIMESTAMP), '%Y%m%dT%H%M')"
+      },
+      "eventId": {
+       "$expr": "TRY_CAST(TRY_CAST(event_id AS DOUBLE) AS BIGINT)"
+      },
+      "name": "event_name",
+      "startDateTime": {
+       "$expr": "strftime(TRY_CAST(start_date_time AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+      },
+      "endDateTime": {
+       "$expr": "strftime(TRY_CAST(end_date_time AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+      },
+      "endsBeforeStart": {
+       "$expr": "CASE WHEN TRY_CAST(end_date_time AS TIMESTAMP) IS NULL OR TRY_CAST(start_date_time AS TIMESTAMP) IS NULL THEN NULL ELSE TRY_CAST(end_date_time AS TIMESTAMP) < TRY_CAST(start_date_time AS TIMESTAMP) END"
+      },
+      "permittingAgency": {
+       "$column": "event_agency",
+       "$map": {
+        "Parks Department": "DPR",
+        "Street Activity Permit Office": "SAPO",
+        "Police Department": "NYPD",
+        "Mayor's Office of Media & Entertainment": "MOME",
+        "Hudson River Park Trust": "HRPT",
+        "Trust for Governor's Island": "TGI",
+        "Economic Development Corporation": "EDC",
+        "Brooklyn Bridge Park Corporation": "BBP"
+       },
+       "$default": null
+      },
+      "permittingAgencyName": "event_agency",
+      "eventType": {
+       "$column": "event_type",
+       "$map": {
+        "Sport - Youth": "Sport - Youth",
+        "Sport - Adult": "Sport - Adult",
+        "Special Event": "Special Event",
+        "Street Event": "Street Event",
+        "Block Party": "Block Party",
+        "Farmers Market": "Farmers Market",
+        "Production Event": "Production Event",
+        "Parade": "Parade",
+        "Sidewalk Sale": "Sidewalk Sale",
+        "Religious Event": "Religious Event",
+        "Plaza Event": "Plaza Event",
+        "Plaza Partner Event": "Plaza Partner Event",
+        "Single Block Festival": "Single Block Festival",
+        "Miscellaneous": "Miscellaneous",
+        "Street Festival": "Street Festival",
+        "Theater Load in and Load Outs": "Theater Load in and Load Outs",
+        "Open Street Partner Event": "Open Street Partner Event",
+        "Health Fair": "Health Fair",
+        "Play Streets": "Play Streets",
+        "Athletic Race / Tour": "Athletic Race / Tour",
+        "Public Program / Exhibitions": "Public Program / Exhibitions",
+        "Open Culture": "Open Culture",
+        "Stickball": "Stickball",
+        "Shooting Permit": "Shooting Permit",
+        "Clean-Up": "Clean-Up",
+        "Mobile Unit": "Mobile Unit",
+        "Weekend Walk": "Weekend Walk",
+        "Athletic": "Athletic",
+        "Filming/Photography": "Filming/Photography",
+        "Sports Field - TGI": "Sports Field - TGI",
+        "Open Street Event": "Open Street Event",
+        "Press Conference": "Press Conference",
+        "Rally": "Rally",
+        "Stationary Demonstration": "Stationary Demonstration",
+        "Rigging Permit": "Rigging Permit",
+        "Private Event": "Private Event",
+        "Bike the Block": "Bike the Block",
+        "Athletic - Charitable": "Athletic - Charitable",
+        "BID Multi-Block": "BID Multi-Block",
+        "Marathon": "Marathon",
+        "Concert": "Concert",
+        "Press Conference Media": "Press Conference Media",
+        "Scouting Permit": "Scouting Permit",
+        "DCAS Prep/Shoot/Wrap Permit": "DCAS Prep/Shoot/Wrap Permit",
+        "Open Street": "Open Street",
+        "Grid Request": "Grid Request"
+       },
+       "$default": null
+      },
+      "borough": {
+       "$column": "event_borough",
+       "$map": {
+        "Manhattan": "Manhattan",
+        "Bronx": "Bronx",
+        "Brooklyn": "Brooklyn",
+        "Queens": "Queens",
+        "Staten Island": "Staten Island"
+       },
+       "$default": null
+      },
+      "locationText": "event_location",
+      "locations": {
+       "$split": "event_location",
+       "$sep": ","
+      },
+      "streetSegment": {
+       "onStreet": {
+        "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 1), '\\s+', ' ', 'g')), '')"
+       },
+       "fromStreet": {
+        "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 2), '\\s+', ' ', 'g')), '')"
+       },
+       "toStreet": {
+        "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 3), '\\s+', ' ', 'g')), '')"
+       },
+       "borough": {
+        "$column": "event_borough",
+        "$map": {
+         "Manhattan": "Manhattan",
+         "Bronx": "Bronx",
+         "Brooklyn": "Brooklyn",
+         "Queens": "Queens",
+         "Staten Island": "Staten Island"
+        },
+        "$default": null
+       }
+      },
+      "streetSide": {
+       "$column": "event_street_side",
+       "$map": {
+        "Full": "Full",
+        "North": "North",
+        "South": "South",
+        "East": "East",
+        "West": "West",
+        "Both": "Both"
+       },
+       "$default": null
+      },
+      "streetClosureType": {
+       "$column": "street_closure_type",
+       "$map": {
+        "N/A": null,
+        "Full Street Closure": "Full Street Closure",
+        "Curb Lane Only": "Curb Lane Only",
+        "Sidewalk and Curb Lane Closure": "Sidewalk and Curb Lane Closure",
+        "Partial Sidewalk Closure": "Partial Sidewalk Closure",
+        "Pedestrian Plaza": "Pedestrian Plaza",
+        "Sidewalk and Street Closure": "Sidewalk and Street Closure",
+        "Full Sidewalk Closure": "Full Sidewalk Closure",
+        "Pedestrian Island": "Pedestrian Island"
+       },
+       "$default": null
+      },
+      "communityBoards": {
+       "$split": "community_board",
+       "$sep": ",",
+       "$map": {
+        "N/A": null
+       }
+      },
+      "policePrecincts": {
+       "$split": "police_precinct",
+       "$sep": ",",
+       "$map": {
+        "N/A": null
+       }
+      },
+      "cemsIds": {
+       "$split": "cemsid",
+       "$sep": ","
+      }
+     },
+     "filters": {
+      "eventId": "event_id",
+      "agency": "event_agency",
+      "eventType": "event_type",
+      "borough": "event_borough",
+      "from": "start_date_time",
+      "to": "start_date_time",
+      "communityBoard": {
+       "$any": "community_board",
+       "$sep": ","
+      },
+      "precinct": {
+       "$any": "police_precinct",
+       "$sep": ","
+      },
+      "q": "event_name"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "occurrenceId": {
+      "t": [
+       "string"
+      ],
+      "x": "^[0-9]+-[0-9]{8}T[0-9]{4}$"
+     },
+     "eventId": {
+      "t": [
+       "integer"
+      ]
+     },
+     "name": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "startDateTime": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+     },
+     "endDateTime": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+     },
+     "endsBeforeStart": {
+      "t": [
+       "boolean",
+       "null"
+      ]
+     },
+     "permittingAgency": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "DPR",
+       "SAPO",
+       "NYPD",
+       "MOME",
+       "HRPT",
+       "TGI",
+       "EDC",
+       "BBP"
+      ]
+     },
+     "permittingAgencyName": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "eventType": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Sport - Youth",
+       "Sport - Adult",
+       "Special Event",
+       "Street Event",
+       "Block Party",
+       "Farmers Market",
+       "Production Event",
+       "Parade",
+       "Sidewalk Sale",
+       "Religious Event",
+       "Plaza Event",
+       "Plaza Partner Event",
+       "Single Block Festival",
+       "Miscellaneous",
+       "Street Festival",
+       "Theater Load in and Load Outs",
+       "Open Street Partner Event",
+       "Health Fair",
+       "Play Streets",
+       "Athletic Race / Tour",
+       "Public Program / Exhibitions",
+       "Open Culture",
+       "Stickball",
+       "Shooting Permit",
+       "Clean-Up",
+       "Mobile Unit",
+       "Weekend Walk",
+       "Athletic",
+       "Filming/Photography",
+       "Sports Field - TGI",
+       "Open Street Event",
+       "Press Conference",
+       "Rally",
+       "Stationary Demonstration",
+       "Rigging Permit",
+       "Private Event",
+       "Bike the Block",
+       "Athletic - Charitable",
+       "BID Multi-Block",
+       "Marathon",
+       "Concert",
+       "Press Conference Media",
+       "Scouting Permit",
+       "DCAS Prep/Shoot/Wrap Permit",
+       "Open Street",
+       "Grid Request"
+      ]
+     },
+     "borough": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "locationText": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "locations": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ]
+      }
+     },
+     "streetSegment": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "onStreet": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "fromStreet": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "toStreet": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       }
+      }
+     },
+     "streetSide": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Full",
+       "North",
+       "South",
+       "East",
+       "West",
+       "Both"
+      ]
+     },
+     "streetClosureType": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Full Street Closure",
+       "Curb Lane Only",
+       "Sidewalk and Curb Lane Closure",
+       "Partial Sidewalk Closure",
+       "Pedestrian Plaza",
+       "Sidewalk and Street Closure",
+       "Full Sidewalk Closure",
+       "Pedestrian Island"
+      ]
+     },
+     "communityBoards": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "x": "^[0-9]{1,3}$"
+      }
+     },
+     "policePrecincts": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "x": "^[0-9]{1,3}$"
+      }
+     },
+     "cemsIds": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "x": "^[0-9]+$"
+      }
+     }
+    }
+   }
+  },
+  {
+   "domain": "cecm",
+   "operationId": "getEventOccurrence",
+   "path": "/events/{occurrenceId}",
+   "pattern": "^/cecm/events/(?P<occurrenceId>[^/]+)$",
+   "kind": "item",
+   "params": [
+    "occurrenceId"
+   ],
+   "status": "bound",
+   "note": "occurrenceId = event_id + '-' + start as YYYYMMDDTHHMM (e.g. '987482-20261231T1300'); unique in all 5,737 rows (event_id + start_date_time is unique on the server too, and no start time carries seconds). A bare event_id is not a key: 2,081 ids over 5,737 rows.",
+   "sources": [
+    {
+     "dataset": "tvpp-9vvx",
+     "datasetName": "NYC Permitted Event Information",
+     "owner": "Office of Citywide Event Coordination and Management (CECM)",
+     "id": null,
+     "fields": {
+      "occurrenceId": {
+       "$expr": "CAST(TRY_CAST(TRY_CAST(event_id AS DOUBLE) AS BIGINT) AS VARCHAR) || '-' || strftime(TRY_CAST(start_date_time AS TIMESTAMP), '%Y%m%dT%H%M')"
+      },
+      "eventId": {
+       "$expr": "TRY_CAST(TRY_CAST(event_id AS DOUBLE) AS BIGINT)"
+      },
+      "name": "event_name",
+      "startDateTime": {
+       "$expr": "strftime(TRY_CAST(start_date_time AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+      },
+      "endDateTime": {
+       "$expr": "strftime(TRY_CAST(end_date_time AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+      },
+      "endsBeforeStart": {
+       "$expr": "CASE WHEN TRY_CAST(end_date_time AS TIMESTAMP) IS NULL OR TRY_CAST(start_date_time AS TIMESTAMP) IS NULL THEN NULL ELSE TRY_CAST(end_date_time AS TIMESTAMP) < TRY_CAST(start_date_time AS TIMESTAMP) END"
+      },
+      "permittingAgency": {
+       "$column": "event_agency",
+       "$map": {
+        "Parks Department": "DPR",
+        "Street Activity Permit Office": "SAPO",
+        "Police Department": "NYPD",
+        "Mayor's Office of Media & Entertainment": "MOME",
+        "Hudson River Park Trust": "HRPT",
+        "Trust for Governor's Island": "TGI",
+        "Economic Development Corporation": "EDC",
+        "Brooklyn Bridge Park Corporation": "BBP"
+       },
+       "$default": null
+      },
+      "permittingAgencyName": "event_agency",
+      "eventType": {
+       "$column": "event_type",
+       "$map": {
+        "Sport - Youth": "Sport - Youth",
+        "Sport - Adult": "Sport - Adult",
+        "Special Event": "Special Event",
+        "Street Event": "Street Event",
+        "Block Party": "Block Party",
+        "Farmers Market": "Farmers Market",
+        "Production Event": "Production Event",
+        "Parade": "Parade",
+        "Sidewalk Sale": "Sidewalk Sale",
+        "Religious Event": "Religious Event",
+        "Plaza Event": "Plaza Event",
+        "Plaza Partner Event": "Plaza Partner Event",
+        "Single Block Festival": "Single Block Festival",
+        "Miscellaneous": "Miscellaneous",
+        "Street Festival": "Street Festival",
+        "Theater Load in and Load Outs": "Theater Load in and Load Outs",
+        "Open Street Partner Event": "Open Street Partner Event",
+        "Health Fair": "Health Fair",
+        "Play Streets": "Play Streets",
+        "Athletic Race / Tour": "Athletic Race / Tour",
+        "Public Program / Exhibitions": "Public Program / Exhibitions",
+        "Open Culture": "Open Culture",
+        "Stickball": "Stickball",
+        "Shooting Permit": "Shooting Permit",
+        "Clean-Up": "Clean-Up",
+        "Mobile Unit": "Mobile Unit",
+        "Weekend Walk": "Weekend Walk",
+        "Athletic": "Athletic",
+        "Filming/Photography": "Filming/Photography",
+        "Sports Field - TGI": "Sports Field - TGI",
+        "Open Street Event": "Open Street Event",
+        "Press Conference": "Press Conference",
+        "Rally": "Rally",
+        "Stationary Demonstration": "Stationary Demonstration",
+        "Rigging Permit": "Rigging Permit",
+        "Private Event": "Private Event",
+        "Bike the Block": "Bike the Block",
+        "Athletic - Charitable": "Athletic - Charitable",
+        "BID Multi-Block": "BID Multi-Block",
+        "Marathon": "Marathon",
+        "Concert": "Concert",
+        "Press Conference Media": "Press Conference Media",
+        "Scouting Permit": "Scouting Permit",
+        "DCAS Prep/Shoot/Wrap Permit": "DCAS Prep/Shoot/Wrap Permit",
+        "Open Street": "Open Street",
+        "Grid Request": "Grid Request"
+       },
+       "$default": null
+      },
+      "borough": {
+       "$column": "event_borough",
+       "$map": {
+        "Manhattan": "Manhattan",
+        "Bronx": "Bronx",
+        "Brooklyn": "Brooklyn",
+        "Queens": "Queens",
+        "Staten Island": "Staten Island"
+       },
+       "$default": null
+      },
+      "locationText": "event_location",
+      "locations": {
+       "$split": "event_location",
+       "$sep": ","
+      },
+      "streetSegment": {
+       "onStreet": {
+        "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 1), '\\s+', ' ', 'g')), '')"
+       },
+       "fromStreet": {
+        "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 2), '\\s+', ' ', 'g')), '')"
+       },
+       "toStreet": {
+        "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 3), '\\s+', ' ', 'g')), '')"
+       },
+       "borough": {
+        "$column": "event_borough",
+        "$map": {
+         "Manhattan": "Manhattan",
+         "Bronx": "Bronx",
+         "Brooklyn": "Brooklyn",
+         "Queens": "Queens",
+         "Staten Island": "Staten Island"
+        },
+        "$default": null
+       }
+      },
+      "streetSide": {
+       "$column": "event_street_side",
+       "$map": {
+        "Full": "Full",
+        "North": "North",
+        "South": "South",
+        "East": "East",
+        "West": "West",
+        "Both": "Both"
+       },
+       "$default": null
+      },
+      "streetClosureType": {
+       "$column": "street_closure_type",
+       "$map": {
+        "N/A": null,
+        "Full Street Closure": "Full Street Closure",
+        "Curb Lane Only": "Curb Lane Only",
+        "Sidewalk and Curb Lane Closure": "Sidewalk and Curb Lane Closure",
+        "Partial Sidewalk Closure": "Partial Sidewalk Closure",
+        "Pedestrian Plaza": "Pedestrian Plaza",
+        "Sidewalk and Street Closure": "Sidewalk and Street Closure",
+        "Full Sidewalk Closure": "Full Sidewalk Closure",
+        "Pedestrian Island": "Pedestrian Island"
+       },
+       "$default": null
+      },
+      "communityBoards": {
+       "$split": "community_board",
+       "$sep": ",",
+       "$map": {
+        "N/A": null
+       }
+      },
+      "policePrecincts": {
+       "$split": "police_precinct",
+       "$sep": ",",
+       "$map": {
+        "N/A": null
+       }
+      },
+      "cemsIds": {
+       "$split": "cemsid",
+       "$sep": ","
+      }
+     },
+     "filters": {
+      "occurrenceId": {
+       "$field": "occurrenceId"
+      }
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "occurrenceId": {
+      "t": [
+       "string"
+      ],
+      "x": "^[0-9]+-[0-9]{8}T[0-9]{4}$"
+     },
+     "eventId": {
+      "t": [
+       "integer"
+      ]
+     },
+     "name": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "startDateTime": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+     },
+     "endDateTime": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+     },
+     "endsBeforeStart": {
+      "t": [
+       "boolean",
+       "null"
+      ]
+     },
+     "permittingAgency": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "DPR",
+       "SAPO",
+       "NYPD",
+       "MOME",
+       "HRPT",
+       "TGI",
+       "EDC",
+       "BBP"
+      ]
+     },
+     "permittingAgencyName": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "eventType": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Sport - Youth",
+       "Sport - Adult",
+       "Special Event",
+       "Street Event",
+       "Block Party",
+       "Farmers Market",
+       "Production Event",
+       "Parade",
+       "Sidewalk Sale",
+       "Religious Event",
+       "Plaza Event",
+       "Plaza Partner Event",
+       "Single Block Festival",
+       "Miscellaneous",
+       "Street Festival",
+       "Theater Load in and Load Outs",
+       "Open Street Partner Event",
+       "Health Fair",
+       "Play Streets",
+       "Athletic Race / Tour",
+       "Public Program / Exhibitions",
+       "Open Culture",
+       "Stickball",
+       "Shooting Permit",
+       "Clean-Up",
+       "Mobile Unit",
+       "Weekend Walk",
+       "Athletic",
+       "Filming/Photography",
+       "Sports Field - TGI",
+       "Open Street Event",
+       "Press Conference",
+       "Rally",
+       "Stationary Demonstration",
+       "Rigging Permit",
+       "Private Event",
+       "Bike the Block",
+       "Athletic - Charitable",
+       "BID Multi-Block",
+       "Marathon",
+       "Concert",
+       "Press Conference Media",
+       "Scouting Permit",
+       "DCAS Prep/Shoot/Wrap Permit",
+       "Open Street",
+       "Grid Request"
+      ]
+     },
+     "borough": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "locationText": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "locations": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ]
+      }
+     },
+     "streetSegment": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "onStreet": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "fromStreet": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "toStreet": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       }
+      }
+     },
+     "streetSide": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Full",
+       "North",
+       "South",
+       "East",
+       "West",
+       "Both"
+      ]
+     },
+     "streetClosureType": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Full Street Closure",
+       "Curb Lane Only",
+       "Sidewalk and Curb Lane Closure",
+       "Partial Sidewalk Closure",
+       "Pedestrian Plaza",
+       "Sidewalk and Street Closure",
+       "Full Sidewalk Closure",
+       "Pedestrian Island"
+      ]
+     },
+     "communityBoards": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "x": "^[0-9]{1,3}$"
+      }
+     },
+     "policePrecincts": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "x": "^[0-9]{1,3}$"
+      }
+     },
+     "cemsIds": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "x": "^[0-9]+$"
+      }
+     }
+    }
+   }
+  },
+  {
+   "domain": "cecm",
+   "operationId": "listHistoricalEvents",
+   "path": "/events/historical",
+   "pattern": "^/cecm/events/historical$",
+   "kind": "list",
+   "params": [
+    "eventId",
+    "agency",
+    "eventType",
+    "borough",
+    "communityBoard",
+    "precinct",
+    "from",
+    "to",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "2,906,868 rows / 425,694 distinct event_id, start 2007-12-31 to 2026-12-27; last refreshed 2026-07-28 although marked Automation: Yes. Same 13 columns as tvpp-9vvx; event_id + start_date_time has no duplicate on the server. Coverage: 2008-2011 hold 17-120 rows a year; 2020 dips to 56,091; events that started after the 2026-07-28 refresh are present only if approved before it (Sep-Nov 2026: 1,087 rows vs 83,520 for Sep-Nov 2025), and tvpp-9vvx keeps only events that have not ended, so events that ran between the refresh and today are in neither dataset. 26,082 rows end before they start (13,876 of them in 2025). Only 2 row keys overlap tvpp-9vvx, so the two sets are complementary, not cumulative.",
+   "sources": [
+    {
+     "dataset": "bkfu-528j",
+     "datasetName": "NYC Permitted Event Information - Historical",
+     "owner": "Office of Citywide Event Coordination and Management (CECM)",
+     "id": null,
+     "fields": {
+      "occurrenceId": {
+       "$expr": "CAST(TRY_CAST(TRY_CAST(event_id AS DOUBLE) AS BIGINT) AS VARCHAR) || '-' || strftime(TRY_CAST(start_date_time AS TIMESTAMP), '%Y%m%dT%H%M')"
+      },
+      "eventId": {
+       "$expr": "TRY_CAST(TRY_CAST(event_id AS DOUBLE) AS BIGINT)"
+      },
+      "name": "event_name",
+      "startDateTime": {
+       "$expr": "strftime(TRY_CAST(start_date_time AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+      },
+      "endDateTime": {
+       "$expr": "strftime(TRY_CAST(end_date_time AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+      },
+      "endsBeforeStart": {
+       "$expr": "CASE WHEN TRY_CAST(end_date_time AS TIMESTAMP) IS NULL OR TRY_CAST(start_date_time AS TIMESTAMP) IS NULL THEN NULL ELSE TRY_CAST(end_date_time AS TIMESTAMP) < TRY_CAST(start_date_time AS TIMESTAMP) END"
+      },
+      "permittingAgency": {
+       "$column": "event_agency",
+       "$map": {
+        "Parks Department": "DPR",
+        "Street Activity Permit Office": "SAPO",
+        "Police Department": "NYPD",
+        "Mayor's Office of Media & Entertainment": "MOME",
+        "Hudson River Park Trust": "HRPT",
+        "Trust for Governor's Island": "TGI",
+        "Economic Development Corporation": "EDC",
+        "Brooklyn Bridge Park Corporation": "BBP"
+       },
+       "$default": null
+      },
+      "permittingAgencyName": "event_agency",
+      "eventType": {
+       "$column": "event_type",
+       "$map": {
+        "Sport - Youth": "Sport - Youth",
+        "Sport - Adult": "Sport - Adult",
+        "Special Event": "Special Event",
+        "Street Event": "Street Event",
+        "Block Party": "Block Party",
+        "Farmers Market": "Farmers Market",
+        "Production Event": "Production Event",
+        "Parade": "Parade",
+        "Sidewalk Sale": "Sidewalk Sale",
+        "Religious Event": "Religious Event",
+        "Plaza Event": "Plaza Event",
+        "Plaza Partner Event": "Plaza Partner Event",
+        "Single Block Festival": "Single Block Festival",
+        "Miscellaneous": "Miscellaneous",
+        "Street Festival": "Street Festival",
+        "Theater Load in and Load Outs": "Theater Load in and Load Outs",
+        "Open Street Partner Event": "Open Street Partner Event",
+        "Health Fair": "Health Fair",
+        "Play Streets": "Play Streets",
+        "Athletic Race / Tour": "Athletic Race / Tour",
+        "Public Program / Exhibitions": "Public Program / Exhibitions",
+        "Open Culture": "Open Culture",
+        "Stickball": "Stickball",
+        "Shooting Permit": "Shooting Permit",
+        "Clean-Up": "Clean-Up",
+        "Mobile Unit": "Mobile Unit",
+        "Weekend Walk": "Weekend Walk",
+        "Athletic": "Athletic",
+        "Filming/Photography": "Filming/Photography",
+        "Sports Field - TGI": "Sports Field - TGI",
+        "Open Street Event": "Open Street Event",
+        "Press Conference": "Press Conference",
+        "Rally": "Rally",
+        "Stationary Demonstration": "Stationary Demonstration",
+        "Rigging Permit": "Rigging Permit",
+        "Private Event": "Private Event",
+        "Bike the Block": "Bike the Block",
+        "Athletic - Charitable": "Athletic - Charitable",
+        "BID Multi-Block": "BID Multi-Block",
+        "Marathon": "Marathon",
+        "Concert": "Concert",
+        "Press Conference Media": "Press Conference Media",
+        "Scouting Permit": "Scouting Permit",
+        "DCAS Prep/Shoot/Wrap Permit": "DCAS Prep/Shoot/Wrap Permit",
+        "Open Street": "Open Street",
+        "Grid Request": "Grid Request"
+       },
+       "$default": null
+      },
+      "borough": {
+       "$column": "event_borough",
+       "$map": {
+        "Manhattan": "Manhattan",
+        "Bronx": "Bronx",
+        "Brooklyn": "Brooklyn",
+        "Queens": "Queens",
+        "Staten Island": "Staten Island"
+       },
+       "$default": null
+      },
+      "locationText": "event_location",
+      "locations": {
+       "$split": "event_location",
+       "$sep": ","
+      },
+      "streetSegment": {
+       "onStreet": {
+        "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 1), '\\s+', ' ', 'g')), '')"
+       },
+       "fromStreet": {
+        "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 2), '\\s+', ' ', 'g')), '')"
+       },
+       "toStreet": {
+        "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 3), '\\s+', ' ', 'g')), '')"
+       },
+       "borough": {
+        "$column": "event_borough",
+        "$map": {
+         "Manhattan": "Manhattan",
+         "Bronx": "Bronx",
+         "Brooklyn": "Brooklyn",
+         "Queens": "Queens",
+         "Staten Island": "Staten Island"
+        },
+        "$default": null
+       }
+      },
+      "streetSide": {
+       "$column": "event_street_side",
+       "$map": {
+        "Full": "Full",
+        "North": "North",
+        "South": "South",
+        "East": "East",
+        "West": "West",
+        "Both": "Both"
+       },
+       "$default": null
+      },
+      "streetClosureType": {
+       "$column": "street_closure_type",
+       "$map": {
+        "N/A": null,
+        "Full Street Closure": "Full Street Closure",
+        "Curb Lane Only": "Curb Lane Only",
+        "Sidewalk and Curb Lane Closure": "Sidewalk and Curb Lane Closure",
+        "Partial Sidewalk Closure": "Partial Sidewalk Closure",
+        "Pedestrian Plaza": "Pedestrian Plaza",
+        "Sidewalk and Street Closure": "Sidewalk and Street Closure",
+        "Full Sidewalk Closure": "Full Sidewalk Closure",
+        "Pedestrian Island": "Pedestrian Island"
+       },
+       "$default": null
+      },
+      "communityBoards": {
+       "$split": "community_board",
+       "$sep": ",",
+       "$map": {
+        "N/A": null
+       }
+      },
+      "policePrecincts": {
+       "$split": "police_precinct",
+       "$sep": ",",
+       "$map": {
+        "N/A": null
+       }
+      },
+      "cemsIds": {
+       "$split": "cemsid",
+       "$sep": ","
+      }
+     },
+     "filters": {
+      "eventId": "event_id",
+      "agency": "event_agency",
+      "eventType": "event_type",
+      "borough": "event_borough",
+      "from": "start_date_time",
+      "to": "start_date_time",
+      "communityBoard": {
+       "$any": "community_board",
+       "$sep": ","
+      },
+      "precinct": {
+       "$any": "police_precinct",
+       "$sep": ","
+      },
+      "q": "event_name"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "occurrenceId": {
+      "t": [
+       "string"
+      ],
+      "x": "^[0-9]+-[0-9]{8}T[0-9]{4}$"
+     },
+     "eventId": {
+      "t": [
+       "integer"
+      ]
+     },
+     "name": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "startDateTime": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+     },
+     "endDateTime": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+     },
+     "endsBeforeStart": {
+      "t": [
+       "boolean",
+       "null"
+      ]
+     },
+     "permittingAgency": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "DPR",
+       "SAPO",
+       "NYPD",
+       "MOME",
+       "HRPT",
+       "TGI",
+       "EDC",
+       "BBP"
+      ]
+     },
+     "permittingAgencyName": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "eventType": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Sport - Youth",
+       "Sport - Adult",
+       "Special Event",
+       "Street Event",
+       "Block Party",
+       "Farmers Market",
+       "Production Event",
+       "Parade",
+       "Sidewalk Sale",
+       "Religious Event",
+       "Plaza Event",
+       "Plaza Partner Event",
+       "Single Block Festival",
+       "Miscellaneous",
+       "Street Festival",
+       "Theater Load in and Load Outs",
+       "Open Street Partner Event",
+       "Health Fair",
+       "Play Streets",
+       "Athletic Race / Tour",
+       "Public Program / Exhibitions",
+       "Open Culture",
+       "Stickball",
+       "Shooting Permit",
+       "Clean-Up",
+       "Mobile Unit",
+       "Weekend Walk",
+       "Athletic",
+       "Filming/Photography",
+       "Sports Field - TGI",
+       "Open Street Event",
+       "Press Conference",
+       "Rally",
+       "Stationary Demonstration",
+       "Rigging Permit",
+       "Private Event",
+       "Bike the Block",
+       "Athletic - Charitable",
+       "BID Multi-Block",
+       "Marathon",
+       "Concert",
+       "Press Conference Media",
+       "Scouting Permit",
+       "DCAS Prep/Shoot/Wrap Permit",
+       "Open Street",
+       "Grid Request"
+      ]
+     },
+     "borough": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "locationText": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "locations": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ]
+      }
+     },
+     "streetSegment": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "onStreet": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "fromStreet": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "toStreet": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       }
+      }
+     },
+     "streetSide": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Full",
+       "North",
+       "South",
+       "East",
+       "West",
+       "Both"
+      ]
+     },
+     "streetClosureType": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Full Street Closure",
+       "Curb Lane Only",
+       "Sidewalk and Curb Lane Closure",
+       "Partial Sidewalk Closure",
+       "Pedestrian Plaza",
+       "Sidewalk and Street Closure",
+       "Full Sidewalk Closure",
+       "Pedestrian Island"
+      ]
+     },
+     "communityBoards": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "x": "^[0-9]{1,3}$"
+      }
+     },
+     "policePrecincts": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "x": "^[0-9]{1,3}$"
+      }
+     },
+     "cemsIds": {
+      "t": [
+       "array",
+       "null"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "x": "^[0-9]+$"
+      }
+     }
+    }
+   }
+  },
+  {
+   "domain": "cecm",
+   "operationId": "listPermitAreas",
+   "path": "/permit-areas",
+   "pattern": "^/cecm/permit\\-areas$",
+   "kind": "list",
+   "params": [
+    "cemsId",
+    "areaType",
+    "borough",
+    "gisPropNum",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "3,370 areas: 'One line of data represents a single geographic area for which an event permit can be requested in the Citywide Event Management System (CEMS).' Owned by Parks, not CECM. cemsid is null on 61 rows and one cemsid repeats on 6 distinct rows, so there is no item route. Joins the cemsid list on tvpp-9vvx / bkfu-528j: 2,236 of 6,552 tvpp cemsid references resolve here; the rest point at athletic fields (qnem-b8re has no cemsid column). borough is a letter code on 3,346 rows and a full name on 23. The geometry column is not projected.",
+   "sources": [
+    {
+     "dataset": "c5vm-g2dk",
+     "datasetName": "Parks Permit Areas",
+     "owner": "Department of Parks and Recreation (DPR)",
+     "id": null,
+     "fields": {
+      "cemsId": {
+       "$expr": "TRY_CAST(TRY_CAST(cemsid AS DOUBLE) AS BIGINT)"
+      },
+      "name": "name",
+      "areaType": "areatype",
+      "propertyName": "propertyname",
+      "subPropertyName": "subpropertyname",
+      "gisPropNum": "gispropnum",
+      "ompPropId": "omppropid",
+      "cemsParent": "cemsparent",
+      "cemsDistrict": "cemsdistrict",
+      "system": "system",
+      "borough": {
+       "$column": "borough",
+       "$map": {
+        "B": "Brooklyn",
+        "M": "Manhattan",
+        "Q": "Queens",
+        "X": "Bronx",
+        "R": "Staten Island",
+        "Bronx": "Bronx",
+        "Manhattan": "Manhattan",
+        "Brooklyn": "Brooklyn",
+        "Queens": "Queens",
+        "Staten Island": "Staten Island"
+       },
+       "$default": null
+      },
+      "communityDistrict": {
+       "$expr": "TRY_CAST(TRY_CAST(communityboard AS DOUBLE) AS INTEGER)"
+      },
+      "councilDistrict": {
+       "$expr": "CASE WHEN TRY_CAST(TRY_CAST(councildistrict AS DOUBLE) AS INTEGER) BETWEEN 1 AND 51 THEN TRY_CAST(TRY_CAST(councildistrict AS DOUBLE) AS INTEGER) ELSE NULL END"
+      },
+      "precinct": {
+       "$expr": "TRY_CAST(TRY_CAST(precinct AS DOUBLE) AS INTEGER)"
+      },
+      "zip": {
+       "$expr": "NULLIF(regexp_extract(CAST(TRY_CAST(TRY_CAST(zipcode AS DOUBLE) AS BIGINT) AS VARCHAR), '^([0-9]{5})$', 1), '')"
+      },
+      "acres": {
+       "$expr": "TRY_CAST(acres AS DOUBLE)"
+      }
+     },
+     "filters": {
+      "cemsId": "cemsid",
+      "areaType": "areatype",
+      "borough": {
+       "$field": "borough"
+      },
+      "gisPropNum": "gispropnum",
+      "q": "name"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "cemsId": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "name": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "areaType": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "propertyName": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "subPropertyName": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "gisPropNum": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "ompPropId": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "cemsParent": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "cemsDistrict": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "system": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "borough": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "communityDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "councilDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "precinct": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "zip": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{5}$"
+     },
+     "acres": {
+      "t": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "cecm",
+   "operationId": "listPedestrianPlazas",
+   "path": "/plazas",
+   "pattern": "^/cecm/plazas$",
+   "kind": "list",
+   "params": [
+    "borough",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "partial",
+   "note": "93 DOT plazas (borocd, council district, partner organization). Partial: the permit level (A-D), which sets SAPO's fee and deadline, and the availability note live only in CECM's undocumented /assets/cecm/data/plazas.csv (90 rows: A 2, B 20, C 28, D 40; Last-Modified 2026-12-02), which is not on Open Data; 69 of its 90 names match a DOT plazaname exactly. permitLevel and availability stay null. Two plazas span 'Brooklyn,Queens' (borough null, both in boroughs).",
+   "sources": [
+    {
+     "dataset": "k5k6-6jex",
+     "datasetName": "NYC DOT Pedestrian Plazas - Polygon",
+     "owner": "Department of Transportation (DOT)",
+     "id": null,
+     "fields": {
+      "name": "plazaname",
+      "location": {
+       "onStreet": "onstreet",
+       "fromStreet": "fromstreet",
+       "toStreet": {
+        "$column": "tostreet",
+        "$map": {
+         "None": null
+        }
+       },
+       "borough": {
+        "$column": "boroname",
+        "$map": {
+         "Manhattan": "Manhattan",
+         "Bronx": "Bronx",
+         "Brooklyn": "Brooklyn",
+         "Queens": "Queens",
+         "Staten Island": "Staten Island"
+        },
+        "$default": null
+       }
+      },
+      "boroughs": {
+       "$split": "boroname",
+       "$sep": ",",
+       "$map": {
+        "Manhattan": "Manhattan",
+        "Bronx": "Bronx",
+        "Brooklyn": "Brooklyn",
+        "Queens": "Queens",
+        "Staten Island": "Staten Island"
+       },
+       "$strict": true
+      },
+      "communityDistrict": {
+       "$expr": "TRY_CAST(TRY_CAST(borocd AS DOUBLE) AS INTEGER)"
+      },
+      "councilDistrict": {
+       "$expr": "CASE WHEN TRY_CAST(TRY_CAST(coundist AS DOUBLE) AS INTEGER) BETWEEN 1 AND 51 THEN TRY_CAST(TRY_CAST(coundist AS DOUBLE) AS INTEGER) ELSE NULL END"
+      },
+      "partner": "partner",
+      "shapeArea": {
+       "$expr": "TRY_CAST(shape_area AS DOUBLE)"
+      },
+      "permitLevel": null,
+      "availability": null
+     },
+     "filters": {
+      "borough": "boroname",
+      "q": "plazaname"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "name": {
+      "t": [
+       "string"
+      ]
+     },
+     "location": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "onStreet": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "fromStreet": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "toStreet": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       }
+      }
+     },
+     "boroughs": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "e": [
+        "Manhattan",
+        "Bronx",
+        "Brooklyn",
+        "Queens",
+        "Staten Island"
+       ]
+      }
+     },
+     "communityDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "councilDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "partner": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "shapeArea": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "permitLevel": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ]
+     },
+     "availability": {
+      "t": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "cecm",
+   "operationId": "listStreetFairVendorComplaints",
+   "path": "/complaints/street-fair-vendors",
+   "pattern": "^/cecm/complaints/street\\-fair\\-vendors$",
+   "kind": "list",
+   "params": [
+    "from",
+    "to",
+    "borough",
+    "status",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "The only 311 complaint type about street events: Consumer Complaint / 'Street Fair Vendor', routed to DCWP (2,535) or its predecessor DCA (39); 2,574 since 2020-01-02 (2025: 838; 2026 to date: 725). No 311 agency code is CECM or SAPO, so event complaints the FAQ sends to 311 are not attributable to a permitted event. unique_key is unique in all 2,574 rows. address is built as an object (borough sits beside it, null on the 3 'Unspecified' rows, because nyc-commons Address requires a named borough when present); resolution_description is kept, caller names are not in the dataset.",
+   "sources": [
+    {
+     "dataset": "erm2-nwe9",
+     "datasetName": "311 Service Requests from 2020 to Present",
+     "owner": "311 / Office of Technology and Innovation (OTI); routed to DCWP",
+     "id": "unique_key",
+     "fields": {
+      "serviceRequestId": "unique_key",
+      "createdDate": {
+       "$expr": "strftime(TRY_CAST(created_date AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+      },
+      "closedDate": {
+       "$expr": "strftime(TRY_CAST(closed_date AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+      },
+      "agency": "agency",
+      "complaintType": "complaint_type",
+      "descriptor": "descriptor",
+      "locationType": "location_type",
+      "status": {
+       "$column": "status",
+       "$map": {
+        "Closed": "Closed",
+        "In Progress": "In Progress",
+        "Open": "Open",
+        "Pending": "Pending",
+        "Assigned": "Assigned",
+        "Started": "Started",
+        "Unspecified": null
+       },
+       "$default": null
+      },
+      "resolution": "resolution_description",
+      "resolutionUpdatedDate": {
+       "$expr": "strftime(TRY_CAST(resolution_action_updated_date AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+      },
+      "borough": {
+       "$column": "borough",
+       "$map": {
+        "MANHATTAN": "Manhattan",
+        "BRONX": "Bronx",
+        "BROOKLYN": "Brooklyn",
+        "QUEENS": "Queens",
+        "STATEN ISLAND": "Staten Island",
+        "Unspecified": null
+       },
+       "$default": null
+      },
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(incident_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(coalesce(NULLIF(street_name, ''), regexp_replace(incident_address, '^[0-9][0-9A-Za-z-]* +', ''))), '')"
+       },
+       "city": "city",
+       "state": {
+        "$value": "NY"
+       },
+       "zip": {
+        "$expr": "NULLIF(regexp_extract(CAST(incident_zip AS VARCHAR), '^([0-9]{5})$', 1), '')"
+       },
+       "bbl": {
+        "$expr": "CASE WHEN regexp_full_match(CAST(bbl AS VARCHAR), '[1-5][0-9]{9}') THEN CAST(bbl AS VARCHAR) ELSE NULL END"
+       },
+       "coordinates": {
+        "latitude": {
+         "$expr": "TRY_CAST(latitude AS DOUBLE)"
+        },
+        "longitude": {
+         "$expr": "TRY_CAST(longitude AS DOUBLE)"
+        }
+       }
+      },
+      "crossStreets": {
+       "$list": [
+        {
+         "street": "cross_street_1"
+        },
+        {
+         "street": "cross_street_2"
+        }
+       ],
+       "$require": "street"
+      },
+      "communityBoard": {
+       "$expr": "CASE WHEN regexp_full_match(community_board, '[0-9]{2} (MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)') THEN community_board ELSE NULL END"
+      },
+      "councilDistrict": {
+       "$expr": "CASE WHEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) BETWEEN 1 AND 51 THEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) ELSE NULL END"
+      },
+      "precinct": {
+       "$expr": "TRY_CAST(TRY_CAST(police_precinct AS DOUBLE) AS INTEGER)"
+      },
+      "channel": "open_data_channel_type"
+     },
+     "filters": {
+      "from": "created_date",
+      "to": "created_date",
+      "borough": "borough",
+      "status": "status",
+      "q": "incident_address"
+     },
+     "where": "descriptor = 'Street Fair Vendor'"
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "serviceRequestId": {
+      "t": [
+       "string"
+      ]
+     },
+     "createdDate": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+     },
+     "closedDate": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+     },
+     "agency": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "complaintType": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "descriptor": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "locationType": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "status": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Open",
+       "In Progress",
+       "Pending",
+       "Assigned",
+       "Started",
+       "Closed"
+      ]
+     },
+     "resolution": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "resolutionUpdatedDate": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+     },
+     "borough": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "address": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "houseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "lowHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "highHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "streetName": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "city": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[0-9]{5}(-[0-9]{4})?$"
+       },
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       }
+      }
+     },
+     "crossStreets": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "object"
+       ],
+       "p": {
+        "street": {
+         "t": [
+          "string"
+         ]
+        }
+       }
+      }
+     },
+     "communityBoard": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{2} (MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)$"
+     },
+     "councilDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "precinct": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "channel": {
+      "t": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "cecm",
+   "operationId": "getStreetFairVendorComplaint",
+   "path": "/complaints/street-fair-vendors/{serviceRequestId}",
+   "pattern": "^/cecm/complaints/street\\-fair\\-vendors/(?P<serviceRequestId>[^/]+)$",
+   "kind": "item",
+   "params": [
+    "serviceRequestId"
+   ],
+   "status": "bound",
+   "note": "unique_key is unique in all 2,574 'Street Fair Vendor' rows (e.g. the request number 311 gives the caller).",
+   "sources": [
+    {
+     "dataset": "erm2-nwe9",
+     "datasetName": "311 Service Requests from 2020 to Present",
+     "owner": "311 / Office of Technology and Innovation (OTI); routed to DCWP",
+     "id": "unique_key",
+     "fields": {
+      "serviceRequestId": "unique_key",
+      "createdDate": {
+       "$expr": "strftime(TRY_CAST(created_date AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+      },
+      "closedDate": {
+       "$expr": "strftime(TRY_CAST(closed_date AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+      },
+      "agency": "agency",
+      "complaintType": "complaint_type",
+      "descriptor": "descriptor",
+      "locationType": "location_type",
+      "status": {
+       "$column": "status",
+       "$map": {
+        "Closed": "Closed",
+        "In Progress": "In Progress",
+        "Open": "Open",
+        "Pending": "Pending",
+        "Assigned": "Assigned",
+        "Started": "Started",
+        "Unspecified": null
+       },
+       "$default": null
+      },
+      "resolution": "resolution_description",
+      "resolutionUpdatedDate": {
+       "$expr": "strftime(TRY_CAST(resolution_action_updated_date AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+      },
+      "borough": {
+       "$column": "borough",
+       "$map": {
+        "MANHATTAN": "Manhattan",
+        "BRONX": "Bronx",
+        "BROOKLYN": "Brooklyn",
+        "QUEENS": "Queens",
+        "STATEN ISLAND": "Staten Island",
+        "Unspecified": null
+       },
+       "$default": null
+      },
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(incident_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(coalesce(NULLIF(street_name, ''), regexp_replace(incident_address, '^[0-9][0-9A-Za-z-]* +', ''))), '')"
+       },
+       "city": "city",
+       "state": {
+        "$value": "NY"
+       },
+       "zip": {
+        "$expr": "NULLIF(regexp_extract(CAST(incident_zip AS VARCHAR), '^([0-9]{5})$', 1), '')"
+       },
+       "bbl": {
+        "$expr": "CASE WHEN regexp_full_match(CAST(bbl AS VARCHAR), '[1-5][0-9]{9}') THEN CAST(bbl AS VARCHAR) ELSE NULL END"
+       },
+       "coordinates": {
+        "latitude": {
+         "$expr": "TRY_CAST(latitude AS DOUBLE)"
+        },
+        "longitude": {
+         "$expr": "TRY_CAST(longitude AS DOUBLE)"
+        }
+       }
+      },
+      "crossStreets": {
+       "$list": [
+        {
+         "street": "cross_street_1"
+        },
+        {
+         "street": "cross_street_2"
+        }
+       ],
+       "$require": "street"
+      },
+      "communityBoard": {
+       "$expr": "CASE WHEN regexp_full_match(community_board, '[0-9]{2} (MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)') THEN community_board ELSE NULL END"
+      },
+      "councilDistrict": {
+       "$expr": "CASE WHEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) BETWEEN 1 AND 51 THEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) ELSE NULL END"
+      },
+      "precinct": {
+       "$expr": "TRY_CAST(TRY_CAST(police_precinct AS DOUBLE) AS INTEGER)"
+      },
+      "channel": "open_data_channel_type"
+     },
+     "filters": {
+      "serviceRequestId": "unique_key"
+     },
+     "where": "descriptor = 'Street Fair Vendor'"
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "serviceRequestId": {
+      "t": [
+       "string"
+      ]
+     },
+     "createdDate": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+     },
+     "closedDate": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+     },
+     "agency": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "complaintType": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "descriptor": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "locationType": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "status": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Open",
+       "In Progress",
+       "Pending",
+       "Assigned",
+       "Started",
+       "Closed"
+      ]
+     },
+     "resolution": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "resolutionUpdatedDate": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+     },
+     "borough": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "address": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "houseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "lowHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "highHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "streetName": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "city": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[0-9]{5}(-[0-9]{4})?$"
+       },
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       }
+      }
+     },
+     "crossStreets": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "object"
+       ],
+       "p": {
+        "street": {
+         "t": [
+          "string"
+         ]
+        }
+       }
+      }
+     },
+     "communityBoard": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "x": "^[0-9]{2} (MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)$"
+     },
+     "councilDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "precinct": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "channel": {
+      "t": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
    "domain": "cfb",
    "operationId": "listCandidates",
    "path": "/candidates",

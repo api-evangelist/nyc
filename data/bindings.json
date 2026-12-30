@@ -13387,6 +13387,1101 @@
    "domain": "ccrb"
   },
   {
+   "operationId": "listPermittedEvents",
+   "method": "GET",
+   "path": "/events",
+   "status": "bound",
+   "dataset": "tvpp-9vvx",
+   "datasetName": "NYC Permitted Event Information",
+   "owner": "Office of Citywide Event Coordination and Management (CECM)",
+   "rowsUpdatedAt": "2026-12-29",
+   "id": null,
+   "fields": {
+    "occurrenceId": {
+     "$expr": "CAST(TRY_CAST(TRY_CAST(event_id AS DOUBLE) AS BIGINT) AS VARCHAR) || '-' || strftime(TRY_CAST(start_date_time AS TIMESTAMP), '%Y%m%dT%H%M')"
+    },
+    "eventId": {
+     "$expr": "TRY_CAST(TRY_CAST(event_id AS DOUBLE) AS BIGINT)"
+    },
+    "name": "event_name",
+    "startDateTime": {
+     "$expr": "strftime(TRY_CAST(start_date_time AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+    },
+    "endDateTime": {
+     "$expr": "strftime(TRY_CAST(end_date_time AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+    },
+    "endsBeforeStart": {
+     "$expr": "CASE WHEN TRY_CAST(end_date_time AS TIMESTAMP) IS NULL OR TRY_CAST(start_date_time AS TIMESTAMP) IS NULL THEN NULL ELSE TRY_CAST(end_date_time AS TIMESTAMP) < TRY_CAST(start_date_time AS TIMESTAMP) END"
+    },
+    "permittingAgency": {
+     "$column": "event_agency",
+     "$map": {
+      "Parks Department": "DPR",
+      "Street Activity Permit Office": "SAPO",
+      "Police Department": "NYPD",
+      "Mayor's Office of Media & Entertainment": "MOME",
+      "Hudson River Park Trust": "HRPT",
+      "Trust for Governor's Island": "TGI",
+      "Economic Development Corporation": "EDC",
+      "Brooklyn Bridge Park Corporation": "BBP"
+     },
+     "$default": null
+    },
+    "permittingAgencyName": "event_agency",
+    "eventType": {
+     "$column": "event_type",
+     "$map": {
+      "Sport - Youth": "Sport - Youth",
+      "Sport - Adult": "Sport - Adult",
+      "Special Event": "Special Event",
+      "Street Event": "Street Event",
+      "Block Party": "Block Party",
+      "Farmers Market": "Farmers Market",
+      "Production Event": "Production Event",
+      "Parade": "Parade",
+      "Sidewalk Sale": "Sidewalk Sale",
+      "Religious Event": "Religious Event",
+      "Plaza Event": "Plaza Event",
+      "Plaza Partner Event": "Plaza Partner Event",
+      "Single Block Festival": "Single Block Festival",
+      "Miscellaneous": "Miscellaneous",
+      "Street Festival": "Street Festival",
+      "Theater Load in and Load Outs": "Theater Load in and Load Outs",
+      "Open Street Partner Event": "Open Street Partner Event",
+      "Health Fair": "Health Fair",
+      "Play Streets": "Play Streets",
+      "Athletic Race / Tour": "Athletic Race / Tour",
+      "Public Program / Exhibitions": "Public Program / Exhibitions",
+      "Open Culture": "Open Culture",
+      "Stickball": "Stickball",
+      "Shooting Permit": "Shooting Permit",
+      "Clean-Up": "Clean-Up",
+      "Mobile Unit": "Mobile Unit",
+      "Weekend Walk": "Weekend Walk",
+      "Athletic": "Athletic",
+      "Filming/Photography": "Filming/Photography",
+      "Sports Field - TGI": "Sports Field - TGI",
+      "Open Street Event": "Open Street Event",
+      "Press Conference": "Press Conference",
+      "Rally": "Rally",
+      "Stationary Demonstration": "Stationary Demonstration",
+      "Rigging Permit": "Rigging Permit",
+      "Private Event": "Private Event",
+      "Bike the Block": "Bike the Block",
+      "Athletic - Charitable": "Athletic - Charitable",
+      "BID Multi-Block": "BID Multi-Block",
+      "Marathon": "Marathon",
+      "Concert": "Concert",
+      "Press Conference Media": "Press Conference Media",
+      "Scouting Permit": "Scouting Permit",
+      "DCAS Prep/Shoot/Wrap Permit": "DCAS Prep/Shoot/Wrap Permit",
+      "Open Street": "Open Street",
+      "Grid Request": "Grid Request"
+     },
+     "$default": null
+    },
+    "borough": {
+     "$column": "event_borough",
+     "$map": {
+      "Manhattan": "Manhattan",
+      "Bronx": "Bronx",
+      "Brooklyn": "Brooklyn",
+      "Queens": "Queens",
+      "Staten Island": "Staten Island"
+     },
+     "$default": null
+    },
+    "locationText": "event_location",
+    "locations": {
+     "$split": "event_location",
+     "$sep": ","
+    },
+    "streetSegment": {
+     "onStreet": {
+      "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 1), '\\s+', ' ', 'g')), '')"
+     },
+     "fromStreet": {
+      "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 2), '\\s+', ' ', 'g')), '')"
+     },
+     "toStreet": {
+      "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 3), '\\s+', ' ', 'g')), '')"
+     },
+     "borough": {
+      "$column": "event_borough",
+      "$map": {
+       "Manhattan": "Manhattan",
+       "Bronx": "Bronx",
+       "Brooklyn": "Brooklyn",
+       "Queens": "Queens",
+       "Staten Island": "Staten Island"
+      },
+      "$default": null
+     }
+    },
+    "streetSide": {
+     "$column": "event_street_side",
+     "$map": {
+      "Full": "Full",
+      "North": "North",
+      "South": "South",
+      "East": "East",
+      "West": "West",
+      "Both": "Both"
+     },
+     "$default": null
+    },
+    "streetClosureType": {
+     "$column": "street_closure_type",
+     "$map": {
+      "N/A": null,
+      "Full Street Closure": "Full Street Closure",
+      "Curb Lane Only": "Curb Lane Only",
+      "Sidewalk and Curb Lane Closure": "Sidewalk and Curb Lane Closure",
+      "Partial Sidewalk Closure": "Partial Sidewalk Closure",
+      "Pedestrian Plaza": "Pedestrian Plaza",
+      "Sidewalk and Street Closure": "Sidewalk and Street Closure",
+      "Full Sidewalk Closure": "Full Sidewalk Closure",
+      "Pedestrian Island": "Pedestrian Island"
+     },
+     "$default": null
+    },
+    "communityBoards": {
+     "$split": "community_board",
+     "$sep": ",",
+     "$map": {
+      "N/A": null
+     }
+    },
+    "policePrecincts": {
+     "$split": "police_precinct",
+     "$sep": ",",
+     "$map": {
+      "N/A": null
+     }
+    },
+    "cemsIds": {
+     "$split": "cemsid",
+     "$sep": ","
+    }
+   },
+   "filters": {
+    "eventId": "event_id",
+    "agency": "event_agency",
+    "eventType": "event_type",
+    "borough": "event_borough",
+    "from": "start_date_time",
+    "to": "start_date_time",
+    "communityBoard": {
+     "$any": "community_board",
+     "$sep": ","
+    },
+    "precinct": {
+     "$any": "police_precinct",
+     "$sep": ","
+    },
+    "q": "event_name"
+   },
+   "where": null,
+   "note": "5,737 rows / 2,081 distinct event_id (one row per event per day or time slot), start 2024-06-30 to 2027-12-30, refreshed daily (Automation: Yes). event_id is NOT unique: the row key is event_id + start_date_time (5,737 of 5,737 distinct), exposed as occurrenceId. Rows: Parks Department 5,562, SAPO 150, MOME 14, NYPD 10, Hudson River Park Trust 1. Holds approved events that have not yet ended (description says 'within the next month', but rows run to 2027-12-30). community_board, police_precinct and cemsid are comma-terminated lists ('03,', '25, 28,') split into arrays ('N/A' dropped; a few historical rows carry 3-digit borough+district codes such as '112'); cemsid is null on 127 rows (117 SAPO). streetSegment is parsed from SAPO-style 'STREET between A and B' locations (129 of 150 current SAPO rows; 4,910 of 5,389 SAPO rows in a 200,000-row historical sample) and is null for Parks 'Park: Facility' locations and for plaza names that run into the street name. 156 rows end before they start (endsBeforeStart). Event-organizer contact data is not in the dataset and is not exposed.",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "getEventOccurrence",
+   "method": "GET",
+   "path": "/events/{occurrenceId}",
+   "status": "bound",
+   "dataset": "tvpp-9vvx",
+   "datasetName": "NYC Permitted Event Information",
+   "owner": "Office of Citywide Event Coordination and Management (CECM)",
+   "rowsUpdatedAt": "2026-12-29",
+   "id": null,
+   "fields": {
+    "occurrenceId": {
+     "$expr": "CAST(TRY_CAST(TRY_CAST(event_id AS DOUBLE) AS BIGINT) AS VARCHAR) || '-' || strftime(TRY_CAST(start_date_time AS TIMESTAMP), '%Y%m%dT%H%M')"
+    },
+    "eventId": {
+     "$expr": "TRY_CAST(TRY_CAST(event_id AS DOUBLE) AS BIGINT)"
+    },
+    "name": "event_name",
+    "startDateTime": {
+     "$expr": "strftime(TRY_CAST(start_date_time AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+    },
+    "endDateTime": {
+     "$expr": "strftime(TRY_CAST(end_date_time AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+    },
+    "endsBeforeStart": {
+     "$expr": "CASE WHEN TRY_CAST(end_date_time AS TIMESTAMP) IS NULL OR TRY_CAST(start_date_time AS TIMESTAMP) IS NULL THEN NULL ELSE TRY_CAST(end_date_time AS TIMESTAMP) < TRY_CAST(start_date_time AS TIMESTAMP) END"
+    },
+    "permittingAgency": {
+     "$column": "event_agency",
+     "$map": {
+      "Parks Department": "DPR",
+      "Street Activity Permit Office": "SAPO",
+      "Police Department": "NYPD",
+      "Mayor's Office of Media & Entertainment": "MOME",
+      "Hudson River Park Trust": "HRPT",
+      "Trust for Governor's Island": "TGI",
+      "Economic Development Corporation": "EDC",
+      "Brooklyn Bridge Park Corporation": "BBP"
+     },
+     "$default": null
+    },
+    "permittingAgencyName": "event_agency",
+    "eventType": {
+     "$column": "event_type",
+     "$map": {
+      "Sport - Youth": "Sport - Youth",
+      "Sport - Adult": "Sport - Adult",
+      "Special Event": "Special Event",
+      "Street Event": "Street Event",
+      "Block Party": "Block Party",
+      "Farmers Market": "Farmers Market",
+      "Production Event": "Production Event",
+      "Parade": "Parade",
+      "Sidewalk Sale": "Sidewalk Sale",
+      "Religious Event": "Religious Event",
+      "Plaza Event": "Plaza Event",
+      "Plaza Partner Event": "Plaza Partner Event",
+      "Single Block Festival": "Single Block Festival",
+      "Miscellaneous": "Miscellaneous",
+      "Street Festival": "Street Festival",
+      "Theater Load in and Load Outs": "Theater Load in and Load Outs",
+      "Open Street Partner Event": "Open Street Partner Event",
+      "Health Fair": "Health Fair",
+      "Play Streets": "Play Streets",
+      "Athletic Race / Tour": "Athletic Race / Tour",
+      "Public Program / Exhibitions": "Public Program / Exhibitions",
+      "Open Culture": "Open Culture",
+      "Stickball": "Stickball",
+      "Shooting Permit": "Shooting Permit",
+      "Clean-Up": "Clean-Up",
+      "Mobile Unit": "Mobile Unit",
+      "Weekend Walk": "Weekend Walk",
+      "Athletic": "Athletic",
+      "Filming/Photography": "Filming/Photography",
+      "Sports Field - TGI": "Sports Field - TGI",
+      "Open Street Event": "Open Street Event",
+      "Press Conference": "Press Conference",
+      "Rally": "Rally",
+      "Stationary Demonstration": "Stationary Demonstration",
+      "Rigging Permit": "Rigging Permit",
+      "Private Event": "Private Event",
+      "Bike the Block": "Bike the Block",
+      "Athletic - Charitable": "Athletic - Charitable",
+      "BID Multi-Block": "BID Multi-Block",
+      "Marathon": "Marathon",
+      "Concert": "Concert",
+      "Press Conference Media": "Press Conference Media",
+      "Scouting Permit": "Scouting Permit",
+      "DCAS Prep/Shoot/Wrap Permit": "DCAS Prep/Shoot/Wrap Permit",
+      "Open Street": "Open Street",
+      "Grid Request": "Grid Request"
+     },
+     "$default": null
+    },
+    "borough": {
+     "$column": "event_borough",
+     "$map": {
+      "Manhattan": "Manhattan",
+      "Bronx": "Bronx",
+      "Brooklyn": "Brooklyn",
+      "Queens": "Queens",
+      "Staten Island": "Staten Island"
+     },
+     "$default": null
+    },
+    "locationText": "event_location",
+    "locations": {
+     "$split": "event_location",
+     "$sep": ","
+    },
+    "streetSegment": {
+     "onStreet": {
+      "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 1), '\\s+', ' ', 'g')), '')"
+     },
+     "fromStreet": {
+      "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 2), '\\s+', ' ', 'g')), '')"
+     },
+     "toStreet": {
+      "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 3), '\\s+', ' ', 'g')), '')"
+     },
+     "borough": {
+      "$column": "event_borough",
+      "$map": {
+       "Manhattan": "Manhattan",
+       "Bronx": "Bronx",
+       "Brooklyn": "Brooklyn",
+       "Queens": "Queens",
+       "Staten Island": "Staten Island"
+      },
+      "$default": null
+     }
+    },
+    "streetSide": {
+     "$column": "event_street_side",
+     "$map": {
+      "Full": "Full",
+      "North": "North",
+      "South": "South",
+      "East": "East",
+      "West": "West",
+      "Both": "Both"
+     },
+     "$default": null
+    },
+    "streetClosureType": {
+     "$column": "street_closure_type",
+     "$map": {
+      "N/A": null,
+      "Full Street Closure": "Full Street Closure",
+      "Curb Lane Only": "Curb Lane Only",
+      "Sidewalk and Curb Lane Closure": "Sidewalk and Curb Lane Closure",
+      "Partial Sidewalk Closure": "Partial Sidewalk Closure",
+      "Pedestrian Plaza": "Pedestrian Plaza",
+      "Sidewalk and Street Closure": "Sidewalk and Street Closure",
+      "Full Sidewalk Closure": "Full Sidewalk Closure",
+      "Pedestrian Island": "Pedestrian Island"
+     },
+     "$default": null
+    },
+    "communityBoards": {
+     "$split": "community_board",
+     "$sep": ",",
+     "$map": {
+      "N/A": null
+     }
+    },
+    "policePrecincts": {
+     "$split": "police_precinct",
+     "$sep": ",",
+     "$map": {
+      "N/A": null
+     }
+    },
+    "cemsIds": {
+     "$split": "cemsid",
+     "$sep": ","
+    }
+   },
+   "filters": {
+    "occurrenceId": {
+     "$field": "occurrenceId"
+    }
+   },
+   "where": null,
+   "note": "occurrenceId = event_id + '-' + start as YYYYMMDDTHHMM (e.g. '987482-20261231T1300'); unique in all 5,737 rows (event_id + start_date_time is unique on the server too, and no start time carries seconds). A bare event_id is not a key: 2,081 ids over 5,737 rows.",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "listHistoricalEvents",
+   "method": "GET",
+   "path": "/events/historical",
+   "status": "bound",
+   "dataset": "bkfu-528j",
+   "datasetName": "NYC Permitted Event Information - Historical",
+   "owner": "Office of Citywide Event Coordination and Management (CECM)",
+   "rowsUpdatedAt": "2026-07-28",
+   "id": null,
+   "fields": {
+    "occurrenceId": {
+     "$expr": "CAST(TRY_CAST(TRY_CAST(event_id AS DOUBLE) AS BIGINT) AS VARCHAR) || '-' || strftime(TRY_CAST(start_date_time AS TIMESTAMP), '%Y%m%dT%H%M')"
+    },
+    "eventId": {
+     "$expr": "TRY_CAST(TRY_CAST(event_id AS DOUBLE) AS BIGINT)"
+    },
+    "name": "event_name",
+    "startDateTime": {
+     "$expr": "strftime(TRY_CAST(start_date_time AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+    },
+    "endDateTime": {
+     "$expr": "strftime(TRY_CAST(end_date_time AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+    },
+    "endsBeforeStart": {
+     "$expr": "CASE WHEN TRY_CAST(end_date_time AS TIMESTAMP) IS NULL OR TRY_CAST(start_date_time AS TIMESTAMP) IS NULL THEN NULL ELSE TRY_CAST(end_date_time AS TIMESTAMP) < TRY_CAST(start_date_time AS TIMESTAMP) END"
+    },
+    "permittingAgency": {
+     "$column": "event_agency",
+     "$map": {
+      "Parks Department": "DPR",
+      "Street Activity Permit Office": "SAPO",
+      "Police Department": "NYPD",
+      "Mayor's Office of Media & Entertainment": "MOME",
+      "Hudson River Park Trust": "HRPT",
+      "Trust for Governor's Island": "TGI",
+      "Economic Development Corporation": "EDC",
+      "Brooklyn Bridge Park Corporation": "BBP"
+     },
+     "$default": null
+    },
+    "permittingAgencyName": "event_agency",
+    "eventType": {
+     "$column": "event_type",
+     "$map": {
+      "Sport - Youth": "Sport - Youth",
+      "Sport - Adult": "Sport - Adult",
+      "Special Event": "Special Event",
+      "Street Event": "Street Event",
+      "Block Party": "Block Party",
+      "Farmers Market": "Farmers Market",
+      "Production Event": "Production Event",
+      "Parade": "Parade",
+      "Sidewalk Sale": "Sidewalk Sale",
+      "Religious Event": "Religious Event",
+      "Plaza Event": "Plaza Event",
+      "Plaza Partner Event": "Plaza Partner Event",
+      "Single Block Festival": "Single Block Festival",
+      "Miscellaneous": "Miscellaneous",
+      "Street Festival": "Street Festival",
+      "Theater Load in and Load Outs": "Theater Load in and Load Outs",
+      "Open Street Partner Event": "Open Street Partner Event",
+      "Health Fair": "Health Fair",
+      "Play Streets": "Play Streets",
+      "Athletic Race / Tour": "Athletic Race / Tour",
+      "Public Program / Exhibitions": "Public Program / Exhibitions",
+      "Open Culture": "Open Culture",
+      "Stickball": "Stickball",
+      "Shooting Permit": "Shooting Permit",
+      "Clean-Up": "Clean-Up",
+      "Mobile Unit": "Mobile Unit",
+      "Weekend Walk": "Weekend Walk",
+      "Athletic": "Athletic",
+      "Filming/Photography": "Filming/Photography",
+      "Sports Field - TGI": "Sports Field - TGI",
+      "Open Street Event": "Open Street Event",
+      "Press Conference": "Press Conference",
+      "Rally": "Rally",
+      "Stationary Demonstration": "Stationary Demonstration",
+      "Rigging Permit": "Rigging Permit",
+      "Private Event": "Private Event",
+      "Bike the Block": "Bike the Block",
+      "Athletic - Charitable": "Athletic - Charitable",
+      "BID Multi-Block": "BID Multi-Block",
+      "Marathon": "Marathon",
+      "Concert": "Concert",
+      "Press Conference Media": "Press Conference Media",
+      "Scouting Permit": "Scouting Permit",
+      "DCAS Prep/Shoot/Wrap Permit": "DCAS Prep/Shoot/Wrap Permit",
+      "Open Street": "Open Street",
+      "Grid Request": "Grid Request"
+     },
+     "$default": null
+    },
+    "borough": {
+     "$column": "event_borough",
+     "$map": {
+      "Manhattan": "Manhattan",
+      "Bronx": "Bronx",
+      "Brooklyn": "Brooklyn",
+      "Queens": "Queens",
+      "Staten Island": "Staten Island"
+     },
+     "$default": null
+    },
+    "locationText": "event_location",
+    "locations": {
+     "$split": "event_location",
+     "$sep": ","
+    },
+    "streetSegment": {
+     "onStreet": {
+      "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 1), '\\s+', ' ', 'g')), '')"
+     },
+     "fromStreet": {
+      "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 2), '\\s+', ' ', 'g')), '')"
+     },
+     "toStreet": {
+      "$expr": "NULLIF(trim(regexp_replace(regexp_extract(event_location, '(?i)^(?:.*\\) )?([^:(),]+?) +between +([^,]+?) +and +([^,]+)', 3), '\\s+', ' ', 'g')), '')"
+     },
+     "borough": {
+      "$column": "event_borough",
+      "$map": {
+       "Manhattan": "Manhattan",
+       "Bronx": "Bronx",
+       "Brooklyn": "Brooklyn",
+       "Queens": "Queens",
+       "Staten Island": "Staten Island"
+      },
+      "$default": null
+     }
+    },
+    "streetSide": {
+     "$column": "event_street_side",
+     "$map": {
+      "Full": "Full",
+      "North": "North",
+      "South": "South",
+      "East": "East",
+      "West": "West",
+      "Both": "Both"
+     },
+     "$default": null
+    },
+    "streetClosureType": {
+     "$column": "street_closure_type",
+     "$map": {
+      "N/A": null,
+      "Full Street Closure": "Full Street Closure",
+      "Curb Lane Only": "Curb Lane Only",
+      "Sidewalk and Curb Lane Closure": "Sidewalk and Curb Lane Closure",
+      "Partial Sidewalk Closure": "Partial Sidewalk Closure",
+      "Pedestrian Plaza": "Pedestrian Plaza",
+      "Sidewalk and Street Closure": "Sidewalk and Street Closure",
+      "Full Sidewalk Closure": "Full Sidewalk Closure",
+      "Pedestrian Island": "Pedestrian Island"
+     },
+     "$default": null
+    },
+    "communityBoards": {
+     "$split": "community_board",
+     "$sep": ",",
+     "$map": {
+      "N/A": null
+     }
+    },
+    "policePrecincts": {
+     "$split": "police_precinct",
+     "$sep": ",",
+     "$map": {
+      "N/A": null
+     }
+    },
+    "cemsIds": {
+     "$split": "cemsid",
+     "$sep": ","
+    }
+   },
+   "filters": {
+    "eventId": "event_id",
+    "agency": "event_agency",
+    "eventType": "event_type",
+    "borough": "event_borough",
+    "from": "start_date_time",
+    "to": "start_date_time",
+    "communityBoard": {
+     "$any": "community_board",
+     "$sep": ","
+    },
+    "precinct": {
+     "$any": "police_precinct",
+     "$sep": ","
+    },
+    "q": "event_name"
+   },
+   "where": null,
+   "note": "2,906,868 rows / 425,694 distinct event_id, start 2007-12-31 to 2026-12-27; last refreshed 2026-07-28 although marked Automation: Yes. Same 13 columns as tvpp-9vvx; event_id + start_date_time has no duplicate on the server. Coverage: 2008-2011 hold 17-120 rows a year; 2020 dips to 56,091; events that started after the 2026-07-28 refresh are present only if approved before it (Sep-Nov 2026: 1,087 rows vs 83,520 for Sep-Nov 2025), and tvpp-9vvx keeps only events that have not ended, so events that ran between the refresh and today are in neither dataset. 26,082 rows end before they start (13,876 of them in 2025). Only 2 row keys overlap tvpp-9vvx, so the two sets are complementary, not cumulative.",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "listPermitAreas",
+   "method": "GET",
+   "path": "/permit-areas",
+   "status": "bound",
+   "dataset": "c5vm-g2dk",
+   "datasetName": "Parks Permit Areas",
+   "owner": "Department of Parks and Recreation (DPR)",
+   "rowsUpdatedAt": "2026-12-14",
+   "id": null,
+   "fields": {
+    "cemsId": {
+     "$expr": "TRY_CAST(TRY_CAST(cemsid AS DOUBLE) AS BIGINT)"
+    },
+    "name": "name",
+    "areaType": "areatype",
+    "propertyName": "propertyname",
+    "subPropertyName": "subpropertyname",
+    "gisPropNum": "gispropnum",
+    "ompPropId": "omppropid",
+    "cemsParent": "cemsparent",
+    "cemsDistrict": "cemsdistrict",
+    "system": "system",
+    "borough": {
+     "$column": "borough",
+     "$map": {
+      "B": "Brooklyn",
+      "M": "Manhattan",
+      "Q": "Queens",
+      "X": "Bronx",
+      "R": "Staten Island",
+      "Bronx": "Bronx",
+      "Manhattan": "Manhattan",
+      "Brooklyn": "Brooklyn",
+      "Queens": "Queens",
+      "Staten Island": "Staten Island"
+     },
+     "$default": null
+    },
+    "communityDistrict": {
+     "$expr": "TRY_CAST(TRY_CAST(communityboard AS DOUBLE) AS INTEGER)"
+    },
+    "councilDistrict": {
+     "$expr": "CASE WHEN TRY_CAST(TRY_CAST(councildistrict AS DOUBLE) AS INTEGER) BETWEEN 1 AND 51 THEN TRY_CAST(TRY_CAST(councildistrict AS DOUBLE) AS INTEGER) ELSE NULL END"
+    },
+    "precinct": {
+     "$expr": "TRY_CAST(TRY_CAST(precinct AS DOUBLE) AS INTEGER)"
+    },
+    "zip": {
+     "$expr": "NULLIF(regexp_extract(CAST(TRY_CAST(TRY_CAST(zipcode AS DOUBLE) AS BIGINT) AS VARCHAR), '^([0-9]{5})$', 1), '')"
+    },
+    "acres": {
+     "$expr": "TRY_CAST(acres AS DOUBLE)"
+    }
+   },
+   "filters": {
+    "cemsId": "cemsid",
+    "areaType": "areatype",
+    "borough": {
+     "$field": "borough"
+    },
+    "gisPropNum": "gispropnum",
+    "q": "name"
+   },
+   "where": null,
+   "note": "3,370 areas: 'One line of data represents a single geographic area for which an event permit can be requested in the Citywide Event Management System (CEMS).' Owned by Parks, not CECM. cemsid is null on 61 rows and one cemsid repeats on 6 distinct rows, so there is no item route. Joins the cemsid list on tvpp-9vvx / bkfu-528j: 2,236 of 6,552 tvpp cemsid references resolve here; the rest point at athletic fields (qnem-b8re has no cemsid column). borough is a letter code on 3,346 rows and a full name on 23. The geometry column is not projected.",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "listPedestrianPlazas",
+   "method": "GET",
+   "path": "/plazas",
+   "status": "partial",
+   "dataset": "k5k6-6jex",
+   "datasetName": "NYC DOT Pedestrian Plazas - Polygon",
+   "owner": "Department of Transportation (DOT)",
+   "rowsUpdatedAt": "2026-12-02",
+   "id": null,
+   "fields": {
+    "name": "plazaname",
+    "location": {
+     "onStreet": "onstreet",
+     "fromStreet": "fromstreet",
+     "toStreet": {
+      "$column": "tostreet",
+      "$map": {
+       "None": null
+      }
+     },
+     "borough": {
+      "$column": "boroname",
+      "$map": {
+       "Manhattan": "Manhattan",
+       "Bronx": "Bronx",
+       "Brooklyn": "Brooklyn",
+       "Queens": "Queens",
+       "Staten Island": "Staten Island"
+      },
+      "$default": null
+     }
+    },
+    "boroughs": {
+     "$split": "boroname",
+     "$sep": ",",
+     "$map": {
+      "Manhattan": "Manhattan",
+      "Bronx": "Bronx",
+      "Brooklyn": "Brooklyn",
+      "Queens": "Queens",
+      "Staten Island": "Staten Island"
+     },
+     "$strict": true
+    },
+    "communityDistrict": {
+     "$expr": "TRY_CAST(TRY_CAST(borocd AS DOUBLE) AS INTEGER)"
+    },
+    "councilDistrict": {
+     "$expr": "CASE WHEN TRY_CAST(TRY_CAST(coundist AS DOUBLE) AS INTEGER) BETWEEN 1 AND 51 THEN TRY_CAST(TRY_CAST(coundist AS DOUBLE) AS INTEGER) ELSE NULL END"
+    },
+    "partner": "partner",
+    "shapeArea": {
+     "$expr": "TRY_CAST(shape_area AS DOUBLE)"
+    },
+    "permitLevel": null,
+    "availability": null
+   },
+   "filters": {
+    "borough": "boroname",
+    "q": "plazaname"
+   },
+   "where": null,
+   "note": "93 DOT plazas (borocd, council district, partner organization). Partial: the permit level (A-D), which sets SAPO's fee and deadline, and the availability note live only in CECM's undocumented /assets/cecm/data/plazas.csv (90 rows: A 2, B 20, C 28, D 40; Last-Modified 2026-12-02), which is not on Open Data; 69 of its 90 names match a DOT plazaname exactly. permitLevel and availability stay null. Two plazas span 'Brooklyn,Queens' (borough null, both in boroughs).",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "listStreetFairVendorComplaints",
+   "method": "GET",
+   "path": "/complaints/street-fair-vendors",
+   "status": "bound",
+   "dataset": "erm2-nwe9",
+   "datasetName": "311 Service Requests from 2020 to Present",
+   "owner": "311 / Office of Technology and Innovation (OTI); routed to DCWP",
+   "rowsUpdatedAt": "2026-12-29",
+   "id": "unique_key",
+   "fields": {
+    "serviceRequestId": "unique_key",
+    "createdDate": {
+     "$expr": "strftime(TRY_CAST(created_date AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+    },
+    "closedDate": {
+     "$expr": "strftime(TRY_CAST(closed_date AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+    },
+    "agency": "agency",
+    "complaintType": "complaint_type",
+    "descriptor": "descriptor",
+    "locationType": "location_type",
+    "status": {
+     "$column": "status",
+     "$map": {
+      "Closed": "Closed",
+      "In Progress": "In Progress",
+      "Open": "Open",
+      "Pending": "Pending",
+      "Assigned": "Assigned",
+      "Started": "Started",
+      "Unspecified": null
+     },
+     "$default": null
+    },
+    "resolution": "resolution_description",
+    "resolutionUpdatedDate": {
+     "$expr": "strftime(TRY_CAST(resolution_action_updated_date AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+    },
+    "borough": {
+     "$column": "borough",
+     "$map": {
+      "MANHATTAN": "Manhattan",
+      "BRONX": "Bronx",
+      "BROOKLYN": "Brooklyn",
+      "QUEENS": "Queens",
+      "STATEN ISLAND": "Staten Island",
+      "Unspecified": null
+     },
+     "$default": null
+    },
+    "address": {
+     "houseNumber": {
+      "$expr": "NULLIF(regexp_extract(incident_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+     },
+     "streetName": {
+      "$expr": "NULLIF(trim(coalesce(NULLIF(street_name, ''), regexp_replace(incident_address, '^[0-9][0-9A-Za-z-]* +', ''))), '')"
+     },
+     "city": "city",
+     "state": {
+      "$value": "NY"
+     },
+     "zip": {
+      "$expr": "NULLIF(regexp_extract(CAST(incident_zip AS VARCHAR), '^([0-9]{5})$', 1), '')"
+     },
+     "bbl": {
+      "$expr": "CASE WHEN regexp_full_match(CAST(bbl AS VARCHAR), '[1-5][0-9]{9}') THEN CAST(bbl AS VARCHAR) ELSE NULL END"
+     },
+     "coordinates": {
+      "latitude": {
+       "$expr": "TRY_CAST(latitude AS DOUBLE)"
+      },
+      "longitude": {
+       "$expr": "TRY_CAST(longitude AS DOUBLE)"
+      }
+     }
+    },
+    "crossStreets": {
+     "$list": [
+      {
+       "street": "cross_street_1"
+      },
+      {
+       "street": "cross_street_2"
+      }
+     ],
+     "$require": "street"
+    },
+    "communityBoard": {
+     "$expr": "CASE WHEN regexp_full_match(community_board, '[0-9]{2} (MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)') THEN community_board ELSE NULL END"
+    },
+    "councilDistrict": {
+     "$expr": "CASE WHEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) BETWEEN 1 AND 51 THEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) ELSE NULL END"
+    },
+    "precinct": {
+     "$expr": "TRY_CAST(TRY_CAST(police_precinct AS DOUBLE) AS INTEGER)"
+    },
+    "channel": "open_data_channel_type"
+   },
+   "filters": {
+    "from": "created_date",
+    "to": "created_date",
+    "borough": "borough",
+    "status": "status",
+    "q": "incident_address"
+   },
+   "where": "descriptor = 'Street Fair Vendor'",
+   "note": "The only 311 complaint type about street events: Consumer Complaint / 'Street Fair Vendor', routed to DCWP (2,535) or its predecessor DCA (39); 2,574 since 2020-01-02 (2025: 838; 2026 to date: 725). No 311 agency code is CECM or SAPO, so event complaints the FAQ sends to 311 are not attributable to a permitted event. unique_key is unique in all 2,574 rows. address is built as an object (borough sits beside it, null on the 3 'Unspecified' rows, because nyc-commons Address requires a named borough when present); resolution_description is kept, caller names are not in the dataset.",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "getStreetFairVendorComplaint",
+   "method": "GET",
+   "path": "/complaints/street-fair-vendors/{serviceRequestId}",
+   "status": "bound",
+   "dataset": "erm2-nwe9",
+   "datasetName": "311 Service Requests from 2020 to Present",
+   "owner": "311 / Office of Technology and Innovation (OTI); routed to DCWP",
+   "rowsUpdatedAt": "2026-12-29",
+   "id": "unique_key",
+   "fields": {
+    "serviceRequestId": "unique_key",
+    "createdDate": {
+     "$expr": "strftime(TRY_CAST(created_date AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+    },
+    "closedDate": {
+     "$expr": "strftime(TRY_CAST(closed_date AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+    },
+    "agency": "agency",
+    "complaintType": "complaint_type",
+    "descriptor": "descriptor",
+    "locationType": "location_type",
+    "status": {
+     "$column": "status",
+     "$map": {
+      "Closed": "Closed",
+      "In Progress": "In Progress",
+      "Open": "Open",
+      "Pending": "Pending",
+      "Assigned": "Assigned",
+      "Started": "Started",
+      "Unspecified": null
+     },
+     "$default": null
+    },
+    "resolution": "resolution_description",
+    "resolutionUpdatedDate": {
+     "$expr": "strftime(TRY_CAST(resolution_action_updated_date AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S')"
+    },
+    "borough": {
+     "$column": "borough",
+     "$map": {
+      "MANHATTAN": "Manhattan",
+      "BRONX": "Bronx",
+      "BROOKLYN": "Brooklyn",
+      "QUEENS": "Queens",
+      "STATEN ISLAND": "Staten Island",
+      "Unspecified": null
+     },
+     "$default": null
+    },
+    "address": {
+     "houseNumber": {
+      "$expr": "NULLIF(regexp_extract(incident_address, '^([0-9][0-9A-Za-z-]*) ', 1), '')"
+     },
+     "streetName": {
+      "$expr": "NULLIF(trim(coalesce(NULLIF(street_name, ''), regexp_replace(incident_address, '^[0-9][0-9A-Za-z-]* +', ''))), '')"
+     },
+     "city": "city",
+     "state": {
+      "$value": "NY"
+     },
+     "zip": {
+      "$expr": "NULLIF(regexp_extract(CAST(incident_zip AS VARCHAR), '^([0-9]{5})$', 1), '')"
+     },
+     "bbl": {
+      "$expr": "CASE WHEN regexp_full_match(CAST(bbl AS VARCHAR), '[1-5][0-9]{9}') THEN CAST(bbl AS VARCHAR) ELSE NULL END"
+     },
+     "coordinates": {
+      "latitude": {
+       "$expr": "TRY_CAST(latitude AS DOUBLE)"
+      },
+      "longitude": {
+       "$expr": "TRY_CAST(longitude AS DOUBLE)"
+      }
+     }
+    },
+    "crossStreets": {
+     "$list": [
+      {
+       "street": "cross_street_1"
+      },
+      {
+       "street": "cross_street_2"
+      }
+     ],
+     "$require": "street"
+    },
+    "communityBoard": {
+     "$expr": "CASE WHEN regexp_full_match(community_board, '[0-9]{2} (MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)') THEN community_board ELSE NULL END"
+    },
+    "councilDistrict": {
+     "$expr": "CASE WHEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) BETWEEN 1 AND 51 THEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) ELSE NULL END"
+    },
+    "precinct": {
+     "$expr": "TRY_CAST(TRY_CAST(police_precinct AS DOUBLE) AS INTEGER)"
+    },
+    "channel": "open_data_channel_type"
+   },
+   "filters": {
+    "serviceRequestId": "unique_key"
+   },
+   "where": "descriptor = 'Street Fair Vendor'",
+   "note": "unique_key is unique in all 2,574 'Street Fair Vendor' rows (e.g. the request number 311 gives the caller).",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "listPermitApplications",
+   "method": "GET",
+   "path": "/applications",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not public. Pending and denied applications live in CEMS (nyceventpermits.nyc.gov, ASP.NET MVC on IIS 10), visible to SAPO, NYPD, FDNY, DSNY, DOT, the community board and the plaza partner (50 RCNY \u00a7 1-04(j)) and to the applicant after login. tvpp-9vvx / bkfu-528j hold only approved events, so the public cannot see a proposed street fair or plaza event until it is permitted, although community boards review it beforehand.",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "getPermitApplication",
+   "method": "GET",
+   "path": "/applications/{applicationId}",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not public. The 'Check Application Status' page explains why an application may be 'pending' (waiting on the applicant, a BID, the community board, NYPD, support permits or an invoice) but status itself is visible only after logging in to E-Apply; permits are issued 'approximately two weeks prior to the event date'.",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "listPermitReviews",
+   "method": "GET",
+   "path": "/applications/{applicationId}/reviews",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not public. Community board, plaza partner, NYPD and other agency recommendations (approve / approve with conditions / deny) are recorded in CEMS (50 RCNY \u00a7 1-04(g)-(j)); the community board 'shall notify the applicant in writing'. No dataset or page publishes them.",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "listEventTypes",
+   "method": "GET",
+   "path": "/event-types",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not on Open Data. SAPO's 16 event types with their fee and application deadline are published as an HTML fee table, an HTML deadline table and the 50 RCNY \u00a7 1-08(c) table in newyorkcity-sapo-rules-2026.pdf. They disagree in places: the fees page caps Production Events with curb lane or sidewalk at $1,000 if over 3 days, which the rules table does not; the Street Festival page still says 'You may only apply, if your event took place in 2016'.",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "listCommunityNotices",
+   "method": "GET",
+   "path": "/community-notices",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not on Open Data. Community notices are HTML sections and PDFs on /site/cecm/cultural-events/community-notices.page (live: Times Square New Year's Eve 2026 and Dyker Heights Lights 2026, with street-closure and prohibited-items PDFs). Residents are pointed to 311 and Notify NYC; the monthly newsletter archive (19 issues) is PDF.",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "listPermitEmbargoes",
+   "method": "GET",
+   "path": "/embargoes",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not on Open Data. The holiday permit embargo (2026-11-25 to 2027-01-03, plazas from 2026-12-16) is a 2-page memo PDF (Embargo-for-the-Holiday-Season-2026.pdf) listing the restricted areas as street ranges; it is addressed to 'All Primary and Support Permitting Agencies'.",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "submitPermitApplication",
+   "method": "POST",
+   "path": "/applications",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Net-new. Replaces SAPO E-Apply (nyceventpermits.nyc.gov/cems): account creation, an event-type questionnaire, document uploads and a $25 non-refundable processing fee via CityPay, after which 'the application is submitted directly to SAPO, NYPD, Community Board and the appropriate Plaza Partner'. Offline applicants call the office; offline fees are certified checks or money orders. Not submitted.",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "submitCommunityBoardRecommendation",
+   "method": "POST",
+   "path": "/applications/{applicationId}/reviews",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Net-new. Replaces the community board / plaza partner recommendation that 50 RCNY \u00a7 1-04(h)-(i) requires be forwarded to SAPO and sent to the applicant 'in writing', after boards may require an in-person presentation and signatures from local businesses and residents (Check Application Status page).",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "submitApplicantResponse",
+   "method": "POST",
+   "path": "/applications/{applicationId}/responses",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Net-new. Replaces the written comments an applicant has five business days to file after a community board or plaza partner recommends denial or conditions (50 RCNY \u00a7 1-04(h)(1)), and the written appeal to the Executive Director of CECM at 253 Broadway, 6th floor, within five business days of a SAPO denial (\u00a7 1-06; FAQ).",
+   "domain": "cecm"
+  },
+  {
+   "operationId": "submitEventConcern",
+   "method": "POST",
+   "path": "/event-concerns",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Net-new. Replaces the 'Contact CECM' nyc-mailform (Message Type Complaint, topic 'Enforcement/Violation', borough, free-text time/date/location, photo upload, reCAPTCHA) and the FAQ's advice to call 311, which has no CECM or SAPO complaint routing. Ties a concern to an occurrenceId so it reaches the permit it is about. Not submitted.",
+   "domain": "cecm"
+  },
+  {
    "operationId": "listCandidates",
    "method": "GET",
    "path": "/candidates",

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/cecm/schemas/event-type.json",
+  "title": "EventType",
+  "description": "A SAPO permit type with its fee and application deadline. No public machine-readable source: HTML fee and deadline tables and the 50 RCNY § 1-08(c) table in newyorkcity-sapo-rules-2026.pdf.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "$ref": "_common.json#/$defs/SapoEventType"
+    },
+    "definition": {
+      "type": "string"
+    },
+    "deadlineDays": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "deadlineRule": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "e.g. 'December 31st of the preceding year' for Street Festivals."
+    },
+    "processingFee": {
+      "type": "number",
+      "const": 25
+    },
+    "fees": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "amount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "flat",
+              "per day",
+              "per plaza block",
+              "percent of vendor fees",
+              "up to"
+            ]
+          },
+          "plazaLevel": {
+            "$ref": "_common.json#/$defs/PlazaLevel"
+          },
+          "manhattan": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "basis"
+        ]
+      }
+    },
+    "insuranceRequired": {
+      "type": "boolean"
+    },
+    "communityBoardReview": {
+      "type": "boolean",
+      "description": "§ 1-04(g) lists street events, block parties, farmers markets, Open Culture, clean-ups and plaza events."
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    }
+  },
+  "required": [
+    "name",
+    "processingFee"
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/cecm/schemas/_common.json",
+  "title": "CECM — Shared Definitions",
+  "description": "Reusable JSON Schema definitions shared across the Office of Citywide Event Coordination and Management (CECM) object schemas. Reconciles CECM's two Open Data datasets (data.cityofnewyork.us — tvpp-9vvx NYC Permitted Event Information, bkfu-528j NYC Permitted Event Information - Historical), the CEMS Find Events search on nyceventpermits.nyc.gov, the SAPO rules (50 RCNY Chapter 1) and fee/deadline pages, and the related feeds other owners publish: Parks' CEMS permit areas (c5vm-g2dk), DOT's pedestrian plazas (k5k6-6jex) and 311's 'Street Fair Vendor' complaints (erm2-nwe9). The event data has no address, BBL or coordinates: locations are free text ('Park: Facility' or 'STREET between A and B').",
+  "x-nyc-commons": {
+    "role": "consumer",
+    "source": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/nyc-commons.json",
+    "version": "0.1.0",
+    "note": "Geography/address definitions are $ref'd from the canonical nyc-commons set; agency-specific definitions remain local."
+  },
+  "$defs": {
+    "Borough": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Borough",
+      "$comment": "Canonical definition provided by nyc-commons. tvpp-9vvx/bkfu-528j spell it in full (209 historical rows blank); c5vm-g2dk uses letter codes B/M/Q/X/R; 311 upper-cases it."
+    },
+    "Coordinates": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/Coordinates",
+      "$comment": "Only the 311 complaints carry latitude/longitude; the permitted-event datasets carry none."
+    },
+    "Address": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/address.json#/$defs/Address",
+      "$comment": "311 incident_address + street_name + incident_zip + borough + bbl + coordinates."
+    },
+    "BBL": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BBL"
+    },
+    "BIN": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/BIN"
+    },
+    "GISPropNum": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/identifiers.json#/$defs/GISPropNum"
+    },
+    "CouncilDistrict": {
+      "$ref": "https://raw.githubusercontent.com/api-evangelist/nyc/main/nyc-commons/geography.json#/$defs/CouncilDistrict"
+    },
+    "LocalDateTime": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$",
+      "description": "NYC local time as published (no offset)."
+    },
+    "PermittingAgency": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "DPR",
+        "SAPO",
+        "NYPD",
+        "MOME",
+        "HRPT",
+        "TGI",
+        "EDC",
+        "BBP",
+        null
+      ],
+      "description": "The primary permitting agency that issued the permit, as event_agency names it: Parks Department, Street Activity Permit Office, Police Department, Mayor's Office of Media & Entertainment, Hudson River Park Trust, Trust for Governor's Island, Economic Development Corporation, Brooklyn Bridge Park Corporation."
+    },
+    "EventType": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Sport - Youth",
+        "Sport - Adult",
+        "Special Event",
+        "Street Event",
+        "Block Party",
+        "Farmers Market",
+        "Production Event",
+        "Parade",
+        "Sidewalk Sale",
+        "Religious Event",
+        "Plaza Event",
+        "Plaza Partner Event",
+        "Single Block Festival",
+        "Miscellaneous",
+        "Street Festival",
+        "Theater Load in and Load Outs",
+        "Open Street Partner Event",
+        "Health Fair",
+        "Play Streets",
+        "Athletic Race / Tour",
+        "Public Program / Exhibitions",
+        "Open Culture",
+        "Stickball",
+        "Shooting Permit",
+        "Clean-Up",
+        "Mobile Unit",
+        "Weekend Walk",
+        "Athletic",
+        "Filming/Photography",
+        "Sports Field - TGI",
+        "Open Street Event",
+        "Press Conference",
+        "Rally",
+        "Stationary Demonstration",
+        "Rigging Permit",
+        "Private Event",
+        "Bike the Block",
+        "Athletic - Charitable",
+        "BID Multi-Block",
+        "Marathon",
+        "Concert",
+        "Press Conference Media",
+        "Scouting Permit",
+        "DCAS Prep/Shoot/Wrap Permit",
+        "Open Street",
+        "Grid Request",
+        null
+      ],
+      "description": "The 46 event_type values found in tvpp-9vvx and bkfu-528j (Sport - Youth 1,570,328 historical rows ... Grid Request 1)."
+    },
+    "StreetSide": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Full",
+        "North",
+        "South",
+        "East",
+        "West",
+        "Both",
+        null
+      ]
+    },
+    "StreetClosureType": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Full Street Closure",
+        "Curb Lane Only",
+        "Sidewalk and Curb Lane Closure",
+        "Partial Sidewalk Closure",
+        "Pedestrian Plaza",
+        "Sidewalk and Street Closure",
+        "Full Sidewalk Closure",
+        "Pedestrian Island",
+        null
+      ],
+      "description": "'N/A' in the source (2,777,305 historical rows) maps to null."
+    },
+    "StreetSegment": {
+      "type": "object",
+      "description": "A street segment as SAPO describes a location: ON STREET between FROM and TO.",
+      "properties": {
+        "onStreet": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fromStreet": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "toStreet": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "borough": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Borough"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "PlazaLevel": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D",
+        null
+      ],
+      "description": "50 RCNY § 1-01 pedestrian plaza level; sets the Plaza event fee and deadline."
+    },
+    "SapoEventType": {
+      "type": "string",
+      "enum": [
+        "Block Party",
+        "Clean-Up",
+        "Farmers Market",
+        "Health Fair",
+        "Mobile Unit",
+        "Open Culture",
+        "Plaza Event",
+        "Press Conference",
+        "Production Event",
+        "Rally",
+        "Stationary Demonstration",
+        "Religious Event",
+        "Single Block Festival",
+        "Street Event",
+        "Street Festival",
+        "Civic Event",
+        "Charitable Event"
+      ],
+      "description": "SAPO permit types from the SAPO page, the fees and deadlines tables and 50 RCNY § 1-03(c)."
+    },
+    "ApplicationStatus": {
+      "type": "string",
+      "enum": [
+        "submitted",
+        "pending",
+        "recommended for denial",
+        "denied",
+        "approved with conditions",
+        "invoiced",
+        "approved",
+        "issued",
+        "withdrawn",
+        "revoked"
+      ],
+      "description": "Statuses the permit process page and rules describe; CEMS's own codes are not public."
+    }
+  }
+}

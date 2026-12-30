@@ -1,6 +1,6 @@
 # Master Entity List
 
-Every object modeled across the **84 assessed domains** — 544 object schemas, **439 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
+Every object modeled across the **85 assessed domains** — 555 object schemas, **448 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
 
 ## Recurring entities (shared across domains)
 
@@ -37,9 +37,10 @@ Entities modeled in 2+ domains — the natural candidates for shared, citywide s
 | `Legislation` | 3 | NYC Council, Manhattan Borough President, NYC Public Advocate |
 | `LibraryCard` | 2 | Brooklyn Public Library (BPL), Queens Public Library (QPL) |
 | `LicenseApplication` | 2 | NYC Taxi & Limousine (TLC), NYC Consumer & Worker Protection (DCWP) |
+| `PedestrianPlaza` | 2 | NYC Transportation (DOT), Citywide Event Coordination (CECM) |
 | `PerformanceIndicator` | 2 | NYC Investigation (DOI), NYC Mayor's Office of Operations (OPS) |
 | `Permit` | 2 | NYC Buildings (DOB), NYC Environmental Protection (DEP) |
-| `PermitApplication` | 3 | NYC Parks & Recreation, NYC Buildings (DOB), NYC Landmarks (LPC) |
+| `PermitApplication` | 4 | NYC Parks & Recreation, NYC Buildings (DOB), Citywide Event Coordination (CECM), NYC Landmarks (LPC) |
 | `PressRelease` | 7 | Bronx Borough President, Bronx District Attorney, Brooklyn District Attorney, Manhattan District Attorney, Queens Borough President, Queens District Attorney, Staten Island District Attorney |
 | `Program` | 9 | Bronx District Attorney, Brooklyn District Attorney, NYC Youth & Community Dev (DYCD), NYC End Domestic & Gender-Based Violence (ENDGBV), NYC Social Services (HRA), Manhattan District Attorney, NYC Criminal Justice (MOCJ), Queens District Attorney, Staten Island District Attorney |
 | `Provider` | 3 | NYC Children's Services (ACS), NYC Youth & Community Dev (DYCD), NYC Health + Hospitals |
@@ -85,6 +86,7 @@ Entities modeled in 2+ domains — the natural candidates for shared, citywide s
 - **NYC Standards & Appeals (BSA)** (`bsa`) — `Application`, `Hearing`, `PreApplicationMeeting`, `Resolution`, `VarianceApplication`, `ZoningLot`
 - **NYC Human Rights (CCHR)** (`cchr`) — `DiscriminationComplaint`, `InquiryStatistic`, `LegalGuidance`, `ProtectedClass`, `ResolutionStatistic`, `TrainingEvent`
 - **NYC Civilian Complaint Review (CCRB)** (`ccrb`) — `Allegation`, `Complaint`, `MisconductComplaint`, `Penalty`, `PoliceOfficer`
+- **Citywide Event Coordination (CECM)** (`cecm`) — `ApplicantResponse`, `CommunityNotice`, `EventConcern`, `EventType`, `PedestrianPlaza`, `PermitApplication`, `PermitArea`, `PermitEmbargo`, `PermitReview`, `PermittedEventOccurrence`, `StreetFairVendorComplaint`
 - **NYC Campaign Finance Board (CFB)** (`cfb`) — `Candidate`, `Committee`, `Contribution`, `DisclosureFiling`, `Expenditure`, `PublicMatchingFundsPayment`
 - **NYC City Clerk** (`cityclerk`) — `Ceremony`, `FundraisingReport`, `LobbyistFiling`, `LobbyistRegistration`, `MarriageLicense`, `MarriageLicenseApplication`
 - **NYC Conflicts of Interest Board (COIB)** (`coib`) — `AdvisoryOpinion`, `AgencyDonation`, `EnforcementDisposition`, `FinancialDisclosureFiling`, `LegalDefenseTrustTransaction`, `Policymaker`

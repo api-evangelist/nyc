@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/cecm/schemas/event-concern.json",
+  "title": "EventConcern",
+  "description": "A resident's concern or complaint about an event in their area. NET-NEW write replacing the Contact CECM nyc-mailform (message type, topic, borough, free text, photo upload) and the FAQ's referral to 311, which has no CECM/SAPO routing. Links the concern to the permitted occurrence it is about. Submitter contact details are write-only.",
+  "type": "object",
+  "properties": {
+    "occurrenceId": {
+      "type": "string",
+      "description": "From listPermittedEvents, when known."
+    },
+    "borough": {
+      "$ref": "_common.json#/$defs/Borough"
+    },
+    "location": {
+      "$ref": "_common.json#/$defs/StreetSegment"
+    },
+    "observedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "topic": {
+      "type": "string",
+      "enum": [
+        "no permit visible",
+        "outside permitted hours",
+        "outside permitted location",
+        "blocked emergency lane",
+        "noise",
+        "vending",
+        "sanitation",
+        "other"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "submitter": {
+      "type": "object",
+      "writeOnly": true,
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string"
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "received",
+        "referred",
+        "audited",
+        "closed"
+      ],
+      "readOnly": true
+    }
+  },
+  "required": [
+    "borough",
+    "topic",
+    "description"
+  ]
+}
