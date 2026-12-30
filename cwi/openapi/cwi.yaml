@@ -1,0 +1,548 @@
+openapi: 3.1.0
+info:
+  title: NYC Commission on Women's Issues / Commission on Gender Equity API (proposed)
+  version: 0.1.0
+  summary: 'One owned API for the City''s women''s and gender equity work: the Women''s Resource Network CWI left behind,
+    City workforce pay by gender, women-owned businesses, maternal mortality, CGE''s reports, laws, task forces, events
+    and street harassment survey, plus a workshop request and a net-new private-employer pay data report.'
+  description: 'Proposed API-first surface for the NYC Commission on Women''s Issues (CWI) and its successor, the Commission
+    on Gender Equity (CGE), from the NYC Exploration low-hanging-fruit assessment.
+
+
+    CWI is a **revive** domain. The Commission on Women''s Issues was folded into CGE in 2015, its nyc.gov site now returns
+    404, and its one Open Data asset, the 1,147-row NYC Women''s Resource Network, was last updated 2018-11-07 under
+    a label no living agency owns. CGE publishes no Open Data at all; its site is rendered in the browser from an undocumented
+    JSON content API, and everything it produces is a PDF.
+
+
+    This contract (1) binds the orphaned CWI directory and the related feeds other owners publish (OTI''s Local Law 18
+    pay table, SBS''s WBE certifications, DOHMH''s pregnancy-associated mortality), naming each owner, (2) models what
+    CGE keeps as pages and PDFs, and (3) adds two **writes**: a workshop request that mirrors a Microsoft Form, and a
+    net-new pay data report for Local Law 173 of 2025.
+
+
+    Every resource schema is an individual JSON Schema file referenced by `$ref`. See `../schemas/`, `../crosswalk.md`,
+    `../tech-stack.md`, and `../apis-observed.md`.'
+  contact:
+    name: API Evangelist — NYC Exploration
+    url: https://github.com/api-evangelist/nyc
+servers:
+- url: https://api.genderequity.nyc.gov/v1
+  description: Proposed production host (illustrative)
+tags:
+- name: Resources
+  description: The Women's Resource Network directory (CWI's Open Data).
+- name: Economic Justice
+  description: City workforce pay by gender, women-owned businesses, private-employer pay data.
+- name: Health and Reproductive Justice
+  description: Pregnancy-associated mortality (DOHMH).
+- name: Safety
+  description: Street harassment survey findings.
+- name: Publications
+  description: Reports, guides and newsletters.
+- name: Policy
+  description: Local laws and task forces.
+- name: Get Involved
+  description: Events, trainings and workshop requests.
+paths:
+  /resource-network:
+    get:
+      operationId: listResourceOrganizations
+      summary: Organizations serving women and families (Women's Resource Network)
+      description: 'CWI''s only Open Data asset and the agency''s last machine-readable output: 1,147 organizations,
+        last updated 2018-11-07 (2,975 days before 2026-12-30), ''As needed'', Automation: No. No ID column and organizationname
+        is not unique (1,138 distinct), so there is no item route. Borough is padded to nine characters (''QUEENS   '')
+        and blank on 376 rows; the map keys match the raw padded values. women_s_groups is empty in all 1,147 rows and
+        is left out of categories. The directory''s former home on nyc.gov/site/cwi returns 404 and CGE''s site does
+        not link the dataset.'
+      tags:
+      - Resources
+      parameters:
+      - name: borough
+        in: query
+        schema:
+          type: string
+          enum: &id001
+          - Manhattan
+          - Bronx
+          - Brooklyn
+          - Queens
+          - Staten Island
+      - name: category
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/ResourceCategory
+      - name: q
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/resource-organization.json
+  /workforce/pay-bands:
+    get:
+      operationId: listWorkforcePayBands
+      summary: City workforce headcount by pay band, gender, race and ethnicity (Local Law 18)
+      description: 'OTI''s Local Law 18 of 2019 table: 96,168 rows, data years 2018-2022 only although the dataset was
+        updated 2026-01-06; 39 agencies overall, 36 in 2022. 74,749 rows (77.7%) carry ''<5'' in number_of_employees,
+        which binds to employees = null and suppressed = true. Pay bands mix hourly and annual scales. Not CGE''s data
+        and not linked from CGE''s pages, but it is the City''s own gender pay table, and CGE co-chairs the Pay Equity
+        Cabinet with DCAS.'
+      tags:
+      - Economic Justice
+      parameters:
+      - name: dataYear
+        in: query
+        schema:
+          type: integer
+      - name: agency
+        in: query
+        schema:
+          type: string
+      - name: gender
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/Gender
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/workforce-pay-band.json
+  /women-owned-businesses:
+    get:
+      operationId: listWomenOwnedBusinesses
+      summary: City-certified women-owned businesses (WBE)
+      description: 'SBS''s certified business list restricted to WBE certifications: 6,433 of 11,703 rows on 2026-12-30
+        (WBE 2,956; MBE+WBE 3,471; MBE+WBE+EBE 5; WBE+EBE 1). Owner first_name, last_name and telephone are deliberately
+        not bound. 2,628 WBE rows have no borough. 3 WBE rows have a date_of_establishment after 2026-12-30 (the dataset
+        maximum is 2996-07-19); dateEstablished nulls them.'
+      tags:
+      - Economic Justice
+      parameters:
+      - name: borough
+        in: query
+        schema:
+          type: string
+          enum: *id001
+      - name: ethnicity
+        in: query
+        schema:
+          type: string
+      - name: naicsCode
+        in: query
+        schema:
+          type: integer
+      - name: q
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/women-owned-business.json
+  /women-owned-businesses/{accountNumber}:
+    get:
+      operationId: getWomenOwnedBusiness
+      summary: One women-owned business
+      description: account_number is unique in all 11,703 rows (11,703 distinct). The WBE filter applies, so an MBE-only
+        account returns 404 here.
+      tags:
+      - Economic Justice
+      parameters:
+      - name: accountNumber
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The record.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/women-owned-business.json
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /health/pregnancy-associated-mortality:
+    get:
+      operationId: listPregnancyMortalityStats
+      summary: Pregnancy-associated deaths by year, cause, race/ethnicity and borough
+      description: 'DOHMH''s cube: 328 rows, 2016-2023, updated 2026-12-21. ''All'' is a rollup value in four dimensions
+        and no row is all-dimensions ''All''; callers must pick one slice. ''Pregnancy-related'' (127) and ''Pregnancy-Related''
+        (19) both map to pregnancy-related. One row has a blank borough (geography null). Bound because maternal health
+        sits in CGE''s Health and Reproductive Justice focus area; the data is DOHMH''s.'
+      tags:
+      - Health and Reproductive Justice
+      parameters:
+      - name: year
+        in: query
+        schema:
+          type: integer
+      - name: relatedness
+        in: query
+        schema:
+          type: string
+      - name: raceEthnicity
+        in: query
+        schema:
+          type: string
+      - name: geography
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/pregnancy-mortality-stat.json
+  /reports:
+    get:
+      operationId: listReports
+      summary: CGE reports and publications
+      description: Not on Open Data. CGE's Reports, Research and Publications pages are served as JSON by the undocumented
+        content API (apps.nyc.gov/content-api/v1/content/genderequity/<page>), but the JSON wraps an HTML fragment; the
+        reports themselves are 202 PDFs (annual reports 2015-2017 and 2018-2025, task force reports, the 2020 Pay Equity
+        Report, 12 monthly 2026 newsletters, one-pagers in 11 languages).
+      tags:
+      - Publications
+      parameters:
+      - name: kind
+        in: query
+        schema:
+          type: string
+      - name: focusArea
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/FocusArea
+      - name: year
+        in: query
+        schema:
+          type: integer
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/cge-report.json
+  /laws:
+    get:
+      operationId: listGenderEquityLaws
+      summary: Local laws CGE tracks as advancing gender equity
+      description: Not on Open Data. The three focus-area pages list 34 distinct local laws (2021-2025) as prose bullets
+        with Legistar links; the 2025 Annual Report adds more, including Local Laws 173 and 174 of 2025 on private-employer
+        pay data. Council legislation itself is on Legistar's API (not bound here).
+      tags:
+      - Policy
+      parameters:
+      - name: year
+        in: query
+        schema:
+          type: integer
+      - name: focusArea
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/FocusArea
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/gender-equity-law.json
+  /task-forces:
+    get:
+      operationId: listTaskForces
+      summary: Task forces and boards CGE chairs or sits on
+      description: Not on Open Data. Marshall Plan for Moms Task Force (chair), Pay Equity Cabinet (co-chair with DCAS),
+        Sexual Health Education Task Force (chair, relaunched by Executive Order 44 of 2024), Street Harassment Prevention
+        Advisory Board (co-chair with ENDGBV, Local Law 46 of 2022) and others are described in focus-page prose; their
+        outputs are PDFs.
+      tags:
+      - Policy
+      parameters:
+      - name: focusArea
+        in: query
+        schema:
+          $ref: ../schemas/_common.json#/$defs/FocusArea
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/task-force.json
+  /events:
+    get:
+      operationId: listEvents
+      summary: CGE events, workshops and trainings
+      description: Not on Open Data. Events are page prose and recap pages; newsletter sign-up and some events use the
+        a002-irm ASP.NET event-registration app; bystander trainings register on Right To Be's site. The 2025 Annual
+        Report counts 60 community events.
+      tags:
+      - Get Involved
+      parameters:
+      - name: borough
+        in: query
+        schema:
+          type: string
+          enum: *id001
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/cge-event.json
+  /street-harassment/survey-findings:
+    get:
+      operationId: listStreetHarassmentFindings
+      summary: Street harassment survey findings
+      description: Not on Open Data. The 2024 Survey Report (69-page PDF) reports 3,736 responses from fall 2023 as 'n
+        of N' figures in prose; Local Law 46 of 2022 calls for a citywide survey. ENDGBV's Open Data label (29 assets)
+        holds no street harassment table.
+      tags:
+      - Safety
+      parameters:
+      - name: question
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        '200':
+          description: A page of results.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PageMeta'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: ../schemas/street-harassment-finding.json
+  /workshop-requests:
+    post:
+      operationId: submitWorkshopRequest
+      summary: Request a Gender Equity Concepts and Terms workshop
+      description: Mirrors the real Microsoft Forms request form linked from the Request a Workshop page (form fields
+        are JS-rendered and were not read). Not submitted.
+      tags:
+      - Get Involved
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/workshop-request.json
+      responses:
+        '201':
+          description: Received; status returned.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/workshop-request.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /pay-data-reports:
+    post:
+      operationId: submitPayDataReport
+      summary: Submit a private employer's annual pay data report (net-new, Local Law 173 of 2025)
+      description: Net-new. Local Law 173 of 2025 requires private employers with more than 200 NYC employees to submit
+        annual pay data; Local Law 174 of 2025 requires a designated agency, in coordination with CGE, to study it (CGE
+        2025 Annual Report). No intake or dataset was found on 2026-12-30. Not submitted.
+      tags:
+      - Economic Justice
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pay-data-report.json
+      responses:
+        '201':
+          description: Received; status returned.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/pay-data-report.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: NYC.ID-issued token (illustrative). Required for the two writes.
+  schemas:
+    ResourceOrganization:
+      $ref: ../schemas/resource-organization.json
+    WorkforcePayBand:
+      $ref: ../schemas/workforce-pay-band.json
+    WomenOwnedBusiness:
+      $ref: ../schemas/women-owned-business.json
+    PregnancyMortalityStat:
+      $ref: ../schemas/pregnancy-mortality-stat.json
+    CgeReport:
+      $ref: ../schemas/cge-report.json
+    GenderEquityLaw:
+      $ref: ../schemas/gender-equity-law.json
+    TaskForce:
+      $ref: ../schemas/task-force.json
+    CgeEvent:
+      $ref: ../schemas/cge-event.json
+    StreetHarassmentFinding:
+      $ref: ../schemas/street-harassment-finding.json
+    WorkshopRequest:
+      $ref: ../schemas/workshop-request.json
+    PayDataReport:
+      $ref: ../schemas/pay-data-report.json
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            perPage:
+              type: integer
+            total:
+              type: integer
+            asOf:
+              type: string
+              description: Source data date.
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+      - error
+  parameters:
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    perPage:
+      name: perPage
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    NotFound:
+      description: Not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

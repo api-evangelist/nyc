@@ -71493,6 +71493,1435 @@
    }
   },
   {
+   "domain": "cwi",
+   "operationId": "listResourceOrganizations",
+   "path": "/resource-network",
+   "pattern": "^/cwi/resource\\-network$",
+   "kind": "list",
+   "params": [
+    "borough",
+    "category",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "CWI's only Open Data asset and the agency's last machine-readable output: 1,147 organizations, last updated 2018-11-07 (2,975 days before 2026-12-30), 'As needed', Automation: No. No ID column and organizationname is not unique (1,138 distinct), so there is no item route. Borough is padded to nine characters ('QUEENS   ') and blank on 376 rows; the map keys match the raw padded values. women_s_groups is empty in all 1,147 rows and is left out of categories. The directory's former home on nyc.gov/site/cwi returns 404 and CGE's site does not link the dataset.",
+   "sources": [
+    {
+     "dataset": "pqg4-dm6b",
+     "datasetName": "NYC Women's Resource Network Database",
+     "owner": "Commission on Women's Issues (CWI)",
+     "id": null,
+     "fields": {
+      "name": "organizationname",
+      "description": "description",
+      "url": {
+       "$expr": "NULLIF(trim(url), '')"
+      },
+      "phone": {
+       "$expr": "CAST(TRY_CAST(TRY_CAST(phone AS DOUBLE) AS BIGINT) AS VARCHAR)"
+      },
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(trim(address1), '^([0-9][0-9A-Za-z-]*)\\s', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(regexp_replace(trim(address1), '^[0-9][0-9A-Za-z-]*\\s+', '')), '')"
+       },
+       "line2": {
+        "$expr": "NULLIF(trim(address2), '')"
+       },
+       "city": "city",
+       "state": {
+        "$value": "NY"
+       },
+       "zip": {
+        "$expr": "NULLIF(regexp_extract(CAST(TRY_CAST(TRY_CAST(postcode AS DOUBLE) AS BIGINT) AS VARCHAR), '^([0-9]{5})$', 1), '')"
+       },
+       "borough": {
+        "$column": "borough",
+        "$map": {
+         "MANHATTAN": "Manhattan",
+         "BRONX    ": "Bronx",
+         "BROOKLYN ": "Brooklyn",
+         "QUEENS   ": "Queens",
+         "STATEN IS": "Staten Island"
+        },
+        "$default": null
+       },
+       "bbl": {
+        "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{9}$') THEN CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+       },
+       "bin": {
+        "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{6}$') THEN CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+       },
+       "coordinates": {
+        "latitude": {
+         "$expr": "TRY_CAST(latitude AS DOUBLE)"
+        },
+        "longitude": {
+         "$expr": "TRY_CAST(longitude AS DOUBLE)"
+        }
+       }
+      },
+      "borough": {
+       "$column": "borough",
+       "$map": {
+        "MANHATTAN": "Manhattan",
+        "BRONX    ": "Bronx",
+        "BROOKLYN ": "Brooklyn",
+        "QUEENS   ": "Queens",
+        "STATEN IS": "Staten Island"
+       },
+       "$default": null
+      },
+      "servesBoroughs": {
+       "$expr": "list_filter([CASE WHEN manhattan = 'Y' THEN 'Manhattan' END, CASE WHEN bronx = 'Y' THEN 'Bronx' END, CASE WHEN brooklyn = 'Y' THEN 'Brooklyn' END, CASE WHEN queens = 'Y' THEN 'Queens' END, CASE WHEN staten_island = 'Y' THEN 'Staten Island' END], x -> x IS NOT NULL)"
+      },
+      "servesOutsideNyc": {
+       "$expr": "CASE outsideloc WHEN 'Y' THEN true WHEN 'N' THEN false ELSE NULL END"
+      },
+      "categories": {
+       "$expr": "list_filter([CASE WHEN aging = 'Y' THEN 'aging' END, CASE WHEN anti_discrimination_human_rights = 'Y' THEN 'anti-discrimination-human-rights' END, CASE WHEN arts_culture = 'Y' THEN 'arts-culture' END, CASE WHEN business = 'Y' THEN 'business' END, CASE WHEN child_care_parent_information = 'Y' THEN 'child-care-parent-information' END, CASE WHEN community_service_volunteerism = 'Y' THEN 'community-service-volunteerism' END, CASE WHEN counseling_support_groups = 'Y' THEN 'counseling-support-groups' END, CASE WHEN disabilities = 'Y' THEN 'disabilities' END, CASE WHEN domestic_violence = 'Y' THEN 'domestic-violence' END, CASE WHEN education = 'Y' THEN 'education' END, CASE WHEN employment_job_training = 'Y' THEN 'employment-job-training' END, CASE WHEN health = 'Y' THEN 'health' END, CASE WHEN homelessness = 'Y' THEN 'homelessness' END, CASE WHEN housing = 'Y' THEN 'housing' END, CASE WHEN immigration = 'Y' THEN 'immigration' END, CASE WHEN legal_services = 'Y' THEN 'legal-services' END, CASE WHEN lesbian_gay_bisexual_and_or_transgender = 'Y' THEN 'lgbtq' END, CASE WHEN personal_finance_financial_education = 'Y' THEN 'personal-finance' END, CASE WHEN professional_association = 'Y' THEN 'professional-association' END, CASE WHEN veterans_military_families = 'Y' THEN 'veterans-military-families' END, CASE WHEN victim_services = 'Y' THEN 'victim-services' END, CASE WHEN youth_services = 'Y' THEN 'youth-services' END], x -> x IS NOT NULL)"
+      },
+      "organizationType": {
+       "$expr": "CASE WHEN nonprofit = 'Y' THEN 'nonprofit' WHEN new_york_city_agency = 'Y' THEN 'city-agency' WHEN other_government_organization = 'Y' THEN 'other-government' ELSE 'other' END"
+      },
+      "communityDistrict": {
+       "$expr": "CASE WHEN TRY_CAST(TRY_CAST(community_board AS DOUBLE) AS INTEGER) BETWEEN 1 AND 18 THEN (CASE trim(borough) WHEN 'MANHATTAN' THEN 100 WHEN 'BRONX' THEN 200 WHEN 'BROOKLYN' THEN 300 WHEN 'QUEENS' THEN 400 WHEN 'STATEN IS' THEN 500 END) + TRY_CAST(TRY_CAST(community_board AS DOUBLE) AS INTEGER) ELSE NULL END"
+      },
+      "nta": "nta",
+      "coordinates": {
+       "latitude": {
+        "$expr": "TRY_CAST(latitude AS DOUBLE)"
+       },
+       "longitude": {
+        "$expr": "TRY_CAST(longitude AS DOUBLE)"
+       }
+      }
+     },
+     "filters": {
+      "borough": {
+       "$field": "borough"
+      },
+      "category": {
+       "$field": "categories"
+      },
+      "q": "organizationname"
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "name": {
+      "t": [
+       "string"
+      ]
+     },
+     "description": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "url": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "phone": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "address": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "houseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "lowHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "highHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "streetName": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "city": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[0-9]{5}(-[0-9]{4})?$"
+       },
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       }
+      }
+     },
+     "borough": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "servesBoroughs": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "e": [
+        "Manhattan",
+        "Bronx",
+        "Brooklyn",
+        "Queens",
+        "Staten Island"
+       ]
+      }
+     },
+     "servesOutsideNyc": {
+      "t": [
+       "boolean",
+       "null"
+      ]
+     },
+     "categories": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "e": [
+        "aging",
+        "anti-discrimination-human-rights",
+        "arts-culture",
+        "business",
+        "child-care-parent-information",
+        "community-service-volunteerism",
+        "counseling-support-groups",
+        "disabilities",
+        "domestic-violence",
+        "education",
+        "employment-job-training",
+        "health",
+        "homelessness",
+        "housing",
+        "immigration",
+        "legal-services",
+        "lgbtq",
+        "personal-finance",
+        "professional-association",
+        "veterans-military-families",
+        "victim-services",
+        "youth-services"
+       ]
+      }
+     },
+     "organizationType": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "nonprofit",
+       "city-agency",
+       "other-government",
+       "other"
+      ]
+     },
+     "communityDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "nta": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "coordinates": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "latitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "longitude": {
+        "t": [
+         "number",
+         "null"
+        ]
+       },
+       "xCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       },
+       "yCoordinate": {
+        "t": [
+         "number",
+         "string",
+         "null"
+        ]
+       }
+      },
+      "c": true
+     }
+    }
+   }
+  },
+  {
+   "domain": "cwi",
+   "operationId": "listWorkforcePayBands",
+   "path": "/workforce/pay-bands",
+   "pattern": "^/cwi/workforce/pay\\-bands$",
+   "kind": "list",
+   "params": [
+    "dataYear",
+    "agency",
+    "gender",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "OTI's Local Law 18 of 2019 table: 96,168 rows, data years 2018-2022 only although the dataset was updated 2026-01-06; 39 agencies overall, 36 in 2022. 74,749 rows (77.7%) carry '<5' in number_of_employees, which binds to employees = null and suppressed = true. Pay bands mix hourly and annual scales. Not CGE's data and not linked from CGE's pages, but it is the City's own gender pay table, and CGE co-chairs the Pay Equity Cabinet with DCAS.",
+   "sources": [
+    {
+     "dataset": "423i-ukqr",
+     "datasetName": "Local Law 18 Pay and Demographics Report - Agency Report Table",
+     "owner": "Office of Technology and Innovation (OTI)",
+     "id": null,
+     "fields": {
+      "dataYear": {
+       "$expr": "TRY_CAST(TRY_CAST(data_year AS DOUBLE) AS INTEGER)"
+      },
+      "agency": "agency_name",
+      "eeo4JobCategory": {
+       "$column": "eeo_4_job_category",
+       "$map": {
+        "OFFICIALS AND ADMINISTRATORS": "officials-administrators",
+        "PROFESSIONALS": "professionals",
+        "TECHNICIANS": "technicians",
+        "PROTECTIVE SERVICE": "protective-service",
+        "PARA-PROFESSIONALS": "para-professionals",
+        "ADMINISTRATIVE SUPPORT": "administrative-support",
+        "SKILLED CRAFT": "skilled-craft",
+        "SERVICE AND MAINTENANCE": "service-maintenance"
+       },
+       "$default": null
+      },
+      "payBand": "pay_band",
+      "payBandLower": {
+       "$expr": "TRY_CAST(lower_pay_band_bound AS DOUBLE)"
+      },
+      "payBandUpper": {
+       "$expr": "TRY_CAST(upper_pay_band_bound AS DOUBLE)"
+      },
+      "employeeStatus": {
+       "$column": "employee_status",
+       "$map": {
+        "Full-Time": "full-time",
+        "Part-Time": "part-time",
+        "Seasonal": "seasonal"
+       },
+       "$default": null
+      },
+      "race": "race",
+      "ethnicity": {
+       "$column": "ethnicity",
+       "$map": {
+        "Hispanic or Latino": "hispanic-latino",
+        "Non-Hispanic or Latino": "not-hispanic-latino",
+        "Unknown or Choose Not to Disclose": "unknown"
+       },
+       "$default": null
+      },
+      "gender": {
+       "$column": "gender",
+       "$map": {
+        "Female": "female",
+        "Male": "male",
+        "Non-binary": "non-binary",
+        "Other Gender": "other",
+        "Unknown or Choose Not to Disclose": "unknown"
+       },
+       "$default": null
+      },
+      "employees": {
+       "$expr": "TRY_CAST(TRY_CAST(number_of_employees AS DOUBLE) AS INTEGER)"
+      },
+      "suppressed": {
+       "$expr": "trim(number_of_employees) = '<5'"
+      }
+     },
+     "filters": {
+      "dataYear": "data_year",
+      "agency": "agency_name",
+      "gender": {
+       "$field": "gender"
+      },
+      "eeo4JobCategory": {
+       "$field": "eeo4JobCategory"
+      }
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "dataYear": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "agency": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "eeo4JobCategory": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "officials-administrators",
+       "professionals",
+       "technicians",
+       "protective-service",
+       "para-professionals",
+       "administrative-support",
+       "skilled-craft",
+       "service-maintenance"
+      ]
+     },
+     "payBand": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "payBandLower": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "payBandUpper": {
+      "t": [
+       "number",
+       "null"
+      ]
+     },
+     "employeeStatus": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "full-time",
+       "part-time",
+       "seasonal"
+      ]
+     },
+     "race": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "ethnicity": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "hispanic-latino",
+       "not-hispanic-latino",
+       "unknown"
+      ]
+     },
+     "gender": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "female",
+       "male",
+       "non-binary",
+       "other",
+       "unknown"
+      ]
+     },
+     "employees": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "suppressed": {
+      "t": [
+       "boolean"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "cwi",
+   "operationId": "listWomenOwnedBusinesses",
+   "path": "/women-owned-businesses",
+   "pattern": "^/cwi/women\\-owned\\-businesses$",
+   "kind": "list",
+   "params": [
+    "borough",
+    "ethnicity",
+    "naicsCode",
+    "q",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "SBS's certified business list restricted to WBE certifications: 6,433 of 11,703 rows on 2026-12-30 (WBE 2,956; MBE+WBE 3,471; MBE+WBE+EBE 5; WBE+EBE 1). Owner first_name, last_name and telephone are deliberately not bound. 2,628 WBE rows have no borough. 3 WBE rows have a date_of_establishment after 2026-12-30 (the dataset maximum is 2996-07-19); dateEstablished nulls them.",
+   "sources": [
+    {
+     "dataset": "ci93-uc8s",
+     "datasetName": "SBS Certified Business List",
+     "owner": "Department of Small Business Services (SBS)",
+     "id": null,
+     "fields": {
+      "accountNumber": "account_number",
+      "name": "vendor_formal_name",
+      "dba": {
+       "$expr": "NULLIF(trim(vendor_dba), '')"
+      },
+      "certifications": {
+       "$expr": "list_filter(string_split(replace(certification, ' ', ''), ','), x -> x IN ('MBE', 'WBE', 'EBE', 'LBE'))"
+      },
+      "isMinorityOwned": {
+       "$expr": "certification LIKE '%MBE%'"
+      },
+      "ethnicity": {
+       "$column": "ethnicity",
+       "$map": {
+        "BLACK": "black",
+        "ASIAN": "asian",
+        "HISPANIC": "hispanic",
+        "NATIVE AMERICAN": "native-american",
+        "NON-MINORITY": "non-minority"
+       },
+       "$default": null
+      },
+      "certificationRenewalDate": {
+       "$expr": "CAST(TRY_STRPTIME(cert_renewal_date, '%m/%d/%Y') AS DATE)"
+      },
+      "dateEstablished": {
+       "$expr": "CASE WHEN TRY_CAST(date_of_establishment AS DATE) <= DATE '2026-12-30' THEN TRY_CAST(date_of_establishment AS DATE) ELSE NULL END"
+      },
+      "businessDescription": "business_description",
+      "naicsCode": {
+       "$expr": "TRY_CAST(TRY_CAST(id6_digit_naics_code AS DOUBLE) AS INTEGER)"
+      },
+      "naicsTitle": "naics_title",
+      "website": {
+       "$expr": "NULLIF(trim(website), '')"
+      },
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(trim(address1), '^([0-9][0-9A-Za-z-]*)\\s', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(regexp_replace(trim(address1), '^[0-9][0-9A-Za-z-]*\\s+', '')), '')"
+       },
+       "line2": {
+        "$expr": "NULLIF(trim(address2), '')"
+       },
+       "city": "city",
+       "state": "state",
+       "zip": {
+        "$expr": "NULLIF(regexp_extract(trim(zip), '^([0-9]{5})', 1), '')"
+       },
+       "borough": {
+        "$column": "borough",
+        "$map": {
+         "MANHATTAN": "Manhattan",
+         "BRONX": "Bronx",
+         "BROOKLYN": "Brooklyn",
+         "QUEENS": "Queens",
+         "STATEN IS": "Staten Island"
+        },
+        "$default": null
+       },
+       "bbl": {
+        "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{9}$') THEN CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+       },
+       "bin": {
+        "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{6}$') THEN CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+       },
+       "coordinates": {
+        "latitude": {
+         "$expr": "TRY_CAST(latitude AS DOUBLE)"
+        },
+        "longitude": {
+         "$expr": "TRY_CAST(longitude AS DOUBLE)"
+        }
+       }
+      },
+      "borough": {
+       "$column": "borough",
+       "$map": {
+        "MANHATTAN": "Manhattan",
+        "BRONX": "Bronx",
+        "BROOKLYN": "Brooklyn",
+        "QUEENS": "Queens",
+        "STATEN IS": "Staten Island"
+       },
+       "$default": null
+      },
+      "councilDistrict": {
+       "$expr": "CASE WHEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) BETWEEN 1 AND 51 THEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) ELSE NULL END"
+      }
+     },
+     "filters": {
+      "borough": {
+       "$field": "borough"
+      },
+      "ethnicity": {
+       "$field": "ethnicity"
+      },
+      "naicsCode": "id6_digit_naics_code",
+      "q": "vendor_formal_name"
+     },
+     "where": "certification LIKE '%WBE%'"
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "accountNumber": {
+      "t": [
+       "string"
+      ]
+     },
+     "name": {
+      "t": [
+       "string"
+      ]
+     },
+     "dba": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "certifications": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "e": [
+        "MBE",
+        "WBE",
+        "EBE",
+        "LBE"
+       ]
+      }
+     },
+     "isMinorityOwned": {
+      "t": [
+       "boolean"
+      ]
+     },
+     "ethnicity": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "black",
+       "asian",
+       "hispanic",
+       "native-american",
+       "non-minority"
+      ]
+     },
+     "certificationRenewalDate": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "dateEstablished": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "businessDescription": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "naicsCode": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "naicsTitle": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "website": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "address": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "houseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "lowHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "highHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "streetName": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "city": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[0-9]{5}(-[0-9]{4})?$"
+       },
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       }
+      }
+     },
+     "borough": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "councilDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "cwi",
+   "operationId": "getWomenOwnedBusiness",
+   "path": "/women-owned-businesses/{accountNumber}",
+   "pattern": "^/cwi/women\\-owned\\-businesses/(?P<accountNumber>[^/]+)$",
+   "kind": "item",
+   "params": [
+    "accountNumber"
+   ],
+   "status": "bound",
+   "note": "account_number is unique in all 11,703 rows (11,703 distinct). The WBE filter applies, so an MBE-only account returns 404 here.",
+   "sources": [
+    {
+     "dataset": "ci93-uc8s",
+     "datasetName": "SBS Certified Business List",
+     "owner": "Department of Small Business Services (SBS)",
+     "id": "account_number",
+     "fields": {
+      "accountNumber": "account_number",
+      "name": "vendor_formal_name",
+      "dba": {
+       "$expr": "NULLIF(trim(vendor_dba), '')"
+      },
+      "certifications": {
+       "$expr": "list_filter(string_split(replace(certification, ' ', ''), ','), x -> x IN ('MBE', 'WBE', 'EBE', 'LBE'))"
+      },
+      "isMinorityOwned": {
+       "$expr": "certification LIKE '%MBE%'"
+      },
+      "ethnicity": {
+       "$column": "ethnicity",
+       "$map": {
+        "BLACK": "black",
+        "ASIAN": "asian",
+        "HISPANIC": "hispanic",
+        "NATIVE AMERICAN": "native-american",
+        "NON-MINORITY": "non-minority"
+       },
+       "$default": null
+      },
+      "certificationRenewalDate": {
+       "$expr": "CAST(TRY_STRPTIME(cert_renewal_date, '%m/%d/%Y') AS DATE)"
+      },
+      "dateEstablished": {
+       "$expr": "CASE WHEN TRY_CAST(date_of_establishment AS DATE) <= DATE '2026-12-30' THEN TRY_CAST(date_of_establishment AS DATE) ELSE NULL END"
+      },
+      "businessDescription": "business_description",
+      "naicsCode": {
+       "$expr": "TRY_CAST(TRY_CAST(id6_digit_naics_code AS DOUBLE) AS INTEGER)"
+      },
+      "naicsTitle": "naics_title",
+      "website": {
+       "$expr": "NULLIF(trim(website), '')"
+      },
+      "address": {
+       "houseNumber": {
+        "$expr": "NULLIF(regexp_extract(trim(address1), '^([0-9][0-9A-Za-z-]*)\\s', 1), '')"
+       },
+       "streetName": {
+        "$expr": "NULLIF(trim(regexp_replace(trim(address1), '^[0-9][0-9A-Za-z-]*\\s+', '')), '')"
+       },
+       "line2": {
+        "$expr": "NULLIF(trim(address2), '')"
+       },
+       "city": "city",
+       "state": "state",
+       "zip": {
+        "$expr": "NULLIF(regexp_extract(trim(zip), '^([0-9]{5})', 1), '')"
+       },
+       "borough": {
+        "$column": "borough",
+        "$map": {
+         "MANHATTAN": "Manhattan",
+         "BRONX": "Bronx",
+         "BROOKLYN": "Brooklyn",
+         "QUEENS": "Queens",
+         "STATEN IS": "Staten Island"
+        },
+        "$default": null
+       },
+       "bbl": {
+        "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{9}$') THEN CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+       },
+       "bin": {
+        "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{6}$') THEN CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+       },
+       "coordinates": {
+        "latitude": {
+         "$expr": "TRY_CAST(latitude AS DOUBLE)"
+        },
+        "longitude": {
+         "$expr": "TRY_CAST(longitude AS DOUBLE)"
+        }
+       }
+      },
+      "borough": {
+       "$column": "borough",
+       "$map": {
+        "MANHATTAN": "Manhattan",
+        "BRONX": "Bronx",
+        "BROOKLYN": "Brooklyn",
+        "QUEENS": "Queens",
+        "STATEN IS": "Staten Island"
+       },
+       "$default": null
+      },
+      "councilDistrict": {
+       "$expr": "CASE WHEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) BETWEEN 1 AND 51 THEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) ELSE NULL END"
+      }
+     },
+     "filters": {
+      "accountNumber": "account_number"
+     },
+     "where": "certification LIKE '%WBE%'"
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "accountNumber": {
+      "t": [
+       "string"
+      ]
+     },
+     "name": {
+      "t": [
+       "string"
+      ]
+     },
+     "dba": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "certifications": {
+      "t": [
+       "array"
+      ],
+      "i": {
+       "t": [
+        "string"
+       ],
+       "e": [
+        "MBE",
+        "WBE",
+        "EBE",
+        "LBE"
+       ]
+      }
+     },
+     "isMinorityOwned": {
+      "t": [
+       "boolean"
+      ]
+     },
+     "ethnicity": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "black",
+       "asian",
+       "hispanic",
+       "native-american",
+       "non-minority"
+      ]
+     },
+     "certificationRenewalDate": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "dateEstablished": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "businessDescription": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "naicsCode": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "naicsTitle": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "website": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "address": {
+      "t": [
+       "object"
+      ],
+      "p": {
+       "houseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "lowHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "highHouseNumber": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "streetName": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "borough": {
+        "t": [
+         "string"
+        ],
+        "e": [
+         "Manhattan",
+         "Bronx",
+         "Brooklyn",
+         "Queens",
+         "Staten Island"
+        ]
+       },
+       "city": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "t": [
+         "string",
+         "null"
+        ]
+       },
+       "zip": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[0-9]{5}(-[0-9]{4})?$"
+       },
+       "bbl": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{9}$"
+       },
+       "bin": {
+        "t": [
+         "string",
+         "null"
+        ],
+        "x": "^[1-5][0-9]{6}$"
+       },
+       "coordinates": {
+        "t": [
+         "object"
+        ],
+        "p": {
+         "latitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "longitude": {
+          "t": [
+           "number",
+           "null"
+          ]
+         },
+         "xCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         },
+         "yCoordinate": {
+          "t": [
+           "number",
+           "string",
+           "null"
+          ]
+         }
+        },
+        "c": true
+       }
+      }
+     },
+     "borough": {
+      "t": [
+       "string"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island"
+      ]
+     },
+     "councilDistrict": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "domain": "cwi",
+   "operationId": "listPregnancyMortalityStats",
+   "path": "/health/pregnancy-associated-mortality",
+   "pattern": "^/cwi/health/pregnancy\\-associated\\-mortality$",
+   "kind": "list",
+   "params": [
+    "year",
+    "relatedness",
+    "raceEthnicity",
+    "geography",
+    "page",
+    "perPage"
+   ],
+   "status": "bound",
+   "note": "DOHMH's cube: 328 rows, 2016-2023, updated 2026-12-21. 'All' is a rollup value in four dimensions and no row is all-dimensions 'All'; callers must pick one slice. 'Pregnancy-related' (127) and 'Pregnancy-Related' (19) both map to pregnancy-related. One row has a blank borough (geography null). Bound because maternal health sits in CGE's Health and Reproductive Justice focus area; the data is DOHMH's.",
+   "sources": [
+    {
+     "dataset": "27x4-cbi6",
+     "datasetName": "Pregnancy-Associated Mortality",
+     "owner": "Department of Health and Mental Hygiene (DOHMH)",
+     "id": null,
+     "fields": {
+      "year": {
+       "$expr": "TRY_CAST(TRY_CAST(year AS DOUBLE) AS INTEGER)"
+      },
+      "relatedness": {
+       "$column": "related",
+       "$map": {
+        "Pregnancy-related": "pregnancy-related",
+        "Pregnancy-Related": "pregnancy-related",
+        "Pregnancy-associated but not related": "pregnancy-associated-not-related",
+        "Unable to Determine": "undetermined",
+        "All": "all"
+       },
+       "$default": null
+      },
+      "underlyingCause": "underlying_cause",
+      "raceEthnicity": {
+       "$column": "race_ethnicity",
+       "$map": {
+        "Black non-Latina": "black-non-latina",
+        "Latina": "latina",
+        "White non-Latina": "white-non-latina",
+        "Asian/Pacific Islander": "asian-pacific-islander",
+        "Other": "other",
+        "All": "all"
+       },
+       "$default": null
+      },
+      "geography": {
+       "$column": "borough",
+       "$map": {
+        "Manhattan": "Manhattan",
+        "Bronx": "Bronx",
+        "Brooklyn": "Brooklyn",
+        "Queens": "Queens",
+        "Staten Island": "Staten Island",
+        "All": "All NYC",
+        "Rest of State": "Rest of State"
+       },
+       "$default": null
+      },
+      "deaths": {
+       "$expr": "TRY_CAST(TRY_CAST(deaths AS DOUBLE) AS INTEGER)"
+      }
+     },
+     "filters": {
+      "year": "year",
+      "relatedness": {
+       "$field": "relatedness"
+      },
+      "raceEthnicity": {
+       "$field": "raceEthnicity"
+      },
+      "geography": {
+       "$field": "geography"
+      }
+     },
+     "where": null
+    }
+   ],
+   "shape": {
+    "t": [
+     "object"
+    ],
+    "p": {
+     "year": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     },
+     "relatedness": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "pregnancy-related",
+       "pregnancy-associated-not-related",
+       "undetermined",
+       "all"
+      ]
+     },
+     "underlyingCause": {
+      "t": [
+       "string",
+       "null"
+      ]
+     },
+     "raceEthnicity": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "black-non-latina",
+       "latina",
+       "white-non-latina",
+       "asian-pacific-islander",
+       "other",
+       "all"
+      ]
+     },
+     "geography": {
+      "t": [
+       "string",
+       "null"
+      ],
+      "e": [
+       "Manhattan",
+       "Bronx",
+       "Brooklyn",
+       "Queens",
+       "Staten Island",
+       "All NYC",
+       "Rest of State"
+      ]
+     },
+     "deaths": {
+      "t": [
+       "integer",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  {
    "domain": "dcas",
    "operationId": "listJobPostings",
    "path": "/job-postings",

@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-30 — Women's Issues / Gender Equity (CWI→CGE): the 87th domain, assessed in full
+
+- The Commission on Women's Issues (CWI, Executive Order 29 of 2002) was replaced by the Commission on Gender Equity (Executive Order 10 of 2015); `nyc.gov/site/cwi` returns 404. `cwi/` assesses CGE as the successor with the full method (schemas, OpenAPI, MCP, bindings). Verb: **revive**.
+- Findings, spot-checked by hand: CWI's only Open Data set, the NYC Women's Resource Network (`pqg4-dm6b`, 1,147 rows), was last updated 2018-11-07, sits under the defunct CWI label, and isn't linked from CGE's site. It has no ID column, 376 rows with no borough, and its `women_s_groups` column is empty in every row. CGE has no Open Data label at all. Its site is served from an undocumented JSON content API that returns HTML fragments. Everything it produces is a PDF (202 linked), including the 2024 street harassment survey. City pay by gender is OTI's Local Law 18 table (`423i-ukqr`, 96,168 rows, data years 2018–2022, 77.7% of rows suppressed as `<5`). We found no public intake for the private-employer pay data Local Law 173 of 2025 requires.
+- Live: 5 read operations at `/cwi` (the resource directory, OTI pay bands, SBS women-owned businesses (6,433 WBE of 11,703) with an item route, DOHMH pregnancy-associated mortality (328 rows)), 5 with no source, and 2 writes (a workshop request that mirrors CGE's Microsoft Form, and a net-new Local Law 173 pay data report). Contract test: 3 of 5 passed on the first run. `borough` and `employees` were marked required, but the source leaves them blank or suppressed, so they are now nullable; after that, 5 of 5 pass.
+
 ## 2026-12-29 — Civic Engagement Commission (CEC): the 86th domain, assessed in full
 
 - The Civic Engagement Commission is assessed with the full method (`cec/`: 17 schemas, a 20-operation OpenAPI, MCP, bindings). Verb: **tabulate**.

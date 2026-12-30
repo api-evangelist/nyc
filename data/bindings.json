@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29",
+ "generated": "2026-12-30",
  "operations": [
   {
    "operationId": "listParks",
@@ -17031,6 +17031,614 @@
    "where": null,
    "note": "Private CUNYfirst admissions record.",
    "domain": "cuny"
+  },
+  {
+   "operationId": "listResourceOrganizations",
+   "method": "GET",
+   "path": "/resource-network",
+   "status": "bound",
+   "dataset": "pqg4-dm6b",
+   "datasetName": "NYC Women's Resource Network Database",
+   "owner": "Commission on Women's Issues (CWI)",
+   "rowsUpdatedAt": "2018-11-07",
+   "id": null,
+   "fields": {
+    "name": "organizationname",
+    "description": "description",
+    "url": {
+     "$expr": "NULLIF(trim(url), '')"
+    },
+    "phone": {
+     "$expr": "CAST(TRY_CAST(TRY_CAST(phone AS DOUBLE) AS BIGINT) AS VARCHAR)"
+    },
+    "address": {
+     "houseNumber": {
+      "$expr": "NULLIF(regexp_extract(trim(address1), '^([0-9][0-9A-Za-z-]*)\\s', 1), '')"
+     },
+     "streetName": {
+      "$expr": "NULLIF(trim(regexp_replace(trim(address1), '^[0-9][0-9A-Za-z-]*\\s+', '')), '')"
+     },
+     "line2": {
+      "$expr": "NULLIF(trim(address2), '')"
+     },
+     "city": "city",
+     "state": {
+      "$value": "NY"
+     },
+     "zip": {
+      "$expr": "NULLIF(regexp_extract(CAST(TRY_CAST(TRY_CAST(postcode AS DOUBLE) AS BIGINT) AS VARCHAR), '^([0-9]{5})$', 1), '')"
+     },
+     "borough": {
+      "$column": "borough",
+      "$map": {
+       "MANHATTAN": "Manhattan",
+       "BRONX    ": "Bronx",
+       "BROOKLYN ": "Brooklyn",
+       "QUEENS   ": "Queens",
+       "STATEN IS": "Staten Island"
+      },
+      "$default": null
+     },
+     "bbl": {
+      "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{9}$') THEN CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+     },
+     "bin": {
+      "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{6}$') THEN CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+     },
+     "coordinates": {
+      "latitude": {
+       "$expr": "TRY_CAST(latitude AS DOUBLE)"
+      },
+      "longitude": {
+       "$expr": "TRY_CAST(longitude AS DOUBLE)"
+      }
+     }
+    },
+    "borough": {
+     "$column": "borough",
+     "$map": {
+      "MANHATTAN": "Manhattan",
+      "BRONX    ": "Bronx",
+      "BROOKLYN ": "Brooklyn",
+      "QUEENS   ": "Queens",
+      "STATEN IS": "Staten Island"
+     },
+     "$default": null
+    },
+    "servesBoroughs": {
+     "$expr": "list_filter([CASE WHEN manhattan = 'Y' THEN 'Manhattan' END, CASE WHEN bronx = 'Y' THEN 'Bronx' END, CASE WHEN brooklyn = 'Y' THEN 'Brooklyn' END, CASE WHEN queens = 'Y' THEN 'Queens' END, CASE WHEN staten_island = 'Y' THEN 'Staten Island' END], x -> x IS NOT NULL)"
+    },
+    "servesOutsideNyc": {
+     "$expr": "CASE outsideloc WHEN 'Y' THEN true WHEN 'N' THEN false ELSE NULL END"
+    },
+    "categories": {
+     "$expr": "list_filter([CASE WHEN aging = 'Y' THEN 'aging' END, CASE WHEN anti_discrimination_human_rights = 'Y' THEN 'anti-discrimination-human-rights' END, CASE WHEN arts_culture = 'Y' THEN 'arts-culture' END, CASE WHEN business = 'Y' THEN 'business' END, CASE WHEN child_care_parent_information = 'Y' THEN 'child-care-parent-information' END, CASE WHEN community_service_volunteerism = 'Y' THEN 'community-service-volunteerism' END, CASE WHEN counseling_support_groups = 'Y' THEN 'counseling-support-groups' END, CASE WHEN disabilities = 'Y' THEN 'disabilities' END, CASE WHEN domestic_violence = 'Y' THEN 'domestic-violence' END, CASE WHEN education = 'Y' THEN 'education' END, CASE WHEN employment_job_training = 'Y' THEN 'employment-job-training' END, CASE WHEN health = 'Y' THEN 'health' END, CASE WHEN homelessness = 'Y' THEN 'homelessness' END, CASE WHEN housing = 'Y' THEN 'housing' END, CASE WHEN immigration = 'Y' THEN 'immigration' END, CASE WHEN legal_services = 'Y' THEN 'legal-services' END, CASE WHEN lesbian_gay_bisexual_and_or_transgender = 'Y' THEN 'lgbtq' END, CASE WHEN personal_finance_financial_education = 'Y' THEN 'personal-finance' END, CASE WHEN professional_association = 'Y' THEN 'professional-association' END, CASE WHEN veterans_military_families = 'Y' THEN 'veterans-military-families' END, CASE WHEN victim_services = 'Y' THEN 'victim-services' END, CASE WHEN youth_services = 'Y' THEN 'youth-services' END], x -> x IS NOT NULL)"
+    },
+    "organizationType": {
+     "$expr": "CASE WHEN nonprofit = 'Y' THEN 'nonprofit' WHEN new_york_city_agency = 'Y' THEN 'city-agency' WHEN other_government_organization = 'Y' THEN 'other-government' ELSE 'other' END"
+    },
+    "communityDistrict": {
+     "$expr": "CASE WHEN TRY_CAST(TRY_CAST(community_board AS DOUBLE) AS INTEGER) BETWEEN 1 AND 18 THEN (CASE trim(borough) WHEN 'MANHATTAN' THEN 100 WHEN 'BRONX' THEN 200 WHEN 'BROOKLYN' THEN 300 WHEN 'QUEENS' THEN 400 WHEN 'STATEN IS' THEN 500 END) + TRY_CAST(TRY_CAST(community_board AS DOUBLE) AS INTEGER) ELSE NULL END"
+    },
+    "nta": "nta",
+    "coordinates": {
+     "latitude": {
+      "$expr": "TRY_CAST(latitude AS DOUBLE)"
+     },
+     "longitude": {
+      "$expr": "TRY_CAST(longitude AS DOUBLE)"
+     }
+    }
+   },
+   "filters": {
+    "borough": {
+     "$field": "borough"
+    },
+    "category": {
+     "$field": "categories"
+    },
+    "q": "organizationname"
+   },
+   "where": null,
+   "note": "CWI's only Open Data asset and the agency's last machine-readable output: 1,147 organizations, last updated 2018-11-07 (2,975 days before 2026-12-30), 'As needed', Automation: No. No ID column and organizationname is not unique (1,138 distinct), so there is no item route. Borough is padded to nine characters ('QUEENS   ') and blank on 376 rows; the map keys match the raw padded values. women_s_groups is empty in all 1,147 rows and is left out of categories. The directory's former home on nyc.gov/site/cwi returns 404 and CGE's site does not link the dataset.",
+   "domain": "cwi"
+  },
+  {
+   "operationId": "listWorkforcePayBands",
+   "method": "GET",
+   "path": "/workforce/pay-bands",
+   "status": "bound",
+   "dataset": "423i-ukqr",
+   "datasetName": "Local Law 18 Pay and Demographics Report - Agency Report Table",
+   "owner": "Office of Technology and Innovation (OTI)",
+   "rowsUpdatedAt": "2026-01-06",
+   "id": null,
+   "fields": {
+    "dataYear": {
+     "$expr": "TRY_CAST(TRY_CAST(data_year AS DOUBLE) AS INTEGER)"
+    },
+    "agency": "agency_name",
+    "eeo4JobCategory": {
+     "$column": "eeo_4_job_category",
+     "$map": {
+      "OFFICIALS AND ADMINISTRATORS": "officials-administrators",
+      "PROFESSIONALS": "professionals",
+      "TECHNICIANS": "technicians",
+      "PROTECTIVE SERVICE": "protective-service",
+      "PARA-PROFESSIONALS": "para-professionals",
+      "ADMINISTRATIVE SUPPORT": "administrative-support",
+      "SKILLED CRAFT": "skilled-craft",
+      "SERVICE AND MAINTENANCE": "service-maintenance"
+     },
+     "$default": null
+    },
+    "payBand": "pay_band",
+    "payBandLower": {
+     "$expr": "TRY_CAST(lower_pay_band_bound AS DOUBLE)"
+    },
+    "payBandUpper": {
+     "$expr": "TRY_CAST(upper_pay_band_bound AS DOUBLE)"
+    },
+    "employeeStatus": {
+     "$column": "employee_status",
+     "$map": {
+      "Full-Time": "full-time",
+      "Part-Time": "part-time",
+      "Seasonal": "seasonal"
+     },
+     "$default": null
+    },
+    "race": "race",
+    "ethnicity": {
+     "$column": "ethnicity",
+     "$map": {
+      "Hispanic or Latino": "hispanic-latino",
+      "Non-Hispanic or Latino": "not-hispanic-latino",
+      "Unknown or Choose Not to Disclose": "unknown"
+     },
+     "$default": null
+    },
+    "gender": {
+     "$column": "gender",
+     "$map": {
+      "Female": "female",
+      "Male": "male",
+      "Non-binary": "non-binary",
+      "Other Gender": "other",
+      "Unknown or Choose Not to Disclose": "unknown"
+     },
+     "$default": null
+    },
+    "employees": {
+     "$expr": "TRY_CAST(TRY_CAST(number_of_employees AS DOUBLE) AS INTEGER)"
+    },
+    "suppressed": {
+     "$expr": "trim(number_of_employees) = '<5'"
+    }
+   },
+   "filters": {
+    "dataYear": "data_year",
+    "agency": "agency_name",
+    "gender": {
+     "$field": "gender"
+    },
+    "eeo4JobCategory": {
+     "$field": "eeo4JobCategory"
+    }
+   },
+   "where": null,
+   "note": "OTI's Local Law 18 of 2019 table: 96,168 rows, data years 2018-2022 only although the dataset was updated 2026-01-06; 39 agencies overall, 36 in 2022. 74,749 rows (77.7%) carry '<5' in number_of_employees, which binds to employees = null and suppressed = true. Pay bands mix hourly and annual scales. Not CGE's data and not linked from CGE's pages, but it is the City's own gender pay table, and CGE co-chairs the Pay Equity Cabinet with DCAS.",
+   "domain": "cwi"
+  },
+  {
+   "operationId": "listWomenOwnedBusinesses",
+   "method": "GET",
+   "path": "/women-owned-businesses",
+   "status": "bound",
+   "dataset": "ci93-uc8s",
+   "datasetName": "SBS Certified Business List",
+   "owner": "Department of Small Business Services (SBS)",
+   "rowsUpdatedAt": "2026-12-22",
+   "id": null,
+   "fields": {
+    "accountNumber": "account_number",
+    "name": "vendor_formal_name",
+    "dba": {
+     "$expr": "NULLIF(trim(vendor_dba), '')"
+    },
+    "certifications": {
+     "$expr": "list_filter(string_split(replace(certification, ' ', ''), ','), x -> x IN ('MBE', 'WBE', 'EBE', 'LBE'))"
+    },
+    "isMinorityOwned": {
+     "$expr": "certification LIKE '%MBE%'"
+    },
+    "ethnicity": {
+     "$column": "ethnicity",
+     "$map": {
+      "BLACK": "black",
+      "ASIAN": "asian",
+      "HISPANIC": "hispanic",
+      "NATIVE AMERICAN": "native-american",
+      "NON-MINORITY": "non-minority"
+     },
+     "$default": null
+    },
+    "certificationRenewalDate": {
+     "$expr": "CAST(TRY_STRPTIME(cert_renewal_date, '%m/%d/%Y') AS DATE)"
+    },
+    "dateEstablished": {
+     "$expr": "CASE WHEN TRY_CAST(date_of_establishment AS DATE) <= DATE '2026-12-30' THEN TRY_CAST(date_of_establishment AS DATE) ELSE NULL END"
+    },
+    "businessDescription": "business_description",
+    "naicsCode": {
+     "$expr": "TRY_CAST(TRY_CAST(id6_digit_naics_code AS DOUBLE) AS INTEGER)"
+    },
+    "naicsTitle": "naics_title",
+    "website": {
+     "$expr": "NULLIF(trim(website), '')"
+    },
+    "address": {
+     "houseNumber": {
+      "$expr": "NULLIF(regexp_extract(trim(address1), '^([0-9][0-9A-Za-z-]*)\\s', 1), '')"
+     },
+     "streetName": {
+      "$expr": "NULLIF(trim(regexp_replace(trim(address1), '^[0-9][0-9A-Za-z-]*\\s+', '')), '')"
+     },
+     "line2": {
+      "$expr": "NULLIF(trim(address2), '')"
+     },
+     "city": "city",
+     "state": "state",
+     "zip": {
+      "$expr": "NULLIF(regexp_extract(trim(zip), '^([0-9]{5})', 1), '')"
+     },
+     "borough": {
+      "$column": "borough",
+      "$map": {
+       "MANHATTAN": "Manhattan",
+       "BRONX": "Bronx",
+       "BROOKLYN": "Brooklyn",
+       "QUEENS": "Queens",
+       "STATEN IS": "Staten Island"
+      },
+      "$default": null
+     },
+     "bbl": {
+      "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{9}$') THEN CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+     },
+     "bin": {
+      "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{6}$') THEN CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+     },
+     "coordinates": {
+      "latitude": {
+       "$expr": "TRY_CAST(latitude AS DOUBLE)"
+      },
+      "longitude": {
+       "$expr": "TRY_CAST(longitude AS DOUBLE)"
+      }
+     }
+    },
+    "borough": {
+     "$column": "borough",
+     "$map": {
+      "MANHATTAN": "Manhattan",
+      "BRONX": "Bronx",
+      "BROOKLYN": "Brooklyn",
+      "QUEENS": "Queens",
+      "STATEN IS": "Staten Island"
+     },
+     "$default": null
+    },
+    "councilDistrict": {
+     "$expr": "CASE WHEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) BETWEEN 1 AND 51 THEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) ELSE NULL END"
+    }
+   },
+   "filters": {
+    "borough": {
+     "$field": "borough"
+    },
+    "ethnicity": {
+     "$field": "ethnicity"
+    },
+    "naicsCode": "id6_digit_naics_code",
+    "q": "vendor_formal_name"
+   },
+   "where": "certification LIKE '%WBE%'",
+   "note": "SBS's certified business list restricted to WBE certifications: 6,433 of 11,703 rows on 2026-12-30 (WBE 2,956; MBE+WBE 3,471; MBE+WBE+EBE 5; WBE+EBE 1). Owner first_name, last_name and telephone are deliberately not bound. 2,628 WBE rows have no borough. 3 WBE rows have a date_of_establishment after 2026-12-30 (the dataset maximum is 2996-07-19); dateEstablished nulls them.",
+   "domain": "cwi"
+  },
+  {
+   "operationId": "getWomenOwnedBusiness",
+   "method": "GET",
+   "path": "/women-owned-businesses/{accountNumber}",
+   "status": "bound",
+   "dataset": "ci93-uc8s",
+   "datasetName": "SBS Certified Business List",
+   "owner": "Department of Small Business Services (SBS)",
+   "rowsUpdatedAt": "2026-12-22",
+   "id": "account_number",
+   "fields": {
+    "accountNumber": "account_number",
+    "name": "vendor_formal_name",
+    "dba": {
+     "$expr": "NULLIF(trim(vendor_dba), '')"
+    },
+    "certifications": {
+     "$expr": "list_filter(string_split(replace(certification, ' ', ''), ','), x -> x IN ('MBE', 'WBE', 'EBE', 'LBE'))"
+    },
+    "isMinorityOwned": {
+     "$expr": "certification LIKE '%MBE%'"
+    },
+    "ethnicity": {
+     "$column": "ethnicity",
+     "$map": {
+      "BLACK": "black",
+      "ASIAN": "asian",
+      "HISPANIC": "hispanic",
+      "NATIVE AMERICAN": "native-american",
+      "NON-MINORITY": "non-minority"
+     },
+     "$default": null
+    },
+    "certificationRenewalDate": {
+     "$expr": "CAST(TRY_STRPTIME(cert_renewal_date, '%m/%d/%Y') AS DATE)"
+    },
+    "dateEstablished": {
+     "$expr": "CASE WHEN TRY_CAST(date_of_establishment AS DATE) <= DATE '2026-12-30' THEN TRY_CAST(date_of_establishment AS DATE) ELSE NULL END"
+    },
+    "businessDescription": "business_description",
+    "naicsCode": {
+     "$expr": "TRY_CAST(TRY_CAST(id6_digit_naics_code AS DOUBLE) AS INTEGER)"
+    },
+    "naicsTitle": "naics_title",
+    "website": {
+     "$expr": "NULLIF(trim(website), '')"
+    },
+    "address": {
+     "houseNumber": {
+      "$expr": "NULLIF(regexp_extract(trim(address1), '^([0-9][0-9A-Za-z-]*)\\s', 1), '')"
+     },
+     "streetName": {
+      "$expr": "NULLIF(trim(regexp_replace(trim(address1), '^[0-9][0-9A-Za-z-]*\\s+', '')), '')"
+     },
+     "line2": {
+      "$expr": "NULLIF(trim(address2), '')"
+     },
+     "city": "city",
+     "state": "state",
+     "zip": {
+      "$expr": "NULLIF(regexp_extract(trim(zip), '^([0-9]{5})', 1), '')"
+     },
+     "borough": {
+      "$column": "borough",
+      "$map": {
+       "MANHATTAN": "Manhattan",
+       "BRONX": "Bronx",
+       "BROOKLYN": "Brooklyn",
+       "QUEENS": "Queens",
+       "STATEN IS": "Staten Island"
+      },
+      "$default": null
+     },
+     "bbl": {
+      "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{9}$') THEN CAST(TRY_CAST(TRY_CAST(bbl AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+     },
+     "bin": {
+      "$expr": "CASE WHEN regexp_matches(CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR), '^[1-5][0-9]{6}$') THEN CAST(TRY_CAST(TRY_CAST(bin AS DOUBLE) AS BIGINT) AS VARCHAR) ELSE NULL END"
+     },
+     "coordinates": {
+      "latitude": {
+       "$expr": "TRY_CAST(latitude AS DOUBLE)"
+      },
+      "longitude": {
+       "$expr": "TRY_CAST(longitude AS DOUBLE)"
+      }
+     }
+    },
+    "borough": {
+     "$column": "borough",
+     "$map": {
+      "MANHATTAN": "Manhattan",
+      "BRONX": "Bronx",
+      "BROOKLYN": "Brooklyn",
+      "QUEENS": "Queens",
+      "STATEN IS": "Staten Island"
+     },
+     "$default": null
+    },
+    "councilDistrict": {
+     "$expr": "CASE WHEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) BETWEEN 1 AND 51 THEN TRY_CAST(TRY_CAST(council_district AS DOUBLE) AS INTEGER) ELSE NULL END"
+    }
+   },
+   "filters": {
+    "accountNumber": "account_number"
+   },
+   "where": "certification LIKE '%WBE%'",
+   "note": "account_number is unique in all 11,703 rows (11,703 distinct). The WBE filter applies, so an MBE-only account returns 404 here.",
+   "domain": "cwi"
+  },
+  {
+   "operationId": "listPregnancyMortalityStats",
+   "method": "GET",
+   "path": "/health/pregnancy-associated-mortality",
+   "status": "bound",
+   "dataset": "27x4-cbi6",
+   "datasetName": "Pregnancy-Associated Mortality",
+   "owner": "Department of Health and Mental Hygiene (DOHMH)",
+   "rowsUpdatedAt": "2026-12-21",
+   "id": null,
+   "fields": {
+    "year": {
+     "$expr": "TRY_CAST(TRY_CAST(year AS DOUBLE) AS INTEGER)"
+    },
+    "relatedness": {
+     "$column": "related",
+     "$map": {
+      "Pregnancy-related": "pregnancy-related",
+      "Pregnancy-Related": "pregnancy-related",
+      "Pregnancy-associated but not related": "pregnancy-associated-not-related",
+      "Unable to Determine": "undetermined",
+      "All": "all"
+     },
+     "$default": null
+    },
+    "underlyingCause": "underlying_cause",
+    "raceEthnicity": {
+     "$column": "race_ethnicity",
+     "$map": {
+      "Black non-Latina": "black-non-latina",
+      "Latina": "latina",
+      "White non-Latina": "white-non-latina",
+      "Asian/Pacific Islander": "asian-pacific-islander",
+      "Other": "other",
+      "All": "all"
+     },
+     "$default": null
+    },
+    "geography": {
+     "$column": "borough",
+     "$map": {
+      "Manhattan": "Manhattan",
+      "Bronx": "Bronx",
+      "Brooklyn": "Brooklyn",
+      "Queens": "Queens",
+      "Staten Island": "Staten Island",
+      "All": "All NYC",
+      "Rest of State": "Rest of State"
+     },
+     "$default": null
+    },
+    "deaths": {
+     "$expr": "TRY_CAST(TRY_CAST(deaths AS DOUBLE) AS INTEGER)"
+    }
+   },
+   "filters": {
+    "year": "year",
+    "relatedness": {
+     "$field": "relatedness"
+    },
+    "raceEthnicity": {
+     "$field": "raceEthnicity"
+    },
+    "geography": {
+     "$field": "geography"
+    }
+   },
+   "where": null,
+   "note": "DOHMH's cube: 328 rows, 2016-2023, updated 2026-12-21. 'All' is a rollup value in four dimensions and no row is all-dimensions 'All'; callers must pick one slice. 'Pregnancy-related' (127) and 'Pregnancy-Related' (19) both map to pregnancy-related. One row has a blank borough (geography null). Bound because maternal health sits in CGE's Health and Reproductive Justice focus area; the data is DOHMH's.",
+   "domain": "cwi"
+  },
+  {
+   "operationId": "listReports",
+   "method": "GET",
+   "path": "/reports",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not on Open Data. CGE's Reports, Research and Publications pages are served as JSON by the undocumented content API (apps.nyc.gov/content-api/v1/content/genderequity/<page>), but the JSON wraps an HTML fragment; the reports themselves are 202 PDFs (annual reports 2015-2017 and 2018-2025, task force reports, the 2020 Pay Equity Report, 12 monthly 2026 newsletters, one-pagers in 11 languages).",
+   "domain": "cwi"
+  },
+  {
+   "operationId": "listGenderEquityLaws",
+   "method": "GET",
+   "path": "/laws",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not on Open Data. The three focus-area pages list 34 distinct local laws (2021-2025) as prose bullets with Legistar links; the 2025 Annual Report adds more, including Local Laws 173 and 174 of 2025 on private-employer pay data. Council legislation itself is on Legistar's API (not bound here).",
+   "domain": "cwi"
+  },
+  {
+   "operationId": "listTaskForces",
+   "method": "GET",
+   "path": "/task-forces",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not on Open Data. Marshall Plan for Moms Task Force (chair), Pay Equity Cabinet (co-chair with DCAS), Sexual Health Education Task Force (chair, relaunched by Executive Order 44 of 2024), Street Harassment Prevention Advisory Board (co-chair with ENDGBV, Local Law 46 of 2022) and others are described in focus-page prose; their outputs are PDFs.",
+   "domain": "cwi"
+  },
+  {
+   "operationId": "listEvents",
+   "method": "GET",
+   "path": "/events",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not on Open Data. Events are page prose and recap pages; newsletter sign-up and some events use the a002-irm ASP.NET event-registration app; bystander trainings register on Right To Be's site. The 2025 Annual Report counts 60 community events.",
+   "domain": "cwi"
+  },
+  {
+   "operationId": "listStreetHarassmentFindings",
+   "method": "GET",
+   "path": "/street-harassment/survey-findings",
+   "status": "no-source",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Not on Open Data. The 2024 Survey Report (69-page PDF) reports 3,736 responses from fall 2023 as 'n of N' figures in prose; Local Law 46 of 2022 calls for a citywide survey. ENDGBV's Open Data label (29 assets) holds no street harassment table.",
+   "domain": "cwi"
+  },
+  {
+   "operationId": "submitWorkshopRequest",
+   "method": "POST",
+   "path": "/workshop-requests",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Mirrors the real Microsoft Forms request form linked from the Request a Workshop page (form fields are JS-rendered and were not read). Not submitted.",
+   "domain": "cwi"
+  },
+  {
+   "operationId": "submitPayDataReport",
+   "method": "POST",
+   "path": "/pay-data-reports",
+   "status": "write",
+   "dataset": null,
+   "datasetName": null,
+   "owner": null,
+   "rowsUpdatedAt": null,
+   "id": null,
+   "fields": {},
+   "filters": {},
+   "where": null,
+   "note": "Net-new. Local Law 173 of 2025 requires private employers with more than 200 NYC employees to submit annual pay data; Local Law 174 of 2025 requires a designated agency, in coordination with CGE, to study it (CGE 2025 Annual Report). No intake or dataset was found on 2026-12-30. Not submitted.",
+   "domain": "cwi"
   },
   {
    "operationId": "listJobPostings",

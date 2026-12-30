@@ -1,6 +1,6 @@
 # Master Entity List
 
-Every object modeled across the **86 assessed domains** — 572 object schemas, **464 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
+Every object modeled across the **87 assessed domains** — 583 object schemas, **475 distinct entity names**. Generated from each domain's `schemas/*.json` titles. Interactive: [entities.html](https://nyc.apievangelist.com/entities.html).
 
 ## Recurring entities (shared across domains)
 
@@ -94,6 +94,7 @@ Entities modeled in 2+ domains — the natural candidates for shared, citywide s
 - **NYC Conflicts of Interest Board (COIB)** (`coib`) — `AdvisoryOpinion`, `AgencyDonation`, `EnforcementDisposition`, `FinancialDisclosureFiling`, `LegalDefenseTrustTransaction`, `Policymaker`
 - **NYC Community Boards** (`communityboards`) — `BoardMeeting`, `BoardMembershipApplication`, `BudgetRequest`, `CommunityBoard`, `CommunityDistrictProfile`, `LandUseRecommendation`
 - **City University of New York (CUNY)** (`cuny`) — `AdmissionsApplication`, `Campus`, `Course`, `DegreeProgram`, `EnrollmentStatistics`, `FacultyResearch`
+- **Women's Issues / Gender Equity (CWI/CGE)** (`cwi`) — `CgeEvent`, `CgeReport`, `GenderEquityLaw`, `PayDataReport`, `PregnancyMortalityStat`, `ResourceOrganization`, `StreetHarassmentFinding`, `TaskForce`, `WomenOwnedBusiness`, `WorkforcePayBand`, `WorkshopRequest`
 - **NYC Citywide Admin Services (DCAS)** (`dcas`) — `CityBuilding`, `CivilServiceTitle`, `EligibleListEntry`, `ExamRegistration`, `ExamSchedule`, `FleetVehicle`, `JobPosting`
 - **NYC Cultural Affairs (DCLA)** (`dcla`) — `CapitalFunding`, `CulturalInstitution`, `CulturalOrganization`, `GrantApplication`, `MaterialsForTheArts`, `ProgramFunding`, `PublicArtwork`
 - **NYC Consumer & Worker Protection (DCWP)** (`dcwp`) — `BusinessLicense`, `Charge`, `ConsumerComplaint`, `Inspection`, `LicenseApplication`, `WorkerProtectionCase`

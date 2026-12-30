@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/api-evangelist/nyc/main/cwi/schemas/pay-data-report.json",
+  "title": "PayDataReport",
+  "description": "NET-NEW write. A private employer's annual pay data report required by Local Law 173 of 2025 (employers with more than 200 employees in the city), which Local Law 174 of 2025 directs a designated agency to study for pay equity in coordination with CGE (per CGE's 2025 Annual Report). No intake form or dataset was found on 2026-12-30. Shaped like the City's own Local Law 18 table (job category x pay band x race x ethnicity x gender) so public and private pay data can be compared.",
+  "type": "object",
+  "properties": {
+    "reportId": {
+      "type": "string",
+      "readOnly": true
+    },
+    "employerName": {
+      "type": "string"
+    },
+    "ein": {
+      "type": "string",
+      "pattern": "^[0-9]{2}-?[0-9]{7}$",
+      "writeOnly": true
+    },
+    "reportingYear": {
+      "type": "integer",
+      "minimum": 2025
+    },
+    "nycEmployees": {
+      "type": "integer",
+      "minimum": 201
+    },
+    "cells": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "jobCategory": {
+            "type": "string"
+          },
+          "payBandLower": {
+            "type": "number"
+          },
+          "payBandUpper": {
+            "type": "number"
+          },
+          "race": {
+            "type": "string"
+          },
+          "ethnicity": {
+            "type": "string"
+          },
+          "gender": {
+            "$ref": "_common.json#/$defs/Gender"
+          },
+          "employees": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "jobCategory",
+          "payBandLower",
+          "payBandUpper",
+          "gender",
+          "employees"
+        ]
+      }
+    },
+    "contactEmail": {
+      "type": "string",
+      "format": "email",
+      "writeOnly": true
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "received",
+        "accepted",
+        "needs-correction"
+      ],
+      "readOnly": true
+    },
+    "submittedAt": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    }
+  },
+  "required": [
+    "employerName",
+    "ein",
+    "reportingYear",
+    "nycEmployees",
+    "cells",
+    "contactEmail"
+  ]
+}
