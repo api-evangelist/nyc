@@ -4,6 +4,12 @@ All notable work on the NYC — API & Agent Exploration project. Newest first. D
 
 The format is loosely [Keep a Changelog](https://keepachangelog.com/). This project began as research and was activated into the [api-evangelist/nyc](https://github.com/api-evangelist/nyc) repository.
 
+## 2026-12-29 — Home page: search everything, and how much data is here
+
+- A search box on the home page covers 7,295 resources: 82 domains, 776 live and 418 designed API operations, 2,434 mirrored Open Data datasets, 3,160 agency-file tables, 418 schemas and the blog. It runs in the browser on `data/search-index.json`, which loads when the box is first focused (about 170 KB compressed). Results can be filtered by type, and `?q=` links to a search.
+- A new "How much is here" section shows 7.39B rows mirrored weekly, a treemap of the mirror by category (rows or datasets), a catalog-to-API layer chart and the largest tables, all read from `data/wealth.json`. The hero's live-operations figure now comes from the same file (776, up from a hard-coded 487).
+- New script `scripts/build-search-index.py` writes both files; run it after build-mirror-list and build-schemas.
+
 ## 2026-12-29 — Immigrant Affairs (MOIA): the 82nd domain, assessed in full
 
 - The Mayor's Office of Immigrant Affairs is assessed with the full method (`moia/`: 11 schemas, a 13-operation OpenAPI, MCP, bindings). Verb: **publish**. MOIA keeps two datasets current, but neither is on Open Data.

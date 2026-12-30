@@ -10,6 +10,24 @@
 <style>
 #h-title{max-width:none;white-space:nowrap}
 @media(max-width:720px){#h-title{white-space:normal;font-size:2rem}}
+#q{width:100%;box-sizing:border-box;font:inherit;font-size:1.15rem;padding:14px 18px;border:2px solid var(--border);border-radius:12px;background:var(--bg-card);color:inherit}
+#q:focus{outline:none;border-color:var(--brand)}
+.q-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+.q-chips button{font:inherit;font-size:.82rem;padding:5px 12px;border-radius:99px;border:1px solid var(--border);background:transparent;color:inherit;cursor:pointer}
+.q-chips button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.q-results{list-style:none;padding:0;margin:10px 0 0}
+.q-results li{padding:10px 0;border-bottom:1px solid var(--border)}
+.q-results .t{font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;margin-right:8px;color:#fff;vertical-align:2px}
+.q-results .ti{font-weight:600}.q-results .su{display:block;font-size:.86rem;margin-top:2px}
+.q-results mark{background:color-mix(in srgb,var(--brand) 25%,transparent);color:inherit;border-radius:2px}
+.w-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.w-tree{position:relative;height:420px;margin-top:10px;overflow:hidden}
+.w-tree div{position:absolute;box-sizing:border-box;border:2px solid var(--bg,#fff);border-radius:6px;padding:8px;overflow:hidden;color:#fff;font-size:.8rem;line-height:1.25}
+.w-tree b{display:block;font-size:.92rem}
+.w-bar{margin:12px 0}.w-bar .l{display:flex;justify-content:space-between;font-size:.86rem}
+.w-bar .tr{height:10px;border-radius:5px;background:color-mix(in srgb,var(--brand) 12%,transparent);margin-top:4px}
+.w-bar .fi{height:100%;border-radius:5px;background:var(--brand)}
+@media(max-width:720px){.w-tree{height:520px}}
 </style>
 <!--seo:start-->
 <link rel="canonical" href="https://nyc.apievangelist.com/">
@@ -45,6 +63,39 @@
     <div class="stats" style="margin-top:34px" id="h-stats"></div>
   </div>
 </div>
+
+<section id="search">
+  <div class="wrap">
+    <div class="section-head"><div class="k">Search</div><h2>Search everything</h2>
+    <p class="muted">Every domain, API operation, mirrored dataset, agency table, schema and post on the site, in one box.</p></div>
+    <input id="q" type="search" placeholder="Try “311”, “restaurant inspections”, “taxi”, “permits”, “schools”…" autocomplete="off" aria-label="Search the site">
+    <div id="q-chips" class="q-chips"></div>
+    <div id="q-meta" class="muted small"></div>
+    <ol id="q-results" class="q-results"></ol>
+  </div>
+</section>
+
+<section id="wealth">
+  <div class="wrap">
+    <div class="section-head"><div class="k">The data</div><h2>How much is here</h2>
+    <p class="muted" id="w-lead"></p></div>
+    <div class="stats" id="w-stats"></div>
+    <div class="card" style="margin-top:22px">
+      <div class="w-head">
+        <h3 style="margin:0">The mirror by category</h3>
+        <div class="q-chips" id="w-toggle" style="margin:0">
+          <button data-m="rows" class="on">by rows</button><button data-m="datasets">by datasets</button>
+        </div>
+      </div>
+      <p class="muted small" id="w-note"></p>
+      <div id="w-tree" class="w-tree" role="img" aria-label="Treemap of mirrored data by category"></div>
+    </div>
+    <div class="grid cols-2" style="margin-top:22px">
+      <div class="card"><h3>From catalog to API</h3><p class="muted small">Each layer is built on the one before it.</p><div id="w-layers"></div></div>
+      <div class="card"><h3>The largest tables</h3><p class="muted small">Every one of these can be queried through the API.</p><div id="w-largest"></div></div>
+    </div>
+  </div>
+</section>
 
 <section class="plain">
   <div class="wrap">
@@ -127,7 +178,7 @@
   const totTools=m.domains.reduce((s,d)=>s+d.counts.mcpTools,0);
   document.getElementById("h-stats").innerHTML=[
     [m.domains.length,"domains assessed"],[m.inventory.count,"domains catalogued"],
-    [totOD.toLocaleString(),"Open Data assets mapped"],[totSchemas,"JSON Schemas"],[487,"live API operations"]
+    [totOD.toLocaleString(),"Open Data assets mapped"],[totSchemas,"JSON Schemas"],[(await getJSON("data/wealth.json")).totals.liveOps,"live API operations"]
   ].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
 
   // domain cards
@@ -162,9 +213,81 @@
     <h3 style="font-size:1.05rem;margin:.3em 0 .2em">${esc(s.t)}</h3>
     <p class="muted small" style="margin:0">${esc(s.d)}</p></div>`).join("");
 
+  wealth(); search();
   document.getElementById("inv-count").textContent=m.inventory.count;
   document.getElementById("inv-note").textContent=m.inventory.note;
 })();
+
+const TYPES={d:["Domain","#3098d8"],o:["Live API","#2e8b57"],p:["Designed API","#8a7fb8"],s:["Dataset","#d9822b"],t:["Agency table","#b5654a"],c:["Schema","#4a7fa8"],b:["Post","#6b7280"]};
+const fmt=n=>n>=1e9?(n/1e9).toFixed(2)+"B":n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+"K":String(n);
+
+function search(){
+  const q=document.getElementById("q"),out=document.getElementById("q-results"),meta=document.getElementById("q-meta"),chips=document.getElementById("q-chips");
+  let idx=null,loading=null,only=null;
+  const load=()=>loading||(loading=getJSON("data/search-index.json").then(j=>{idx=j.rows.map(r=>({r,h:(r[1]+" "+r[2]).toLowerCase()}));run();}));
+  chips.innerHTML=`<button data-t="" class="on">All</button>`+Object.entries(TYPES).map(([k,[n]])=>`<button data-t="${k}">${n}</button>`).join("");
+  chips.onclick=e=>{const b=e.target.closest("button");if(!b)return;only=b.dataset.t||null;chips.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));run();};
+  const hl=(s,terms)=>{let h=esc(s);for(const t of terms){if(t.length<2)continue;h=h.replace(new RegExp("("+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<mark>$1</mark>");}return h;};
+  function run(){
+    const v=q.value.trim().toLowerCase();
+    if(!v){out.innerHTML="";meta.textContent="";return;}
+    if(!idx){meta.textContent="Loading the index…";load();return;}
+    const terms=v.split(/\s+/).map(t=>t.length>4&&/[^s]s$/.test(t)?t.slice(0,-1):t);
+    const hits=[];const counts={};
+    for(const x of idx){
+      if(!terms.every(t=>x.h.includes(t)))continue;
+      const r=x.r,ti=r[1].toLowerCase();
+      counts[r[0]]=(counts[r[0]]||0)+1;
+      if(only&&r[0]!==only)continue;
+      let s=terms.reduce((a,t)=>a+(ti.includes(t)?10:0)+(ti.startsWith(t)?5:0),0);
+      s+={d:30,o:12,s:8,c:6,p:4,b:4,t:2}[r[0]]+Math.log10(1+(r[4]||0));
+      hits.push([s,r]);
+    }
+    hits.sort((a,b)=>b[0]-a[0]);
+    const tot=Object.values(counts).reduce((a,b)=>a+b,0);
+    meta.innerHTML=tot?`${tot.toLocaleString()} results · `+Object.entries(counts).map(([k,n])=>`${n.toLocaleString()} ${TYPES[k][0].toLowerCase()}${n>1?"s":""}`).join(" · "):"No results. Try a broader word.";
+    out.innerHTML=hits.slice(0,40).map(([,r])=>{const [n,c]=TYPES[r[0]];const ext=/^https?:/.test(r[3]);
+      return `<li><span class="t" style="background:${c}">${n}</span><a class="ti" href="${esc(r[3])}"${ext?' rel="noopener"':""}>${hl(r[1],terms)}</a>${r[4]?` <span class="muted small">· ${fmt(r[4])} rows</span>`:""}<span class="su muted">${hl(r[2],terms)}</span></li>`;}).join("")
+      +(hits.length>40?`<li class="muted small">Showing the top 40 of ${hits.length.toLocaleString()}. Add another word or pick a type to narrow it down.</li>`:"");
+  }
+  let tm;q.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(run,120);});
+  q.addEventListener("focus",load,{once:true});
+  const p=new URLSearchParams(location.search).get("q");if(p){q.value=p;load();}
+}
+
+async function wealth(){
+  const w=await getJSON("data/wealth.json"),T=w.totals;
+  document.getElementById("w-lead").textContent=`A weekly mirror of all of NYC Open Data, ${fmt(T.datasetRows)} rows in ${T.datasets.toLocaleString()} datasets, plus ${T.tables.toLocaleString()} tables taken from the spreadsheets and files agencies publish on their own sites. All of it can be queried through one API.`;
+  document.getElementById("w-stats").innerHTML=[[fmt(T.datasetRows+T.tableRows),"rows mirrored weekly"],[T.datasets.toLocaleString(),"Open Data datasets"],[T.tables.toLocaleString(),"agency tables"],[T.liveOps.toLocaleString(),"live API operations"],[T.schemas,"distinct JSON Schemas"]]
+    .map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+  const pal=["#1f6fa8","#3098d8","#2e8b57","#d9822b","#8a7fb8","#b5654a","#4a7fa8","#5f9e6e","#c0a03a","#7a8796","#a05c8c","#56a3a6","#9a6b3f"];
+  const items=[...w.categories,{name:"Agency files",datasets:w.agencyFiles.tables,rows:w.agencyFiles.rows}];
+  let mode="rows";
+  const draw=()=>{
+    const el=document.getElementById("w-tree"),W=el.clientWidth,H=el.clientHeight;
+    const data=items.map((c,i)=>({...c,v:c[mode],col:pal[i%pal.length]})).filter(c=>c.v>0).sort((a,b)=>b.v-a.v);
+    const sum=data.reduce((a,c)=>a+c.v,0);
+    document.getElementById("w-note").textContent=mode==="rows"
+      ?`Transportation, mostly taxi and for-hire trips, is ${Math.round(100*data[0].v/sum)}% of all rows. Switch to by datasets to see how widely the data is spread.`
+      :`${sum.toLocaleString()} tables. City Government and Education publish the most datasets, many of them small.`;
+    // squarified treemap
+    const rects=[];let x=0,y=0,w0=W,h0=H,rest=data.map(c=>({...c,a:c.v/sum*W*H}));
+    const worst=(row,len)=>{const s=row.reduce((a,c)=>a+c.a,0);return Math.max(...row.map(c=>Math.max(len*len*c.a/(s*s),(s*s)/(len*len*c.a))));};
+    while(rest.length){const len=Math.min(w0,h0);let row=[rest[0]],i=1;
+      while(i<rest.length&&worst([...row,rest[i]],len)<=worst(row,len)){row.push(rest[i]);i++;}
+      rest=rest.slice(i);const s=row.reduce((a,c)=>a+c.a,0);
+      if(w0>=h0){const cw=s/h0;let cy=y;for(const c of row){const ch=c.a/cw;rects.push([c,x,cy,cw,ch]);cy+=ch;}x+=cw;w0-=cw;}
+      else{const rh=s/w0;let cx=x;for(const c of row){const cw=c.a/rh;rects.push([c,cx,y,cw,rh]);cx+=cw;}y+=rh;h0-=rh;}}
+    el.innerHTML=rects.map(([c,x,y,w,h])=>`<div title="${esc(c.name)}: ${c.rows.toLocaleString()} rows in ${c.datasets.toLocaleString()} tables" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${c.col}">${w>95&&h>48?`<b>${esc(c.name)}</b>${mode==="rows"?fmt(c.rows)+" rows":c.datasets.toLocaleString()+" tables"}`:""}</div>`).join("");
+  };
+  document.getElementById("w-toggle").onclick=e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;document.querySelectorAll("#w-toggle button").forEach(x=>x.classList.toggle("on",x===b));draw();};
+  draw();addEventListener("resize",draw);
+  const layers=[["Open Data datasets mirrored",T.datasets],["Agency tables mirrored",T.tables],["Domains assessed",T.domains],["JSON Schemas designed",T.schemas],["API operations designed",T.liveOps+T.designedOps],["API operations live",T.liveOps]];
+  const mx=Math.max(...layers.map(l=>l[1]));
+  document.getElementById("w-layers").innerHTML=layers.map(([l,n])=>`<div class="w-bar"><div class="l"><span>${l}</span><b>${n.toLocaleString()}</b></div><div class="tr"><div class="fi" style="width:${Math.max(1.5,100*n/mx)}%"></div></div></div>`).join("");
+  const lm=w.largest[0].rows;
+  document.getElementById("w-largest").innerHTML=w.largest.map(d=>`<div class="w-bar"><div class="l"><a href="https://data.cityofnewyork.us/d/${d.id}" rel="noopener">${esc(d.name)}</a><b>${fmt(d.rows)}</b></div><div class="tr"><div class="fi" style="width:${100*d.rows/lm}%;background:#d9822b"></div></div></div>`).join("");
+}
 </script>
 </body>
 </html>
